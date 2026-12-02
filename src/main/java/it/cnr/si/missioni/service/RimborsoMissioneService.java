@@ -617,6 +617,8 @@ public class RimborsoMissioneService {
             if (!accountService.isUserSpecialEnableToValidateOrder(securityService.getCurrentUserLogin(), rimborsoMissione.getUoSpesa())) {
                 throw new AwesomeException(CodiciErrore.ERRGEN, "Utente non abilitato a validare i rimborsi missione per la uo " + rimborsoMissione.getUoSpesa() + ".");
             }
+            // invio in firma da parte del validatore: l'impegno non deve essere piu' provvisorio
+            controlloImpegnoDefinitivo(rimborsoMissioneDB);
             cmisRimborsoMissioneService.avviaFlusso(rimborsoMissioneDB);
             rimborsoMissioneDB.setStateFlows(Costanti.STATO_FLUSSO_RIMBORSO_FROM_CMIS.get(Costanti.STATO_FIRMA_UO_RIMBORSO_FROM_CMIS));
         }
@@ -1361,6 +1363,18 @@ public class RimborsoMissioneService {
             controlloCampiObbligatori(rimborsoMissione);
             controlloCongruenzaDatiInseriti(rimborsoMissione);
             controlloDatiFinanziari(rimborsoMissione);
+        }
+    }
+
+    // l'impegno dell'ordine puo' essere provvisorio: per il rimborso deve essere stato reso definitivo in SIGLA
+    private void controlloImpegnoDefinitivo(RimborsoMissione rimborsoMissione) {
+        if (rimborsoMissione.getPgObbligazione() == null || rimborsoMissione.getCdCdsObbligazione() == null || rimborsoMissione.getEsercizioObbligazione() == null) {
+            return;
+        }
+        if ("PROVVISORIO".equals(impegnoService.getStato(rimborsoMissione.getCdCdsObbligazione(), rimborsoMissione.getEsercizioObbligazione(),
+                rimborsoMissione.getEsercizioOriginaleObbligazione(), rimborsoMissione.getPgObbligazione()))) {
+            throw new AwesomeException(CodiciErrore.ERRGEN, "L'impegno " + rimborsoMissione.getEsercizioOriginaleObbligazione() + "-" + rimborsoMissione.getPgObbligazione()
+                    + " è ancora provvisorio: per il rimborso della missione deve essere reso definitivo in SIGLA.");
         }
     }
 

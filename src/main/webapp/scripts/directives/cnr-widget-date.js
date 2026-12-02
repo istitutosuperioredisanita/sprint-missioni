@@ -26,6 +26,10 @@ angular.module('missioniApp')
                 scope.ngModelDate = newDate;
                 scope.$apply();
                 scope.$emit('cambioData', newDate);
+              }).on('clearDate', function () {
+                // data cancellata dal campo: il datepicker non genera changeDate, quindi azzero il modello
+                scope.ngModelDate = null;
+                scope.$apply();
               }).on('show', function (event) {
                 var newDate = event.date;
                 scope.ngModelDate = newDate;
@@ -54,6 +58,17 @@ angular.module('missioniApp')
                 init = false;
                 scope.ngModelDate = moment(startValue)._d;
                 setDatetime(scope, element);
+              } else {
+                // valore cambiato dopo il primo: aggiorna il campo
+                var data = element.find('input');
+                var nuovaData = startValue instanceof Date ? startValue : moment(startValue)._d;
+                var corrente = data.datepicker('getDate');
+                if (!corrente || corrente.getTime() !== nuovaData.getTime()) {
+                  if (nuovaData !== startValue) {
+                    scope.ngModelDate = nuovaData;
+                  }
+                  data.datepicker('update', nuovaData);
+                }
               }
             } else {
                 setDatetime(scope, element);

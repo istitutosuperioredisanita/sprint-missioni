@@ -85,7 +85,6 @@ public class PrintOrdineMissioneAutoPropriaService {
         printOrdineMissioneAutoPropria.setDestinazione(ordineMissione.getDestinazione());
         printOrdineMissioneAutoPropria.setStato(ordineMissione.getDecodeStato());
 
-        printOrdineMissioneAutoPropria.setCartaCircolazione(ordineMissioneAutoPropria.getCartaCircolazione());
         printOrdineMissioneAutoPropria.setDataRilascioPatente(DateUtils.getDateAsString(ordineMissioneAutoPropria.getDataRilascioPatente(), DateUtils.PATTERN_DATE));
         printOrdineMissioneAutoPropria.setDataScadenzaPatente(DateUtils.getDateAsString(ordineMissioneAutoPropria.getDataScadenzaPatente(), DateUtils.PATTERN_DATE));
         printOrdineMissioneAutoPropria.setEntePatente(ordineMissioneAutoPropria.getEntePatente());

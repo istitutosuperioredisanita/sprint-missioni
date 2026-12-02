@@ -43,7 +43,6 @@ missioniApp.controller('AutoPropriaOrdineMissioneController', function($scope, $
     $scope.changeAuto = function(autoPropria) {
         if (autoPropria) {
             $scope.autoPropriaOrdineMissioneModel.targa = autoPropria.targa;
-            $scope.autoPropriaOrdineMissioneModel.cartaCircolazione = autoPropria.cartaCircolazione;
             $scope.autoPropriaOrdineMissioneModel.marca = autoPropria.marca;
             $scope.autoPropriaOrdineMissioneModel.modello = autoPropria.modello;
             $scope.autoPropriaOrdineMissioneModel.polizzaAssicurativa = autoPropria.polizzaAssicurativa;

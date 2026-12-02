@@ -38,7 +38,7 @@
 		</div>
 	    <p><strong>{{'modal-dettagli-impegno.disponibilita' | translate}}</strong>: {{disponibilita}}</p>
 	    <p ng-show="statoImpegno"><strong>{{'modal-dettagli-impegno.stato' | translate}}</strong>: <span style="text-transform: capitalize">{{statoImpegno | lowercase}}</span></p>
-	    <div class="alert alert-warning" ng-show="soloProvvisorio == 'true' && statoImpegno == 'DEFINITIVO'">{{'modal-dettagli-impegno.avviso-definitivo' | translate}}</div>
+	    <div class="alert alert-warning" ng-show="soloDefinitivo == 'true' && statoImpegno == 'PROVVISORIO'">{{'modal-dettagli-impegno.avviso-provvisorio' | translate}}</div>
     	<br>
 
       </div>

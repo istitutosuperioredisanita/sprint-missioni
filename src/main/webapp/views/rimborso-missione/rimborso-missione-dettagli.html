@@ -102,7 +102,14 @@
                                                             <p class="col-md-10">
                                         <span class="input-group">
                                           <span class="input-group-addon label-input-group-for-select" translate="rimborso-missione-dettagli.form.dettaglio-spese.tipologia-spesa">tipo spesa</span>
-                              <select ng-disabled="dettaglioSpesa.id" class="form-control" ng-model="dettaglioSpesa.cdTiSpesa" ng-change="onChangeTipoSpesa(dettaglioSpesa.cdTiSpesa)" ng-options="tipo_spesa.cd_ti_spesa as tipo_spesa.ds_ti_spesa for tipo_spesa in tipi_spesa"></select>
+                              <ui-select id="missioni-ui-select" theme="select2" ng-disabled="dettaglioSpesa.id" ng-model="dettaglioSpesa.cdTiSpesa" on-select="onChangeTipoSpesa($model)"/>
+                                            <ui-select-match placeholder="{{'rimborso-missione-dettagli.form.dettaglio-spese.tipologia-spesa' | translate}}">
+                                              <span ng-bind="$select.selected.ds_ti_spesa"></span>
+                                            </ui-select-match>
+                                            <ui-select-choices repeat="tipo_spesa.cd_ti_spesa as tipo_spesa in tipi_spesa | filter: {ds_ti_spesa: $select.search}">
+                                              <span ng-bind="tipo_spesa.ds_ti_spesa"></span>
+                                            </ui-select-choices>
+                                          </ui-select>
                                         </span>
                                                             </p>
                                                         </form>
@@ -230,7 +237,14 @@
                                     <p class="col-md-10">
                         <span class="input-group">
                           <span class="input-group-addon label-input-group-for-select" translate="rimborso-missione-dettagli.form.dettaglio-spese.tipologia-spesa">tipo spesa</span>
-              <select ng-disabled="!tipi_spesa || tipi_spesa.length == 0" class="form-control" ng-model="newDettaglioSpesa.cdTiSpesa" ng-change="onChangeTipoSpesa(newDettaglioSpesa.cdTiSpesa)" ng-options="tipo_spesa.cd_ti_spesa as tipo_spesa.ds_ti_spesa for tipo_spesa in tipi_spesa"></select>
+              <ui-select id="missioni-ui-select" theme="select2" ng-disabled="!tipi_spesa || tipi_spesa.length == 0" ng-model="newDettaglioSpesa.cdTiSpesa" on-select="onChangeTipoSpesa($model)"/>
+                          <ui-select-match placeholder="{{'rimborso-missione-dettagli.form.dettaglio-spese.tipologia-spesa' | translate}}">
+                            <span ng-bind="$select.selected.ds_ti_spesa"></span>
+                          </ui-select-match>
+                          <ui-select-choices repeat="tipo_spesa.cd_ti_spesa as tipo_spesa in tipi_spesa | filter: {ds_ti_spesa: $select.search}">
+                            <span ng-bind="tipo_spesa.ds_ti_spesa"></span>
+                          </ui-select-choices>
+                        </ui-select>
                         </span>
                                     </p>
                                 </form>

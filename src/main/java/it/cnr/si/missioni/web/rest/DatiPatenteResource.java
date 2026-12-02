@@ -29,6 +29,7 @@ import it.cnr.si.missioni.util.Utility;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
@@ -71,33 +72,39 @@ public class DatiPatenteResource {
     @Timed
     public ResponseEntity<?> registerDatiPatente(@RequestBody DatiPatente datiPatente, HttpServletRequest request,
                                                  HttpServletResponse response) {
-        log.debug("Entro nel metodo POST");
-        if (datiPatente.getId() == null) {
-            log.debug("id vuoto");
-            DatiPatente patente = datiPatenteService.getDatiPatente(datiPatente.getUid());
-            if (patente != null) {
-                String error = "I dati della patente sono già inseriti";
-                log.error("registerDatiPatente ", error);
-                return JSONResponseEntity.badRequest(error);
-            }
-            try {
-                datiPatente = datiPatenteService.createDatiPatente(datiPatente);
-            } catch (Exception e) {
-                log.error("registerDatiPatente", e);
-                return JSONResponseEntity.badRequest(Utility.getMessageException(e));
+        try {
+            if (datiPatente.getId() == null) {
+                datiPatenteService.createDatiPatente(datiPatente);
+            } else {
+                datiPatenteService.updateDatiPatente(datiPatente);
             }
             return JSONResponseEntity.ok();
-        } else {
-            log.debug("id pieno");
-            log.debug("recupero USER");
-            try {
-                datiPatente = datiPatenteService.updateDatiPatente(datiPatente);
-                log.debug("modificata patente");
-                return JSONResponseEntity.ok();
-            } catch (Exception e) {
-                log.error("registerDatiPatente", e);
-                return JSONResponseEntity.badRequest(Utility.getMessageException(e));
+        } catch (DataIntegrityViolationException e) {
+            log.error("registerDatiPatente", e);
+            String causa = String.valueOf(e.getMostSpecificCause().getMessage()).toUpperCase();
+            if (causa.contains("UK_DATI_PATENTE_NUMERO")) {
+                return JSONResponseEntity.badRequest("Il numero patente risulta già assegnato a un altro dipendente.");
+            } else if (causa.contains("UK_DATI_PATENTE_USER")) {
+                return JSONResponseEntity.badRequest("Per il dipendente è già presente una patente: può averne una sola.");
             }
+            return JSONResponseEntity.badRequest(Utility.getMessageException(e));
+        } catch (Exception e) {
+            log.error("registerDatiPatente", e);
+            return JSONResponseEntity.badRequest(Utility.getMessageException(e));
+        }
+    }
+
+    @RequestMapping(value = "/rest/datiPatente/{id}",
+            method = RequestMethod.DELETE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @Timed
+    public ResponseEntity<?> deleteDatiPatente(@PathVariable Long id) {
+        try {
+            datiPatenteService.deleteDatiPatente(id);
+            return JSONResponseEntity.ok();
+        } catch (Exception e) {
+            log.error("deleteDatiPatente", e);
+            return JSONResponseEntity.badRequest(Utility.getMessageException(e));
         }
     }
 }

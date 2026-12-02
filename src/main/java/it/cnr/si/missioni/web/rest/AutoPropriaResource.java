@@ -26,6 +26,7 @@ import it.cnr.si.missioni.domain.custom.persistence.AutoPropria;
 import it.cnr.si.missioni.service.AutoPropriaService;
 import it.cnr.si.missioni.service.security.AuthoritiesConstants;
 import it.cnr.si.missioni.util.CodiciErrore;
+import it.cnr.si.missioni.util.FormatiDocumenti;
 import it.cnr.si.missioni.util.JSONResponseEntity;
 import it.cnr.si.missioni.util.Utility;
 import org.slf4j.Logger;
@@ -70,17 +71,37 @@ public class AutoPropriaResource {
         return JSONResponseEntity.ok(autoProprie);
     }
 
+    /**
+     * GET  /rest/autoPropria/targa/{targa} -> marca, modello e polizza di un'auto gia' registrata con la targa indicata
+     * (anche da un altro dipendente): servono solo a precompilare i campi, non si espongono altri dati.
+     */
+    @RequestMapping(value = "/rest/autoPropria/targa/{targa}",
+            method = RequestMethod.GET,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @Timed
+    public ResponseEntity<?> getDatiAutoByTarga(@PathVariable String targa) {
+        AutoPropria auto = autoPropriaService.getDatiAutoByTarga(targa);
+        java.util.Map<String, String> dati = new java.util.HashMap<>();
+        if (auto != null) {
+            dati.put("marca", auto.getMarca());
+            dati.put("modello", auto.getModello());
+            dati.put("polizzaAssicurativa", auto.getPolizzaAssicurativa());
+        }
+        return JSONResponseEntity.ok(dati);
+    }
+
     @RequestMapping(value = "/rest/autoPropria",
             method = RequestMethod.POST,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @Timed
     public ResponseEntity<?> createAutoPropria(@RequestBody AutoPropria autoPropria, HttpServletRequest request,
                                                HttpServletResponse response) {
+        autoPropria.setTarga(FormatiDocumenti.normalizza(autoPropria.getTarga()));
         if (autoPropria.getId() == null) {
             AutoPropria auto = autoPropriaService.getAutoPropria(autoPropria.getUid(), autoPropria.getTarga());
             if (auto != null) {
                 log.error("ERRORE createAutoPropria ", CodiciErrore.TARGA_GIA_INSERITA);
-                return JSONResponseEntity.badRequest(CodiciErrore.TARGA_GIA_INSERITA);
+                return JSONResponseEntity.badRequest("La targa indicata risulta già inserita per questo dipendente.");
             }
             try {
                 autoPropria = autoPropriaService.createAutoPropria(autoPropria.getUid(), autoPropria);
@@ -103,10 +124,11 @@ public class AutoPropriaResource {
     public ResponseEntity<?> modifyAutoPropria(@RequestBody AutoPropria autoPropria, HttpServletRequest request,
                                                HttpServletResponse response) {
         if (autoPropria != null && autoPropria.getId() != null) {
+            autoPropria.setTarga(FormatiDocumenti.normalizza(autoPropria.getTarga()));
             AutoPropria auto = autoPropriaService.getAutoPropria(autoPropria.getUid(), autoPropria.getTarga());
             if (auto != null && !autoPropria.getId().equals(auto.getId())) {
                 log.error("ERRORE modifyAutoPropria ", CodiciErrore.TARGA_GIA_INSERITA);
-                return JSONResponseEntity.badRequest(CodiciErrore.TARGA_GIA_INSERITA);
+                return JSONResponseEntity.badRequest("La targa indicata risulta già inserita per questo dipendente.");
             }
             try {
                 autoPropria = autoPropriaService.updateAutoPropria(autoPropria);

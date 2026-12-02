@@ -49,10 +49,16 @@
                                         <span class="input-group">
                                           <span class="input-group-addon label-input-group-for-select"
                                                 translate="ordine-missione-dettagli.form.dettaglio-spese.tipologia-spesa">tipo spesa</span>
-                                                <select ng-disabled="!dettaglioSpesa.editing" class="form-control"
-                                                        ng-model="dettaglioSpesa.cdTiSpesa"
-                                                        ng-change="onChangeTipoSpesa(dettaglioSpesa, dettaglioSpesa.cdTiSpesa)" ng-options="tipo_spesa.cd_ti_spesa as tipo_spesa.ds_ti_spesa for tipo_spesa in tipi_spesa">
-                                                </select>
+                                                <ui-select id="missioni-ui-select" theme="select2" ng-disabled="!dettaglioSpesa.editing"
+                                                           ng-model="dettaglioSpesa.cdTiSpesa"
+                                                           on-select="onChangeTipoSpesa(dettaglioSpesa, $model)"/>
+                                                <ui-select-match placeholder="{{'ordine-missione-dettagli.form.dettaglio-spese.tipologia-spesa' | translate}}">
+                                                    <span ng-bind="$select.selected.ds_ti_spesa"></span>
+                                                </ui-select-match>
+                                                <ui-select-choices repeat="tipo_spesa.cd_ti_spesa as tipo_spesa in tipi_spesa | filter: {ds_ti_spesa: $select.search}">
+                                                    <span ng-bind="tipo_spesa.ds_ti_spesa"></span>
+                                                </ui-select-choices>
+                                                </ui-select>
                                         </span>
                                                             </p>
                                                         </form>
@@ -126,10 +132,16 @@
                         <span class="input-group">
                           <span class="input-group-addon label-input-group-for-select"
                                 translate="ordine-missione-dettagli.form.dettaglio-spese.tipologia-spesa">tipo spesa</span>
-                              <select ng-disabled="!tipi_spesa || tipi_spesa.length == 0" class="form-control"
-                                      ng-model="newDettaglioSpesa.cdTiSpesa"
-                                      ng-change="onChangeTipoSpesa(newDettaglioSpesa, newDettaglioSpesa.cdTiSpesa)" ng-options="tipo_spesa.cd_ti_spesa as tipo_spesa.ds_ti_spesa for tipo_spesa in tipi_spesa">
-                              </select>
+                              <ui-select id="missioni-ui-select" theme="select2" ng-disabled="!tipi_spesa || tipi_spesa.length == 0"
+                                         ng-model="newDettaglioSpesa.cdTiSpesa"
+                                         on-select="onChangeTipoSpesa(newDettaglioSpesa, $model)"/>
+                              <ui-select-match placeholder="{{'ordine-missione-dettagli.form.dettaglio-spese.tipologia-spesa' | translate}}">
+                                  <span ng-bind="$select.selected.ds_ti_spesa"></span>
+                              </ui-select-match>
+                              <ui-select-choices repeat="tipo_spesa.cd_ti_spesa as tipo_spesa in tipi_spesa | filter: {ds_ti_spesa: $select.search}">
+                                  <span ng-bind="tipo_spesa.ds_ti_spesa"></span>
+                              </ui-select-choices>
+                              </ui-select>
                         </span>
                                     </p>
                                 </form>

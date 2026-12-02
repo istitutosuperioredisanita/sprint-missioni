@@ -54,6 +54,7 @@ import java.util.stream.Collectors;
 public class MissioniCMISService extends StoreService {
     public static final String ASPECT_TITLED = "P:cm:titled";
     public static final String PROPERTY_LAST_MODIFICATION_DATE = "cmis:lastModificationDate";
+    public static final String PROPERTY_VERSION_LABEL = "cmis:versionLabel";
     public static final String ASPECT_FLUSSO = "P:wfcnr:parametriFlusso";
     public static final String ASPECT_FLUSSO_MISSIONI = "P:cnrmissioni:parametriFlussoMissioni";
     public static final String PROPERTY_TITLE = "cm:title";

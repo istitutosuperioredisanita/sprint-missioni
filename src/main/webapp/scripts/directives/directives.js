@@ -134,6 +134,19 @@ angular.module('missioniApp')
 //                });
 //            }
 //        };
+    }).directive('cnrTouched', function ($parse) {
+        // imposta a true il flag indicato quando l'utente esce da un campo del blocco (focusout)
+        return {
+            restrict: 'A',
+            link: function (scope, element, attrs) {
+                var setter = $parse(attrs.cnrTouched).assign;
+                element.on('focusout', function () {
+                    scope.$apply(function () {
+                        setter(scope, true);
+                    });
+                });
+            }
+        };
     }).directive('showValidation', function() {
         return {
             restrict: "A",
@@ -316,7 +329,7 @@ angular.module('missioniApp')
         gae: '=',
         annoImpegno: '=',
         numero: '=',
-        soloProvvisorio: '@'
+        soloDefinitivo: '@'
       },
       templateUrl: 'views/cnr-modal-info-impegno.html',
       link: function (scope) {

@@ -36,6 +36,13 @@ public interface AutoPropriaRepository extends JpaRepository<AutoPropria, Long> 
     @Query("select a from AutoPropria a where a.uid = ?1 and a.targa = ?2")
     AutoPropria getAutoPropria(String user, String targa);
 
+    // auto gia' registrate con la stessa targa (da qualsiasi dipendente), la piu' recente per prima
+    @Query("select a from AutoPropria a where upper(a.targa) = upper(?1) order by a.id desc")
+    List<AutoPropria> getAutoProprieByTarga(String targa);
+
+    @Query("select count(a) from AutoPropria a where lower(a.uid) = lower(?1)")
+    long countAutoProprieByUser(String user);
+
 //    @Query("select u from User u where u.activated = false and u.createdDate > ?1")
 //    List<User> findNotActivatedUsersByCreationDateBefore(DateTime dateTime);
 //

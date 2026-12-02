@@ -65,9 +65,10 @@ public class OrdineMissioneAutoPropria extends BaseEntity {
     @Size(min = 0, max = 50)
     @Column(name = "TARGA", length = 50, nullable = false)
     private String targa;
-    @Size(min = 0, max = 50)
+
+    // non più gestita: la colonna resta sul DB (NOT NULL), quindi si valorizza con un segnaposto
     @Column(name = "CARTA_CIRCOLAZIONE", length = 50, nullable = false)
-    private String cartaCircolazione;
+    private String cartaCircolazione = "-";
     @Size(min = 0, max = 100)
     @Column(name = "POLIZZA_ASSICURATIVA", length = 100, nullable = false)
     private String polizzaAssicurativa;
@@ -105,14 +106,6 @@ public class OrdineMissioneAutoPropria extends BaseEntity {
 
     public void setTarga(String targa) {
         this.targa = targa;
-    }
-
-    public String getCartaCircolazione() {
-        return cartaCircolazione;
-    }
-
-    public void setCartaCircolazione(String cartaCircolazione) {
-        this.cartaCircolazione = cartaCircolazione;
     }
 
     public String getPolizzaAssicurativa() {
@@ -270,7 +263,6 @@ public class OrdineMissioneAutoPropria extends BaseEntity {
         return "OrdineMissioneAutoPropria{" +
                 "id=" + id +
                 ", targa='" + targa + '\'' +
-                ", cartaCircolazione='" + cartaCircolazione + '\'' +
                 ", polizzaAssicurativa='" + polizzaAssicurativa + '\'' +
                 ", uid='" + uid + '\'' +
                 ", marca='" + marca + '\'' +

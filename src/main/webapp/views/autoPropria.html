@@ -52,51 +52,37 @@
     </div>
     <div ng-show="accountModel">
   <h2 translate="autoPropria.title" translate-values="{lastname: '{{accountModel.lastName}}', firstname: '{{accountModel.firstName}}'}">Auto di <b>{{settingsAccount.LastName}} {{settingsAccount.firstName}}</b></h2>
-              <button ng-disabled="addRigaAutoPropria" class="btn btn-sm btn-success row-empty-after" data-toggle="tooltip" title="{{'autoPropria.form.addAuto' | translate}}" ng-click="addAutoPropria()"><span class="glyphicon glyphicon-plus"></span></button> 
+              <button ng-disabled="addRigaAutoPropria || !patenteInserita" class="btn btn-sm btn-success row-empty-after" data-toggle="tooltip" title="{{'autoPropria.form.addAuto' | translate}}" ng-click="addAutoPropria()"><span class="glyphicon glyphicon-plus"></span></button> 
     <br>
     <div class="row">
       <div class="col-md-12 col-md-offset-0">
-        <div class="alert alert-success" ng-show="success" translate="global.messages.success">
-                <strong>Salvataggio Effettuato</strong>
-        </div>
-        <div class="alert alert-success" ng-show="delSuccess" translate="global.messages.delSuccess">
-                <strong>Cancellazione Effettuata</strong>
-        </div>
-        <div class="alert alert-danger" ng-show="errorTargaExists" translate="autoPropria.messages.error.targaExists">
-               <strong>Esiste già una targa uguale!</strong> Indicarne una.
-        </div>
         <table class="table table-condensed table-striped table-bordered table-responsive">
           <tr>
             <th>{{'autoPropria.form.marca' | translate}}</th>
             <th>{{'autoPropria.form.modello' | translate}}</th>
             <th>{{'autoPropria.form.targa' | translate}}</th>
-            <th>{{'autoPropria.form.cartaCircolazione' | translate}}</th>
             <th>{{'autoPropria.form.polizzaAssicurativa' | translate}}</th>
           </tr>
           <tbody id ="missioni">
             <tr ng-repeat="rigaAutoPropria in autoProprie">
               <td ng-hide="rigaAutoPropria.editing" class="col-md-2" style="text-align: left" >{{rigaAutoPropria.marca}}</td>
               <td ng-show="rigaAutoPropria.editing" class="col-xs-2" style="text-align:left">
-                <input class="form-control" ng-model="rigaAutoPropria.marca" required maxlength="50"></input>
+                <input class="form-control" ng-model="rigaAutoPropria.marca" ng-disabled="rigaAutoPropria.datiDaTarga" required maxlength="50"></input>
               </td>
               <td ng-hide="rigaAutoPropria.editing" class="col-md-3" style="text-align: left">{{rigaAutoPropria.modello}}</td>
               <td ng-show="rigaAutoPropria.editing" class="col-xs-3" style="text-align:left">
-                <input class="form-control" ng-model="rigaAutoPropria.modello" required maxlength="100"></input>
+                <input class="form-control" ng-model="rigaAutoPropria.modello" ng-disabled="rigaAutoPropria.datiDaTarga" required maxlength="100"></input>
               </td>
 
               <td ng-hide="rigaAutoPropria.editing" class="col-md-2" style="text-align: left">{{rigaAutoPropria.targa}}</td>
               <td ng-show="rigaAutoPropria.editing" class="col-xs-2" style="text-align:left">
-                <input class="form-control" ng-model="rigaAutoPropria.targa" required maxlength="50" ng-blur="validateTarga(rigaAutoPropria.targa)"></input>
-              </td>
-
-              <td ng-hide="rigaAutoPropria.editing" class="col-md-3" style="text-align: left">{{rigaAutoPropria.cartaCircolazione}}</td>
-              <td ng-show="rigaAutoPropria.editing" class="col-xs-3" style="text-align:left">
-                <input class="form-control" ng-model="rigaAutoPropria.cartaCircolazione" required maxlength="100"></input>
+                <input class="form-control" ng-model="rigaAutoPropria.targa" ng-change="cercaDatiTarga(rigaAutoPropria)" required maxlength="50"></input>
+                <p class="help-block text-danger" ng-show="rigaAutoPropria.targa && !targaValida(rigaAutoPropria.targa)">{{'autoPropria.messages.validate.targa.pattern' | translate}}</p>
               </td>
 
               <td ng-hide="rigaAutoPropria.editing" class="col-md-3" style="text-align: left">{{rigaAutoPropria.polizzaAssicurativa}}</td>
               <td ng-show="rigaAutoPropria.editing" class="col-xs-3" style="text-align:left">
-                <input class="form-control" ng-model="rigaAutoPropria.polizzaAssicurativa" required maxlength="100"></input>
+                <input class="form-control" ng-model="rigaAutoPropria.polizzaAssicurativa" ng-disabled="rigaAutoPropria.datiDaTarga" required maxlength="100"></input>
               </td>
 
               <td ng-hide="rigaAutoPropria.editing">
@@ -117,25 +103,23 @@
           <tr ng-show="addRigaAutoPropria" id="rigaAddAutoPropria">
 
             <td class="col-xs-2">
-              <input class="form-control" ng-model="newAutoPropria.marca" maxlength="50"/>
+              <input class="form-control" ng-model="newAutoPropria.marca" ng-disabled="newAutoPropria.datiDaTarga" maxlength="50"/>
             </td>
             <td class="col-xs-3">
-              <input class="form-control" ng-model="newAutoPropria.modello" maxlength="100"/>
+              <input class="form-control" ng-model="newAutoPropria.modello" ng-disabled="newAutoPropria.datiDaTarga" maxlength="100"/>
             </td>
               <td class="col-xs-2">
                   <input
                           class="form-control"
                           ng-model="newAutoPropria.targa"
+                          ng-change="cercaDatiTarga(newAutoPropria)"
                           maxlength="50"
-                          ng-blur="validateTarga(newAutoPropria.targa)"
                   />
+                  <p class="help-block text-danger" ng-show="newAutoPropria.targa && !targaValida(newAutoPropria.targa)">{{'autoPropria.messages.validate.targa.pattern' | translate}}</p>
               </td>
 
             <td class="col-xs-3">
-              <input class="form-control" ng-model="newAutoPropria.cartaCircolazione" maxlength="100"></input>
-            </td>
-            <td class="col-xs-3">
-              <input class="form-control" ng-model="newAutoPropria.polizzaAssicurativa" maxlength="100"></input>
+              <input class="form-control" ng-model="newAutoPropria.polizzaAssicurativa" ng-disabled="newAutoPropria.datiDaTarga" maxlength="100"></input>
             </td>
             <td style="text-align: left">
               <form class="form-inline" role="form">

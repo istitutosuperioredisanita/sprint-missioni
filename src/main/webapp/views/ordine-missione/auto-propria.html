@@ -95,7 +95,7 @@
                         </form>
                         <div class="col-md-11" ng-disabled="disabledfields">
                             <dt translate="ordine-missione-auto-propria.form.auto-propria">Dati </dt>
-                            <dd> <b>{{'autoPropria.form.targa' | translate}}:</b> {{autoPropriaOrdineMissioneModel.targa}} - <b>{{'autoPropria.form.marca' | translate}}:</b> {{autoPropriaOrdineMissioneModel.marca}} - <b>{{'autoPropria.form.modello' | translate}}:</b> {{autoPropriaOrdineMissioneModel.modello}} - <b>{{'autoPropria.form.cartaCircolazione' | translate}}:</b> {{autoPropriaOrdineMissioneModel.cartaCircolazione}} - <b>{{'autoPropria.form.polizzaAssicurativa' | translate}}:</b> {{autoPropriaOrdineMissioneModel.polizzaAssicurativa}}</dd>
+                            <dd> <b>{{'autoPropria.form.targa' | translate}}:</b> {{autoPropriaOrdineMissioneModel.targa}} - <b>{{'autoPropria.form.marca' | translate}}:</b> {{autoPropriaOrdineMissioneModel.marca}} - <b>{{'autoPropria.form.modello' | translate}}:</b> {{autoPropriaOrdineMissioneModel.modello}} - <b>{{'autoPropria.form.polizzaAssicurativa' | translate}}:</b> {{autoPropriaOrdineMissioneModel.polizzaAssicurativa}}</dd>
                         </div>
 
                         <div class="col-md-12">
@@ -174,7 +174,7 @@
                             <form class="form-inline" role="form" id ="missioni">
                                 <p class="input-group">
                                     <span class="input-group-addon" translate="ordine-missione-auto-propria.form.auto-propria">auto</span>
-                                    <select ng-disabled="disabledfields" class="form-control" ng-model="autoPropriaSelected" ng-change="changeAuto(autoPropriaSelected)" ng-options="autoPropria.targa + ' - ' + autoPropria.marca + ' ' + autoPropria.modello + ' - Numero Carta di Circolazione: ' + autoPropria.cartaCircolazione + ' - Numero Polizza Assicurativa: ' + autoPropria.polizzaAssicurativa for autoPropria in autoProprie"></select>
+                                    <select ng-disabled="disabledfields" class="form-control" ng-model="autoPropriaSelected" ng-change="changeAuto(autoPropriaSelected)" ng-options="autoPropria.targa + ' - ' + autoPropria.marca + ' ' + autoPropria.modello + ' - Numero Polizza Assicurativa: ' + autoPropria.polizzaAssicurativa for autoPropria in autoProprie"></select>
                                 </p>
                             </form>
                         </div>

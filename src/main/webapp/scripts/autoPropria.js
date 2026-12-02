@@ -12,6 +12,14 @@ missioniApp.factory('AutoProprieService', function ($resource) {
     }
   });
 
+missioniApp.factory('AutoProprieServiceTarga', function ($resource) {
+    return {
+      get: function(targa){
+        return $resource('api/rest/autoPropria/targa/:targa', {targa: targa}).get();
+      }
+    }
+  });
+
 missioniApp.factory('AutoProprieServiceCud', function ($resource) {
     
         return $resource('api/rest/autoPropria/:ids', {}, {
@@ -21,7 +29,7 @@ missioniApp.factory('AutoProprieServiceCud', function ($resource) {
         });
     });
 
-missioniApp.controller('AutoPropriaController', function ($scope, AutoProprieService, AutoProprieServiceCud, ProxyService, $sessionStorage, ui, DateService) {
+missioniApp.controller('AutoPropriaController', function ($scope, AutoProprieService, AutoProprieServiceTarga, AutoProprieServiceCud, ProxyService, $sessionStorage, ui, DateService, DatiPatenteServiceUser) {
    
     $scope.userSpecialBuild = function(accountLog, uoForUsersSpecial){
         var lista = DateService.today().then(function(result){
@@ -60,6 +68,21 @@ missioniApp.controller('AutoPropriaController', function ($scope, AutoProprieSer
         $scope.success = null;
         $scope.delSuccess = null;
         $scope.error = null;
+
+        // senza i dati della patente non si possono inserire le auto proprie
+        $scope.verificaPatente = function () {
+            $scope.patenteInserita = undefined;
+            if ($scope.accountModel && $scope.accountModel.login) {
+                DatiPatenteServiceUser.get($scope.accountModel.login).$promise.then(function (patente) {
+                    $scope.patenteInserita = !!(patente && patente.id);
+                    if (!$scope.patenteInserita) {
+                        ui.message("Per inserire un'auto propria è prima necessario inserire i dati della patente.");
+                    }
+                }, function () {
+                    $scope.patenteInserita = false;
+                });
+            }
+        };
         var accountLog = $sessionStorage.account;
         var uoForUsersSpecial = accountLog.uoForUsersSpecial;
         if (uoForUsersSpecial){
@@ -69,11 +92,13 @@ missioniApp.controller('AutoPropriaController', function ($scope, AutoProprieSer
               var dat = result;
               if ($scope.accountModel){
                 $scope.autoProprie = AutoProprieService.get($scope.accountModel.login);
+                $scope.verificaPatente();
               }
             });
         } else {
             $scope.accountModel = accountLog;
             $scope.autoProprie = AutoProprieService.get($scope.accountModel.login);
+            $scope.verificaPatente();
         }
 
     $scope.saveButtonDisable = function (rigaAutoPropria) {
@@ -81,13 +106,12 @@ missioniApp.controller('AutoPropriaController', function ($scope, AutoProprieSer
              rigaAutoPropria.marca === undefined ||
              rigaAutoPropria.modello === undefined ||
              rigaAutoPropria.targa === undefined ||
-             rigaAutoPropria.cartaCircolazione === undefined ||
              rigaAutoPropria.polizzaAssicurativa === undefined|| 
              rigaAutoPropria.marca === "" ||
              rigaAutoPropria.modello === "" ||
              rigaAutoPropria.targa === "" ||
-             rigaAutoPropria.cartaCircolazione === "" ||
-             rigaAutoPropria.polizzaAssicurativa === "";
+             rigaAutoPropria.polizzaAssicurativa === "" ||
+             !$scope.targaValida(rigaAutoPropria.targa);
     }
 
     $scope.confirmDelete = function (index) {
@@ -98,24 +122,51 @@ missioniApp.controller('AutoPropriaController', function ($scope, AutoProprieSer
 //        deleteAutoPropria(index);
     }
 
-    $scope.targaError = false;
+    var TARGA_REGEX = /^[A-HJ-NP-TV-Z]{2}[0-9]{3}[A-HJ-NP-TV-Z]{2}$/;
 
-    $scope.validateTarga = function(targa) {
-        const targaItalianaRegex = /^[A-Z]{2}[0-9]{3}[A-Z]{2}$|^[A-Z]{2}[0-9]{5}$/; // AA123BB o AA12345
-        const targaEsteraRegex = /^[A-Z0-9]{1,7}$/; // Formato generico per targhe estere (1-7 caratteri alfanumerici)
-
-        // Resetta eventuali errori precedenti
-        $scope.targaError = false;
-
-        if (!targa || !(targaItalianaRegex.test(targa) || targaEsteraRegex.test(targa))) {
-            // Mostra il messaggio di errore
-            $scope.targaError = true;
-            ui.error("La targa deve rispettare lo standard italiano o estero.");
-            return false;
-        }
-        return true;
+    $scope.targaValida = function(targa) {
+        return TARGA_REGEX.test((targa || '').replace(/[\s.\-]/g, '').toUpperCase());
     };
 
+    // se la targa è già registrata (anche da un altro dipendente) marca, modello e polizza vengono
+    // precompilati e bloccati: sono quelli dell'auto già registrata e non si possono modificare
+    var sbloccaDatiTarga = function (riga) {
+      if (riga.datiDaTarga) {
+        riga.marca = '';
+        riga.modello = '';
+        riga.polizzaAssicurativa = '';
+        riga.datiDaTarga = false;
+        riga.targaSegnalata = null;
+      }
+    };
+
+    $scope.cercaDatiTarga = function (riga) {
+      if (!riga) {
+        return;
+      }
+      if (!$scope.targaValida(riga.targa)) {
+        sbloccaDatiTarga(riga);
+        return;
+      }
+      var targa = riga.targa.replace(/[\s.\-]/g, '').toUpperCase();
+      AutoProprieServiceTarga.get(targa).$promise.then(function (dati) {
+        if (riga.targa.replace(/[\s.\-]/g, '').toUpperCase() !== targa) {
+          return; // nel frattempo la targa è cambiata
+        }
+        if (dati.marca) {
+          riga.marca = dati.marca;
+          riga.modello = dati.modello;
+          riga.polizzaAssicurativa = dati.polizzaAssicurativa;
+          riga.datiDaTarga = true;
+          if (riga.targaSegnalata !== targa) {
+            riga.targaSegnalata = targa;
+            ui.message("La targa " + targa + " appartiene già a un'auto esistente: marca, modello e polizza assicurativa sono stati sostituiti con i dati dell'auto registrata e non sono modificabili.");
+          }
+        } else {
+          sbloccaDatiTarga(riga);
+        }
+      });
+    };
 
     $scope.edit= function (autoPropria) {
       autoPropria.editing = true;
@@ -135,6 +186,7 @@ missioniApp.controller('AutoPropriaController', function ($scope, AutoProprieSer
     var annullaMessaggiErrore = function () {
       delete $scope.errorTargaExists;
       delete $scope.error;
+      delete $scope.errorMessage;
     }
 
     $scope.addAutoPropria = function () {
@@ -160,15 +212,13 @@ missioniApp.controller('AutoPropriaController', function ($scope, AutoProprieSer
             AutoProprieServiceCud.add(newRigaAutoPropria,
                     function (value, responseHeaders) {
                         $scope.autoProprie.push(value);
-                        $scope.success = true;
+                        ui.ok_message("Auto propria salvata.");
                         annullaDatiNuovaRiga();
                     },
                     function (httpResponse) {
-                        if (httpResponse.status === 400 && httpResponse.data === "TARGA_ALREADY_EXISTS") {
-                            $scope.error = null;
-                            $scope.errorTargaExists = true;
-                        } else {
-                            $scope.error = true;
+                        // gli errori di validazione del server sono già mostrati in popup dall'interceptor
+                        if (!(httpResponse.data && httpResponse.data.isFromApplication)) {
+                            ui.error("Errore: le informazioni dell'auto propria non sono state salvate.");
                         }
                     }
             );
@@ -177,15 +227,13 @@ missioniApp.controller('AutoPropriaController', function ($scope, AutoProprieSer
     $scope.modifyAutoPropria = function (autoPropriaModificata) {
             AutoProprieServiceCud.modify(autoPropriaModificata,
                     function (value, responseHeaders) {
-                        $scope.success = true;
+                        ui.ok_message("Auto propria salvata.");
                         undoEditing(autoPropriaModificata);
                     },
                     function (httpResponse) {
-                        if (httpResponse.status === 400 && httpResponse.data === "TARGA_ALREADY_EXISTS") {
-                            $scope.error = null;
-                            $scope.errorTargaExists = true;
-                        } else {
-                            $scope.error = true;
+                        // gli errori di validazione del server sono già mostrati in popup dall'interceptor
+                        if (!(httpResponse.data && httpResponse.data.isFromApplication)) {
+                            ui.error("Errore: le informazioni dell'auto propria non sono state salvate.");
                         }
                     }
             );
@@ -195,15 +243,12 @@ missioniApp.controller('AutoPropriaController', function ($scope, AutoProprieSer
             AutoProprieServiceCud.delete({ids:$scope.autoProprie[index].id},
                     function (responseHeaders) {
                         $scope.autoProprie.splice(index,1);
-                        $scope.delSuccess = true;
+                        ui.ok_message("Auto propria eliminata.");
 //                        annullaDatiNuovaRiga();
                     },
                     function (httpResponse) {
-                        if (httpResponse.status === 400 && httpResponse.data === "TARGA_ALREADY_EXISTS") {
-                            $scope.error = null;
-                            $scope.errorTargaExists = true;
-                        } else {
-                            $scope.error = true;
+                        if (!(httpResponse.data && httpResponse.data.isFromApplication)) {
+                            ui.error("Errore: l'auto propria non è stata eliminata.");
                         }
                     }
             );
@@ -230,6 +275,7 @@ missioniApp.controller('AutoPropriaController', function ($scope, AutoProprieSer
                 if (result){
                     $scope.accountModel = result;
                     $scope.autoProprie = AutoProprieService.get($scope.accountModel.login);
+                    $scope.verificaPatente();
                 }
             });
         }

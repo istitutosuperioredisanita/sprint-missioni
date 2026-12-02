@@ -30,6 +30,7 @@ import it.cnr.si.missioni.repository.SpostamentiAutoPropriaRepository;
 import it.cnr.si.missioni.service.security.SecurityService;
 import it.cnr.si.missioni.util.CodiciErrore;
 import it.cnr.si.missioni.util.Costanti;
+import it.cnr.si.missioni.util.FormatiDocumenti;
 import it.cnr.si.missioni.util.Utility;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -146,6 +147,8 @@ public class OrdineMissioneAutoPropriaService {
         }
 
         validaCRUD(ordineMissioneAutoPropria);
+        ordineMissioneAutoPropria.setTarga(FormatiDocumenti.validaTarga(ordineMissioneAutoPropria.getTarga()));
+        ordineMissioneAutoPropria.setNumeroPatente(FormatiDocumenti.validaNumeroPatente(ordineMissioneAutoPropria.getNumeroPatente()));
 
         // Salva l'entità
         ordineMissioneAutoPropria = ordineMissioneAutoPropriaRepository.save(ordineMissioneAutoPropria);
@@ -157,8 +160,7 @@ public class OrdineMissioneAutoPropriaService {
 
     private void validaCRUD(OrdineMissioneAutoPropria ordineMissioneAutoPropria) {
         // Verifica se i dati dell'auto propria sono completi
-        if (StringUtils.isEmpty(ordineMissioneAutoPropria.getCartaCircolazione()) ||
-                StringUtils.isEmpty(ordineMissioneAutoPropria.getTarga()) ||
+        if (StringUtils.isEmpty(ordineMissioneAutoPropria.getTarga()) ||
                 StringUtils.isEmpty(ordineMissioneAutoPropria.getPolizzaAssicurativa()) ||
                 StringUtils.isEmpty(ordineMissioneAutoPropria.getMarca()) ||
                 StringUtils.isEmpty(ordineMissioneAutoPropria.getModello())) {
@@ -252,7 +254,6 @@ public class OrdineMissioneAutoPropriaService {
         ordineMissioneAutoPropriaDB.setTarga(ordineMissioneAutoPropria.getTarga());
         ordineMissioneAutoPropriaDB.setMarca(ordineMissioneAutoPropria.getMarca());
         ordineMissioneAutoPropriaDB.setModello(ordineMissioneAutoPropria.getModello());
-        ordineMissioneAutoPropriaDB.setCartaCircolazione(ordineMissioneAutoPropria.getCartaCircolazione());
         ordineMissioneAutoPropriaDB.setEntePatente(ordineMissioneAutoPropria.getEntePatente());
         ordineMissioneAutoPropriaDB.setUtilizzoMotiviIspettivi(ordineMissioneAutoPropria.getUtilizzoMotiviIspettivi());
         ordineMissioneAutoPropriaDB.setUtilizzoMotiviSediDisagiate(ordineMissioneAutoPropria.getUtilizzoMotiviSediDisagiate());

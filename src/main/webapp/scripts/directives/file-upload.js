@@ -16,12 +16,16 @@ angular.module('missioniApp')
           dettagliSpese: '=',
           disabilita: '=',
           validazione: '=',
-          isFinishRestAttachments: '='
+          isFinishRestAttachments: '=',
+          onDone: '&'
         },
         controller: ['$rootScope', '$scope', '$element', 'fileUpload', 'COSTANTI', 'ui', function (
             $rootScope, $scope, $element, fileUpload, COSTANTI, ui) {
           $scope.$on('fileuploaddone', function (e, data) {
             $rootScope.salvataggio = false;
+            if (data && data.result) {
+              $scope.onDone({result: data.result});
+            }
             if (data && data.result && data.result.idMissione){
                 if ($scope.oggetto){
                   if ($scope.oggetto.id === data.result.idMissione){
@@ -56,8 +60,9 @@ angular.module('missioniApp')
           });
           $scope.$on('fileuploadfail', function (e, data) {
             $rootScope.salvataggio = false;
-            if (data.total > COSTANTI.DEFAULT_MAX_FILE_SIZE){
-              ui.error("Errore nel caricamento del file. Il file ha dimensioni di "+ data.total+" byte ed è più grande del limite previsto "+COSTANTI.DEFAULT_MAX_FILE_SIZE);
+            var limite = parseInt($scope.sizeLimit, 10) || COSTANTI.DEFAULT_MAX_FILE_SIZE;
+            if (data.total > limite){
+              ui.error("Errore nel caricamento del file. Il file ha dimensioni di "+ data.total+" byte ed è più grande del limite previsto "+limite+" byte ("+Math.round(limite/1048576)+" MB).");
             } else if (data.jqXHR.responseText){
               ui.error("Errore nel caricamento del file. "+ data.jqXHR.responseText);
             } else {

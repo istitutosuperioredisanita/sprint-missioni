@@ -114,7 +114,7 @@
         "disponibilita":"Disponibilità",
         "gae":"Codice GAE",
         "stato":"Stato impegno",
-        "avviso-definitivo":"L'impegno dell'ordine deve essere provvisorio: sarà reso definitivo in SIGLA con anticipo o missione."
+        "avviso-provvisorio":"L'impegno è ancora provvisorio: per il rimborso della missione deve essere reso definitivo in SIGLA."
     },
     "main": {
         "release": "Aggiornamento versione {{data}}. Clicca per le News di versione",
@@ -173,6 +173,7 @@
             "addAuto": "Aggiungi Auto"
         },
         "messages": {
+            "patenteMancante": "<strong>Dati patente mancanti</strong>: per inserire un'auto propria è prima necessario inserire i dati della patente.",
             "error": {
                 "fail": "<strong>Errore</strong> Le informazioni dell'auto propria non sono state salvate.",
                 "targaExists": "<strong>La targa indicata già esiste</strong>.",
@@ -192,7 +193,8 @@
                 "targa": {
                     "required": "La targa è obbligatoria.",
                     "minlength": "La targa deve essere lunga almeno 5 caratteri",
-                    "maxlength": "La targa può essere lunga al massimo 20 caratteri"
+                    "maxlength": "La targa può essere lunga al massimo 20 caratteri",
+                    "pattern": "Targa non valida. Formato richiesto: 2 lettere, 3 cifre, 2 lettere (es. AB123CD), senza le lettere I, O, Q, U."
                 },
                 "cartaCircolazione": {
                     "required": "Il numero della Carta di Circolazione è obbligatorio.",
@@ -307,7 +309,9 @@
                 "numero": {
                     "required": "Il numero patente è obbligatorio",
                     "minlength": "Il numero patente deve essere lungo almeno 1 carattere",
-                    "maxlength": "Il numero patente può essere lungo al massimo 50 caratteri"
+                    "maxlength": "Il numero patente può essere lungo al massimo 50 caratteri",
+                    "pattern": "Il numero patente non è in un formato valido. Formati ammessi: 2 lettere, 7 cifre, 1 lettera (es. MI1234567A) oppure U, 1 cifra, 7 caratteri alfanumerici, 1 lettera (es. U1A234567B).",
+                    "formatHint": "Formato: 2 lettere, 7 cifre, 1 lettera (es. MI1234567A)"
                 },
                 "dataRilascio": {
                     "required": "La data di rilascio patente è obbligatoria.",
