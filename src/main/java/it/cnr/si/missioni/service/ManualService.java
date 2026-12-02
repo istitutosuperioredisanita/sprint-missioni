@@ -61,7 +61,10 @@ public class ManualService {
                 for (StorageObject doc : children) {
                     CMISFileAttachmentComplete cmisFileAttachment = new CMISFileAttachmentComplete();
                     cmisFileAttachment.setNomeFile(doc.getPropertyValue(StoragePropertyNames.DESCRIPTION.value()));
-                    String version = doc.getPropertyValue(MissioniCMISService.PROPERTY_VERSION_LABEL);
+                    String version = doc.getPropertyValue(MissioniCMISService.PROPERTY_VERSIONE_MANUALE);
+                    if (version == null) {
+                        version = doc.getPropertyValue(MissioniCMISService.PROPERTY_VERSION_LABEL);
+                    }
                     cmisFileAttachment.setVersion(version == null ? "1" : version);
                     GregorianCalendar cal = doc.getPropertyValue(MissioniCMISService.PROPERTY_LAST_MODIFICATION_DATE);
                     cmisFileAttachment.setDate(cal == null ? null : cal.getTime());
@@ -96,6 +99,8 @@ public class ManualService {
         }
         String fileName = missioniCMISService.sanitizeFilename(name);
         Map<String, Object> metadataProperties = new HashMap<String, Object>();
+        // se esiste già un manuale con lo stesso nome il caricamento lo sostituisce e la versione aumenta di uno
+        metadataProperties.put(MissioniCMISService.PROPERTY_VERSIONE_MANUALE, String.valueOf(prossimaVersione(path, fileName)));
         metadataProperties.put(StoragePropertyNames.OBJECT_TYPE_ID.value(), OrdineMissione.CMIS_PROPERTY_ATTACHMENT_DOCUMENT);
         metadataProperties.put(MissioniCMISService.PROPERTY_DESCRIPTION, fileName);
         metadataProperties.put(MissioniCMISService.PROPERTY_TITLE, fileName);
@@ -108,6 +113,19 @@ public class ManualService {
             missioniCMISService.restoreSimpleDocument(metadataProperties, inputStream, mimeTypes.mimetype(), fileName, StoragePath.construct(path));
         } catch (Exception e) {
             throw new AwesomeException(CodiciErrore.ERRGEN, "Errore nel salvataggio del manuale sul Documentale (" + Utility.getMessageException(e) + ")");
+        }
+    }
+
+    private int prossimaVersione(String path, String fileName) {
+        StorageObject esistente = missioniCMISService.getStorageObjectByPath(path + "/" + fileName);
+        if (esistente == null) {
+            return 1;
+        }
+        String corrente = esistente.getPropertyValue(MissioniCMISService.PROPERTY_VERSIONE_MANUALE);
+        try {
+            return corrente == null ? 2 : Integer.parseInt(corrente.trim()) + 1;
+        } catch (NumberFormatException e) {
+            return 2;
         }
     }
 }
