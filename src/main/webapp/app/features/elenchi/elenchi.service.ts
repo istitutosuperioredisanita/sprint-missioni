@@ -14,6 +14,9 @@ export interface OrdineMissione {
   uoRich?: string;
   stato?: string;
   decodeStato?: string;
+  statoFlusso?: string;
+  decodeStatoFlusso?: string;
+  noteRespingi?: string;
   destinazione?: string;
   oggetto?: string;
   richiestaAnticipo?: string;

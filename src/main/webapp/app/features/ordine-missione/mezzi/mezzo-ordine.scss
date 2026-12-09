@@ -132,15 +132,8 @@
 .annulla {
   color: #b26a00;
 }
-.elimina,
-.mezzo__elimina {
+.elimina {
   color: var(--mat-sys-error, #ba1a1a);
-}
-.mezzo__elimina {
-  --mat-button-filled-container-color: var(--mat-sys-error, #ba1a1a);
-  --mat-button-filled-label-text-color: var(--mat-sys-on-error, #fff);
-  --mdc-filled-button-container-color: var(--mat-sys-error, #ba1a1a);
-  --mdc-filled-button-label-text-color: var(--mat-sys-on-error, #fff);
 }
 .spostamenti__azioni .mat-mdc-icon-button {
   font-size: 15px;

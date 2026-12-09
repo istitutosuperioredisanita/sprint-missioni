@@ -3,7 +3,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { StatoChipComponent } from './stato-chip.component';
-import { iconaFlusso, iconaStato, PASSI_DOCUMENTO, passoDocumento, tonoFlusso, tonoStato } from './stato-documento';
+import { aspettoStatoDocumento, iconaFlusso, PASSI_DOCUMENTO, passoDocumento, respingimento, statoRespinto, tonoFlusso } from './stato-documento';
 
 /**
  * Intestazione di ordini e rimborsi: numero e data di inserimento, stato e stato del flusso come chip
@@ -33,7 +33,7 @@ import { iconaFlusso, iconaStato, PASSI_DOCUMENTO, passoDocumento, tonoFlusso, t
           <ng-content />
         </div>
         <div class="intestazione__stati">
-          <app-stato-chip data-testid="chip-stato" [testo]="descrizioneStato()" [tono]="tono()" [icona]="icona()"
+          <app-stato-chip data-testid="chip-stato" [testo]="statoRespinto() ? (statoRespinto()! | translate) : descrizioneStato()" [tono]="tono()" [icona]="icona()"
                           [etichetta]="'missione.form.stato' | translate" />
           @if (mostraFlusso()) {
             <app-stato-chip data-testid="chip-flusso" [tono]="tonoFlusso()" [icona]="iconaFlusso()"
@@ -201,12 +201,20 @@ export class IntestazioneDocumentoComponent {
   /** Testo dello stato del flusso; se manca si usa la traduzione missione.form.stato-flusso.<codice>. */
   readonly descrizioneFlusso = input<string | null | undefined>(null);
 
+  private readonly documento = computed(() => ({
+    stato: this.stato(),
+    statoFlusso: this.statoFlusso(),
+    decodeStatoFlusso: this.descrizioneFlusso(),
+  }));
+  /** Documento respinto: un solo stato, quello del respingimento (es. "Respinto da Uo Spesa"). */
+  protected readonly statoRespinto = computed(() => statoRespinto(this.documento()));
+
   protected readonly passi = PASSI_DOCUMENTO;
-  protected readonly tono = computed(() => tonoStato(this.stato()));
-  protected readonly icona = computed(() => iconaStato(this.stato()));
+  protected readonly tono = computed(() => aspettoStatoDocumento(this.documento()).tono);
+  protected readonly icona = computed(() => aspettoStatoDocumento(this.documento()).icona);
   protected readonly tonoFlusso = computed(() => tonoFlusso(this.statoFlusso()));
   protected readonly iconaFlusso = computed(() => iconaFlusso(this.statoFlusso()));
-  protected readonly mostraFlusso = computed(() => !!this.statoFlusso() && this.statoFlusso() !== 'INS');
+  protected readonly mostraFlusso = computed(() => !!this.statoFlusso() && this.statoFlusso() !== 'INS' && !this.statoRespinto());
   protected readonly passo = computed(() => passoDocumento(this.stato(), this.statoFlusso()));
-  protected readonly respinto = computed(() => this.statoFlusso() === 'RUO' || this.statoFlusso() === 'RUS');
+  protected readonly respinto = computed(() => respingimento(this.documento()) !== null);
 }

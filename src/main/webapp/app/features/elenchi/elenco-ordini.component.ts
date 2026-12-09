@@ -10,7 +10,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { DatePipe } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { Observable } from 'rxjs';
-import { iconaStato, tonoStato } from '../../shared/stato-documento/stato-documento';
+import { aspettoStatoDocumento, statoRespinto } from '../../shared/stato-documento/stato-documento';
 
 import { itDateProviders } from '../../core/date/it-date-adapter';
 import { ColonnaExcel } from '../../core/excel/excel-export.service';
@@ -84,6 +84,12 @@ function filtriOrdiniIniziali(): FiltriOrdini {
 export class ElencoOrdiniComponent extends ElencoBase<OrdineMissione, FiltriOrdini> {
   private readonly service = inject(ElenchiService);
   private readonly translate = inject(TranslateService);
+
+  /** Stato della riga; per un documento respinto lo stato del respingimento (es. "Respinto da Uo Spesa"). */
+  private descrizioneStato(d: OrdineMissione): string | undefined {
+    const respinto = statoRespinto(d);
+    return respinto ? (this.translate.instant(respinto) as string) : d.decodeStato;
+  }
   private readonly datePipe = inject(DatePipe);
 
   readonly filtroStati = FILTRO_STATI;
@@ -114,7 +120,7 @@ export class ElencoOrdiniComponent extends ElencoBase<OrdineMissione, FiltriOrdi
           { id: 'uoRich', header: 'missione.form.uo', value: (o: OrdineMissione) => o.uoRich },
         ]
       : []),
-    { id: 'stato', header: 'missione.form.stato', value: (o) => o.decodeStato, tipo: 'stato', stato: (o) => ({ tono: tonoStato(o.stato), icona: iconaStato(o.stato) }), align: 'center' },
+    { id: 'stato', header: 'missione.form.stato', value: (o) => this.descrizioneStato(o), tipo: 'stato', stato: (o) => aspettoStatoDocumento(o), align: 'center' },
     { id: 'destinazione', header: 'missione.form.destinazione', value: (o) => o.destinazione },
     { id: 'oggetto', header: 'missione.form.oggetto', value: (o) => o.oggetto },
     { id: 'richiestaAnticipo', header: 'elenco-ordini-missione.form.richiesta-anticipo', value: (o) => o.richiestaAnticipo, align: 'center' },
@@ -211,7 +217,7 @@ export class ElencoOrdiniComponent extends ElencoBase<OrdineMissione, FiltriOrdi
           colonne.push({ header: t('missione.form.uo'), value: (o) => o.uoRich, align: 'center' });
         }
         colonne.push(
-          { header: t('missione.form.stato'), value: (o) => o.decodeStato, align: 'center' },
+          { header: t('missione.form.stato'), value: (o) => this.descrizioneStato(o), align: 'center' },
           { header: t('missione.form.destinazione'), value: (o) => o.destinazione, maxWidth: 35 },
           { header: t('missione.form.oggetto'), value: (o) => o.oggetto, maxWidth: 60 },
           { header: t('elenco-ordini-missione.form.richiesta-anticipo'), value: (o) => o.richiestaAnticipo, align: 'center' },

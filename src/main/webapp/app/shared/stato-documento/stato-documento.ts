@@ -148,3 +148,33 @@ export function tonoFlussoTesto(testo: string | null | undefined): TonoStato {
 export function iconaFlussoTesto(testo: string | null | undefined): string {
   return iconaFlusso(codiceFlussoDaTesto(testo));
 }
+
+/** Dati di ordini e rimborsi che servono per riconoscere un documento respinto. */
+export interface DocumentoConStato {
+  stato?: string | null;
+  statoFlusso?: string | null;
+  noteRespingi?: string | null;
+  decodeStato?: string | null;
+  decodeStatoFlusso?: string | null;
+}
+
+/**
+ * Documento respinto da Uo Spesa: torna a "Inserito" con stato del flusso RUS. null se non e' respinto.
+ * Il respingimento del validatore non rientra qui: il documento resta "Inserito".
+ */
+export function respingimento(d: DocumentoConStato | null | undefined): 'firma' | null {
+  if (!d || d.stato !== 'INS') return null;
+  return d.statoFlusso === 'RUS' ? 'firma' : null;
+}
+
+/** Stato di un documento respinto da Uo Spesa, da passare al traduttore: "Respinto da Uo Spesa". null se non e' respinto. */
+export function statoRespinto(d: DocumentoConStato | null | undefined): string | null {
+  if (respingimento(d) !== 'firma') return null;
+  return (d?.decodeStatoFlusso ?? '').trim() || `missione.form.stato-flusso.${d?.statoFlusso}`;
+}
+
+/** Tono e icona dello stato del documento, in rosso se respinto. */
+export function aspettoStatoDocumento(d: DocumentoConStato | null | undefined): { tono: TonoStato; icona: string } {
+  if (respingimento(d)) return { tono: 'errore', icona: 'report' };
+  return { tono: tonoStato(d?.stato), icona: iconaStato(d?.stato) };
+}

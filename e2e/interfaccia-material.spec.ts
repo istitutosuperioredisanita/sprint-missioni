@@ -53,10 +53,13 @@ test('ordine approvato: chip "Definitivo" e "Approvato", percorso completato', a
 });
 
 test('ordine respinto in firma: chip rosso e passo corrente segnalato; annullato senza percorso', async ({ page }) => {
-  await backendOrdine(page, { ...ORDINE_INS, statoFlusso: 'RUO', commentoFlusso: 'Manca la firma' });
+  await backendOrdine(page, { ...ORDINE_INS, statoFlusso: 'RUS', commentoFlusso: 'Manca la firma' });
   await loginAndOpen(page, '/ordine-missione/2');
   const intestazione = page.getByTestId('stato-ordine');
-  await expect(intestazione.getByTestId('chip-flusso')).toHaveClass(/stato-chip--errore/);
+  // respinto: un solo chip, quello dello stato, in rosso con lo stato del flusso
+  await expect(intestazione.getByTestId('chip-stato')).toHaveClass(/stato-chip--errore/);
+  await expect(intestazione.getByTestId('chip-stato')).toHaveText(/Respinto in Firma/);
+  await expect(intestazione.getByTestId('chip-flusso')).toHaveCount(0);
   await expect(intestazione.locator('.percorso__passo--respinto')).toHaveCount(1);
   await expect(page.getByTestId('motivazione-flusso')).toContainText('Manca la firma');
 

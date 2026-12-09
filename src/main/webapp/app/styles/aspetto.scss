@@ -87,6 +87,24 @@ mat-icon.mat-icon {
 // Bootstrap mette html { font-size: 62.5% } (1rem = 10px): le misure in rem di Material per le icone nei pulsanti
 // verrebbero troppo piccole, quindi si fissano in px (con 'body' davanti: gli stili dei componenti Material
 // sono inseriti dopo questo foglio e a parita' di specificita' vincerebbero).
+// Pulsante "Elimina" pieno: fondo rosso, testo e icona sempre bianchi, in ogni stato (riposo, mouse, focus).
+// Testo e icona hanno il colore impostato direttamente, cosi' nessuna regola del tema o della pagina lo cambia.
+body .mat-mdc-unelevated-button.pulsante-elimina:not(:disabled) {
+  --mat-button-filled-container-color: var(--mat-sys-error, #ba1a1a);
+  --mat-button-filled-label-text-color: #fff;
+  --mat-button-filled-state-layer-color: #fff;
+  --mdc-filled-button-container-color: var(--mat-sys-error, #ba1a1a);
+  --mdc-filled-button-label-text-color: #fff;
+  background-color: var(--mat-sys-error, #ba1a1a);
+  color: #fff;
+  .mdc-button__label,
+  .mat-icon {
+    color: #fff;
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
 body {
   .mat-mdc-button,
   .mat-mdc-unelevated-button,

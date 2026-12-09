@@ -10,7 +10,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
-import { iconaStato, tonoStato } from '../../shared/stato-documento/stato-documento';
+import { aspettoStatoDocumento, statoRespinto } from '../../shared/stato-documento/stato-documento';
 
 import { itDateProviders } from '../../core/date/it-date-adapter';
 import { ColonnaExcel } from '../../core/excel/excel-export.service';
@@ -82,6 +82,12 @@ function filtriRimborsiIniziali(): FiltriRimborsi {
 export class ElencoRimborsiComponent extends ElencoBase<RimborsoMissione, FiltriRimborsi> {
   private readonly service = inject(ElenchiService);
   private readonly translate = inject(TranslateService);
+
+  /** Stato della riga; per un documento respinto lo stato del respingimento (es. "Respinto da Uo Spesa"). */
+  private descrizioneStato(d: RimborsoMissione): string | undefined {
+    const respinto = statoRespinto(d);
+    return respinto ? (this.translate.instant(respinto) as string) : d.decodeStato;
+  }
   private readonly datePipe = inject(DatePipe);
 
   readonly filtroStati = FILTRO_STATI;
@@ -103,7 +109,7 @@ export class ElencoRimborsiComponent extends ElencoBase<RimborsoMissione, Filtri
           { id: 'uoRich', header: 'missione.form.uo', value: (r: RimborsoMissione) => r.uoRich },
         ]
       : []),
-    { id: 'stato', header: 'missione.form.stato', value: (r) => r.decodeStato, tipo: 'stato', stato: (r) => ({ tono: tonoStato(r.stato), icona: iconaStato(r.stato) }), align: 'center' },
+    { id: 'stato', header: 'missione.form.stato', value: (r) => this.descrizioneStato(r), tipo: 'stato', stato: (r) => aspettoStatoDocumento(r), align: 'center' },
     { id: 'destinazione', header: 'missione.form.destinazione', value: (r) => r.destinazione },
     { id: 'oggetto', header: 'missione.form.oggetto', value: (r) => r.oggetto },
     { id: 'dataInizio', header: 'rimborso-missione.form.data-inizio', value: (r) => r.dataInizioMissione, tipo: 'dataOra', align: 'center' },
@@ -177,7 +183,7 @@ export class ElencoRimborsiComponent extends ElencoBase<RimborsoMissione, Filtri
           colonne.push({ header: t('missione.form.uo'), value: (r) => r.uoRich, align: 'center' });
         }
         colonne.push(
-          { header: t('missione.form.stato'), value: (r) => r.decodeStato, align: 'center' },
+          { header: t('missione.form.stato'), value: (r) => this.descrizioneStato(r), align: 'center' },
           { header: t('missione.form.destinazione'), value: (r) => r.destinazione, maxWidth: 35 },
           { header: t('missione.form.oggetto'), value: (r) => r.oggetto, maxWidth: 60 },
           { header: t('rimborso-missione.form.data-inizio'), value: (r) => toDate(r.dataInizioMissione) },

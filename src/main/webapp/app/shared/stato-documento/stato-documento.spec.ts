@@ -1,4 +1,16 @@
-import { codiceFlussoDaTesto, iconaFlusso, iconaFlussoTesto, iconaStato, passoDocumento, tonoFlusso, tonoFlussoTesto, tonoStato } from './stato-documento';
+import {
+  aspettoStatoDocumento,
+  codiceFlussoDaTesto,
+  iconaFlusso,
+  iconaFlussoTesto,
+  iconaStato,
+  passoDocumento,
+  respingimento,
+  statoRespinto,
+  tonoFlusso,
+  tonoFlussoTesto,
+  tonoStato,
+} from './stato-documento';
 
 describe('stato-documento', () => {
   it('tono e icona dello stato del documento', () => {
@@ -72,5 +84,25 @@ describe('stato-documento', () => {
     expect(iconaFlussoTesto('Annullato')).toBe('block');
     expect(iconaFlussoTesto('Respinto da Uo')).toBe('report');
     expect(iconaFlussoTesto('Alla Firma Uo')).toBe('forward_to_inbox');
+  });
+});
+
+describe('respingimento', () => {
+  it('riconosce il documento respinto in firma o dal validatore', () => {
+    expect(respingimento({ stato: 'INS', statoFlusso: 'INS', noteRespingi: 'Manca il CUP' })).toBeNull();
+    expect(respingimento({ stato: 'INS', statoFlusso: 'RUS' })).toBe('firma');
+    expect(respingimento({ stato: 'INS', statoFlusso: 'RUO' })).toBeNull();
+    expect(respingimento({ stato: 'CON', statoFlusso: 'RUO', noteRespingi: 'x' })).toBeNull();
+    expect(respingimento(null)).toBeNull();
+  });
+
+  it('stato respinto in rosso con la sua descrizione', () => {
+    expect(statoRespinto({ stato: 'INS', statoFlusso: 'RUS', decodeStatoFlusso: 'Respinto da Uo Spesa' })).toBe('Respinto da Uo Spesa');
+    expect(statoRespinto({ stato: 'INS', statoFlusso: 'RUS' })).toBe('missione.form.stato-flusso.RUS');
+    expect(statoRespinto({ stato: 'INS', statoFlusso: 'INS', noteRespingi: 'x' })).toBeNull();
+    expect(statoRespinto({ stato: 'INS' })).toBeNull();
+    expect(aspettoStatoDocumento({ stato: 'INS', noteRespingi: 'x' })).toEqual({ tono: 'neutro', icona: 'edit_note' });
+    expect(aspettoStatoDocumento({ stato: 'INS', statoFlusso: 'RUS' })).toEqual({ tono: 'errore', icona: 'report' });
+    expect(aspettoStatoDocumento({ stato: 'INS' })).toEqual({ tono: 'neutro', icona: 'edit_note' });
   });
 });

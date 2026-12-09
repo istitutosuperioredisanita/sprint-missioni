@@ -106,7 +106,11 @@
                   @case ('data') { {{ $any(c.value(row)) | dataIt: 'dd/MM/yyyy' }} }
                   @case ('dataOra') { {{ $any(c.value(row)) | dataIt: 'dd/MM/yyyy HH:mm' }} }
                   @case ('statoLavoro') {
-                    <app-stato-chip [html]="true" [testo]="c.statoLavoro!.testo | translate" [tono]="c.statoLavoro!.tono" [icona]="c.statoLavoro!.icona" />
+                    @if (statoRespinto(row); as respinto) {
+                      <app-stato-chip [testo]="respinto | translate" tono="errore" icona="report" />
+                    } @else {
+                      <app-stato-chip [html]="true" [testo]="c.statoLavoro!.testo | translate" [tono]="c.statoLavoro!.tono" [icona]="c.statoLavoro!.icona" />
+                    }
                   }
                   @case ('statoFlusso') {
                     @if ($any(c.value(row)); as testo) {

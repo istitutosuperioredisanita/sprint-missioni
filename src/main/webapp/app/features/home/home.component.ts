@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { StatoChipComponent } from '../../shared/stato-documento/stato-chip.component';
-import { iconaFlussoTesto, tonoFlussoTesto } from '../../shared/stato-documento/stato-documento';
+import { DocumentoConStato, iconaFlussoTesto, statoRespinto, tonoFlussoTesto } from '../../shared/stato-documento/stato-documento';
 import { StatoElencoService } from '../../core/elenchi/stato-elenco.service';
 import { DataItPipe } from '../../core/date/date-utils.service';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
@@ -66,6 +66,10 @@ export class HomeComponent implements OnInit {
   private readonly service = inject(HomeService);
   protected readonly tonoFlussoTesto = tonoFlussoTesto;
   protected readonly iconaFlussoTesto = iconaFlussoTesto;
+  /** Stato del respingimento della riga (es. "Respinto da Uo Spesa"), null se non e' respinta. */
+  protected statoRespinto(row: unknown): string | null {
+    return statoRespinto(row as DocumentoConStato);
+  }
   private readonly session = inject(SessioneAppService);
   private readonly proxy = inject(ProxyService);
   private readonly dates = inject(DateService);

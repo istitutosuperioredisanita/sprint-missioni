@@ -333,7 +333,7 @@
         </a>
       }
       @if (mostraElimina()) {
-        <button mat-flat-button type="button" class="ordine__elimina" data-testid="elimina" (click)="confirmDelete()" [matTooltip]="'global.button.remove' | translate">
+        <button mat-flat-button type="button" class="ordine__elimina pulsante-elimina" data-testid="elimina" (click)="confirmDelete()" [matTooltip]="'global.button.remove' | translate">
           <mat-icon>delete</mat-icon> {{ 'global.button.remove' | translate }}
         </button>
       }

@@ -25,6 +25,7 @@ export interface Ordine {
   note?: string;
   noteSegreteria?: string;
   noteRespingi?: string;
+  decodeStatoFlusso?: string;
   partenzaDa?: string;
   partenzaDaAltro?: string | null;
   distanzaDallaSede?: number | null;
