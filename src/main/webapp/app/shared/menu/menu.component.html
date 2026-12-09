@@ -1,0 +1,103 @@
+<nav class="menu" role="navigation">
+  <div class="menu__barra">
+    <a class="menu__marchio" href="#/">
+      <img class="menu__logo" src="images/logoISS.png" alt="" />
+      <span class="menu__titolo">{{ 'global.title' | translate }}</span>
+    </a>
+    <span class="menu__spazio"></span>
+    <div class="sso-cnr-menu menu__sso"></div>
+    <button mat-icon-button type="button" class="menu__hamburger" data-testid="menu-apri"
+            aria-controls="navbar-collapse" [attr.aria-expanded]="aperto()" aria-label="Menu"
+            (click)="aperto.set(!aperto())">
+      <mat-icon>{{ aperto() ? 'close' : 'menu' }}</mat-icon>
+    </button>
+  </div>
+
+  <div id="navbar-collapse" class="menu__voci" [class.menu__voci--aperto]="aperto()">
+    <ul>
+      @if (autorizzato()) {
+        <li><a mat-button href="#/" (click)="chiudi()"><mat-icon>home</mat-icon> {{ 'global.menu.home' | translate }}</a></li>
+        <li><a mat-button href="#/manual" (click)="chiudi()"><mat-icon>menu_book</mat-icon> {{ 'global.menu.manual' | translate }}</a></li>
+        <li><a mat-button href="#/faq" (click)="chiudi()"><mat-icon>info</mat-icon> {{ 'global.menu.faq' | translate }}</a></li>
+      }
+      @if (mostraAnagrafiche()) {
+        <li>
+          <button mat-button type="button" data-testid="menu-anagrafiche" [matMenuTriggerFor]="anagrafiche">
+            <mat-icon>view_list</mat-icon> {{ 'global.menu.entities.main' | translate }}
+            <span class="caret"></span>
+          </button>
+        </li>
+      }
+      @if (autorizzato()) {
+        <li>
+          <button mat-button type="button" data-testid="menu-gestione" [matMenuTriggerFor]="gestione">
+            <mat-icon>person</mat-icon> {{ 'global.menu.account.main' | translate }}
+            <span class="caret"></span>
+          </button>
+        </li>
+      }
+      @if (mostraAdmin()) {
+        <li>
+          <button mat-button type="button" data-testid="menu-admin" [matMenuTriggerFor]="amministrazione">
+            <mat-icon>admin_panel_settings</mat-icon> {{ 'global.menu.admin' | translate }}
+            <span class="caret"></span>
+          </button>
+        </li>
+      }
+      <li>
+        <button mat-button type="button" data-testid="menu-lingua" [matMenuTriggerFor]="lingueMenu">
+          <mat-icon>translate</mat-icon> {{ 'global.menu.language' | translate }}
+          <span class="caret"></span>
+        </button>
+      </li>
+      @if (mostraEsci()) {
+        <li><a mat-button href="#/logout" data-testid="menu-esci" (click)="chiudi()"><mat-icon>logout</mat-icon> {{ 'global.menu.account.logout' | translate }}</a></li>
+      }
+    </ul>
+  </div>
+</nav>
+
+<mat-menu #anagrafiche="matMenu" class="menu__pannello" (closed)="$event === 'click' && chiudi()">
+  <a mat-menu-item href="#/autoPropria"><mat-icon>directions_car</mat-icon> {{ 'global.menu.entities.autoPropria' | translate }}</a>
+  <a mat-menu-item href="#/datiPatente"><mat-icon>route</mat-icon> {{ 'global.menu.entities.datiPatente' | translate }}</a>
+</mat-menu>
+
+<mat-menu #gestione="matMenu" class="menu__pannello" (closed)="$event === 'click' && chiudi()">
+  @if (autenticato() && admin()) {
+    <a mat-menu-item href="#/config"><mat-icon>refresh</mat-icon> {{ 'global.menu.account.config' | translate }}</a>
+    <a mat-menu-item href="#/settings"><mat-icon>build</mat-icon> {{ 'global.menu.account.settings' | translate }}</a>
+    <a mat-menu-item href="#/password"><mat-icon>lock</mat-icon> {{ 'global.menu.account.password' | translate }}</a>
+    <a mat-menu-item href="#/register"><mat-icon>add_circle</mat-icon> {{ 'global.menu.account.register' | translate }}</a>
+  }
+  @if (!autenticato()) {
+    <a mat-menu-item href="#/login"><mat-icon>login</mat-icon> {{ 'global.menu.account.login' | translate }}</a>
+  } @else {
+    <a mat-menu-item href="#/ordine-missione"><mat-icon>edit_note</mat-icon> {{ 'global.menu.account.ordine-missione' | translate }}</a>
+    <a mat-menu-item href="#/elenco-ordini-missione"><mat-icon>list_alt</mat-icon> {{ 'global.menu.account.elenco-ordini-missione' | translate }}</a>
+    @if (definitivo()) {
+      <a mat-menu-item href="#/ordini-missione-da-rendere-definitivi"><mat-icon>check</mat-icon> {{ 'global.menu.account.elenco-ordini-missione-per-definitivo' | translate }}</a>
+    }
+    <a mat-menu-item href="#/rimborso-missione"><mat-icon>euro</mat-icon> {{ 'global.menu.account.rimborso-missione' | translate }}</a>
+    <a mat-menu-item href="#/elenco-rimborsi-missione"><mat-icon>list_alt</mat-icon> {{ 'global.menu.account.elenco-rimborsi-missione' | translate }}</a>
+    <a mat-menu-item href="#/annullamento-ordine-missione"><mat-icon>block</mat-icon> {{ 'global.menu.account.annullamento-ordine-approvato' | translate }}</a>
+    <a mat-menu-item href="#/annullamento-rimborso-missione"><mat-icon>close</mat-icon> {{ 'global.menu.account.annullamento-rimborso-approvato' | translate }}</a>
+  }
+</mat-menu>
+
+<mat-menu #amministrazione="matMenu" class="menu__pannello" (closed)="$event === 'click' && chiudi()">
+  <a mat-menu-item href="#/metrics"><mat-icon>dashboard</mat-icon> {{ 'global.menu.account.metrics' | translate }}</a>
+  <a mat-menu-item href="#/health"><mat-icon>monitor_heart</mat-icon> {{ 'global.menu.account.health' | translate }}</a>
+  <a mat-menu-item href="#/configuration"><mat-icon>list_alt</mat-icon> {{ 'global.menu.account.configuration' | translate }}</a>
+  <a mat-menu-item href="#/audits"><mat-icon>notifications</mat-icon> {{ 'global.menu.account.audits' | translate }}</a>
+  <a mat-menu-item href="#/logs"><mat-icon>checklist</mat-icon> {{ 'global.menu.account.logs' | translate }}</a>
+  <a mat-menu-item href="swagger-ui/index.html" target="_blank" rel="noopener"><mat-icon>menu_book</mat-icon> {{ 'global.menu.account.apidocs' | translate }}</a>
+</mat-menu>
+
+<mat-menu #lingueMenu="matMenu" class="menu__pannello" (closed)="$event === 'click' && chiudi()">
+  @for (l of lingue(); track l.chiave) {
+    <button mat-menu-item type="button" [class.menu__attiva]="l.chiave === lingua()" [attr.aria-current]="l.chiave === lingua() ? 'true' : null"
+            (click)="cambiaLingua(l.chiave)">
+      {{ l.nome }}
+    </button>
+  }
+</mat-menu>

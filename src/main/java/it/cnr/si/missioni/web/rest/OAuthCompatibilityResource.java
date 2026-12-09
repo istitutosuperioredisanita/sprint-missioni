@@ -24,11 +24,11 @@ public class OAuthCompatibilityResource {
     }
 
     /**
-     * Endpoint di compatibilità con il frontend AngularJS legacy.
-     * Accetta la stessa chiamata che faceva Spring Security OAuth2:
+     * Endpoint per l'accesso con utente e password del frontend.
+     * Accetta la chiamata nel formato OAuth2 password grant:
      *   POST /oauth/token
      *   Content-Type: application/x-www-form-urlencoded
-     *   username=...&password=...&grant_type=password&...
+     *   username=...&amp;password=...&amp;grant_type=password&amp;...
      */
     @PostMapping(
             value = "/oauth/token",

@@ -1,0 +1,447 @@
+# Migrazione del frontend da AngularJS ad Angular
+
+## In breve
+- Il frontend è un'applicazione **Angular 22** con **Angular Material** (densità -3, palette ISS `#012c54`).
+  **AngularJS non c'è più**: niente `angular`, `ngRoute`, `ngStorage`, `angular-translate`, `@angular/upgrade`.
+- **Senza zone.js** (change detection *zoneless*, il default di Angular 22): lo stato delle pagine è in signal.
+  Vedi [Angular 22 senza zone.js](#angular-22-senza-zonejs).
+- **La logica non cambia**: stesse chiamate REST, stessi parametri, controlli, messaggi e navigazione. Cambia la UI.
+  Le poche correzioni di comportamenti errati sono elencate più sotto.
+- Indirizzi invariati (`#/percorso`, con gli stessi parametri facoltativi), stesso token in `localStorage`, stessa
+  sessione in `sessionStorage` (chiavi `ngStorage-*`), stesso cookie della lingua: chi aggiorna non perde la sessione.
+- Interfaccia Material: intestazione dei documenti con chip di stato e percorso, icone delle sezioni, richieste
+  aggiuntive a riquadri, barra dei pulsanti fissa, stato come chip negli elenchi, notifiche (snackbar) per gli esiti
+  positivi. Vedi [Interfaccia Material](#interfaccia-material).
+- Interfaccia in **italiano e inglese** (menu "Lingua"); elenchi, export Excel e scelta del dipendente più veloci;
+  pagina FAQ con ricerca e categorie.
+- 146 test end-to-end Playwright con backend simulato (`e2e/`, compreso il controllo di accessibilità axe-core) e
+  122 test unitari Vitest (`app/**/*.spec.ts`); lint con ESLint + angular-eslint senza errori.
+- **Stato: completa e pronta per il merge in `master`**, dopo le prove con il backend vero elencate in
+  [Prima del merge](#prima-del-merge-prove-con-il-backend-vero).
+
+## Comandi
+```bash
+npm ci            # dipendenze da package-lock.json
+npm start         # sviluppo su http://localhost:4200, api/ inoltrate a :8080 (proxy.conf.json)
+npm run build     # build di produzione in target/www
+npm run e2e       # test e2e sulla build (prima npm run build)
+npm test          # test unitari (Vitest in jsdom, ng test)
+npm run lint      # ESLint con angular-eslint e typescript-eslint (eslint.config.js)
+```
+Maven compila il frontend da solo (`frontend-maven-plugin`, Node scaricato in `./node`) e mette `target/www` nella war,
+con i profili `dev` e `prod`. Solo backend: `mvn -DskipFrontend ...`.
+Avviando `MissioniApplication` (anche da IntelliJ) dopo un `npm ci && npm run build`, Spring Boot serve `target/www`
+(`FrontendDocumentRootConfiguration`): non servono Node né `npm start`.
+
+## Cosa è cambiato nel progetto
+| Prima | Dopo |
+|---|---|
+| Bower, Grunt (`bower.json`, `.bowerrc`, `Gruntfile.js`) | npm + Angular CLI (`package.json`, `angular.json`, `tsconfig*.json`) |
+| `scripts/` (~14.000 righe JS), `views/` (45 viste) | `app/` in TypeScript: componenti standalone, signals, OnPush |
+| `ngRoute` (`scripts/app.js`) | Angular Router con `withHashLocation()` (`app/app.routes.ts`) |
+| `AuthenticationSharedService`, `Session`, `AccessToken`, http-auth-interceptor | `core/auth`, `core/sessione` (stessa logica) |
+| `$rootScope` | `StatoAppService` (signals) |
+| `$sessionStorage` (ngStorage) | `SessionStorageService`, stesso formato (`ngStorage-<nome>`) |
+| angular-translate, tmhDynamicLocale | ngx-translate + `LinguaService` (cookie `NG_TRANSLATE_LANG_KEY`) |
+| ui-select, selectize, datepicker Bootstrap, blueimp, ng-currency, moment, lodash | componenti Material (`shared/ricerca-select`, `shared/intervallo-date-ora`, `shared/allegati-ordine`, …) |
+| modali Bootstrap/jQuery del servizio `ui` | `UiService` con finestre `MatDialog` |
+| `styles/bootstrap.css`, `font-awesome.css`, `main.css`, `missioni.css` caricati da `index.html` | `app/styles/`: solo le regole che si applicano davvero alle pagine, in un unico foglio della build |
+| icone glyphicon e Font Awesome | icone Material (`<mat-icon>`, font Material Icons Outlined incluso nella build) |
+| `i18n/` con 14 lingue (solo `it` attiva in `LANGUAGES`) | `i18n/it.json` e `i18n/en.json` (base per una traduzione) |
+| ExcelJS da `vendor/` con un tag script; `markdown` 0.5 globale; swagger-ui 2.2.10 (jQuery 1.8, Handlebars, Backbone) | ExcelJS con `import()` (chunk separato, scaricato al primo export); `marked` nel chunk delle note di rilascio; swagger-ui 5 (`swagger-ui-dist`) |
+| `index.html` con commenti condizionali IE e Google Analytics commentato | `index.html` minimo: `<html lang="it">`, icona, `<app-root>` (lo script SSO si carica solo con Keycloak) |
+| nessun test unitario né lint (JSHint di Grunt) | Vitest (`ng test`, `tsconfig.spec.json`) ed ESLint (`ng lint`, `eslint.config.js`) |
+
+Stili (`app/styles/`, in quest'ordine in `angular.json`):
+- `stili-base.scss`: la parte di Bootstrap 3 ancora usata (reset, tipografia, `.container`, `.well`) e le regole
+  rimaste di `main.css`/`missioni.css`. Le regole sono state scelte misurando quali si applicano durante tutti i
+  test e2e, più quelle che corrispondono a classi ed elementi dei template.
+- `sso-cnr.scss`: glyphicon, tooltip e popover di Bootstrap 3, usati solo dal menu SSO del CNR. Non entra nello
+  stile dell'applicazione: la build lo produce come `sso-cnr.css` (`"inject": false`).
+- `material-theme.scss` e `_theme-colors.scss`: tema Material (palette ISS, densità -3).
+- `@material-design-icons/font/outlined.css`: font delle icone Material Icons Outlined (~150 KB, nella build, niente CDN).
+- `aspetto.scss`: aspetto Material di corpo, titoli, banner, contenitore della pagina, piede, etichette e dimensioni
+  delle icone (in px: Bootstrap mette `html { font-size: 62.5% }`, quindi le misure in rem di Material sarebbero piccole).
+
+Icone: tutte `<mat-icon>nome</mat-icon>` (Material Icons Outlined, impostato con `MatIconRegistry` in `app.config.ts`);
+i nomi sono quelli di https://fonts.google.com/icons. Glyphicon e Font Awesome non sono più usati dai componenti e
+Font Awesome (stili e font) è stato tolto.
+
+Nessuno script globale all'avvio. jQuery e cinque plugin di Bootstrap 3 (`transition`, `tooltip`, `popover`,
+`dropdown`, `collapse`) servono solo allo script SSO del CNR (`create-cnr-sso-menu.js` apre i suoi menu con i
+popover). La build li mette in `sso-cnr.js` (107 KB, 34 KB compressi) con `"inject": false`, quindi non sono in
+`index.html`. `core/auth/menu-sso-cnr.ts` scarica `sso-cnr.css`, `sso-cnr.js` e lo script di `apps.cnr.it` solo
+quando l'accesso avviene con Keycloak, poi `AuthService` crea i pulsanti "app" e "utente". Se lo script del CNR non
+si carica, l'accesso prosegue senza i pulsanti e in console resta un avviso (prima un errore bloccava l'accesso
+sulla pagina di login). Se il menu SSO reale usasse un altro plugin (es. `modal`) basta aggiungerlo in
+`angular.json` ("scripts", bundle `sso-cnr`).
+
+Librerie esterne:
+- **ExcelJS** (export degli elenchi): `import('exceljs')` in `core/excel/excel-export.service.ts`. È un chunk della
+  build con hash (niente cache vecchie), non precaricato: si scarica solo al primo "Esporta Excel" (~218 KB compressi).
+- **marked** 18 (note di rilascio, `features/release-notes`): sostituisce `markdown` 0.5, non più mantenuta.
+- **swagger-ui 5** (`swagger-ui/index.html`, menu Admin → API): legge `/v3/api-docs`, pubblicato da
+  **springdoc-openapi 2.6** (aggiunto al `pom.xml`, `springdoc.api-docs.path` in `application.yml`; il backend la lascia
+  pubblica in `MissioniSecurityConfiguration`). Manda il token dell'applicazione (`localStorage['token']`) come
+  `Authorization: Bearer`. Prima il backend non aveva né springdoc né springfox: `/v3` e `/v2/api-docs` davano 404 e la
+  pagina mostrava "Failed to load API definition … 404 ../v2/api-docs". Il ripiego su `/v2` (springfox, che non esiste
+  per Spring Boot 3) è tolto: se `/v3/api-docs` manca la pagina lo dice in chiaro.
+
+Backend: solo `FrontendDocumentRootConfiguration.java` (nuovo) e `pom.xml` (build del frontend). Nessun endpoint cambia.
+
+## Struttura
+```
+src/main/webapp/
+  index.html                 <app-root>
+  app/
+    main.ts, app.config.ts   avvio (bootstrapApplication), router, HttpClient, traduzioni
+    app.component.ts         shell: menu, banner (home e login), pagina, piede, barra "Operazione in corso"
+    app.routes.ts            rotte: stessi percorsi, ordine e ruoli di ngRoute
+    core/auth/               AuthService (login, valid, logout, isAuthorized), token, interceptor 401/403, eventi
+    core/sessione/           utente collegato (Session), SessioneAppService (sessione usata dalle pagine), stato globale, sessionStorage
+    core/routing/            percorsi alla ngRoute, parametri della rotta, verifica a ogni cambio pagina
+    core/http/               errori applicativi in finestra, 401 → login
+    core/proxy|date|ui|elenchi|excel|costanti|i18n   servizi comuni, iniettati direttamente dalle pagine
+    core/modelli/            tipi dei dati SIPER/SIGLA (AccountUtente, Persona, UnitaOrganizzativa, TipoSpesa, …)
+    core/debug/              window.missioni.get('<servizio>') per console e test
+    features/                pagine
+    shared/                  componenti condivisi (menu, utente-lavoro, elenco, allegati, …)
+    styles/                  stili-base (Bootstrap ridotto), tema Material, aspetto
+e2e/                         test Playwright e backend simulato
+```
+
+## Pagine
+| Rotta | Componente |
+|---|---|
+| `#/`, `#/login`, `#/logout`, `#/error` | `features/home`, `features/login`, `features/error-page` |
+| `#/faq`, `#/manual`, `#/release` | `features/faq`, `features/manual`, `features/release-notes` |
+| `#/autoPropria`, `#/datiPatente` | `features/anagrafiche` |
+| `#/settings`, `#/password`, `#/register` | `features/account` |
+| `#/metrics`, `#/health`, `#/configuration`, `#/logs`, `#/audits` (admin) | `features/amministrazione` |
+| `#/config` | `features/config` |
+| `#/elenco-ordini-missione`, `#/elenco-rimborsi-missione`, `#/ordini-missione-da-rendere-definitivi` | `features/elenchi` |
+| `#/ordine-missione/:idMissione?/:validazione?` | `features/ordine-missione/pagina` |
+| `#/ordine-missione/{taxi,autoNoleggio,auto-propria}/:id/:validazione?`, `…/richiesta-anticipo/…` | `features/ordine-missione/mezzi`, `…/anticipo` |
+| `#/rimborso-missione/:idMissione?/:validazione?` | `features/rimborso-missione/pagina` |
+| `#/…/ordine-missione-dettagli/…`, `#/…/rimborso-missione-dettagli/…` | `features/dettagli-spesa` |
+| `#/annullamento-ordine-missione/…`, `#/annullamento-rimborso-missione/…` | `features/annullamenti` |
+| qualsiasi altro indirizzo | home |
+
+Rimosse perché senza backend (residui JHipster): `activate`, `sessions`, `helpdesk`, `docs` (il menu Admin apre
+`swagger-ui/index.html`).
+
+**Pagine di amministrazione (Metrics, Health, Configuration, Logs, Audits) collegate all'actuator di Spring Boot 3.**
+Chiamavano gli URL di Spring Boot 1/JHipster (`metrics/metrics`, `dump`, `health`, `configprops`, `app/rest/logs`,
+`app/rest/audits/byDates`), che nel backend attuale non esistono: le pagine restavano vuote. Ora:
+- backend (`application.yml` e `application-showcase.yml`): `management.endpoints.web.base-path: /management`
+  (al posto di `management.context-path`, chiave di Spring Boot 1 ignorata), esposti `health, info, metrics,
+  threaddump, configprops, loggers, auditevents`, dettagli di health solo agli amministratori. In
+  `MissioniSecurityConfiguration` `/management/health` e `/info` restano pubblici; il resto di `/management/**` era
+  riservato a `ROLE_ADMIN`, ma gli amministratori LDAP (`admin.usernames`) hanno l'autorità `ADMIN#missioni`
+  (`Costanti.ROLE_ADMIN`, la stessa di `ConfigResource`): ora sono ammesse entrambe.
+  `ActuatorAuditConfiguration` registra gli accessi in memoria (`InMemoryAuditEventRepository`) per la pagina Audits;
+  con `management.auditevents.enabled: false` (profilo dev) la registrazione è spenta.
+- frontend (`amministrazione.service.ts`): chiama `management/metrics/{nome}` (Micrometer), `management/threaddump`,
+  `management/health`, `management/configprops`, `management/loggers` (cambio livello con POST
+  `management/loggers/{nome}`) e `management/auditevents?after=…`, e converte le risposte nella struttura di prima
+  (funzioni `daMicrometer`, `daHealth`, `daConfigprops`, `daLoggers`, `daAuditEvents`): le pagine restano uguali.
+  In Metrics le medie a 1/5/15 minuti e i percentili non esistono in Micrometer: le colonne a 1/5/15 minuti sono tolte,
+  i percentili restano vuoti; i tempi per servizio sono per URI REST (`/api/...`, `/app/rest/...`, al massimo 60).
+  In Configuration Spring Boot 3 maschera i valori (`******`) per sicurezza.
+
+## Angular 22 senza zone.js
+L'applicazione usa `provideZonelessChangeDetection()` (`app/app.config.ts`): niente polyfill `zone.js` in
+`angular.json` e niente dipendenza in `package.json`. Bundle iniziale da ~242 a ~230 KB compressi.
+- L'interfaccia si aggiorna quando cambia un **signal** letto dal template, quando scatta un evento del template o
+  quando Angular Material aggiorna i propri componenti. Lo stato delle pagine è già in signal, quindi non serve altro.
+- Le chiamate asincrone (HTTP, promesse del proxy, eventi del servizio di autenticazione) aggiornano i signal
+  direttamente: **non esiste più `NgZone.run`**, non va reintrodotto. Una callback che modifica una proprietà non
+  signal letta dal template non aggiorna la pagina: la proprietà deve essere un `signal`.
+- Gli `effect` e i `computed` sostituiscono le sottoscrizioni che servivano a ricalcolare valori derivati.
+
+## Interfaccia Material
+Componenti Angular Material al posto del markup semplice delle pagine. Cambia solo la presentazione: stesse regole,
+stessi campi, stessi pulsanti e stessi `data-testid`.
+- **Intestazione del documento** (`app-intestazione-documento`, ordine, rimborso e annullamenti di ordini e rimborsi): numero e data con icona, stato e
+  stato del flusso di firma come chip colorati (grigio inserito o non inviato, blu confermato, giallo in firma, verde approvato, rosso respinto o
+  annullato) e, sotto, il percorso del documento: Inserito → Confermato → Alla firma → Approvato (respinto e annullato
+  sono segnalati). I dati SIGLA del rimborso si aggiungono come contenuto con la classe `voce`.
+- **Stato dei documenti da lavorare nella home**: dipende dal riquadro, non dal testo del server, ed è uguale per
+  ordini, rimborsi e annullamenti: *da confermare* = Non inviato (grigio, orologio), *da inviare alla firma* =
+  Confermato (blu, `fact_check`, come lo stato "Confermato" del documento), *da approvare* = Inviato (giallo, `forward_to_inbox`). Gli altri riquadri (respinti,
+  approvati, annullati, da rendere definitivi) mostrano lo stato del flusso arrivato dal server (`STATI_LAVORO` in
+  `stato-documento.ts`, colonna `statoLavoro` di `home-sezioni.ts`).
+- **Chip di stato** (`app-stato-chip`): chip Material in sola lettura con icona e colore. Colore e icona sono nelle
+  funzioni di `shared/stato-documento/stato-documento.ts` (codici di `Costanti.java`: INS, INR, CON, DEF, ANN, flusso
+  INV, FPF, APP, RUO, RUS). Negli elenchi (colonna `tipo: 'stato'` di `app-tabella-missioni`) e nei riquadri della home
+  lo stato è un chip.
+- **Titoli delle sezioni** con un'icona Material per tipo (anagrafica, ricerca, dati, spese, mandato, autorizzazioni,
+  allegati, spostamenti, annullamento). Solo CSS (`shared/elenco/sezione.scss`, pseudo-elemento `::before`): i
+  template non cambiano e le icone non sono lette dai lettori di schermo.
+- **Richieste aggiuntive dell'ordine** (anticipo, auto propria, taxi, noleggio): riquadri con icona del mezzo e segno
+  Sì/No, evidenziati quando la richiesta è attiva (`richiesta--attiva`). Le regole di disabilitazione sono le stesse.
+- **Avvisi** (motivo del rifiuto, stato del pagamento): banner con icona, rosso per il rifiuto.
+- **Barra dei pulsanti fissa** in fondo alla finestra su desktop (ordine, rimborso, mezzi di trasporto): mixin
+  `fissa-in-basso` di `styles/_barra-azioni.scss`. Su telefono resta quella a due colonne.
+- **Notifiche per gli esiti positivi**: `UiService.ok()` e `ok_message()` aprono una snackbar Material
+  (`NotificaComponent`: icona, testo, "Chiudi", chiusura da sola dopo 6 secondi). Non blocca la pagina e resta anche se
+  la pagina cambia. Errori, avvisi e conferme restano finestre di dialogo. Nei test e2e l'esito positivo si controlla
+  con `chiudiNotifica` (`e2e/mock-backend.ts`).
+
+**Cambio di comportamento da approvare:** i messaggi di successo ("salvato in bozza con successo", ecc.) non aprono più
+una finestra da chiudere.
+
+## Signal forms
+I moduli usano i **signal forms** di Angular 22 (`@angular/forms/signals`) al posto di `ngModel`, `FormsModule`,
+`FormGroup` e `FormControl`. Lo schema è sempre lo stesso:
+```ts
+private readonly valori = signal({ numero: '', ente: '' });          // il modello e' un signal
+protected readonly modulo = form(this.valori, (campi) => {          // le regole stanno nel form
+  required(campi.numero);
+  pattern(campi.numero, NUMERO_PATENTE_REGEX);
+  maxLength(campi.ente, 100);
+}, { submission: { action: async () => this.save() } });            // eseguita solo se il form e' valido
+```
+```html
+<form [formRoot]="modulo">                                           <!-- niente ricaricamento, novalidate -->
+  <input matInput [formField]="modulo.numero" />
+  @switch (primoErrore(modulo.numero)) { @case ('required') { <mat-error>…</mat-error> } }
+  <button mat-flat-button type="submit" [disabled]="modulo().invalid()">…</button>
+</form>
+```
+- **Regole nel form, non nel template.** Obbligatorietà, lunghezze, formato e campi bloccati (`disabled(campo, () => …)`)
+  si dichiarano nello schema. Sull'elemento con `[formField]` Angular vieta `required`, `name`, `maxlength`, `disabled`:
+  li imposta da solo dalle regole (per esempio `maxLength` mette l'attributo `maxlength`, quindi il campo continua a
+  non accettare caratteri in più).
+- **Messaggi di errore.** `primoErrore(campo)` (`shared/form/errori.ts`) dà il tipo del primo errore (`required`,
+  `minLength`, `maxLength`, `pattern`, `email`, …) da usare in uno `@switch`. Come prima, i messaggi compaiono dopo
+  che il campo è stato toccato, oppure tutti insieme al primo invio di un form non valido.
+- **Valori caricati dal server.** `modulo().reset(valori)` sostituisce i valori e azzera lo stato "toccato" (nuovo
+  dipendente, dati appena letti); `this.valori.set(…)` cambia solo i valori.
+- **Azioni legate a un campo.** Dove a un campo segue un'altra azione (ricerca per targa, nuova ricerca di date) il
+  valore si legge dall'evento del template (`(input)` o `(change)`), così non si dipende dall'ordine con cui il
+  campo aggiorna il modello. Per i numeri c'è `numeroDa(evento)` (`shared/form/eventi.ts`).
+- **Righe modificate in linea** (auto propria, spostamenti dei mezzi, dettagli di spesa): ogni riga in modifica ha il proprio form, creato con
+  `form(valori, schema, { injector })`. "Annulla" scarta il form, quindi la riga torna ai valori salvati. Per i
+  dettagli di spesa `features/dettagli-spesa/editor-dettaglio.ts` crea bozza e form della riga e converte i testi:
+  vuoti nel form (`''`), non compilati verso il server (`null`).
+
+- **Campi di testo: mai `null` nel modello.** Con un modello `null` un `<input>` di testo viene trattato come campo
+  numerico (scrivere lettere dà un errore di formato): i testi partono da `''`.
+- **Elenchi.** `ElencoBase` riceve dalla pagina `filtri` (il modello), `modulo` e `filtriIniziali()`: "Azzera"
+  riporta i filtri ai valori di partenza; tornando con "Chiudi" i filtri salvati rientrano nel modello. I filtri
+  che dipendono da un altro (stati che si escludono, "anticipo effettuato") si aggiornano negli eventi
+  `(selectionChange)` e `(change)` dei componenti Material, che arrivano dopo l'aggiornamento del modello.
+
+- **Ordine e rimborso.** Il form lavora direttamente sul modello della pagina (`form(this.modello, schema)`), che ha
+  un tipo dedicato: `OrdineForm` e `RimborsoForm` (nei rispettivi `*.service.ts`). `ordineForm()` e
+  `rimborsoForm()` portano i testi scritti a mano a `''` e i numeri a `null`; ogni cambio del modello passa da
+  `aggiorna()`, che riapplica la conversione. Al salvataggio il servizio invia i testi vuoti come `null`. Anno e
+  numero del mandato dell'anticipo hanno un form a parte (`campiMandato`), che segue il mandato caricato.
+
+Tutte le pagine usano i signal forms: nel progetto non ci sono più `ngModel`, `FormsModule` né `ReactiveFormsModule`.
+
+## Rotte, autenticazione e sessione
+- Pagine caricate a richiesta (`loadComponent`): nel bundle iniziale restano shell, home e login; le altre pagine sono
+  file separati che il router scarica in background subito dopo l'avvio (`withPreloading(PreloadAllModules)`), quindi
+  la navigazione resta immediata. Bundle iniziale da 1,85 MB a 1,08 MB (trasferiti da ~349 KB a ~250 KB compressi).
+- Ogni percorso è confrontato con la stessa espressione regolare di ngRoute e nello stesso ordine
+  (`core/routing/rotte.ts`): la stessa URL apre la stessa pagina con gli stessi parametri (percorso + query).
+- Come ngRoute, la pagina si ricrea quando cambiano i parametri; l'URL si aggiorna subito (`urlUpdateStrategy: 'eager'`).
+- A ogni cambio pagina parte `AuthService.valid(ruoli)` (ex `$routeChangeStart`), tranne per `#/logout`; la navigazione
+  non viene bloccata, come prima.
+- Eventi con gli stessi nomi: `event:auth-loginRequired` → `#/login?redirect=<pagina>`; `loginConfirmed` → pagina
+  richiesta o home; `notAuthorized` → `#/error` (`errors.403`); `loginCancelled` → home.
+- Richieste dell'autenticazione: 401 con Keycloak salva `KC_REDIRECT` e va a `/sso/login`; la richiesta resta in attesa
+  e viene ripetuta dopo il login; 403 con login locale torna a `#/login`.
+- F5 non riporta più al login: il token non viene cancellato al caricamento (prima lo faceva `MainController`).
+
+## Cambiamenti visibili e correzioni
+- **Spostamenti dei mezzi: "Annulla" scarta le modifiche.** Prima le modifiche fatte su una riga restavano visibili
+  dopo "Annulla", anche se non erano state salvate. Ora la riga torna ai valori salvati.
+- **Elenchi: "Azzera" riporta ai valori di partenza.** Prima svuotava ogni filtro, compreso "Stati" (che restava
+  vuoto invece di "Tutti") e le spunte (che diventavano "non impostate"). Ora "Stati" torna su "Tutti", le spunte
+  vengono tolte e gli altri campi si svuotano, come all'apertura della pagina.
+- **Ordine di missione: competenza.** La "UO di competenza" (menu a tendina) compare solo dopo aver scelto il "CDS di
+  competenza"; se si toglie il CDS si toglie anche la UO. "Dettagli spese presunte" sta sempre subito sotto la UO di
+  competenza (o sotto il CDS finché la UO non compare). Prima il pulsante stava fra CDS e UO.
+- **"Non inviato" sempre uguale.** Prima lo stato del flusso "Non inviato" era a volte giallo con la penna (come
+  "in corso") e a volte grigio con l'orologio, a seconda della tabella. Il server lo manda in due modi: come
+  descrizione ("Non Inviato", negli annullamenti) o come chiave di traduzione (`stato-flusso.INS`, negli ordini e
+  rimborsi da confermare). Il riconoscimento dal testo trovava la parola "inviat" dentro "Non Inviato" e lo
+  classificava "in corso". Ora `codiceFlussoDaTesto` (`shared/stato-documento/stato-documento.ts`) riporta ogni testo
+  al codice del flusso (INS, INV, FPF, APP, RUO, ANN), ignorando maiuscole, spazi doppi e spazi non separabili, e
+  colore e icona dipendono solo dal codice: "Non inviato" è sempre grigio con l'orologio, in tutte le tabelle della
+  home, negli elenchi e nell'intestazione dei documenti.
+- **Velocità degli elenchi e delle estrazioni.** Le cause della lentezza erano quattro, tutte nel browser (gli endpoint
+  restano gli stessi):
+  1. *Scelta del dipendente della UO*: per ogni persona parte una chiamata a SIGLA (`api/rest/terzoPerCompenso`),
+     anche centinaia, tutte insieme; il browser ne gestisce 6 per volta e le altre richieste della pagina (es. "Cerca")
+     restavano in coda dietro di loro. Ora le chiamate SIGLA sono al massimo 4 alla volta (resta sempre una connessione
+     libera per l'utente) e l'elenco finale della UO resta anche nella sessione del browser per 10 minuti: dopo un F5 o
+     in un'altra pagina arriva subito, senza nessuna chiamata. All'uscita (Disconnetti) viene cancellato.
+  2. *Tabella dei risultati*: al primo disegno la tabella mostrava per un attimo **tutte** le righe (il paginatore si
+     collegava dopo); con centinaia di ordini era il passaggio più lento. Ora disegna solo la pagina fin dall'inizio e
+     riusa le righe quando si cambia pagina o ordinamento (`trackBy` sull'id).
+  3. *Export Excel*: ExcelJS (≈1 MB) si scaricava solo al clic. Ora si scarica in anticipo, quando il browser è libero,
+     appena compaiono i risultati, e comunque mentre si cercano i nomi degli utenti; i nomi (`api/account-info`) si
+     chiedono al massimo 4 alla volta; il foglio usa stili condivisi invece di un oggetto nuovo per cella. Durante la
+     preparazione compare la barra "Operazione in corso".
+  4. Il resto del tempo dipende dal backend (query degli elenchi, risposte di SIGLA): vedi la miglioria lato server
+     in fondo a [Prima del merge](#prima-del-merge-prove-con-il-backend-vero).
+- **Lingua inglese.** Nel menu "Lingua" ci sono Italiano ed English; la scelta resta nel cookie `NG_TRANSLATE_LANG_KEY`
+  come prima e imposta l'attributo `lang` della pagina. `i18n/en.json` traduce tutte le chiavi di `it.json` (un test lo
+  controlla); paginatore e conteggio dei risultati seguono la lingua. Restano in italiano i dati e i messaggi che
+  arrivano dal server (stati, errori, FAQ), le voci dei filtri a scelta fissa e alcune scritte delle pagine di lavoro
+  scritte direttamente nel template.
+- **"Chiudi" riporta all'elenco.** Aprendo un documento da un elenco (ordini, rimborsi, ordini da rendere definitivi)
+  si ricorda da quale elenco e quale documento; "Chiudi" torna a quell'elenco con gli stessi filtri, la stessa UO o
+  dipendente, la stessa ricerca e la stessa pagina, anche se nel documento ci si è spostati in altre pagine (prima
+  `history.back()` poteva tornare nel posto sbagliato, e "da rendere definitivi" non ripristinava i filtri). Aperto dalla
+  home, "Chiudi" torna alla home come prima.
+- **Date del server e tabelle sempre complete.** Il server manda le `LocalDate` (es. la data di inserimento) come
+  testo `gg/mm/aaaa` (`MyObjectMapperProvider`), le date con ora in ISO. Il browser legge `03/12/2026` come 12 marzo e
+  non riesce a leggere `28/11/2026`: nelle tabelle la data appariva invertita e, alla prima data con giorno > 12, il pipe
+  `date` lanciava un errore che fermava il disegno (righe con solo Anno e Numero, paginatore "0 di 0", campi mancanti
+  nella home). Ora `leggiData` (`core/date/date-utils.service.ts`) riconosce `gg/mm/aaaa [hh:mm[:ss]]`, ISO e
+  millisecondi; `formattaData` e il pipe `dataIt` (che sostituisce `date` in tutti i template e non lancia mai
+  eccezioni) la usano per la visualizzazione, la tabella per l'ordinamento delle colonne data; lo stesso per le date
+  nei messaggi di conferma degli annullamenti. L'export Excel le leggeva gia' correttamente.
+  Nella home i riquadri compaiono tutti insieme a ricerche finite, con una barra di avanzamento (n/4).
+  Se non ci sono documenti, al posto di "Flussi su Missioni Regolari" compare "Nessun documento in lavorazione per
+  questa Unità Organizzativa" (`main.subtitle_ok`, anche in inglese).
+- **"Chiudi" torna alla schermata subito precedente.** Dal documento aperto da un elenco si torna all'elenco con
+  filtri, UO/dipendente e pagina di prima (anche dopo essere passati da mezzi o dettagli di spesa); da mezzi, dettagli
+  di spesa, anticipo, note di rilascio e annullamenti si torna alla pagina da cui si e' arrivati (prima gli
+  annullamenti tornavano sempre alla home). Se non c'e' una pagina precedente (indirizzo aperto direttamente) si va
+  alla home (`tornaIndietro()` in `core/elenchi/stato-elenco.service.ts`). Dopo il primo salvataggio di un ordine,
+  rimborso o annullamento nuovo l'indirizzo con il numero sostituisce quello della pagina vuota invece di aggiungersi
+  alla cronologia (`sostituisciIndirizzo`), cosi' "Chiudi" non ripropone il modulo vuoto.
+- **Dettagli di spesa: ricerca del tipo e modifica solo in "Inserito".** La tendina "Tipologia spesa" (ordine e
+  rimborso) ha di nuovo il campo di ricerca in cima, come la ui-select di prima: cerca nella descrizione e nel codice
+  senza badare a maiuscole e accenti (`shared/select-ricerca/select-tipo-spesa.component.ts`). Le spese si
+  aggiungono, modificano ed eliminano solo con il documento in stato "Inserito" (da confermare), sia per l'ordine sia
+  per il rimborso: confermato (anche con la firma ancora aperta), definitivo, annullato o approvato = sola lettura.
+  **Cambio di regola richiesto:** prima il rimborso restava modificabile da confermato finche' la firma non era
+  avanzata (`impostadisabilitaRimborsoMissione`). Finche' il documento non e' caricato le spese sono in sola lettura.
+  Dall'ordine, "Dettagli spese presunte" passa ora le date della missione nell'indirizzo come `aaaa-mm-ggThh:mm:ss`
+  (`dataOraLocale` in `core/date`, la stessa del rimborso): prima vi finiva il testo della Date
+  ("... (Ora standard dell'Europa centrale)"), le cui parentesi il router di Angular legge come uscite secondarie,
+  e la modalita' `N` si perdeva: la pagina si apriva senza il pulsante per aggiungere le spese.
+- **FAQ dal manuale.** Il contenuto delle FAQ è ricavato dal manuale "Linee guida gestione missioni ISS" (versione 4,
+  4 dicembre 2026, lo stesso da caricare nella pagina Manuali): 47 domande e risposte in
+  `src/main/resources/it/cnr/missioni/sourceData/faq.json`, con le categorie che seguono i capitoli del manuale
+  (finalità e ruoli, ordine, autorizzazioni aggiuntive, validazione, anticipo, rimborso, SIGLA, annullamento, stati,
+  flusso delle firme). Ogni risposta termina con "Linee guida § X", che la pagina mostra come collegamento alla pagina
+  Manuali. Le vecchie FAQ (riferite all'applicativo CNR) sono state tolte; le note interne del documento ("da definire",
+  appunti di riunione) non sono riportate. Il formato del file non cambia (tipo, anomalia, risposta), quindi il backend
+  resta com'è. Se il manuale cambia, si aggiorna `faq.json` e si ricarica con Gestione → Aggiorna Configurazione
+  (se in produzione il file è esterno, va aggiornato quello).
+  La pagina: ricerca nel testo (senza badare a maiuscole e accenti) con le parole evidenziate, filtro per capitolo con
+  il numero di domande, "Apri tutte" / "Chiudi tutte", conteggio dei risultati, rimando ai Manuali; su telefono le
+  domande lunghe vanno a capo.
+- Accessibilità (WCAG 2.1 AA, controllata con axe-core su login, home, elenchi, ordine, rimborso, dettagli, mezzi):
+  lo zoom sul telefono è di nuovo consentito (`viewport` senza `maximum-scale`/`user-scalable=no`; i campi sono a 16px
+  sul telefono, così Safari non ingrandisce la pagina al tocco); link "Salta al contenuto" al primo Tab, che porta il
+  fuoco sulla pagina (`<main id="contenuto">`); indicatori di fuoco marcati di Material (bordo di 3px nel colore
+  primario) e contorno sui collegamenti, visibili solo da tastiera; piede con contrasto adeguato (prima `#999`, 2,8:1);
+  il nastro "Development" è nascosto ai lettori di schermo.
+- Telefono, pagine di lavoro (ordine, rimborso, dettagli spese, taxi, auto propria, noleggio): pulsanti del piede a
+  tutta larghezza su due colonne e alti 44px, "Chiudi" da solo sulla prima riga; le richieste aggiuntive dell'ordine
+  (anticipo, auto propria, taxi, noleggio) una per riga con il testo che va a capo; niente nastro "Development" sopra
+  il titolo; piede con i margini. Nessuna pagina scorre in orizzontale.
+- Telefono (larghezza fino a 599 px): gli elenchi diventano schede "etichetta: valore" (la riga apre il documento come
+  prima; l'ordinamento per colonna resta sul desktop), la barra Stampa/Esporta Excel va a capo senza spezzare i pulsanti,
+  le informazioni anagrafiche sono in una colonna con etichette allineate, le etichette dei campi con icona non passano
+  sotto l'icona, le tabelle larghe (auto propria, spostamenti) scorrono dentro la sezione. Sul desktop cambia solo il
+  colore del piede (contrasto).
+- Icone Material (Outlined) al posto di glyphicon e Font Awesome in menu, pulsanti, campi, elenchi e messaggi.
+- Tutte le pagine in Material: barra blu ISS, menu `mat-menu` (su telefono pulsante a tre righe), finestre dei messaggi
+  Material, campi outlined, tabelle con ordinamento e paginatore, banner intero in home e sopra il login.
+- Ordine: "Chiudi" sempre in basso a sinistra; CUP, note, presidenza e spese presunte in sola lettura fuori dallo stato
+  *Inserito*; dettagli spese presunte solo consultabili fuori da *Inserito*; pulsanti dei mezzi incompatibili disabilitati davvero.
+- Elenchi: "Azzera filtri", intervalli di date con un solo calendario; i filtri si ripristinano tornando con "Chiudi".
+- Dipendenti della UO più veloci: persone e direttore in parallelo, cache dei controlli SIGLA per codice fiscale ed
+  elenco per UO (10 minuti); il campo compare a elenco completo; ricerca per parole in qualsiasi ordine, senza accenti.
+- Correzioni di errori della vecchia vista: home ("Rimborsi approvati" e "Da rendere definitivi" leggevano elenchi
+  sbagliati); menu Anagrafiche vuoto; messaggi `ui.success` inesistenti → `ok_message`; "Nessun allegato" mai mostrato;
+  messaggio "spesa anticipata" mai mostrato; `reloadUoWork` con una sola UO; chiamate SIGLA senza parametri evitate;
+  Health mostrava sempre l'errore di `mail`; dump dei thread non funzionante; UO senza persone restituiva un oggetto
+  invece di un elenco vuoto; "Annulla" in Auto propria ora ripristina i valori.
+- Testi tradotti con HTML (es. "**Accesso Fallito!** Verifica i dati inseriti e riprova." al login sbagliato): si
+  applica la formattazione e i tag non si vedono più (`[innerHTML]`, sanitizzato da Angular), anche nel messaggio della
+  pagina di errore. Gli altri messaggi con HTML (account, configurazione, auto propria, finestre dei messaggi) lo facevano già.
+- Annullamenti: il riepilogo mostra i codici dei dati finanziari senza descrizione SIGLA; tolti pulsanti e allegati che
+  chiamavano funzioni inesistenti.
+
+## Test
+`npm run build && PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run e2e -- --trace off`
+22 file in `e2e/` (148 test, più gli screenshot attivi solo con `SHOTS`): avvio, login/menu/lingua (compreso il menu SSO del CNR con Keycloak, simulato),
+rotte e sessione, home, elenchi, ordine, mezzi, rimborso, dettagli spese, annullamenti, anagrafiche, amministrazione,
+account (impostazioni, password, registrazione), servizi comuni, dipendenti, telefono, accessibilità (axe-core e tastiera), librerie (ExcelJS a richiesta con
+verifica del file xlsx, marked, swagger-ui 5 con token e avviso senza `/v3/api-docs`, plugin Bootstrap), prestazioni, inglese e FAQ
+(tabella con 600 ordini, chiamate SIGLA al massimo 4 insieme, cache dopo F5, traduzioni complete, ricerca nelle FAQ). I servizi si raggiungono con
+`window.missioni.get('ProxyService' | 'Session' | 'sessione' | 'ui' | 'Router' | …)`.
+
+Schermate per confrontare l'interfaccia (non sono test, partono solo se imposti la cartella di destinazione):
+`SHOTS=/percorso/cartella npm run e2e -- e2e/zz-shots.spec.ts` salva le pagine principali a 1280 e 390 px di larghezza.
+Senza `SHOTS` i 24 passi di `e2e/zz-shots.spec.ts` vengono saltati e `npm run e2e` non rallenta.
+Le schermate sono state confrontate prima/dopo l'ultima tranche: identiche al pixel.
+
+Test unitari: `npm test` (28 file, 122 test, ~3 s). Coprono i servizi di `core/` (rotte e controllo dei ruoli,
+token e sua scadenza, interceptor di autenticazione ed errori, eventi di login, sessione e `sessionStorage`,
+stato globale con signals, cache del `ProxyService` (anche nella sessione del browser) e coda delle chiamate SIGLA, export Excel, finestre di `UiService`, lingua e cookie, date)
+e le funzioni pure delle pagine (dettagli di spesa, sola lettura di ordine e rimborso, targhe e patenti,
+robustezza della password, ordinamento e filtri dell'amministrazione, date degli audit, data dell'ultima release,
+markdown delle note di rilascio, ricerca ed evidenziazione delle FAQ).
+I test descrivono il comportamento attuale, compreso quello ereditato (es. `forzaPassword`, l'elenco vuoto in cache).
+
+Lint: `npm run lint`. Configurazione in `eslint.config.js` (regole consigliate di ESLint, typescript-eslint e
+angular-eslint, accessibilità dei template). Le poche segnalazioni sono state risolte senza cambiare logica
+(import non usato, regex equivalente, commenti nei metodi vuoti che le sottoclassi ridefiniscono); dove il codice
+replica il vecchio comportamento la regola è disattivata sulla singola riga con il motivo (`any` dei dati utente
+del server, dichiarazioni di `auth.service.ts`). Nei template `!= null` è ammesso (controlla null e undefined) e
+l'`autofocus` del campo utente del login resta.
+
+## Prima del merge: prove con il backend vero
+Tutto è provato con il backend simulato. Queste prove servono con il backend vero (profilo `dev` o un ambiente di
+test), perché dipendono da servizi esterni che qui non si raggiungono. Per ognuna è indicato cosa coprono già i test.
+
+| # | Prova | Come | Atteso | Già coperto dagli e2e |
+|---|---|---|---|---|
+| 1 | Login con utente e password | `#/login`, credenziali vere | home, nome in alto, menu per ruolo | form, errore credenziali, ritorno alla pagina richiesta |
+| 2 | Login Keycloak | profilo con `keycloakEnabled`, aprire `/` | redirect a `/sso/login`, ritorno in home senza form | form nascosta, flusso `current-account` |
+| 3 | Menu SSO del CNR | dopo il punto 2 | pulsanti "app" e "utente" nella barra (su telefono accanto al logo), popover che si apre | stub con popover Bootstrap: aggancio a `#navbar-collapse > ul` e apertura |
+| 4 | Logout Keycloak | menu utente SSO → esci | `/sso/logout` | logout locale |
+| 5 | Upload allegati | ordine, dettaglio rimborso, annullamento rimborso: "Aggiungi allegato" | file nell'elenco, scaricabile | URL e parametri della chiamata |
+| 6 | Stampe e zip | elenco ordini → stampa; ordine → "Scarica" | PDF e zip si aprono | `token` nell'URL di stampa e zip |
+| 7 | Export Excel | elenco ordini o rimborsi → Excel | file `.xlsx` corretto | contenuto del file con ExcelJS |
+| 8 | swagger-ui | menu Admin → API | elenco delle API da `/v3/api-docs` (springdoc); "Try it out" autenticato | v3, avviso se manca, header `Authorization` |
+| 8b | Amministrazione | da admin: Metrics, Health, Configuration, Logs (cambio livello), Audits dopo un login | dati del server in tutte le pagine | conversione delle risposte di `/management/*` |
+| 9 | Note di rilascio | home → link alla versione | testo formattato come prima | titoli, grassetto, elenchi |
+| 10 | Telefono vero | iPhone e Android, ordine e rimborso | niente scorrimento orizzontale, zoom possibile | larghezza 390 px su tutte le pagine |
+| 11 | Velocità | UO con molti dipendenti: scegliere la UO, poi F5 e di nuovo la UO; elenco con molti ordini → Excel | la seconda volta l'elenco è immediato; tabella ed export rapidi | 600 righe, coda SIGLA, cache, precaricamento ExcelJS |
+| 12 | Inglese e FAQ | menu Lingua → English; pagina FAQ | menu ed elenchi in inglese; 47 FAQ del manuale per capitolo, con § | traduzioni complete, ricerca e categorie |
+| 13 | Build Maven | `mvn -Pprod package` | war con `target/www` | `npm run build` |
+
+Se la prova 3 fallisce perché lo script SSO usa un plugin Bootstrap non incluso, aggiungerlo in `angular.json`
+(`node_modules/bootstrap/js/<plugin>.js` in "scripts", con `"bundleName": "sso-cnr"` e `"inject": false`), oppure rimettere `node_modules/bootstrap/dist/js/bootstrap.js`.
+
+Possibile miglioria lato server: un endpoint che controlli tutti i codici fiscali di una UO in una sola chiamata.
+
+## Merge in master
+Il branch contiene solo il frontend nuovo, `FrontendDocumentRootConfiguration.java` e le modifiche a `pom.xml`;
+nessun endpoint cambia, quindi frontend e backend si possono rilasciare insieme senza passi di migrazione dei dati.
+1. Prove della tabella qui sopra.
+2. `npm ci && npm run lint && npm test && npm run build && npm run e2e` (o la build Maven, che esegue `npm ci` e la build).
+3. Merge del branch in `master` e rilascio come di consueto (`mvn -Pprod package`).
+Chi ha la sessione aperta non deve rifare il login: token, sessione e cookie della lingua hanno lo stesso formato.
+
+## Come si aggiunge una pagina
+1. Componente standalone in `app/features/<area>/` (Material, `TranslatePipe`, `<mat-icon>` per le icone); i moduli con
+   i signal forms (vedi "Signal forms").
+2. Una riga in `app/app.routes.ts`: `rotta('/percorso/:id?', () => import('./features/area/pagina.component').then((m) => m.PaginaComponent), [USER_ROLES.user])`
+   (la pagina diventa un file separato, scaricato in background dopo l'avvio).
+3. Servizi con `inject()`: `UiService`, `ProxyService`, `DateService`, `SessioneAppService`, `StatoElencoService`, …
+   Barra "Operazione in corso": `session.setRootValue('salvataggio', true/false)`; parametri: `session.routeParams()`.
+4. Un test in `e2e/`.

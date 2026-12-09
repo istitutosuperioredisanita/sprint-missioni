@@ -51,7 +51,7 @@ public class Queue implements Serializable {
     }
 
     /**
-     * @param codiceUo The codice_uo
+     * @param tipo The tipo
      */
     @JsonProperty("tipo")
     public void setTipo(String tipo) {
@@ -67,7 +67,7 @@ public class Queue implements Serializable {
     }
 
     /**
-     * @param uidDirettore The uid_direttore
+     * @param id The id
      */
     @JsonProperty("id")
     public void setId(String id) {

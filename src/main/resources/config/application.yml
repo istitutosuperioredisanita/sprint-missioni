@@ -12,10 +12,25 @@
 # ===================================================================
 
 management:
-  context-path: /management
+  # Spring Boot 3: gli endpoint dell'actuator stanno sotto /management (menu Amministrazione; sicurezza in
+  # MissioniSecurityConfiguration: /management/health e /info pubblici, il resto solo ROLE_ADMIN)
+  endpoints:
+    web:
+      base-path: /management
+      exposure:
+        include: health,info,metrics,threaddump,configprops,loggers,auditevents
+  endpoint:
+    health:
+      show-details: when-authorized
+      roles: "ROLE_ADMIN,ADMIN#missioni"
   health:
     mail:
       enabled: false # When using the MailService, configure an SMTP server and set this to true
+
+# definizione OpenAPI per la pagina API (swagger-ui/index.html)
+springdoc:
+  api-docs:
+    path: /v3/api-docs
 
 spring:
   main:

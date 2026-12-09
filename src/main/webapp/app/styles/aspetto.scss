@@ -1,0 +1,186 @@
+// Aspetto Material 3 (palette ISS) degli elementi comuni della pagina: corpo, collegamenti, titoli, banner,
+// contenitore della pagina (.vista), piede, etichette e caselle di spunta. Usa le variabili --mat-sys-* del tema
+// (material-theme.scss): se cambia la palette in _theme-colors.scss cambia anche qui.
+
+body {
+  background:var(--mat-sys-surface, #f9f9fc);
+  color:var(--mat-sys-on-surface, #1a1c1f);
+  font-size:14px;
+  -webkit-font-smoothing:antialiased;
+}
+a {
+  color:var(--mat-sys-primary, #40608b);
+}
+a:hover,
+a:focus {
+  color:var(--mat-sys-on-primary-container, #001c39);
+}
+h1,
+h2,
+h3,
+h4 {
+  color:var(--mat-sys-on-surface, #1a1c1f);
+  letter-spacing:0;
+}
+.vista>div>h2:first-child,
+.vista>div>h4:first-child {
+  font-size:22px;
+  line-height:28px;
+  font-weight:400;
+  margin:4px 0 16px;
+  text-transform:none;
+}
+::selection {
+  background:var(--mat-sys-primary-container, #d4e3ff);
+}
+.development {
+  z-index:1040;
+}
+.iss-banner {
+  margin-top:72px;
+}
+.iss-banner__cornice {
+  overflow:hidden;
+  border-radius:12px;
+  box-shadow:0 1px 2px #0000004d,0 1px 3px 1px #00000026;
+}
+.iss-banner__cornice img {
+  display:block;
+  width:100%;
+  height:auto;
+  margin:-4.49% 0 -4.885%;
+}
+.vista.well,
+.well {
+  background:var(--mat-sys-surface-container-lowest, #fff);
+  border:0;
+  border-radius:12px;
+  box-shadow:0 1px 2px #0000004d,0 1px 3px 1px #00000026;
+  padding:24px;
+  margin-top:20px;
+}
+.footer {
+  padding:16px 0 24px;
+  color:var(--mat-sys-on-surface-variant, #44474e);
+}
+label {
+  font-weight:500;
+  color:var(--mat-sys-on-surface-variant, #44474e);
+}
+input[type=checkbox],
+input[type=radio] {
+  accent-color:var(--mat-sys-primary, #40608b);
+  width:16px;
+  height:16px;
+  vertical-align:middle;
+}
+// Icone Material (<mat-icon>) nel testo, nei link e nelle celle: grandi poco piu' del testo e allineate alla riga.
+// Pulsanti, voci di menu e prefissi dei campi usano le dimensioni proprie di Angular Material (regole piu' specifiche).
+mat-icon.mat-icon {
+  font-size:1.3em;
+  width:1em;
+  height:1em;
+  line-height:1;
+  vertical-align:-0.25em;
+  flex-shrink:0;
+}
+// Bootstrap mette html { font-size: 62.5% } (1rem = 10px): le misure in rem di Material per le icone nei pulsanti
+// verrebbero troppo piccole, quindi si fissano in px (con 'body' davanti: gli stili dei componenti Material
+// sono inseriti dopo questo foglio e a parita' di specificita' vincerebbero).
+body {
+  .mat-mdc-button,
+  .mat-mdc-unelevated-button,
+  .mat-mdc-outlined-button,
+  .mat-mdc-raised-button {
+    > .mat-icon {
+      font-size:18px;
+      width:18px;
+      height:18px;
+    }
+  }
+  .mat-mdc-icon-button .mat-icon {
+    font-size:22px;
+    width:22px;
+    height:22px;
+  }
+  .mat-mdc-menu-item .mat-icon {
+    font-size:20px;
+    width:20px;
+    height:20px;
+  }
+  .mat-mdc-form-field-icon-prefix > .mat-icon,
+  .mat-mdc-form-field-icon-suffix > .mat-icon {
+    font-size:20px;
+    width:20px;
+    height:20px;
+  }
+}
+// Telefono: l'etichetta di un campo con icona a destra (calendario, svuota) non passa sotto l'icona.
+@media (max-width:599px) {
+  .mat-mdc-form-field-has-icon-suffix .mat-mdc-floating-label:not(.mdc-floating-label--float-above) {
+    max-width:calc(100% - 40px);
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+}
+// Tabelle larghe: su schermi stretti scorrono in orizzontale dentro la sezione invece di uscire dalla pagina.
+.scorrimento-orizzontale {
+  overflow-x:auto;
+}
+// Accessibilita': il piede usa il grigio del tema (contrasto > 7:1).
+.footer .text-muted {
+  color:var(--mat-sys-on-surface-variant, #44474e);
+}
+// Link "Salta al contenuto": invisibile finche' non riceve il fuoco da tastiera (primo Tab della pagina).
+.salta-contenuto {
+  position:fixed;
+  top:8px;
+  left:8px;
+  z-index:2000;
+  padding:10px 16px;
+  border:0;
+  border-radius:8px;
+  background:var(--mat-sys-primary, #40608b);
+  color:var(--mat-sys-on-primary, #fff);
+  font-weight:500;
+}
+// nascosto alla vista ma non ai lettori di schermo (tecnica "visually hidden")
+.salta-contenuto:not(:focus) {
+  width:1px;
+  height:1px;
+  padding:0;
+  overflow:hidden;
+  white-space:nowrap;
+  clip-path:inset(50%);
+}
+.vista:focus {
+  outline:none;
+}
+// Fuoco da tastiera ben visibile anche su collegamenti e controlli nativi (i componenti Material usano
+// gli indicatori di fuoco marcati impostati in material-theme.scss).
+a:focus-visible,
+input[type=checkbox]:focus-visible,
+input[type=radio]:focus-visible,
+.salta-contenuto:focus-visible {
+  outline:3px solid var(--mat-sys-primary, #40608b);
+  outline-offset:2px;
+}
+// Telefono: il nastro "Development" (solo nel profilo dev) coprirebbe logo e titolo; il piede ha i margini laterali.
+@media (max-width:599px) {
+  .development {
+    display:none;
+  }
+  .footer {
+    padding:16px 16px 24px;
+  }
+}
+// Telefono: lo zoom e' consentito (WCAG 1.4.4); con il testo dei campi a 16px Safari su iPhone non ingrandisce
+// la pagina da solo quando si tocca un campo.
+@media (max-width:599px) {
+  body {
+    .mat-mdc-input-element,
+    .mat-mdc-select {
+      font-size:16px;
+    }
+  }
+}

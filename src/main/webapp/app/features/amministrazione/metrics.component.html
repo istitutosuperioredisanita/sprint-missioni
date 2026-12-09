@@ -1,0 +1,233 @@
+<section class="mat-typography">
+  <div class="amm__testa">
+    <h2 class="amm__titolo">{{ 'metrics.title' | translate }}</h2>
+    <button mat-flat-button type="button" (click)="refresh()" [disabled]="updatingMetrics()" data-testid="aggiorna">
+      <mat-icon class="icona">refresh</mat-icon>{{ 'metrics.refresh.button' | translate }}
+    </button>
+  </div>
+  @if (updatingMetrics()) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'metrics.updating' | translate" />
+  }
+
+  <section class="sezione">
+    <h3 class="sezione__titolo">{{ 'metrics.jvm.title' | translate }}</h3>
+    <div class="sezione__corpo griglia">
+      <div data-testid="memoria">
+        <h4>{{ 'metrics.jvm.memory.title' | translate }}</h4>
+        @for (m of memorie(); track m.etichetta) {
+          <div class="misura">
+            <div class="misura__testa">
+              <span [innerHTML]="m.etichetta | translate"></span>
+              <span class="misura__valore">{{ mb(m.usato) }}M / {{ mb(m.massimo) }}M ({{ numero(percentuale(m.usato, m.massimo)) }}%)</span>
+            </div>
+            <mat-progress-bar mode="determinate" [value]="percentuale(m.usato, m.massimo)" />
+          </div>
+        }
+      </div>
+
+      <div data-testid="thread">
+        <h4>
+          {{ 'metrics.jvm.threads.title' | translate }} (Total: {{ threads().totale }})
+          <button mat-icon-button type="button" (click)="caricaThreadDump()" [attr.aria-label]="'metrics.jvm.threads.dump.title' | translate" data-testid="apri-dump">
+            <mat-icon class="icona">visibility</mat-icon>
+          </button>
+        </h4>
+        @for (t of threads().righe; track t.etichetta) {
+          <div class="misura">
+            <div class="misura__testa">
+              <span [innerHTML]="t.etichetta | translate"></span>
+              <span class="misura__valore">{{ t.valore }} ({{ numero(percentuale(t.valore, threads().totale)) }}%)</span>
+            </div>
+            <mat-progress-bar mode="determinate" [value]="percentuale(t.valore, threads().totale)" />
+          </div>
+        }
+      </div>
+
+      <div data-testid="gc">
+        <h4>{{ 'metrics.jvm.gc.title' | translate }}</h4>
+        @for (g of gc(); track g.etichetta) {
+          <div class="riga-kv"><span [innerHTML]="g.etichetta | translate"></span><strong>{{ g.valore }}</strong></div>
+        }
+      </div>
+    </div>
+  </section>
+
+  @if (threadDump(); as dump) {
+    <section class="sezione" data-testid="dump">
+      <h3 class="sezione__titolo">
+        {{ 'metrics.jvm.threads.dump.title' | translate }}
+        <button mat-icon-button type="button" (click)="chiudiThreadDump()" aria-label="Close" style="float: right; margin-top: -8px">
+          <mat-icon class="icona">close</mat-icon>
+        </button>
+      </h3>
+      <div class="sezione__corpo">
+        <mat-chip-listbox [value]="threadDumpFilter()" (change)="threadDumpFilter.set($event.value ?? null)" aria-label="Stato dei thread">
+          <mat-chip-option [value]="null" [selected]="!threadDumpFilter()">{{ 'metrics.jvm.threads.all' | translate }} · {{ conteggiThread()['ALL'] }}</mat-chip-option>
+          <mat-chip-option value="RUNNABLE">{{ 'metrics.jvm.threads.runnable' | translate }} · {{ conteggiThread()['RUNNABLE'] }}</mat-chip-option>
+          <mat-chip-option value="WAITING">{{ 'metrics.jvm.threads.waiting' | translate }} · {{ conteggiThread()['WAITING'] }}</mat-chip-option>
+          <mat-chip-option value="TIMED_WAITING">{{ 'metrics.jvm.threads.timedwaiting' | translate }} · {{ conteggiThread()['TIMED_WAITING'] }}</mat-chip-option>
+          <mat-chip-option value="BLOCKED">{{ 'metrics.jvm.threads.blocked' | translate }} · {{ conteggiThread()['BLOCKED'] }}</mat-chip-option>
+        </mat-chip-listbox>
+        @for (t of threadFiltrati(); track $index; let i = $index) {
+          <div class="thread">
+            <span class="amm__stato" [class]="'amm__stato ' + classeStatoThread(t.threadState)">{{ t.threadState }}</span>
+            &nbsp;<strong>{{ t.threadName }}</strong> ({{ 'metrics.jvm.threads.dump.id' | translate }}{{ t.threadId }})
+            <button mat-button type="button" (click)="toggleStack(i)">
+              <span [innerHTML]="(stackAperti().has(i) ? 'metrics.jvm.threads.dump.hide' : 'metrics.jvm.threads.dump.show') | translate"></span>
+            </button>
+            <div class="thread__dettagli">
+              {{ 'metrics.jvm.threads.dump.blockedtime' | translate }}: {{ t.blockedTime }} ·
+              {{ 'metrics.jvm.threads.dump.blockedcount' | translate }}: {{ t.blockedCount }} ·
+              {{ 'metrics.jvm.threads.dump.waitedtime' | translate }}: {{ t.waitedTime }} ·
+              {{ 'metrics.jvm.threads.dump.waitedcount' | translate }}: {{ t.waitedCount }}
+              @if (t.lockName) {
+                · {{ 'metrics.jvm.threads.dump.lockname' | translate }}: {{ t.lockName }}
+              }
+            </div>
+            @if (stackAperti().has(i)) {
+              <pre class="amm__pre">{{ stack(t) }}</pre>
+            }
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  <section class="sezione" data-testid="http">
+    <h3 class="sezione__titolo">{{ 'metrics.jvm.http.title' | translate }}</h3>
+    <div class="sezione__corpo">
+      <p class="amm__nota">
+        {{ 'metrics.jvm.http.active' | translate }} <strong>{{ numero(http().attive) }}</strong> —
+        {{ 'metrics.jvm.http.total' | translate }} <strong>{{ numero(http().totale) }}</strong>
+      </p>
+      <div class="amm__tabella-box">
+        <table class="amm__tabella">
+          <thead>
+            <tr>
+              <th>{{ 'metrics.jvm.http.table.code' | translate }}</th>
+              <th>{{ 'metrics.jvm.http.table.count' | translate }}</th>
+              <th class="num">{{ 'metrics.jvm.http.table.mean' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of http().codici; track c.etichetta) {
+              <tr>
+                <td><span [innerHTML]="c.etichetta | translate"></span></td>
+                <td class="barra">
+                  <div class="misura__testa"><span>{{ c.v.count }}</span><span class="misura__valore">{{ numero(percentuale(c.v.count, http().totale)) }}%</span></div>
+                  <mat-progress-bar mode="determinate" [value]="percentuale(c.v.count, http().totale)" />
+                </td>
+                <td class="num">{{ numero(c.v.mean_rate, 2) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="sezione" data-testid="servizi">
+    <h3 class="sezione__titolo">{{ 'metrics.servicesstats.title' | translate }}</h3>
+    <div class="amm__tabella-box">
+      <table class="amm__tabella">
+        <thead>
+          <tr>
+            <th>{{ 'metrics.servicesstats.table.name' | translate }}</th>
+            <th class="num">{{ 'metrics.servicesstats.table.count' | translate }}</th>
+            <th class="num">{{ 'metrics.servicesstats.table.mean' | translate }}</th>
+            <th class="num">{{ 'metrics.servicesstats.table.min' | translate }}</th>
+            <th class="num">{{ 'metrics.servicesstats.table.p50' | translate }}</th>
+            <th class="num">{{ 'metrics.servicesstats.table.p75' | translate }}</th>
+            <th class="num">{{ 'metrics.servicesstats.table.p95' | translate }}</th>
+            <th class="num">{{ 'metrics.servicesstats.table.p99' | translate }}</th>
+            <th class="num">{{ 'metrics.servicesstats.table.max' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of stats().servizi; track s.nome) {
+            <tr>
+              <td><small>{{ s.nome }}</small></td>
+              <td class="num">{{ s.v.count }}</td>
+              <td class="num">{{ ms(s.v.mean) }}</td>
+              <td class="num">{{ ms(s.v.min) }}</td>
+              <td class="num">{{ ms(s.v.p50) }}</td>
+              <td class="num">{{ ms(s.v.p75) }}</td>
+              <td class="num">{{ ms(s.v.p95) }}</td>
+              <td class="num">{{ ms(s.v.p99) }}</td>
+              <td class="num">{{ ms(s.v.max) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  @if (stats().cache.length) {
+    <section class="sezione" data-testid="cache">
+      <h3 class="sezione__titolo">{{ 'metrics.ehcache.title' | translate }}</h3>
+      <div class="amm__tabella-box">
+        <table class="amm__tabella">
+          <thead>
+            <tr>
+              <th>{{ 'metrics.ehcache.cachename' | translate }}</th>
+              <th class="num">{{ 'metrics.ehcache.objects' | translate }}</th>
+              <th class="num">{{ 'metrics.ehcache.hits' | translate }}</th>
+              <th class="num">{{ 'metrics.ehcache.misses' | translate }}</th>
+              <th class="num">{{ 'metrics.ehcache.evictioncount' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of stats().cache; track c.chiave) {
+              <tr>
+                <td>{{ c.nome }}</td>
+                <td class="num">{{ metrics().gauges?.[c.chiave + '.objects']?.value }}</td>
+                <td class="num">{{ metrics().gauges?.[c.chiave + '.hits']?.value }}</td>
+                <td class="num">{{ metrics().gauges?.[c.chiave + '.misses']?.value }}</td>
+                <td class="num">{{ metrics().gauges?.[c.chiave + '.eviction-count']?.value }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+
+  @if (datasource().totali > 0) {
+    <section class="sezione" data-testid="datasource">
+      <h3 class="sezione__titolo">{{ 'metrics.datasource.title' | translate }}</h3>
+      <div class="amm__tabella-box">
+        <table class="amm__tabella">
+          <thead>
+            <tr>
+              <th>{{ 'metrics.datasource.name' | translate }} ({{ datasource().attive }} / {{ datasource().totali }})</th>
+              <th class="num">{{ 'metrics.datasource.count' | translate }}</th>
+              <th class="num">{{ 'metrics.datasource.mean' | translate }}</th>
+              <th class="num">{{ 'metrics.datasource.min' | translate }}</th>
+              <th class="num">{{ 'metrics.datasource.p50' | translate }}</th>
+              <th class="num">{{ 'metrics.datasource.p75' | translate }}</th>
+              <th class="num">{{ 'metrics.datasource.p95' | translate }}</th>
+              <th class="num">{{ 'metrics.datasource.p99' | translate }}</th>
+              <th class="num">{{ 'metrics.datasource.max' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="barra">
+                <div class="misura__testa"><span></span><span class="misura__valore">{{ numero(percentuale(datasource().attive, datasource().totali)) }}%</span></div>
+                <mat-progress-bar mode="determinate" [value]="percentuale(datasource().attive, datasource().totali)" />
+              </td>
+              <td class="num">{{ datasource().uso.count }}</td>
+              <td class="num">{{ numero(datasource().uso.mean, 2) }}</td>
+              <td class="num">{{ numero(datasource().uso.min, 2) }}</td>
+              <td class="num">{{ numero(datasource().uso.p50, 2) }}</td>
+              <td class="num">{{ numero(datasource().uso.p75, 2) }}</td>
+              <td class="num">{{ numero(datasource().uso.p95, 2) }}</td>
+              <td class="num">{{ numero(datasource().uso.p99, 2) }}</td>
+              <td class="num">{{ numero(datasource().uso.max, 2) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</section>

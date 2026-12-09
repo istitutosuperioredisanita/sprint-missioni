@@ -1,0 +1,67 @@
+<section class="anagrafica mat-typography">
+  <app-utente-lavoro (utente)="selectUtente($event)" />
+
+  @if (utente(); as u) {
+    <h2>{{ 'datiPatente.title' | translate: { lastname: u.lastName, firstname: u.firstName } }}</h2>
+
+    @if (loading()) {
+      <div class="anagrafica__state"><mat-spinner diameter="32" /></div>
+    } @else {
+      <form class="anagrafica__form" [formRoot]="modulo">
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ 'datiPatente.form.numero' | translate }}</mat-label>
+          <input matInput [formField]="modulo.numero" autocomplete="off" data-testid="numero" />
+          <mat-hint>{{ 'datiPatente.messages.validate.numero.formatHint' | translate }}</mat-hint>
+          @switch (primoErrore(modulo.numero)) {
+            @case ('required') {
+              <mat-error>{{ 'datiPatente.messages.validate.numero.required' | translate }}</mat-error>
+            }
+            @case ('pattern') {
+              <mat-error>{{ 'datiPatente.messages.validate.numero.pattern' | translate }}</mat-error>
+            }
+            @case ('maxLength') {
+              <mat-error>{{ 'datiPatente.messages.validate.numero.maxlength' | translate }}</mat-error>
+            }
+          }
+        </mat-form-field>
+
+        <div class="anagrafica__row">
+          <mat-form-field>
+            <mat-label>{{ 'datiPatente.form.dataRilascio' | translate }}</mat-label>
+            <input matInput [matDatepicker]="pickerRilascio" [formField]="modulo.dataRilascio" placeholder="gg/mm/aaaa" data-testid="dataRilascio" />
+            <mat-datepicker-toggle matIconSuffix [for]="pickerRilascio" />
+            <mat-datepicker #pickerRilascio />
+            <mat-error>{{ 'datiPatente.messages.validate.dataRilascio.required' | translate }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>{{ 'datiPatente.form.dataScadenza' | translate }}</mat-label>
+            <input matInput [matDatepicker]="pickerScadenza" [formField]="modulo.dataScadenza" placeholder="gg/mm/aaaa" data-testid="dataScadenza" />
+            <mat-datepicker-toggle matIconSuffix [for]="pickerScadenza" />
+            <mat-datepicker #pickerScadenza />
+            <mat-error>{{ 'datiPatente.messages.validate.dataScadenza.required' | translate }}</mat-error>
+          </mat-form-field>
+        </div>
+
+        <mat-form-field>
+          <mat-label>{{ 'datiPatente.form.ente' | translate }}</mat-label>
+          <input matInput [formField]="modulo.ente" data-testid="ente" />
+          @if (primoErrore(modulo.ente) === 'maxLength') {
+            <mat-error>{{ 'global.messages.validate.ente.maxlength' | translate }}</mat-error>
+          } @else {
+            <mat-error>{{ 'datiPatente.messages.validate.ente.required' | translate }}</mat-error>
+          }
+        </mat-form-field>
+
+        <div class="anagrafica__actions">
+          <button mat-flat-button type="submit" [disabled]="saving()">{{ 'datiPatente.form.button' | translate }}</button>
+          @if (id()) {
+            <button mat-stroked-button type="button" class="anagrafica__danger" [disabled]="saving()" (click)="confirmDelete()">
+              {{ 'global.button.remove' | translate }}
+            </button>
+          }
+        </div>
+      </form>
+    }
+  }
+</section>

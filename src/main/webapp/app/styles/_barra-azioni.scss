@@ -1,0 +1,16 @@
+// Barra dei pulsanti delle pagine di lavoro (ordine, rimborso, mezzi di trasporto):
+// su desktop resta visibile in fondo alla finestra mentre si scorre la maschera.
+@mixin fissa-in-basso {
+  @media (min-width: 600px) {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin-inline: -12px;
+    padding: 12px;
+    border-top: 1px solid var(--mat-sys-outline-variant, #c4c6d0);
+    border-radius: 12px 12px 0 0;
+    background: color-mix(in srgb, var(--mat-sys-surface-container-lowest, #fff) 92%, transparent);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 -4px 12px rgb(0 0 0 / 6%);
+  }
+}

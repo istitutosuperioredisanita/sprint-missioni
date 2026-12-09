@@ -1,0 +1,120 @@
+// Stile comune delle pagine di amministrazione (Metrics, Health, Configuration, Audits, Logs).
+:host {
+  display: block;
+}
+.amm__testa {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 4px 0 16px;
+}
+.amm__titolo {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 400;
+  margin: 0;
+  flex: 1 1 auto;
+}
+.amm__strumenti {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.amm__filtro {
+  width: 320px;
+  max-width: 100%;
+}
+.amm__nota {
+  margin: 0 0 12px;
+  color: var(--mat-sys-on-surface-variant, #44474e);
+}
+.amm__errore {
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border-radius: 8px;
+  background: var(--mat-sys-error-container, #ffdad6);
+  color: var(--mat-sys-on-error-container, #410002);
+}
+.amm__tabella-box {
+  overflow-x: auto;
+}
+.amm__tabella {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  th {
+    text-align: left;
+    font-weight: 500;
+    padding: 8px 12px;
+    color: var(--mat-sys-on-surface-variant, #44474e);
+    border-bottom: 1px solid var(--mat-sys-outline-variant, #c4c6d0);
+    white-space: nowrap;
+  }
+  th.ordinabile {
+    cursor: pointer;
+    user-select: none;
+  }
+  th.ordinabile:hover {
+    color: var(--mat-sys-primary, #012c54);
+  }
+  td {
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--mat-sys-surface-container-high, #e6e8ee);
+    vertical-align: top;
+    word-break: break-word;
+  }
+  tbody tr:hover {
+    background: var(--mat-sys-surface-container-low, #f3f4f9);
+  }
+  td.num,
+  th.num {
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+.amm__stato {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+  background: #e1e2e8;
+  color: #1a1c1e;
+}
+.amm__stato--ok {
+  background: #c8ecd0;
+  color: #0b3a1a;
+}
+.amm__stato--info {
+  background: #cfe5ff;
+  color: #001d36;
+}
+.amm__stato--warn {
+  background: #ffe08a;
+  color: #3d2e00;
+}
+.amm__stato--ko {
+  background: #ffdad6;
+  color: #410002;
+}
+.amm__pre {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  max-height: 320px;
+  overflow: auto;
+  font-size: 12px;
+  background: var(--mat-sys-surface-container, #eceef4);
+  border-radius: 8px;
+  white-space: pre-wrap;
+}
+// icone glyphicon nei pulsanti e nei campi
+.icona {
+  margin-right: 6px;
+}
+[matIconPrefix].icona {
+  margin: 0 8px 0 12px;
+  color: var(--mat-sys-on-surface-variant, #44474e);
+}

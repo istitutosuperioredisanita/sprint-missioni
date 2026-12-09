@@ -54,7 +54,7 @@ public class UtentePresidenteSpeciale implements Serializable {
     }
 
     /**
-     * @param codiceUo The codice_utente
+     * @param codice_utente The codice_utente
      */
     @JsonProperty("codice_utente")
     public void setCodiceUtente(String codice_utente) {

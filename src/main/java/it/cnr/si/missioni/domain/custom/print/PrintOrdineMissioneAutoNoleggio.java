@@ -222,7 +222,7 @@ public class PrintOrdineMissioneAutoNoleggio {
     }
 
     /**
-     * @param codiceFiscaleRich The codiceFiscaleRich
+     * @return The codiceFiscaleRich
      */
     @JsonProperty("codiceFiscaleRich")
     public String getCodiceFiscaleRich() {

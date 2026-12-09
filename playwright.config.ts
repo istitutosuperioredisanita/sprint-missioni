@@ -1,0 +1,25 @@
+import { defineConfig } from '@playwright/test';
+
+/**
+ * Smoke test del frontend: serve la build (target/www) con un backend simulato
+ * (e2e/mock-backend.ts), quindi non serve avviare Spring Boot.
+ * Prima eseguire: npm run build
+ */
+export default defineConfig({
+  testDir: './e2e',
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
+  fullyParallel: false,
+  reporter: [['list']],
+  use: {
+    baseURL: 'http://127.0.0.1:4300',
+    trace: 'off',
+    // Facoltativo: percorso di un Chromium gia' installato, se diverso da quello di Playwright.
+    launchOptions: process.env['PW_CHROMIUM_PATH'] ? { executablePath: process.env['PW_CHROMIUM_PATH'] } : {},
+  },
+  webServer: {
+    command: 'node e2e/static-server.mjs target/www 4300',
+    url: 'http://127.0.0.1:4300/index.html',
+    reuseExistingServer: !process.env['CI'],
+  },
+});

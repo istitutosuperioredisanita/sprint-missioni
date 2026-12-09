@@ -1,0 +1,118 @@
+<section class="dettagli mat-typography" data-testid="dettagli-ordine">
+  <h2 class="dettagli__titolo">{{ 'ordine-missione-dettagli.title' | translate: titoloParams() }}</h2>
+
+  @if (account(); as a) {
+    <app-info-account [account]="a" />
+  }
+
+  <section class="sezione sezione--spese">
+    <h3 class="sezione__titolo">{{ 'ordine-missione-dettagli.form.box-dettaglio-spese' | translate }}</h3>
+    <div class="sezione__corpo">
+      @if (dettagli().length) {
+        <ul class="dettagli__elenco">
+          @for (d of dettagli(); track d.id ?? $index) {
+            @if (editore(d); as e) {
+              <li class="riga riga--modifica" data-testid="riga-modifica">
+                <div class="riga__corpo modulo">
+                  <app-select-tipo-spesa class="c-12" etichetta="ordine-missione-dettagli.form.dettaglio-spese.tipologia-spesa"
+                                         [tipi]="tipiSpesa()" [valore]="e.bozza().cdTiSpesa" (cambio)="onChangeTipoSpesa(d, $event)" />
+                  <mat-form-field class="c-9" subscriptSizing="dynamic">
+                    <mat-label>{{ 'ordine-missione-dettagli.form.dettaglio-spese.ds-spesa' | translate }}</mat-label>
+                    <textarea matInput rows="1" [formField]="e.campi.dsSpesa" data-testid="ds-spesa"></textarea>
+                  </mat-form-field>
+                  <mat-form-field class="c-3" subscriptSizing="dynamic">
+                    <mat-label>{{ 'ordine-missione-dettagli.form.dettaglio-spese.importo' | translate }}</mat-label>
+                    <input matInput type="number" step="0.01" class="al-destra" [formField]="e.campi.importoEuro" data-testid="importo" />
+                  </mat-form-field>
+                </div>
+                <div class="riga__azioni">
+                  @if (!disabilita()) {
+                    <button mat-icon-button type="button" class="azione--salva" (click)="modifyDettaglioSpesa(d)" data-testid="salva"
+                            [matTooltip]="'global.button.saveEdit' | translate" [attr.aria-label]="'global.button.saveEdit' | translate">
+                      <mat-icon>check</mat-icon>
+                    </button>
+                    <button mat-icon-button type="button" class="azione--annulla" (click)="undoDettaglioSpesa(d)" data-testid="annulla"
+                            [matTooltip]="'global.button.undo' | translate" [attr.aria-label]="'global.button.undo' | translate">
+                      <mat-icon>close</mat-icon>
+                    </button>
+                  }
+                </div>
+              </li>
+            } @else {
+              <li class="riga" data-testid="riga">
+                <div class="riga__corpo">
+                  <div class="riga__testa">
+                    <span class="riga__tipo">{{ 'ordine-missione-dettagli.form.dettaglio-spese.tipologia-spesa' | translate }}: {{ d.cdTiSpesa }}</span>
+                    <span class="riga__importo" data-testid="importo-riga">{{ euro(d.importoEuro) }}</span>
+                  </div>
+                  <dl class="riga__voci">
+                    <div><dt>{{ 'ordine-missione-dettagli.form.dettaglio-spese.ds-spesa' | translate }}:</dt><dd>{{ d.dsSpesa }}</dd></div>
+                  </dl>
+                </div>
+                <div class="riga__azioni">
+                  @if (!disabilita()) {
+                    <button mat-icon-button type="button" (click)="editDettaglioSpesa(d)" data-testid="modifica"
+                            [matTooltip]="'global.button.edit' | translate" [attr.aria-label]="'global.button.edit' | translate">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                    @if (validazione === 'N') {
+                      <button mat-icon-button type="button" class="azione--elimina" (click)="confirmDeleteDettaglioSpesa(d)" data-testid="elimina"
+                              [matTooltip]="'global.button.remove' | translate" [attr.aria-label]="'global.button.remove' | translate">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    }
+                  }
+                </div>
+              </li>
+            }
+          }
+        </ul>
+      } @else if (!nuova()) {
+        <p class="dettagli__vuoto">Nessun dettaglio di spesa inserito.</p>
+      }
+
+      @if (nuova(); as n) {
+        <div class="riga riga--modifica dettagli__nuova" data-testid="nuova-riga">
+          <div class="riga__corpo modulo">
+            <app-select-tipo-spesa class="c-12" etichetta="ordine-missione-dettagli.form.dettaglio-spese.tipologia-spesa"
+                                   [tipi]="tipiSpesa()" [valore]="n.bozza().cdTiSpesa" [disabilitato]="!tipiSpesa().length" (cambio)="onChangeTipoSpesa(null, $event)" />
+            <mat-form-field class="c-9" subscriptSizing="dynamic">
+              <mat-label>{{ 'ordine-missione-dettagli.form.dettaglio-spese.ds-spesa' | translate }}</mat-label>
+              <textarea matInput rows="1" [formField]="n.campi.dsSpesa" data-testid="ds-spesa"></textarea>
+            </mat-form-field>
+            <mat-form-field class="c-3" subscriptSizing="dynamic">
+              <mat-label>{{ 'ordine-missione-dettagli.form.dettaglio-spese.importo' | translate }}</mat-label>
+              <input matInput type="number" step="0.01" class="al-destra" [formField]="n.campi.importoEuro" data-testid="importo" />
+            </mat-form-field>
+          </div>
+          <div class="riga__azioni">
+            <button mat-icon-button type="button" class="azione--salva" (click)="insertDettaglioSpesa()" data-testid="salva"
+                    [matTooltip]="'global.button.saveEdit' | translate" [attr.aria-label]="'global.button.saveEdit' | translate">
+              <mat-icon>check</mat-icon>
+            </button>
+            <button mat-icon-button type="button" class="azione--annulla" (click)="undoAddDettaglioSpesa()" data-testid="annulla"
+                    [matTooltip]="'global.button.undo' | translate" [attr.aria-label]="'global.button.undo' | translate">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        </div>
+      }
+
+      @if (!disabilita() && validazione === 'N' && !nuova()) {
+        <button mat-flat-button type="button" (click)="aggiungiDettaglioSpesa()" [disabled]="!ordine()?.id" data-testid="aggiungi">
+          <mat-icon>add</mat-icon> {{ 'ordine-missione-dettagli.form.add-dettaglio-spesa' | translate }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <div class="dettagli__totali" data-testid="totali">
+    <span>{{ 'ordine-missione-dettagli.form.dettaglio-spese.totale-dettagli' | translate }}<strong data-testid="totale">{{ euro(totale()) }}</strong></span>
+  </div>
+
+  <div class="dettagli__piede">
+    <button mat-stroked-button type="button" (click)="previousPage()" data-testid="chiudi">
+      <mat-icon>chevron_left</mat-icon> {{ 'global.button.close' | translate }}
+    </button>
+  </div>
+</section>

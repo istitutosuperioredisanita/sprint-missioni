@@ -1,0 +1,67 @@
+.annullamento {
+  display: block;
+}
+.annullamento__titolo {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 400;
+  margin: 4px 0 16px;
+}
+.annullamento__campo {
+  width: 100%;
+}
+.annullamento__vuoto {
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container-low, #f3f3f6);
+  color: var(--mat-sys-on-surface-variant, #44474e);
+}
+.sezione--scelta {
+  --sezione: var(--mat-sys-primary, #2b5a8c);
+}
+.sezione--motivo {
+  --sezione: var(--mat-sys-error, #ba1a1a);
+}
+.sezione--allegati {
+  --sezione: #8e5a9c;
+}
+// barra delle azioni sempre visibile in fondo alla pagina
+.azioni {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  margin-top: 8px;
+  background: var(--mat-sys-surface, #fff);
+  border-top: 1px solid var(--mat-sys-outline-variant, #c4c6d0);
+}
+.azioni__spazio {
+  flex: 1;
+}
+.allegati {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+}
+.allegati li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
+.allegati__file {
+  display: none;
+}
+@media print {
+  .azioni,
+  app-utente-lavoro {
+    display: none;
+  }
+}
+.azioni__elimina {
+  color: var(--mat-sys-error, #ba1a1a);
+}

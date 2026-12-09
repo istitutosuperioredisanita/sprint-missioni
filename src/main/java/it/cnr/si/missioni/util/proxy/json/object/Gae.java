@@ -96,7 +96,7 @@ public class Gae extends RestServiceBean implements Serializable {
     }
 
     /**
-     * @param cdCentroResponsabilita The cd_centro_responsabilita
+     * @param cd_centro_responsabilita The cd_centro_responsabilita
      */
     @JsonProperty("cd_centro_responsabilita")
     public void setCd_centro_responsabilita(String cd_centro_responsabilita) {
@@ -112,7 +112,7 @@ public class Gae extends RestServiceBean implements Serializable {
     }
 
     /**
-     * @param pgProgetto The pg_progetto
+     * @param pg_progetto The pg_progetto
      */
     @JsonProperty("pg_progetto")
     public void setPg_progetto(Long pg_progetto) {
@@ -128,7 +128,7 @@ public class Gae extends RestServiceBean implements Serializable {
     }
 
     /**
-     * @param esercizio The esercizio
+     * @param esercizio_inizio The esercizio
      */
     @JsonProperty("esercizio_inizio")
     public void setEsercizio_inizio(Integer esercizio_inizio) {
@@ -144,7 +144,7 @@ public class Gae extends RestServiceBean implements Serializable {
     }
 
     /**
-     * @param esercizio The esercizio
+     * @param esercizio_fine The esercizio
      */
     @JsonProperty("esercizio_fine")
     public void setEsercizio_fine(Integer esercizio_fine) {

@@ -1,0 +1,50 @@
+.anagrafica {
+  display: grid;
+  gap: 8px;
+}
+.anagrafica h2 {
+  margin: 0 0 8px;
+}
+.anagrafica__form {
+  display: grid;
+  gap: 8px;
+  max-width: 640px;
+}
+.anagrafica__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.anagrafica__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.anagrafica__danger {
+  color: var(--mat-sys-error, #ba1a1a);
+}
+.anagrafica__state {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+}
+.anagrafica__note {
+  color: var(--mat-sys-on-surface-variant, #44474e);
+  margin: 0;
+}
+.anagrafica__table {
+  width: 100%;
+}
+.anagrafica__table mat-form-field {
+  width: 100%;
+}
+.anagrafica__table td.mat-mdc-cell {
+  vertical-align: top;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+.anagrafica__table .anagrafica__buttons {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}

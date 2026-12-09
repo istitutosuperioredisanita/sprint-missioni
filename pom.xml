@@ -73,15 +73,19 @@
         <maven-enforcer-plugin.version>3.4.1</maven-enforcer-plugin.version>
         <maven-resources-plugin.version>3.3.1</maven-resources-plugin.version>
         <maven.build.timestamp.format>yyyyMMddHHmmss</maven.build.timestamp.format>
+        <node.version>v22.22.3</node.version>
+        <npm.version>10.9.2</npm.version>
         <profile.no-liquibase />
         <profile.swagger />
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.testresult.directory>${project.build.directory}/test-results</project.testresult.directory>
         <signature-flow.version>1.0.0-SNAPSHOT</signature-flow.version>
+        <skipFrontend>false</skipFrontend>
         <sonar.skip>true</sonar.skip>
         <sortpom-maven-plugin.version>2.5.0</sortpom-maven-plugin.version>
         <spring-boot.version>3.3.2</spring-boot.version>
         <spring.session.version>3.2.2</spring.session.version>
+        <springdoc.version>2.6.0</springdoc.version>
         <start-class>it.cnr.si.missioni.MissioniApplication</start-class>
         <storage.cloud.version>3.0.1</storage.cloud.version>
     </properties>
@@ -364,6 +368,13 @@
             <!-- versione gestita dal BOM di Spring Boot, non serve specificarla -->
         </dependency>
 
+        <!-- definizione OpenAPI su /v3/api-docs, letta da swagger-ui/index.html (menu Amministrazione > API) -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
+            <version>${springdoc.version}</version>
+        </dependency>
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-actuator-autoconfigure</artifactId>
@@ -529,6 +540,48 @@
         </pluginManagement>
 
         <plugins>
+
+            <!-- Frontend: Node e npm locali, poi build Angular in target/www.
+                 Per compilare solo il backend: -DskipFrontend -->
+            <plugin>
+                <groupId>com.github.eirslett</groupId>
+                <artifactId>frontend-maven-plugin</artifactId>
+                <version>1.15.0</version>
+                <executions>
+                    <execution>
+                        <id>install node and npm</id>
+                        <goals>
+                            <goal>install-node-and-npm</goal>
+                        </goals>
+                        <configuration>
+                            <nodeVersion>${node.version}</nodeVersion>
+                            <npmVersion>${npm.version}</npmVersion>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>npm ci</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>ci --no-audit --no-fund</arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>npm run build</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>run build</arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+                <configuration>
+                    <skip>${skipFrontend}</skip>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>com.github.ekryd.sortpom</groupId>
                 <artifactId>sortpom-maven-plugin</artifactId>
@@ -867,7 +920,8 @@
                         <artifactId>maven-war-plugin</artifactId>
                         <configuration>
                             <failOnMissingWebXml>false</failOnMissingWebXml>
-                            <warSourceDirectory>src/main/webapp/</warSourceDirectory>
+                            <!-- Frontend compilato da Angular CLI (npm run build) -->
+                            <warSourceDirectory>target/www/</warSourceDirectory>
                             <packagingExcludes>WEB-INF/lib/tomcat-*.jar</packagingExcludes>
                         </configuration>
                     </plugin>
@@ -895,50 +949,6 @@
             <id>prod</id>
             <build>
                 <plugins>
-                    <plugin>
-                        <groupId>com.github.eirslett</groupId>
-                        <artifactId>frontend-maven-plugin</artifactId>
-                        <version>1.15.0</version>
-                        <executions>
-                            <execution>
-                                <id>install node and npm</id>
-                                <goals>
-                                    <goal>install-node-and-npm</goal>
-                                </goals>
-                                <configuration>
-                                    <nodeVersion>v20.12.0</nodeVersion>
-                                    <npmVersion>10.5.0</npmVersion>
-                                </configuration>
-                            </execution>
-                            <execution>
-                                <id>npm install</id>
-                                <goals>
-                                    <goal>npm</goal>
-                                </goals>
-                                <configuration>
-                                    <arguments>install</arguments>
-                                </configuration>
-                            </execution>
-                            <execution>
-                                <id>bower install</id>
-                                <goals>
-                                    <goal>bower</goal>
-                                </goals>
-                                <configuration>
-                                    <arguments>install --no-color</arguments>
-                                </configuration>
-                            </execution>
-                            <execution>
-                                <id>grunt</id>
-                                <goals>
-                                    <goal>grunt</goal>
-                                </goals>
-                                <configuration>
-                                    <arguments>build</arguments>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
 
                     <plugin>
                         <artifactId>maven-clean-plugin</artifactId>

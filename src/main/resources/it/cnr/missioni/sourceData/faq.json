@@ -1,34 +1,240 @@
 ﻿{
   "title": "faq",
-  "elencoFaq": [{
-      "tipo": "Ordine di Missione",
-      "anomalia": "Assegnista/Borsista/Associato: Non viene visualizzato correttamente l'istituto di appartenenza",
-      "risposta": "E' necessario comunicare all'amministrazione dell'istituto di appartenenza di aggiornare in Gestione Istituti, nella parte del personale non dipendente, la parte relativa alla verifica 'LDAP' che deve essere completa in ogni sua parte. Dal giorno successivo all'aver apportato queste modifiche l'istituto risulterà corretto."
+  "elencoFaq": [
+   {
+      "tipo": "1. Finalità, ruoli e principi",
+      "anomalia": "A chi sono rivolte le linee guida?",
+      "risposta": "Ai richiedenti, ai soggetti delegati, ai validatori e alle strutture amministrativo-contabili coinvolte nella predisposizione, autorizzazione, validazione, rimborso e liquidazione delle missioni, nell'Applicativo Missioni ISS e in SIGLA.\n\nLinee guida § 1"
    },
    {
-      "tipo": "Per Amministrativi - Ordine di Missione",
-      "anomalia": "In SIGLA non si visualizza automaticamente l'anticipo dopo che l'ordine di missione è in stato definitivo",
-      "risposta": "L'anticipo deve essere inserito manualmente in SIGLA, non esiste nessun automatismo."
+      "tipo": "1. Finalità, ruoli e principi",
+      "anomalia": "Quali sono i principi operativi da rispettare?",
+      "risposta": "Completezza: inserire tutti i dati richiesti e allegare la documentazione pertinente prima dell'invio.\nCoerenza: verificare la corrispondenza tra ordine di missione, autorizzazioni aggiuntive, giustificativi e dati contabili.\nTracciabilità: usare le funzioni dell'applicativo previste per invio, firma, validazione, respingimento e annullamento.\nTempestività: completare le attività di propria competenza nelle fasi indicate dal flusso.\n\nLinee guida § 1"
    },
    {
-      "tipo": "Per Amministrativi - Ordine di Missione",
-      "anomalia": "Dipendente non visibile nell'elenco per la uo selezionata",
-      "risposta": "Se si tratta di un tempo determinato è possibile che la proroga non sia stata ancora acquisita. Occorre aspettare dopo il 23 del mese per vedere i dati aggiornati. Nel caso di un tempo indeterminato dovete contattare chi segue gli attestati di presenza e chiedere di aggiornare i dati all'ufficio del personale in sede centrale."
+      "tipo": "1. Finalità, ruoli e principi",
+      "anomalia": "Chi fa cosa nel processo delle missioni?",
+      "risposta": "Richiedente o delegato: inserisce l'ordine di missione, compila le autorizzazioni aggiuntive, firma digitalmente i documenti e presenta il rimborso con i giustificativi.\nValidatore: verifica la richiesta, inserisce i dati contabili, gestisce l'eventuale anticipo, valida o respinge la pratica e avvia l'iter di firma.\nLiquidatore/Ufficio competente: verifica la pratica in SIGLA, apporta le correzioni ammesse, acquisisce l'atto di liquidazione e rende la missione liquidabile.\nRagioneria: effettua i controlli amministrativo-contabili ed emette il mandato di pagamento.\n\nLinee guida § 1"
    },
    {
-      "tipo": "Per Amministrativi - Ordine di Missione",
-      "anomalia": "Assegnista/Borsista/Associato non visibile nell'elenco per la uo selezionata",
-      "risposta": "E' necessario che abbia una utenza SIPER. Inoltre è necessario fare queste 2 operazioni: 1) Nella intranet, in Gestione Istituti, nella parte del personale non dipendente deve esserci la parte relativa alla verifica 'LDAP' completa in ogni sua parte per ogni borsista/assegnista/associato; 2) In SIGLA il personale non dipendente deve avere un rapporto ed un inquadramento valido. Dal giorno successivo all'aver apportato queste modifiche il personale sarà visibile nel nuovo applicativo 'Missioni CNR'."
+      "tipo": "1. Finalità, ruoli e principi",
+      "anomalia": "I dati mostrati nelle immagini del manuale sono reali?",
+      "risposta": "No: le immagini hanno funzione esemplificativa. Dati anagrafici, numerazioni, date, importi, codici e voci vanno sostituiti con quelli della pratica effettivamente trattata.\n\nLinee guida § 1"
    },
    {
-      "tipo": "Rimborso Missione",
-      "anomalia": "Assegnista/Borsista/Associato riceve messaggio 'Per la data della missione non esiste un inquadramento valido.'",
-      "risposta": "Chiedere agli amministrativi dell'istituto di appartenenza di regolarizzare in Sigla i dati relativi al rapporto e all'inquadramento. Dopo che avranno inserito i dati in Sigla, dal giorno successivo, sarà possibile effettuare il rimborso."
+      "tipo": "2. Ordine di missione",
+      "anomalia": "Come inserisco un nuovo ordine di missione?",
+      "risposta": "Accedere all'applicativo con le proprie credenziali, aprire il menu Gestione e scegliere \"Nuovo Ordine di Missione\". Compilare i campi richiesti e selezionare \"Salva in Bozza\" per registrare i dati.\n\nLinee guida § 2"
    },
    {
-      "tipo": "Rimborso Missione",
-      "anomalia": "Dipendente riceve messaggio 'Per la data della missione non esiste un inquadramento valido.'",
-      "risposta": "Per i dipendenti a tempo determinato che sono a scadenza, i rinnovi vengono aggiornati dal sistema informativo del personale dopo il 22 di ogni mese. Quindi purtroppo per poter operare è necessario aspettare questo aggiornamento."
+      "tipo": "2. Ordine di missione",
+      "anomalia": "Perché vedo l'elenco di tutti i dipendenti e non solo il mio nome?",
+      "risposta": "Chi è delegato alla struttura vede tutti i nominativi della struttura e può inserire l'ordine per loro; gli altri utenti possono inserire esclusivamente il proprio nominativo.\n\nLinee guida § 2.1"
+   },
+   {
+      "tipo": "2. Ordine di missione",
+      "anomalia": "Il codice CUP si può modificare?",
+      "risposta": "Il CUP si compila automaticamente dopo aver selezionato la GAE e non è modificabile manualmente. Se si cambia la GAE, anche il CUP viene aggiornato in automatico. Solo se al progetto della GAE non è associato alcun CUP il campo può essere compilato a mano.\n\nLinee guida § 2.1"
+   },
+   {
+      "tipo": "2. Ordine di missione",
+      "anomalia": "Come cambio la GAE di una missione già salvata in bozza?",
+      "risposta": "Bisogna selezionare di nuovo i campi da cui dipende la GAE, cioè CDS di spesa, UO di spesa e CDR. A quel punto tutte le GAE tornano selezionabili e si può sceglierne una nuova.\n\nLinee guida § 2.1"
+   },
+   {
+      "tipo": "2. Ordine di missione",
+      "anomalia": "Come invio l'ordine di missione o elimino una bozza?",
+      "risposta": "Dopo il salvataggio in bozza si usa \"Invia\" per avviare l'iter di autorizzazioni e validazioni; se la bozza non deve proseguire si può eliminare con \"Elimina\". Dopo l'invio il validatore trova la missione in \"Ordini di Missione da Inviare alla firma\".\n\nLinee guida § 3"
+   },
+   {
+      "tipo": "3. Autorizzazioni aggiuntive",
+      "anomalia": "Quali sono le autorizzazioni aggiuntive?",
+      "risposta": "Dopo il salvataggio in bozza dell'ordine compare il pannello delle autorizzazioni aggiuntive: richiesta di anticipo, utilizzo dell'auto propria, utilizzo del taxi, auto a noleggio o car sharing. Si compilano solo se se ne deve usufruire.\n\nLinee guida § 3"
+   },
+   {
+      "tipo": "3. Autorizzazioni aggiuntive",
+      "anomalia": "Come richiedo un anticipo?",
+      "risposta": "Dal pannello delle autorizzazioni aggiuntive si apre la richiesta di anticipo, si inserisce l'importo richiesto ed eventuali note (facoltative), poi \"Salva\" e \"Chiudi\" per tornare all'ordine di missione.\n\nLinee guida § 3.1"
+   },
+   {
+      "tipo": "3. Autorizzazioni aggiuntive",
+      "anomalia": "Cosa serve per usare l'auto propria?",
+      "risposta": "Prima si inseriscono in Anagrafiche i dati della patente (numero, data di rilascio, data di scadenza, ente di rilascio) e poi quelli dell'auto (targa, marca, modello, polizza assicurativa). Senza la patente non si può inserire un'auto. Non è richiesto il numero della carta di circolazione.\n\nLinee guida § 3.2"
+   },
+   {
+      "tipo": "3. Autorizzazioni aggiuntive",
+      "anomalia": "La stessa auto può essere usata da più dipendenti?",
+      "risposta": "Sì. Se la targa è già registrata, marca, modello e polizza assicurativa vengono proposti in automatico.\n\nLinee guida § 3.2"
+   },
+   {
+      "tipo": "3. Autorizzazioni aggiuntive",
+      "anomalia": "Come compilo la richiesta di auto propria nell'ordine?",
+      "risposta": "Dal pannello si apre il modulo auto propria (icona della penna), si sceglie la motivazione, si selezionano i dati dell'auto inseriti in Anagrafiche e si salva con \"Salva Modifiche\". Poi si aggiunge il percorso con il pulsante + e si chiude. Il modulo di autorizzazione all'uso del mezzo proprio va in firma insieme all'ordine di missione.\n\nLinee guida § 3.2"
+   },
+   {
+      "tipo": "3. Autorizzazioni aggiuntive",
+      "anomalia": "Come richiedo l'uso del taxi?",
+      "risposta": "Si apre il modulo taxi (icona della penna), si sceglie una delle quattro motivazioni e si salva; poi si inserisce il percorso e si chiude. Il modulo di autorizzazione taxi viene allegato automaticamente all'ordine di missione.\n\nLinee guida § 3.3"
+   },
+   {
+      "tipo": "3. Autorizzazioni aggiuntive",
+      "anomalia": "Come richiedo un'auto a noleggio o il car sharing?",
+      "risposta": "Si apre il modulo con \"Modifica\", si sceglie una delle due motivazioni, si salva e si inserisce il percorso, poi \"Chiudi\". La richiesta viene allegata automaticamente all'ordine di missione che va in firma.\n\nLinee guida § 3.4"
+   },
+   {
+      "tipo": "4. Validazione e dati contabili",
+      "anomalia": "Quali dati contabili inserisce il validatore?",
+      "risposta": "Aperto l'ordine di missione, il validatore verifica e inserisce la voce di bilancio, la competenza dei fondi (Competenza o Residui), l'anno e il numero dell'obbligazione (impegno), poi invia in firma l'ordine con gli allegati aggiuntivi compilati dal richiedente.\n\nLinee guida § 4"
+   },
+   {
+      "tipo": "4. Validazione e dati contabili",
+      "anomalia": "L'impegno deve essere già definitivo quando lo inserisco nell'ordine?",
+      "risposta": "No: nell'ordine di missione l'impegno può essere inserito anche se è provvisorio. L'icona \"i\" accanto al numero mostra se è provvisorio o definitivo. È però indispensabile renderlo definitivo in SIGLA prima di effettuare l'anticipo o il rimborso.\n\nLinee guida § 4"
+   },
+   {
+      "tipo": "4. Validazione e dati contabili",
+      "anomalia": "Cosa succede quando il validatore invia l'ordine alla firma?",
+      "risposta": "Con \"Invia alla firma\" parte l'iter delle firme: ogni firmatario riceve una e-mail con oggetto \"NOTIFICA INSERIMENTO DOCUMENTO OrdineMissione….pdf DA FIRMARE\".\n\nLinee guida § 4"
+   },
+   {
+      "tipo": "4. Validazione e dati contabili",
+      "anomalia": "Come si respinge un ordine di missione?",
+      "risposta": "Il validatore usa \"Respingi\" e scrive la motivazione nel campo \"Motivo Respingi al mittente\"; il richiedente riceve una e-mail con il motivo.\n\nLinee guida § 4"
+   },
+   {
+      "tipo": "4. Validazione e dati contabili",
+      "anomalia": "Cosa succede se un firmatario respinge l'ordine su HappySign?",
+      "risposta": "Il motivo del rifiuto compare in Missioni e chi ha inserito l'ordine (richiedente o delegato) riceve una e-mail. L'ordine torna modificabile: va corretto e inviato di nuovo.\n\nLinee guida § 4"
+   },
+   {
+      "tipo": "4. Anticipo",
+      "anomalia": "Come si gestisce l'anticipo in SIGLA?",
+      "risposta": "Se nell'ordine è stato richiesto l'anticipo, in SIGLA si compila l'anticipo, si inserisce l'importo, si contabilizza e si emette il mandato di pagamento. L'impegno deve essere definitivo: nella ricerca compaiono solo impegni definitivi e, se è provvisorio, SIGLA blocca il salvataggio.\n\nLinee guida § 4.1"
+   },
+   {
+      "tipo": "4. Anticipo",
+      "anomalia": "Dove si inseriscono i dati del mandato dell'anticipo?",
+      "risposta": "Nell'ordine di missione approvato, sezione \"Dati Mandato Anticipo\" (modalità di pagamento, IBAN, anticipo ricevuto, anno e numero del mandato). Con la lente si controlla che il mandato esista, poi \"Salva Mandato\". Dopo la conferma i dati non sono più modificabili e passano in sola lettura al rimborso.\n\nLinee guida § 4.1"
+   },
+   {
+      "tipo": "4. Anticipo",
+      "anomalia": "Perché il pulsante \"Salva Mandato\" è disabilitato?",
+      "risposta": "È abilitato solo agli utenti configurati come validatori della UO di spesa dell'ordine.\n\nLinee guida § 4.1"
+   },
+   {
+      "tipo": "4. Anticipo",
+      "anomalia": "Come si restituisce un anticipo?",
+      "risposta": "La restituzione si registra sempre in SIGLA, non nell'Applicativo Missioni. Se il richiedente non può effettuare la missione ma ha già ricevuto l'anticipo, annulla l'ordine con l'apposita funzione; il validatore, verificati anticipo e annullamento, usa in SIGLA la funzione \"Rimborso\" sull'anticipo, richiamando la GAE su cui incassare. SIGLA genera il documento generico attivo e l'accertamento per l'importo da restituire.\n\nLinee guida § 4.2"
+   },
+   {
+      "tipo": "5. Rimborso della missione",
+      "anomalia": "Quando posso inserire il rimborso della missione?",
+      "risposta": "Dopo che l'ordine di missione è stato approvato con tutte le firme e si è rientrati dalla missione: menu Gestione → \"Nuovo Rimborso Missione\", poi si sceglie l'ordine tra quelli rimborsabili.\n\nLinee guida § 5"
+   },
+   {
+      "tipo": "5. Rimborso della missione",
+      "anomalia": "Perché non riesco a inserire il rimborso di un ordine con anticipo?",
+      "risposta": "Se all'ordine è associato un anticipo, il rimborso si può inserire solo dopo che il validatore ha salvato i dati del mandato dell'anticipo sull'ordine approvato (sezione \"Dati Mandato Anticipo\"); fino ad allora compare un avviso.\n\nLinee guida § 5"
+   },
+   {
+      "tipo": "5. Rimborso della missione",
+      "anomalia": "Da dove arrivano le modalità di pagamento?",
+      "risposta": "Sono importate da SIGLA e aggiornate automaticamente dal sistema NoiPA. Dopo averle scelte si salva il rimborso in bozza.\n\nLinee guida § 5"
+   },
+   {
+      "tipo": "5. Rimborso della missione",
+      "anomalia": "Posso indicare il taxi nel rimborso se non l'avevo richiesto nell'ordine?",
+      "risposta": "Sì, ma solo per un utilizzo del taxi non preventivato in fase di ordine di missione, per motivazioni sopraggiunte.\n\nLinee guida § 5"
+   },
+   {
+      "tipo": "5. Rimborso della missione",
+      "anomalia": "Come inserisco i giustificativi di spesa?",
+      "risposta": "Dal rimborso numerato si apre \"Dettagli Spesa\" (obbligatorio, salvo \"Importo 0\"), si aggiunge ogni spesa, si conferma e si caricano gli allegati. Per le quote anticipate dall'ente si spunta \"Spesa Anticipata dall'ente\". Ripetere per tutte le spese, poi \"Invia\"; il rimborso si può anche salvare in bozza o eliminare.\n\nLinee guida § 5.1"
+   },
+   {
+      "tipo": "5. Rimborso della missione",
+      "anomalia": "Quando si usa \"Importo 0\"?",
+      "risposta": "Quando non c'è nulla da chiedere a rimborso (ad esempio una missione senza spese): la pratica si chiude nell'Applicativo Missioni senza giustificativi e a SIGLA non arriva alcuna missione da liquidare. In SIGLA il rimborso viene generato solo se ci sono spese da rimborsare.\n\nLinee guida § 5.1"
+   },
+   {
+      "tipo": "5. Rimborso della missione",
+      "anomalia": "Cosa succede quando invio il rimborso?",
+      "risposta": "Il sistema chiede conferma per l'autorizzazione e l'invio dei dati a SIGLA. Dopo la conferma si può scaricare il PDF dell'ordine e del rimborso con tutte le autorizzazioni aggiuntive allegate.\n\nLinee guida § 5.1"
+   },
+   {
+      "tipo": "5. Rimborso della missione",
+      "anomalia": "Perché il rimborso non si può inviare alla firma?",
+      "risposta": "All'invio in firma il sistema controlla in SIGLA lo stato dell'impegno: se è provvisorio l'invio è bloccato con il messaggio \"L'impegno … è ancora provvisorio: per il rimborso della missione deve essere reso definitivo in SIGLA.\" Il validatore deve renderlo definitivo e inviare di nuovo. Il salvataggio e l'invio da parte del richiedente non sono bloccati; nel dettaglio dell'impegno (icona \"i\") compare comunque un avviso.\n\nLinee guida § 5.2"
+   },
+   {
+      "tipo": "5. Rimborso della missione",
+      "anomalia": "Chi valida e chi firma il rimborso?",
+      "risposta": "Il validatore lo valida dalla home (rimborsi da inviare alla firma) e lo invia in firma; il richiedente riceve una e-mail e firma il documento di rimborso. Prima dell'invio il validatore può respingerlo con \"Respingi al Mittente\" indicando il motivo.\n\nLinee guida § 5.2"
+   },
+   {
+      "tipo": "5. Rimborso della missione",
+      "anomalia": "Cosa succede se il richiedente respinge il rimborso su HappySign?",
+      "risposta": "Il motivo compare in Missioni e chi ha inserito il rimborso riceve una e-mail. Il rimborso torna modificabile: va corretto e inviato di nuovo.\n\nLinee guida § 5.2"
+   },
+   {
+      "tipo": "6. Missione in SIGLA",
+      "anomalia": "Cosa succede alla missione in SIGLA?",
+      "risposta": "La missione e tutta la documentazione dell'applicativo vengono importate in SIGLA. Il liquidatore può valutare e modificare gli importi richiesti, stampa il consuntivo (valido come atto di liquidazione), lo fa firmare al dirigente preposto e lo allega alla missione; poi salva la missione nello stato \"Liquidabile\" e si può emettere il mandato di pagamento.\n\nLinee guida § 6"
+   },
+   {
+      "tipo": "6. Missione in SIGLA",
+      "anomalia": "Quali passaggi si fanno in SIGLA per liquidare la missione?",
+      "risposta": "Richiamare la missione dal menu missioni; nel tab \"Configurazione tappe\" verificare e salvare con \"fine Configurazione\"; nel tab \"Dettaglio Spese\" verificare e salvare con \"fine Inserimento Spese\"; nel tab \"Documenti associati\" contabilizzare associando l'impegno definitivo; salvare in liquidabile ed emettere il mandato di pagamento.\n\nLinee guida § 10"
+   },
+   {
+      "tipo": "7. Annullamento",
+      "anomalia": "Come annullo un ordine di missione approvato?",
+      "risposta": "Il richiedente inserisce l'annullamento (menu Gestione → Annullamento Ordine di Missione Approvato) e può chiedere il rimborso delle spese già sostenute; il validatore conferma l'annullamento e il richiedente riceve via e-mail il documento da firmare.\n\nLinee guida § 7"
+   },
+   {
+      "tipo": "7. Annullamento",
+      "anomalia": "Cosa succede se l'annullamento viene respinto su HappySign?",
+      "risposta": "Il motivo compare in Missioni e chi ha inserito l'annullamento riceve una e-mail; l'annullamento va corretto e inviato di nuovo.\n\nLinee guida § 7"
+   },
+   {
+      "tipo": "7. Annullamento",
+      "anomalia": "Come si annulla un rimborso approvato?",
+      "risposta": "Per il rimborso non c'è un flusso di firma: l'annullamento si effettua direttamente su SIGLA dal liquidatore della missione.\n\nLinee guida § 7"
+   },
+   {
+      "tipo": "8. Stati dell'ordine e flusso",
+      "anomalia": "Cosa significano gli stati dell'ordine di missione?",
+      "risposta": "Inserito: deve essere completato dal validatore.\nConfermato: è all'approvazione dei firmatari.\nDefinitivo: è pronto per il rimborso.\nRespinto: respinto dal validatore; il richiedente riceve una e-mail con il motivo, può modificarlo e reinviarlo.\nAnnullato: annullato dal richiedente.\nAnnullato dopo approvazione: annullato dopo le firme.\nAnnullato dopo approvazione, permesso il rimborso: annullato dopo le firme chiedendo il rimborso delle spese già sostenute.\n\nLinee guida § 8"
+   },
+   {
+      "tipo": "8. Stati dell'ordine e flusso",
+      "anomalia": "Qual è il flusso sintetico delle attività?",
+      "risposta": "1. Richiedente: inserisce la richiesta e la invia al validatore.\n2. Validatore: approva l'ordine inserendo voce di bilancio e impegno.\n3. Richiedente: firma digitalmente la missione.\n4. Validatore: se c'è l'anticipo, salva i dati del mandato sull'ordine.\n5. Richiedente: inserisce i documenti per il rimborso.\n6. Validatore: verifica e approva il rimborso.\n7. Richiedente: firma digitalmente il rimborso, che non è più modificabile e viene importato in SIGLA.\n\nLinee guida § 8"
+   },
+   {
+      "tipo": "8. Stati dell'ordine e flusso",
+      "anomalia": "Come si dividono il lavoro Dipartimenti e Ufficio Missioni?",
+      "risposta": "I richiedenti o referenti dei Dipartimenti inseriscono ordine e rimborso (con tutti gli allegati) e chiedono l'apertura dell'impegno all'Ufficio Missioni. I referenti dell'Ufficio Missioni validano l'ordine inserendo impegno e CUP (ove previsto), aprono l'impegno in SIGLA, validano il rimborso, verificano e correggono la pratica in SIGLA, stampano il consuntivo da far firmare e mettono la missione in stato \"liquidabile\".\n\nLinee guida § 9"
+   },
+   {
+      "tipo": "Flusso delle firme",
+      "anomalia": "Chi firma l'ordine di missione?",
+      "risposta": "Per missioni con UO del richiedente uguale alla UO della GAE: richiedente, responsabile scientifico, direttore del Dipartimento della stessa UO e dirigente dell'Ufficio Trattamento Economico e Giuridico del Personale. Per le altre tipologie (direttore di Dipartimento, Presidente, Direttore Generale, dirigenti di I e II fascia, missioni su incarico del Presidente con fondi Presidenza, voci 2089 e 2090) i firmatari cambiano secondo il prospetto del regolamento riportato nelle linee guida.\n\nLinee guida § 4"
+   },
+   {
+      "tipo": "Flusso delle firme",
+      "anomalia": "Chi firma se le spese non sono a carico dell'Ente?",
+      "risposta": "Firmano tutti come negli altri casi, tranne il Direttore dell'Ufficio Trattamento Economico e Giuridico del Personale e il validatore.\n\nLinee guida § 4"
+   },
+   {
+      "tipo": "Flusso delle firme",
+      "anomalia": "Chi firma per le missioni su GAE dei centri 001 e 002 (CNS e CNT)?",
+      "risposta": "C'è un'unica tipologia: firmano il richiedente e il Direttore del Centro.\n\nLinee guida § 4"
+   },
+   {
+      "tipo": "Flusso delle firme",
+      "anomalia": "Chi firma il rimborso e l'annullamento?",
+      "risposta": "Il modulo di rimborso lo firma il richiedente. L'annullamento di un ordine approvato lo firmano il richiedente e il responsabile scientifico. L'annullamento di un rimborso approvato si fa direttamente in SIGLA dal liquidatore.\n\nLinee guida § 4"
    }
   ]
 }

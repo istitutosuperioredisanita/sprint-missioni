@@ -1,0 +1,146 @@
+// Barra superiore blu ISS, sempre in alto; stili non incapsulati (ViewEncapsulation.None), classi menu__*.
+$brand: #012c54;
+
+app-menu {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+}
+
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 max(16px, calc((100vw - 1170px) / 2));
+  background: $brand;
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
+}
+
+.menu__barra {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+}
+
+.menu__marchio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  text-decoration: none;
+  &:hover,
+  &:focus {
+    color: #fff;
+    text-decoration: none;
+  }
+}
+.menu__logo {
+  height: 36px;
+  width: 36px;
+  padding: 3px;
+  border-radius: 50%;
+  background: #fff;
+}
+.menu__titolo {
+  font: 500 20px/28px Roboto, 'Helvetica Neue', sans-serif;
+}
+.menu__spazio {
+  flex: 1 1 auto;
+}
+.menu__sso:empty {
+  display: none;
+}
+.menu__hamburger {
+  display: none !important;
+  color: #fff !important;
+}
+
+.menu__voci {
+  flex: 1 1 auto;
+  > ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mat-mdc-button {
+    --mat-button-text-label-text-color: rgba(255, 255, 255, 0.86);
+    --mat-button-text-state-layer-color: #fff;
+    border-radius: 20px;
+    &:hover,
+    &:focus-visible {
+      color: #fff;
+    }
+    &[aria-expanded='true'] {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .mat-icon {
+      margin-right: 6px;
+    }
+    .caret {
+      margin-left: 4px;
+    }
+  }
+}
+
+.mat-mdc-menu-panel.menu__pannello {
+  max-width: min(440px, calc(100vw - 16px));
+}
+.menu__pannello {
+  .mat-mdc-menu-item {
+    min-height: 40px;
+    .mat-mdc-menu-item-text {
+      white-space: nowrap;
+    }
+    text-decoration: none;
+    .mat-icon {
+      margin-right: 10px;
+      color: var(--mat-sys-on-surface-variant, #44474e);
+    }
+    &:hover,
+    &:focus {
+      text-decoration: none;
+    }
+  }
+  .menu__attiva {
+    font-weight: 600;
+    background: var(--mat-sys-secondary-container, #d7e3f9);
+  }
+}
+
+@media (max-width: 767px) {
+  .menu {
+    padding: 0 8px 0 16px;
+  }
+  .menu__barra {
+    width: 100%;
+  }
+  .menu__hamburger {
+    display: inline-flex !important;
+  }
+  .menu__voci {
+    display: none;
+    flex-basis: 100%;
+    padding-bottom: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    > ul {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .mat-mdc-button {
+      justify-content: flex-start;
+      width: 100%;
+    }
+  }
+  .menu__voci--aperto {
+    display: block;
+  }
+}

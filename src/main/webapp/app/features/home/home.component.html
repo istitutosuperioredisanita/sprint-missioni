@@ -1,0 +1,131 @@
+<div class="home">
+  <!-- Benvenuto, messaggio dell'amministratore e news di versione -->
+  <header class="home__benvenuto">
+    <div class="home__avatar" aria-hidden="true">{{ (account()?.firstName || account()?.login || '?').charAt(0) }}</div>
+    <div class="home__saluto">
+      <h2 class="home__titolo" data-testid="home-utente">{{ 'main.logged.message' | translate: { username: account()?.login } }}</h2>
+      @if (dataRelease()) {
+        <a class="home__release" href="#/release" data-testid="home-release">
+          <mat-icon>campaign</mat-icon>
+          {{ 'main.release' | translate: { data: dataRelease() } }}
+        </a>
+      }
+    </div>
+  </header>
+
+  @if (message()) {
+    <div class="home__messaggio" role="status" data-testid="home-messaggio">
+      <mat-icon class="home__messaggio-icona">info</mat-icon>
+      <div [innerHTML]="message()"></div>
+    </div>
+  }
+
+  <!-- UO su cui lavora l'utente che opera per conto di altre UO -->
+  @if (uoForUsersSpecial().length) {
+    <div class="home__uo">
+      <mat-form-field subscriptSizing="dynamic" class="home__uo-campo">
+        <mat-label>{{ 'missione.form.uo-work' | translate }}</mat-label>
+        <mat-select [value]="uoWorkForSpecialUser()" (valueChange)="selectUo($event)" data-testid="home-uo"
+                    [placeholder]="'missione.form.uo-userid-missione' | translate">
+          @for (u of uoForUsersSpecial(); track u.cd_unita_organizzativa) {
+            <mat-option [value]="u.cd_unita_organizzativa">{{ u.cd_unita_organizzativa }} {{ u.ds_unita_organizzativa }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+  }
+
+  <!-- Avanzamento delle quattro ricerche -->
+  @if (!ricercaFinita()) {
+    <div class="home__attesa" data-testid="home-attesa">
+      <span>{{ 'main.wait' | translate }} ({{ ricercheFinite() }}/4)</span>
+      <mat-progress-bar mode="determinate" [value]="avanzamento()" [attr.aria-label]="'main.wait' | translate" />
+    </div>
+  }
+
+  @if (flussiRegolari()) {
+    <div class="home__regolari" data-testid="home-regolari">
+      <span>{{ 'main.subtitle_ok' | translate }}</span>
+    </div>
+  }
+
+  <!-- Riepilogo: un riquadro per tipo di flusso, con il numero di documenti -->
+  @if (riquadri().length) {
+    <nav class="home__riepilogo" aria-label="Riepilogo" data-testid="home-riepilogo">
+      @if (totaleDaFare()) {
+        <div class="home__totale">
+          <span class="home__totale-numero">{{ totaleDaFare() }}</span>
+          <span class="home__totale-testo" [innerHTML]="(totaleDaFare() === 1 ? 'main.home_attenzione_uno' : 'main.home_attenzione') | translate"></span>
+        </div>
+      }
+      <div class="home__chips">
+        @for (r of riquadri(); track r.sezione.id) {
+          <button type="button" [class]="'home__chip tipo--' + r.sezione.tipo" [class.home__chip--azione]="r.sezione.azione"
+                  (click)="vaiA(r.sezione.id)" [attr.data-testid]="'chip-' + r.sezione.id">
+            <span class="home__chip-numero">{{ r.righe.length }}</span>
+            <span class="home__chip-testo" [innerHTML]="r.sezione.titolo | translate"></span>
+          </button>
+        }
+      </div>
+    </nav>
+  }
+
+  @if (daFare().length) {
+    <h3 class="home__gruppo">
+      <mat-icon>checklist</mat-icon> {{ 'main.home_da_gestire' | translate }}
+    </h3>
+    @for (r of daFare(); track r.sezione.id) {
+      <ng-container *ngTemplateOutlet="riquadro; context: { $implicit: r }" />
+    }
+  }
+
+  @if (informativi().length) {
+    <h3 class="home__gruppo">
+      <mat-icon>history</mat-icon> {{ 'main.home_aggiornamenti' | translate }}
+    </h3>
+    @for (r of informativi(); track r.sezione.id) {
+      <ng-container *ngTemplateOutlet="riquadro; context: { $implicit: r }" />
+    }
+  }
+</div>
+
+<ng-template #riquadro let-r>
+  <section [class]="'riquadro tipo--' + r.sezione.tipo" [id]="'riquadro-' + r.sezione.id" [attr.data-testid]="'riquadro-' + r.sezione.id">
+    <h3 class="riquadro__titolo">
+      <span [innerHTML]="r.sezione.titolo | translate"></span>
+      <span class="riquadro__conteggio">{{ r.righe.length }}</span>
+    </h3>
+    @if (r.righe.length) {
+      <div class="riquadro__scroll">
+        <table mat-table [dataSource]="r.righe" class="riquadro__tabella">
+          @for (c of r.colonne; track c.id) {
+            <ng-container [matColumnDef]="c.id">
+              <th mat-header-cell *matHeaderCellDef [class]="'al-' + (c.align ?? 'left')"><span [innerHTML]="c.header | translate"></span></th>
+              <td mat-cell *matCellDef="let row" [class]="'al-' + (c.align ?? 'left') + ' col-' + c.id">
+                @switch (c.tipo) {
+                  @case ('data') { {{ $any(c.value(row)) | dataIt: 'dd/MM/yyyy' }} }
+                  @case ('dataOra') { {{ $any(c.value(row)) | dataIt: 'dd/MM/yyyy HH:mm' }} }
+                  @case ('statoLavoro') {
+                    <app-stato-chip [html]="true" [testo]="c.statoLavoro!.testo | translate" [tono]="c.statoLavoro!.tono" [icona]="c.statoLavoro!.icona" />
+                  }
+                  @case ('statoFlusso') {
+                    @if ($any(c.value(row)); as testo) {
+                      <app-stato-chip [testo]="testo" [tono]="tonoFlussoTesto(testo)" [icona]="iconaFlussoTesto(testo)" />
+                    }
+                  }
+                  @default { {{ c.value(row) }} }
+                }
+              </td>
+            </ng-container>
+          }
+          <tr mat-header-row *matHeaderRowDef="r.idColonne"></tr>
+          <tr mat-row *matRowDef="let row; columns: r.idColonne" class="riquadro__riga" tabindex="0"
+              [matTooltip]="'main.home_apri' | translate" matTooltipShowDelay="600"
+              (click)="apri(r, row)" (keydown.enter)="apri(r, row)"></tr>
+        </table>
+      </div>
+    } @else {
+      <p class="riquadro__vuoto">{{ 'main.home_vuoto' | translate }}</p>
+    }
+  </section>
+</ng-template>

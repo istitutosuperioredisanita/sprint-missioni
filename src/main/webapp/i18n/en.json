@@ -1,15 +1,38 @@
 {
+    "elenchi": {
+        "azzera": "Clear filters",
+        "risultato": "result",
+        "risultati": "results"
+    },
+    "release": {
+        "errore": "Unable to load the release notes."
+    },
     "global": {
-        "title": "missioni",
+        "title": "Missioni",
+        "salta-contenuto": "Skip to content",
+        "paginator": {
+            "di": "of",
+            "successiva": "Next page",
+            "precedente": "Previous page",
+            "prima": "First page",
+            "ultima": "Last page"
+        },
+        "home-message": "Home page message",
+        "working": "Operation in progress",
         "browsehappy": "You are using an <strong>outdated</strong> browser. Please <a href=\"http://browsehappy.com/?locale=en\">upgrade your browser</a> to improve your experience.",
         "menu": {
             "home": "Home",
+            "manual": "Manuals",
+            "faq": "FAQ",
             "entities": {
-                "main": "Entities"
+                "main": "Entities",
+                "autoPropria": "Own Car",
+                "datiPatente": "Driving Licence"
             },
             "account": {
                 "main": "Account",
                 "settings": "Settings",
+                "config": "Update Configuration",
                 "password": "Password",
                 "sessions": "Sessions",
                 "tracker": "User tracker",
@@ -21,20 +44,54 @@
                 "login": "Authenticate",
                 "logout": "Log out",
                 "apidocs": "API",
-                "register": "Register"
+                "register": "Register",
+                "ordine-missione": "New Mission Order",
+                "elenco-ordini-missione": "Mission Orders",
+                "elenco-ordini-missione-per-definitivo": "Mission Orders to Finalise",
+                "annullamento-ordine-approvato": "Cancel Approved Mission Order",
+                "annullamento-rimborso-approvato": "Cancel Approved Mission Reimbursement",
+                "rimborso-missione": "New Mission Reimbursement",
+                "elenco-rimborsi-missione": "Mission Reimbursements"
             },
             "admin": "Administration",
-            "language": "Language"
+            "language": "Language",
+            "helpdesk": "HelpDesk"
         },
         "form": {
+            "cerca": "Search",
+            "nessun-risultato": "No results",
             "username": "Login",
             "username.placeholder": "Your login",
+            "firstName": "First name",
+            "firstName.placeholder": "First name",
+            "lastName": "Last name",
+            "lastName.placeholder": "Last name",
             "newpassword": "New password",
             "newpassword.placeholder": "New password",
             "confirmpassword": "New password confirmation",
             "confirmpassword.placeholder": "Confirm the new password",
             "email": "E-mail",
-            "email.placeholder": "Your e-mail"
+            "email.placeholder": "Your e-mail",
+            "items-per-page": "Items per page:"
+        },
+        "button": {
+            "search": "Search",
+            "edit": "Edit",
+            "remove": "Delete",
+            "confirm": "Confirm",
+            "saveEdit": "Save Changes",
+            "save": "Save",
+            "undo": "Discard Changes",
+            "simpleUndo": "Cancel",
+            "validate": "Validate",
+            "close": "Close",
+            "print": "Print",
+            "download": "Download",
+            "export-excel": "Export to Excel",
+            "indietro": "Back",
+            "inizio": "First",
+            "avanti": "Next",
+            "fine": "Last"
         },
         "messages": {
             "info": {
@@ -42,8 +99,11 @@
                 "register": "You don't have an account yet? <a href=\"#/register\">Register a new account</a>"
             },
             "error": {
-                "dontmatch" : "The password and its confirmation do not match!"
+                "dontmatch": "The password and its confirmation do not match!"
             },
+            "success_refresh": "<strong>Update completed!</strong>",
+            "success": "<strong>Saved successfully!</strong>",
+            "delSuccess": "<strong>Deleted successfully!</strong>",
             "validate": {
                 "newpassword": {
                     "required": "Your password is required.",
@@ -65,9 +125,48 @@
             }
         }
     },
+    "modal-dettagli-impegno": {
+        "anno": "Year",
+        "numero": "Number",
+        "descrizione": "Description",
+        "disponibilita": "Available funds",
+        "gae": "GAE code",
+        "stato": "Commitment status",
+        "avviso-provvisorio": "The commitment is still provisional: it must be made final in SIGLA before the mission can be reimbursed."
+    },
     "main": {
-        "title": "Welcome, Java Hipster!",
-        "subtitle": "This is your homepage",
+        "release": "Version update {{data}}. Click for the release notes",
+        "wait": "Checking mission workflows",
+        "home_da_gestire": "To handle",
+        "home_aggiornamenti": "Recent updates",
+        "home_attenzione_uno": "document needs your attention",
+        "home_attenzione": "documents need your attention",
+        "home_apri": "Open the document",
+        "home_vuoto": "No documents",
+        "subtitle_da_confermare": "Mission Orders to Confirm",
+        "subtitle_da_confermare_annullamenti": "Mission Order Cancellations to Confirm",
+        "subtitle_da_confermare_annullamenti_rimborsi": "Mission Reimbursement Cancellations to Confirm",
+        "subtitle_da_confermare_rimborso": "Mission Reimbursements to Confirm",
+        "subtitle_ko": "Rejected Mission Order Workflows",
+        "subtitle_ko_rimborso": "Rejected Mission Reimbursement Workflows",
+        "subtitle_ok": "No documents in progress for this Organisational Unit",
+        "subtitle_approvato_annullamento": "Latest Approved Mission Order Cancellations",
+        "subtitle_approvato": "Latest Approved Mission Orders",
+        "subtitle_approvato_rimborso": "Latest Approved Mission Reimbursements",
+        "subtitle_annullato": "Latest Cancelled Mission Orders",
+        "subtitle_annullato_rimborso": "Latest Cancelled Mission Reimbursements",
+        "subtitle_da_approvare": "Mission Orders to Approve",
+        "subtitle_da_approvare_annullamenti": "Mission Order Cancellations to Approve",
+        "subtitle_da_approvare_rimborso": "Mission Reimbursements to Approve",
+        "subtitle_da_validare": "Mission Orders to Send for Signature",
+        "subtitle_da_validare_annullamenti": "Mission Order Cancellations to Send for Signature",
+        "subtitle_da_validare_rimborso": "Mission Reimbursements to Send for Signature",
+        "subtitle_da_validare_rimborso_amm": "Mission Reimbursements awaiting Administrative Validation",
+        "subtitle_da_rendere_definitivi": "Mission Orders to Finalise",
+        "subtitle_resp_gruppo": "Mission Orders to be Approved by the Group Leader",
+        "comment": "Reason",
+        "userid": "User",
+        "message": "{{message}}",
         "logged": {
             "message": "You are logged in as user \"{{username}}\"."
         },
@@ -79,7 +178,587 @@
             "contact": "contact @java_hipster on Twitter"
         },
         "like": "If you like JHipster, don't forget to give us a star on",
-        "github": "Github"
+        "github": "Github",
+        "title": "Welcome, Java Hipster!",
+        "subtitle": "This is your homepage"
+    },
+    "autoPropria": {
+        "title": "Car of {{lastname}} {{firstname}} ",
+        "form": {
+            "marca": "Make",
+            "marca.placeholder": "Car make",
+            "modello": "Model",
+            "modello.placeholder": "Car model",
+            "targa": "Licence plate",
+            "targa.placeholder": "Licence plate",
+            "cartaCircolazione": "Registration Certificate",
+            "cartaCircolazione.placeholder": "Registration Certificate number",
+            "polizzaAssicurativa": "Insurance Policy",
+            "polizzaAssicurativa.placeholder": "Insurance Policy number",
+            "button": "Save",
+            "addAuto": "Add Car"
+        },
+        "messages": {
+            "patenteMancante": "<strong>Driving licence details missing</strong>: before adding your own car you must enter your driving licence details.",
+            "error": {
+                "fail": "<strong>Error</strong> The car details were not saved.",
+                "targaExists": "<strong>The licence plate entered already exists</strong>.",
+                "cartaCircolazioneExists": "<strong>The Registration Certificate entered already exists</strong>."
+            },
+            "validate": {
+                "marca": {
+                    "required": "The car make is required.",
+                    "minlength": "The car make must be at least 1 character long",
+                    "maxlength": "The car make cannot be longer than 50 characters"
+                },
+                "modello": {
+                    "required": "The car model is required.",
+                    "minlength": "The car model must be at least 1 character long",
+                    "maxlength": "The car model cannot be longer than 100 characters"
+                },
+                "targa": {
+                    "required": "The licence plate is required.",
+                    "minlength": "The licence plate must be at least 5 characters long",
+                    "maxlength": "The licence plate cannot be longer than 20 characters",
+                    "pattern": "Invalid licence plate. Required format: 2 letters, 3 digits, 2 letters (e.g. AB123CD), without the letters I, O, Q, U."
+                },
+                "cartaCircolazione": {
+                    "required": "The Registration Certificate number is required.",
+                    "minlength": "The Registration Certificate number must be at least 1 character long",
+                    "maxlength": "The Registration Certificate number cannot be longer than 50 characters"
+                },
+                "polizzaAssicurativa": {
+                    "required": "The Insurance Policy number is required.",
+                    "minlength": "The Insurance Policy number must be at least 1 character long",
+                    "maxlength": "The Insurance Policy number cannot be longer than 50 characters"
+                }
+            }
+        },
+        "nessuna": "No private car registered."
+    },
+    "ordine-missione-auto-propria": {
+        "title": "USE OF OWN CAR FOR MISSION ORDER NUMBER {{numeroOrdineMissione}} OF {{dataOrdineMissione}} ",
+        "NB-title": "NB: ",
+        "NB-text": "the use of one's own vehicle is not allowed for non-employee staff or to reach a mission destination abroad.",
+        "form": {
+            "dati-patente": "Driving Licence Details",
+            "auto-propria": "Own Car Details",
+            "percorso-da": "Route From",
+            "percorso-a": "Route To",
+            "motivi-ispettivi": "To carry out institutional duties related to inspection, verification and control tasks",
+            "motivi-sedi-disagiate": "Where it is demonstrably cost-effective for the ISS, also to carry out duties other than institutional inspection,</br> verification and control tasks, in case of objective hardship or difficulty in using ordinary means of transport",
+            "motivi-urgenza": "The activity involves an emergency, urgency or cannot be postponed, including cases where no means of transport at all are available",
+            "motivi-trasporto": "For activities that necessarily require transporting bulky, heavy or fragile material or equipment",
+            "altri-motivi": "NOTES",
+            "addSpostamento": "Add Journey",
+            "box-dati": "General Details",
+            "box-spostamenti": "Journeys"
+        },
+        "button": {
+            "print": "Print Own Car Use Request"
+        }
+    },
+    "ordine-missione-anticipo": {
+        "title": "ADVANCE REQUEST FOR MISSION ORDER NUMBER {{numeroOrdineMissione}} OF {{dataOrdineMissione}} ",
+        "form": {
+            "importo": "Advance Amount Requested*",
+            "note": "Notes",
+            "note.placeholder": "Enter any notes",
+            "box-dati": "General Details"
+        },
+        "button": {
+            "print": "Print Advance Request"
+        }
+    },
+    "ordine-missione-taxi": {
+        "title": "TAXI REQUEST FOR MISSION ORDER NUMBER {{numeroOrdineMissione}} OF {{dataOrdineMissione}} ",
+        "NB-title": "NB: ",
+        "NB-text": "to be reimbursed, taxi receipts must state the amount, the name of the passenger, the route, the date and the time.",
+        "form": {
+            "dati-patente": "Driving Licence Details",
+            "taxi": "Taxi Details",
+            "percorso-da": "Route From",
+            "percorso-a": "Route To",
+            "mancanza-assoluta-mezzi-pubblici": "Ordinary scheduled transport is not adequate to reach the mission location in the time required",
+            "mancanza-non-assoluta-mezzi-pubblici": "No public transport at all at the mission location, including suspension of service due to strikes and/or exceptional events </br> duly documented",
+            "necessità-trasporto-materiale": "Need to transport work-related material of significant size and weight (only with prior authorisation </br> and a detailed list of the material transported)",
+            "motivi-handicap-disabilità": "Staff with disabilities",
+            "altri-motivi": "NOTES",
+            "addSpostamento": "Add Journey",
+            "box-dati": "General Details",
+            "box-spostamenti": "Journeys"
+        },
+        "button": {
+            "print": "Print Taxi Request"
+        }
+    },
+    "ordine-missione-auto-noleggio": {
+        "title": "CAR RENTAL/CAR SHARING REQUEST FOR MISSION ORDER NUMBER {{numeroOrdineMissione}} OF {{dataOrdineMissione}} ",
+        "NB-title": "NB: ",
+        "NB-text": "the use of a rental vehicle is not allowed for non-employee staff or to reach a mission destination abroad.",
+        "form": {
+            "taxi": "Rental Car Details",
+            "percorso-da": "Route From",
+            "percorso-a": "Route To",
+            "motivo-esigenze-di-servizio": "For justified service needs, certified by a self-declaration of the person assigned",
+            "motivo-motivata-eccezionalità": "In justified exceptional cases, certified by a self-declaration of the person assigned",
+            "note": "NOTES",
+            "addSpostamento": "Add Journey",
+            "box-dati": "General Details",
+            "box-spostamenti": "Journeys"
+        },
+        "button": {
+            "print": "Print Rental Car Request"
+        }
+    },
+    "datiPatente": {
+        "title": "Driving Licence of {{lastname}} {{firstname}} ",
+        "form": {
+            "numero": "Number",
+            "numero.placeholder": "Licence number",
+            "dataRilascio": "Issue Date",
+            "dataRilascio.placeholder": "Issue date",
+            "dataScadenza": "Expiry date",
+            "dataScadenza.placeholder": "Licence expiry date",
+            "ente": "Issuing authority",
+            "ente.placeholder": "Licence issuing authority",
+            "button": "Save"
+        },
+        "messages": {
+            "error": {
+                "fail": "<strong>Error</strong> The driving licence details were not saved.",
+                "numeroExists": "<strong>The licence number already exists</strong>."
+            },
+            "success": "<strong>Saved successfully!</strong>",
+            "validate": {
+                "numero": {
+                    "required": "The licence number is required",
+                    "minlength": "The licence number must be at least 1 character long",
+                    "maxlength": "The licence number cannot be longer than 50 characters",
+                    "pattern": "The licence number is not in a valid format. Allowed formats: 2 letters, 7 digits, 1 letter (e.g. MI1234567A) or U, 1 digit, 7 alphanumeric characters, 1 letter (e.g. U1A234567B).",
+                    "formatHint": "Format: 2 letters, 7 digits, 1 letter (e.g. MI1234567A)"
+                },
+                "dataRilascio": {
+                    "required": "The licence issue date is required.",
+                    "minlength": "The issue date must be in dd/mm/yy format",
+                    "maxlength": "The issue date must be in dd/mm/yy format"
+                },
+                "dataScadenza": {
+                    "required": "The licence expiry date is required.",
+                    "minlength": "The expiry date must be in dd/mm/yy format",
+                    "maxlength": "The expiry date must be in dd/mm/yy format"
+                },
+                "ente": {
+                    "required": "The issuing authority is required.",
+                    "minlength": "The issuing authority must be at least 1 character long",
+                    "maxlength": "The issuing authority cannot be longer than 100 characters"
+                }
+            }
+        }
+    },
+    "accountBanner": {
+        "form": {
+            "utente": "User",
+            "nominativo": "Last and First Name",
+            "nome": "First Name",
+            "luogo-nascita": "Place of Birth",
+            "data-nascita": "Date of Birth",
+            "luogo-data-nascita": "Place-Date of Birth",
+            "codice-fiscale": "Tax Code",
+            "comune-residenza": "Municipality of Residence",
+            "indirizzo-residenza": "Residential Address",
+            "datore-lavoro": "Employer",
+            "datore-lavoro.placeholder": "Employer",
+            "qualifica-livello": "Position/Level",
+            "qualifica-livello.placeholder": "Position/Level"
+        }
+    },
+    "ordine-missione": {
+        "title": "MISSION ORDER",
+        "form": {
+            "priorita": "Priority*",
+            "obbligo-rientro": "Daily Return Required*",
+            "rientro": "Return*",
+            "partenza": "Departure From*",
+            "partenza-da-altro": "Place of Departure*",
+            "distanza": "Km from the office",
+            "distanza.placeholder": "Distance from the place of work: Km",
+            "data-inizio-obbligatoria": "Mission Start Date*",
+            "data-inizio": "Start Date",
+            "data-inizio.placeholder": "Mission start date",
+            "data-fine": "End Date",
+            "data-fine-obbligatoria": "Mission End Date*",
+            "data-fine.placeholder": "Mission end date",
+            "note-utilizzo-taxi-noleggio": "NOTES",
+            "note-utilizzo-taxi-noleggio.placeholder": "Describe the justified exceptional case.",
+            "note-segreteria": "Notes for the director",
+            "note-segreteria.placeholder": "Enter any notes the director can read when authorising",
+            "importo-presunto": "Estimated Amount €*",
+            "uso-auto-propria": "Use of Own Car",
+            "utilizzo-auto-noleggio": "Use of Rental Car",
+            "utilizzo-taxi": "Use of Taxi",
+            "utilizzo-auto-servizio": "Use of Service Car",
+            "persona-seguito": "Accompanying Staff",
+            "fondi": "Funds*",
+            "missione-gratuita": "Expenses not paid by the Institute",
+            "responsabile-gruppo": "Group Leader*",
+            "duplica-ordine": "Duplicate Mission Order"
+        },
+        "button": {
+            "sendToFinal": "Finalise the Mission Order",
+            "confirm": "Send the Mission Order",
+            "print": "Print Mission Order",
+            "download": "Download Documents ZIP",
+            "auto-propria-si": "Own Car Use Request: Yes",
+            "auto-propria-no": "Own Car Use Request: No",
+            "taxi-si": "Taxi Use Request: Yes",
+            "taxi-no": "Taxi Use Request: No",
+            "auto-noleggio-si": "Rental Car/CAR SHARING Use Request: Yes",
+            "auto-noleggio-no": "Rental Car/CAR SHARING Use Request: No",
+            "sendToManager": "Send to the Group Leader",
+            "sendToManagerShort": "Send to Leader",
+            "anticipo-si": "Advance Request: Yes",
+            "anticipo-no": "Advance Request: No",
+            "savedraft": "Save as Draft",
+            "invia": "Send",
+            "sendToValidate": "Send for Validation",
+            "dettagli-presunti": "Estimated Expense Details",
+            "mandato-salva": "Save Payment Order"
+        },
+        "mandato": {
+            "titolo-mandato-anticipo": "Advance Payment Order Details"
+        },
+        "messages": {
+            "error": {
+                "fail": "<strong>Error</strong> The mission order details were not saved.",
+                "cartaCircolazioneExists": "<strong>The Registration Certificate entered already exists</strong>."
+            },
+            "successConfirm": "<strong>Mission Order confirmed successfully!</strong>",
+            "validate": {
+                "marca": {
+                    "required": "The car make is required.",
+                    "minlength": "The car make must be at least 1 character long",
+                    "maxlength": "The car make cannot be longer than 50 characters"
+                },
+                "modello": {
+                    "required": "The car model is required.",
+                    "minlength": "The car model must be at least 1 character long",
+                    "maxlength": "The car model cannot be longer than 100 characters"
+                },
+                "targa": {
+                    "required": "The licence plate is required.",
+                    "minlength": "The licence plate must be at least 5 characters long",
+                    "maxlength": "The licence plate cannot be longer than 20 characters"
+                },
+                "cartaCircolazione": {
+                    "required": "The Registration Certificate number is required.",
+                    "minlength": "The Registration Certificate number must be at least 1 character long",
+                    "maxlength": "The Registration Certificate number cannot be longer than 50 characters"
+                },
+                "polizzaAssicurativa": {
+                    "required": "The Insurance Policy number is required.",
+                    "minlength": "The Insurance Policy number must be at least 1 character long",
+                    "maxlength": "The Insurance Policy number cannot be longer than 50 characters"
+                }
+            }
+        }
+    },
+    "ordine-missione-dettagli": {
+        "title": "MISSION ORDER  {{numeroOrdineMissione}} OF {{dataOrdineMissione}}  ({{destinazioneOrdineMissione}})  - ESTIMATED EXPENSE DETAILS",
+        "form": {
+            "box-dettaglio-spese": "Estimated Expense Details",
+            "dettaglio-spese": {
+                "totale-dettagli": "Total Estimated Expenses",
+                "tipologia-spesa": "Expense Type*",
+                "ds-spesa": "Expense Description*",
+                "importo": "Amount €*",
+                "importoSenzaSimbolo": "Amount"
+            },
+            "add-dettaglio-spesa": "Add Estimated Expense Detail"
+        }
+    },
+    "missione": {
+        "form": {
+            "box-add-auth": "Additional Authorisations",
+            "box-info": "Personal Information",
+            "box-dati": "Mission Details",
+            "box-dati-fin": "Financial Information",
+            "anno": "Year",
+            "numero": "Number",
+            "data": "Date",
+            "data-inserimento": "Entry Date",
+            "stato": "Status",
+            "stato-flusso": "Workflow Status",
+            "stato-flusso.INV": "Sent",
+            "stato-flusso.FPF": "First Signature Done",
+            "stato-flusso.INS": "Not Sent",
+            "stato-flusso.ANN": "Cancelled",
+            "stato-flusso.APP": "Approved",
+            "stato-flusso.RUS": "Rejected at Signature",
+            "stato-flusso.RUO": "Rejected at Signature",
+            "stato-flows.ANNULLATO": "Cancelled",
+            "stato-flows.FIRMA SPESA": "Awaiting Expense OU Signature",
+            "stato-flows.FIRMA UO": "Awaiting OU Signature",
+            "stato-flows.FIRMATO": "Signed",
+            "stato-flows.RESPINTO SPESA": "Rejected by Expense OU",
+            "stato-flows.RESPINTO UO": "Rejected by OU",
+            "stato-rimborso-flows.ANNULLATO": "Cancelled",
+            "stato-rimborso-flows.FIRMA SPESA RIMBORSO": "Awaiting Expense OU Signature",
+            "stato-rimborso-flows.FIRMA UO RIMBORSO": "Awaiting OU Signature",
+            "stato-rimborso-flows.FIRMATO": "Signed",
+            "stato-rimborso-flows.RESPINTO SPESA RIMBORSO": "Rejected by Expense OU",
+            "stato-rimborso-flows.RESPINTO UO RIMBORSO": "Rejected by OU",
+            "motivazione-flusso": "Reason for Authorisation Refusal",
+            "oggetto-obbligatorio": "Purpose*",
+            "oggetto": "Purpose",
+            "oggetto.placeholder": "Purpose of the Mission",
+            "destinazione-obbligatoria": "Destination*",
+            "destinazione": "Destination",
+            "destinazione.placeholder": "Mission Destination",
+            "domicilio-fiscale": "Tax Domicile (if different from Residence)",
+            "domicilio-fiscale.placeholder": "Enter the Tax Domicile only if different from the Residence",
+            "tipo-missione": "Mission Type*",
+            "nazione": "Country*",
+            "trattamento": "Allowance*",
+            "trattamentoShort": "Allow.",
+            "trattamentoView": "Allowance",
+            "note": "Notes",
+            "note.placeholder": "Notes. Other instructions.",
+            "voce": "Budget Item*",
+            "voce.placeholder": "Budget Item*",
+            "gae": "GAE*",
+            "gae.placeholder": "GAE*",
+            "cdr": "CDR",
+            "cdr.placeholder": "CDR",
+            "uo": "OU",
+            "uo.placeholder": "Organisational Unit",
+            "cdr-spesa": "Expense CDR*",
+            "cdr-spesa.placeholder": "CDR to which the Expense will be charged",
+            "uo-spesa": "Expense OU*",
+            "cds-competenza": "Responsible CDS",
+            "cds-competenza.placeholder": "Responsible CDS",
+            "uo-competenza": "Responsible OU",
+            "uo-competenza.placeholder": "Responsible OU",
+            "uo-userid-missione": "OU of the Mission User*",
+            "uo-work": "Working OU",
+            "userid-missione": "Mission User*",
+            "uo-spesa.placeholder": "OU to which the Expense will be charged",
+            "cds-spesa": "Expense CDS*",
+            "cds-spesa.placeholder": "CDS to which the Expense will be charged",
+            "modulo": "Project",
+            "modulo.placeholder": "Project",
+            "anno-impegno": "Commitment Year",
+            "numero-impegno": "Commitment Number",
+            "anno-impegno-obbl": "Commitment Year*",
+            "numero-impegno-obbl": "Commitment Number*",
+            "info-disponibilita": "Available Funds Information",
+            "history-respingi": "'Reject' Operations History",
+            "no-history-respingi": "No 'Reject' operations recorded",
+            "fase-respingi": "Rejection Stage",
+            "cup": "CUP Code",
+            "motivo-respingi-mittente": "Reason for Returning to Sender*",
+            "motivo-respingi-mittente.placeholder": "Enter the reason for returning it to the sender",
+            "cug": "Guarantee Committee",
+            "presidenza": "Presidency",
+            "ordine-missione.placeholder": "Select the Mission Order",
+            "rimborso-missione.placeholder": "Select the Mission Reimbursement"
+        },
+        "button": {
+            "sendToValidate": "Send for Validation",
+            "sendToSign": "Send for Signature",
+            "returnToSender": "Return to Sender",
+            "returnToSenderShort": "Reject"
+        }
+    },
+    "elenco-ordini-missione": {
+        "title": "MISSION ORDERS",
+        "no-result": "No Mission Orders match the search criteria",
+        "filter": {
+            "title": "Search Criteria",
+            "da-numero": "From Number",
+            "a-numero": "To Number",
+            "da-data": "From Entry Date",
+            "a-data": "To Entry Date",
+            "da-data-missione": "From Mission Date",
+            "a-data-missione": "To Mission Date",
+            "anno": "Year",
+            "annullati": "Include Cancelled",
+            "richiesta-anticipo": "Advance Requested",
+            "anticipo-effettuato": "Advance Paid",
+            "ordini-missione": "Mission Orders",
+            "stati": "Statuses",
+            "stati-placeholder": "Select Status"
+        },
+        "form": {
+            "richiesta-anticipo": "Advance Requested",
+            "anticipo-effettuato": "Advance Paid",
+            "modulo": "Project",
+            "modulo.placeholder": "Project"
+        }
+    },
+    "ordini-missione-da-rendere-definitivi": {
+        "title": "MISSION ORDERS TO FINALISE"
+    },
+    "annullamento-ordine-missione": {
+        "title": "CANCELLATION OF APPROVED MISSION ORDER",
+        "form": {
+            "numero": "Cancellation Number",
+            "motivo-annullamento.placeholder": "Enter the reason for cancelling the approved mission order",
+            "motivo-annullamento": "Reason for Cancellation*",
+            "consenti-rimborso": "Allow reimbursement of mission expenses already incurred"
+        },
+        "button": {
+            "savedraft": "Save as Draft",
+            "print": "Print Cancellation",
+            "confirm": "Confirm the Mission Order Cancellation"
+        }
+    },
+    "annullamento-rimborso-missione": {
+        "title": "CANCELLATION OF APPROVED MISSION REIMBURSEMENT",
+        "form": {
+            "numero": "Cancellation Number",
+            "motivo-annullamento.placeholder": "Enter the reason for cancelling the approved mission reimbursement",
+            "motivo-annullamento": "Reason for Cancellation"
+        },
+        "button": {
+            "savedraft": "Save as Draft",
+            "print": "Print Cancellation",
+            "confirm": "Confirm the Mission Reimbursement Cancellation"
+        }
+    },
+    "rimborso-missione": {
+        "title": "MISSION REIMBURSEMENT ",
+        "form": {
+            "ordine-missione.placeholder": "Select the Mission Order",
+            "data-inizio-obbligatoria": "Start Date*",
+            "data-inizio": "Start Date",
+            "data-inizio.placeholder": "Mission start date",
+            "data-fine-obbligatoria": "End Date*",
+            "data-fine": "End Date",
+            "data-fine.placeholder": "Mission end date",
+            "data-inizio-frontiera": "Outbound Boarding*",
+            "data-inizio-frontiera.placeholder": "Outbound boarding date",
+            "data-fine-frontiera": "Return Landing*",
+            "data-fine-frontiera.placeholder": "Return landing date",
+            "inquadramento": "Job Classification",
+            "modalita-pagamento": "Payment Method*",
+            "dati-modalita-pagamento": "Payment Method Details*",
+            "anticipo-ricevuto": "Advance Received",
+            "anno-mandato": "Payment Order Year",
+            "numero-mandato": "Payment Order Number",
+            "valida-mandato": "Check Payment Order",
+            "importo-mandato": "Payment Order Amount €",
+            "altre-spese": "Other expenses prepaid by the Travel Agency",
+            "altre-spese.placeholder": "For example Hotel, Plane / Train Tickets, etc.",
+            "altre-spese-importo": "Other Expenses Amount €",
+            "rimborso-spese-terzi": "Reimbursement or contribution to expenses by third parties",
+            "rimborso-spese-terzi-importo": "Third-party Expenses Amount €",
+            "stato-invio-sigla": "SIGLA Status",
+            "id-sigla": "SIGLA Id.",
+            "stato-pagamento-sigla": "Mission Payment Status: ",
+            "ordini-con-rimborsi-diversi": "Orders already reimbursed",
+            "uso-auto-propria": "Own Car Requested in Mission Order",
+            "rimborso-importo-0": "Zero Amount",
+            "subtitle-esistono-altri-rimborsi": "Other reimbursements of the mission order"
+        },
+        "button": {
+            "addImpegno": "Add commitment",
+            "print": "Print Reimbursement",
+            "download": "Download Documents ZIP",
+            "sendToFinal": "Finalise the Mission Reimbursement",
+            "confirm": "Send the Mission Reimbursement",
+            "dettagli": "Expense Details",
+            "savedraft": "Save as Draft",
+            "invia": "Send"
+        }
+    },
+    "rimborso-missione-dettagli": {
+        "title": "MISSION REIMBURSEMENT  {{numeroRimborsoMissione}} OF {{dataRimborsoMissione}}  ({{destinazioneRimborsoMissione}})  - EXPENSE DETAILS",
+        "form": {
+            "box-dettaglio-spese": "Expense Details",
+            "dettaglio-spese": {
+                "data": "Date*",
+                "totale-dettagli": "Total Expense Details",
+                "totale-dettagli-non-anticipati": "Total Expenses Not Prepaid",
+                "tipologia-spesa": "Expense Type*",
+                "ds-spesa": "Expense Description*",
+                "tipologia-pasto": "Meal Type*",
+                "importo": "Amount €*",
+                "importoSenzaSimbolo": "Amount",
+                "spesa-anticipata": "Expense Prepaid by the Institute",
+                "download-file": "Download File",
+                "remove-file": "Delete File",
+                "km": "Km travelled*",
+                "impegno": "Commitment",
+                "mancanza-giustificativo": "Reason for Missing Receipt",
+                "localita-spostamento": "Journey Location*",
+                "spesa-tracciata": "Traced Expense"
+            },
+            "add-dettaglio-spesa": "Add Expense Detail"
+        }
+    },
+    "elenco-rimborsi-missione": {
+        "title": "MISSION REIMBURSEMENTS",
+        "no-result": "No Mission Reimbursements match the search criteria",
+        "filter": {
+            "title": "Search Criteria",
+            "da-numero": "From Number",
+            "a-numero": "To Number",
+            "da-data": "From Entry Date",
+            "a-data": "To Entry Date",
+            "anno": "Year",
+            "da-numero-ordine": "From Order Number",
+            "a-numero-ordine": "To Order Number",
+            "anno-ordine": "Order Year"
+        }
+    },
+    "faq": {
+        "title": "FAQ",
+        "form": {
+            "categoria": "Category",
+            "anomalia": "Issue",
+            "risposta": "Answer"
+        },
+        "errore": "Unable to load the FAQ. Please try again later.",
+        "nessuna": "No FAQ available.",
+        "sottotitolo": "Frequently asked questions about the Missions application",
+        "cerca": "Search the FAQ",
+        "cerca-esempio": "e.g. job classification, advance, employee",
+        "cancella-ricerca": "Clear search",
+        "apri-tutte": "Expand all",
+        "chiudi-tutte": "Collapse all",
+        "tutte": "All",
+        "senza-categoria": "Other",
+        "totale": "{{n}} questions",
+        "trovate": "{{n}} of {{totale}} questions",
+        "mostra-tutte": "Show all",
+        "nessun-risultato": "No FAQ matches your search.",
+        "non-trovata": "Didn't find the answer?",
+        "vai-manuali": "See the manuals",
+        "fonte": "Content taken from the manual \"ISS mission management guidelines\" (version 4, 4 December 2026), available on the Manuals page.",
+        "riferimento": "Guidelines § {{sezione}}"
+    },
+    "manual": {
+        "title": "Manuals",
+        "form": {
+            "name": "Name",
+            "date": "Last Modified",
+            "version": "Version"
+        },
+        "carica": "Upload manual",
+        "nessuno": "No manuals available.",
+        "errore": "Unable to load the manuals."
+    },
+    "helpdesk": {
+        "title": "HelpDesk",
+        "form": {
+            "avviso": "Before sending a helpdesk request, check whether the issue is already listed in the FAQ, using the menu item. Fill in all the fields to send a helpdesk request. There is no need to attach files.",
+            "oggetto": "Subject",
+            "messaggio": "Message",
+            "nota": "Note",
+            "categoria": "Category",
+            "invia": "Send"
+        }
     },
     "activate": {
         "title": "Activation",
@@ -98,7 +777,14 @@
                 "login": {
                     "required": "Your login is required.",
                     "minlength": "Your login is required to be at least 1 character",
-                    "maxlength": "Your login cannot be longer than 50 characters"
+                    "maxlength": "Your login cannot be longer than 50 characters",
+                    "pattern": "Your login can only contain lower-case letters and digits."
+                },
+                "firstName": {
+                    "required": "First name is required."
+                },
+                "lastName": {
+                    "required": "Last name is required."
                 }
             },
             "success": "<strong>Registration saved!</strong> Please check your email for confirmation.",
@@ -112,6 +798,8 @@
     "login": {
         "title": "Authentication",
         "form": {
+            "userid": "User",
+            "userid.placeholder": "User",
             "password": "Password",
             "password.placeholder": "Your password",
             "rememberme": "Automatic Login",
@@ -158,7 +846,7 @@
             "button": "Save"
         },
         "messages": {
-            "error":  "<strong>An error has occurred!</strong> The password could not be changed.",
+            "error": "<strong>An error has occurred!</strong> The password could not be changed.",
             "success": "<strong>Password changed!</strong>"
         }
     },
@@ -295,6 +983,17 @@
             "DOWN": "DOWN"
         }
     },
+    "config": {
+        "title": "Update the Configuration files",
+        "refresh.button": "Update",
+        "ribalta-dati-istituti.button": "Copy Data by OU",
+        "rimanda-coda.button": "Resend Queue",
+        "populate-signer.button": "Populate Mission Signers",
+        "update-freelance.button": "Update Non-Employee Staff Relationship",
+        "refreshCache.button": "Refresh REST Services Cache",
+        "refreshCacheTerzoCompenso.button": "Refresh Third-Party Compensation Cache",
+        "sendMessage.button": "Send Message"
+    },
     "configuration": {
         "title": "Configuration",
         "filter": "Filter (by prefix)",
@@ -336,11 +1035,19 @@
                 "remoteAddress": "Remote Address:"
             }
         }
-
     },
     "errors": {
         "title": "Error page!",
         "403": "You are not authorized to access the page."
+    },
+    "documento": {
+        "avanzamento": "Document progress",
+        "passo": {
+            "inserito": "Draft",
+            "confermato": "Confirmed",
+            "firma": "Awaiting signature",
+            "approvato": "Approved"
+        }
     },
     "footer": "This is your footer"
 }

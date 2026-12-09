@@ -1,0 +1,34 @@
+.manual {
+  display: grid;
+  gap: 12px;
+}
+.manual h2 {
+  margin: 0;
+}
+.manual__upload {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.manual__file {
+  /* l'attributo hidden non basta: Bootstrap 3 imposta display:block sugli input file */
+  display: none;
+}
+.manual__upload mat-progress-bar {
+  max-width: 320px;
+}
+.manual__table {
+  width: 100%;
+}
+.manual__buttons {
+  width: 1%;
+  text-align: right;
+}
+.manual__state {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+}
+.manual__state--error {
+  color: var(--mat-sys-error, #ba1a1a);
+}

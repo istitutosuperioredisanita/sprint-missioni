@@ -1,0 +1,179 @@
+<div class="mezzo" [attr.data-testid]="'mezzo-' + config.tipo">
+  <h2 class="mezzo__titolo"><span [innerHTML]="config.i18n + '.title' | translate: titoloParams()"></span></h2>
+
+  @if (account(); as a) {
+    <app-info-account [account]="a" />
+  }
+
+  <!-- Dati generali -->
+  <section class="sezione sezione--ricerca">
+    <h3 class="sezione__titolo"><span [innerHTML]="config.i18n + '.form.box-dati' | translate"></span></h3>
+    <div class="sezione__corpo">
+      @if (config.tipo === 'autoPropria') {
+        <div class="mezzo__scheda" data-testid="patente">
+          <mat-icon class="mezzo__scheda-icona">credit_card</mat-icon>
+          <div>
+            <div class="mezzo__scheda-titolo">{{ 'ordine-missione-auto-propria.form.dati-patente' | translate }}</div>
+            <dl class="mezzo__voci">
+              <div><dt>{{ 'datiPatente.form.numero' | translate }}</dt><dd>{{ valore('numeroPatente') }}</dd></div>
+              <div><dt>{{ 'datiPatente.form.dataRilascio' | translate }}</dt><dd>{{ $any(valore('dataRilascioPatente')) | dataIt: 'dd/MM/yyyy' }}</dd></div>
+              <div><dt>{{ 'datiPatente.form.dataScadenza' | translate }}</dt><dd>{{ $any(valore('dataScadenzaPatente')) | dataIt: 'dd/MM/yyyy' }}</dd></div>
+              <div><dt>{{ 'datiPatente.form.ente' | translate }}</dt><dd>{{ valore('entePatente') }}</dd></div>
+            </dl>
+          </div>
+        </div>
+      }
+
+      <div class="mezzo__motivi" [class.mezzo__motivi--lettura]="disabledfields()">
+        @for (s of config.spunte; track s.campo) {
+          <mat-checkbox [checked]="valore(s.campo) === 'S'" [disabled]="spuntaDisabilitata(s)"
+                        (change)="imposta(s.campo, $event.checked ? 'S' : 'N')" [attr.data-testid]="s.campo">
+            <span [innerHTML]="s.label | translate"></span>
+          </mat-checkbox>
+        }
+      </div>
+
+      <mat-form-field class="mezzo__note" subscriptSizing="dynamic">
+        <mat-label><span [innerHTML]="config.etichettaNote | translate"></span></mat-label>
+        <textarea matInput rows="2" [formField]="moduloNote.note" data-testid="note"></textarea>
+      </mat-form-field>
+
+      @if (config.tipo === 'autoPropria') {
+        @if (inLettura()) {
+          <div class="mezzo__scheda" data-testid="auto">
+            <mat-icon class="mezzo__scheda-icona">route</mat-icon>
+            <div>
+              <div class="mezzo__scheda-titolo">{{ 'ordine-missione-auto-propria.form.auto-propria' | translate }}</div>
+              <dl class="mezzo__voci">
+                <div><dt>{{ 'autoPropria.form.targa' | translate }}</dt><dd>{{ valore('targa') }}</dd></div>
+                <div><dt>{{ 'autoPropria.form.marca' | translate }}</dt><dd>{{ valore('marca') }}</dd></div>
+                <div><dt>{{ 'autoPropria.form.modello' | translate }}</dt><dd>{{ valore('modello') }}</dd></div>
+                <div><dt>{{ 'autoPropria.form.polizzaAssicurativa' | translate }}</dt><dd>{{ valore('polizzaAssicurativa') }}</dd></div>
+              </dl>
+            </div>
+          </div>
+        } @else {
+          <mat-form-field class="mezzo__auto" subscriptSizing="dynamic">
+            <mat-label>{{ 'ordine-missione-auto-propria.form.auto-propria' | translate }}</mat-label>
+            <mat-select [value]="autoSelezionata()" (valueChange)="scegliAuto($event)" [disabled]="disabledfields()" data-testid="scelta-auto">
+              @for (a of autoProprie(); track a['id'] ?? $index) {
+                <mat-option [value]="a">{{ descrizioneAuto(a) }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+      }
+
+      @if (modificabile()) {
+        <div class="mezzo__azioni-dati">
+          @if (disabledfields()) {
+            <button mat-stroked-button type="button" (click)="edit()" data-testid="modifica">
+              <mat-icon>edit</mat-icon> {{ 'global.button.edit' | translate }}
+            </button>
+          } @else {
+            <button mat-flat-button type="button" (click)="save()" data-testid="salva">
+              <mat-icon>check</mat-icon> {{ 'global.button.saveEdit' | translate }}
+            </button>
+            <button mat-button type="button" (click)="undo()" data-testid="annulla">
+              <mat-icon>close</mat-icon> {{ 'global.button.undo' | translate }}
+            </button>
+          }
+        </div>
+      }
+
+      <p class="mezzo__nb">
+        <mat-icon>info</mat-icon>
+        <span><strong><span [innerHTML]="config.i18n + '.NB-title' | translate"></span></strong> <span [innerHTML]="config.i18n + '.NB-text' | translate"></span></span>
+      </p>
+    </div>
+  </section>
+
+  @if (config.allegati && modello().id; as id) {
+    <app-allegati-ordine [idOggetto]="$any(id)" [idOrdine]="idOrdineMissione()!" [urlElenco]="config.allegati.elenco"
+                         [urlCaricamento]="config.allegati.caricamento"
+                         [eliminabili]="!confermato() && modificabile()" [caricabili]="!confermato() && modificabile()" />
+  }
+
+  <!-- Spostamenti -->
+  <section class="sezione sezione--spostamenti">
+    <h3 class="sezione__titolo"><span [innerHTML]="config.i18n + '.form.box-spostamenti' | translate"></span></h3>
+    <div class="sezione__corpo">
+      <button mat-stroked-button type="button" class="mezzo__aggiungi" data-testid="aggiungi-spostamento"
+              [disabled]="addSpostamento() || !modello().id || !modificabile()" (click)="aggiungiRigaSpostamento()">
+        <mat-icon>add</mat-icon> <span [innerHTML]="config.i18n + '.form.addSpostamento' | translate"></span>
+      </button>
+
+      <div class="scorrimento-orizzontale">
+        <table class="spostamenti" data-testid="spostamenti">
+          <thead>
+            <tr>
+              <th><span [innerHTML]="config.i18n + '.form.percorso-da' | translate"></span></th>
+              <th><span [innerHTML]="config.i18n + '.form.percorso-a' | translate"></span></th>
+              <th class="spostamenti__azioni"></th>
+            </tr>
+          </thead>
+          @if (!config.spostamentiSoloDopoSalvataggio || modello().id) {
+            <tbody>
+              @for (s of spostamenti() ?? []; track s; let i = $index) {
+                <tr>
+                  @if (editorRiga(s); as e) {
+                    <td><input class="spostamenti__input" [formField]="e.modulo.percorsoDa" aria-label="Percorso da" /></td>
+                    <td><input class="spostamenti__input" [formField]="e.modulo.percorsoA" aria-label="Percorso a" /></td>
+                    <td class="spostamenti__azioni">
+                      @if (modificabile()) {
+                        <button mat-icon-button type="button" class="ok" (click)="modifySpostamento(s)" [matTooltip]="'global.button.saveEdit' | translate"><mat-icon>check</mat-icon></button>
+                        <button mat-icon-button type="button" class="annulla" (click)="undoSpostamento(s)" [matTooltip]="'global.button.undo' | translate"><mat-icon>close</mat-icon></button>
+                      }
+                    </td>
+                  } @else {
+                    <td>{{ s.percorsoDa }}</td>
+                    <td>{{ s.percorsoA }}</td>
+                    <td class="spostamenti__azioni">
+                      @if (modificabile()) {
+                        <button mat-icon-button type="button" (click)="editSpostamento(s)" [matTooltip]="'global.button.edit' | translate" data-testid="modifica-spostamento"><mat-icon>edit</mat-icon></button>
+                        <button mat-icon-button type="button" class="elimina" (click)="confirmDeleteSpostamento(i)" [matTooltip]="'global.button.remove' | translate" data-testid="elimina-spostamento"><mat-icon>delete</mat-icon></button>
+                      }
+                    </td>
+                  }
+                </tr>
+              } @empty {
+                @if (!addSpostamento()) {
+                  <tr><td colspan="3" class="spostamenti__vuoto">Nessuno spostamento inserito.</td></tr>
+                }
+              }
+              @if (addSpostamento()) {
+                <tr class="spostamenti__nuovo">
+                  <td><input class="spostamenti__input" data-testid="nuovo-da" [formField]="moduloNuovo.percorsoDa" aria-label="Percorso da" /></td>
+                  <td><input class="spostamenti__input" data-testid="nuovo-a" [formField]="moduloNuovo.percorsoA" aria-label="Percorso a" /></td>
+                  <td class="spostamenti__azioni">
+                    @if (modificabile()) {
+                      <button mat-icon-button type="button" class="ok" (click)="insertSpostamento()" data-testid="salva-spostamento" [matTooltip]="'global.button.saveEdit' | translate"><mat-icon>check</mat-icon></button>
+                      <button mat-icon-button type="button" class="annulla" (click)="undoAddSpostamento()" [matTooltip]="'global.button.undo' | translate"><mat-icon>close</mat-icon></button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          }
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="mezzo__piede">
+    <button mat-button type="button" (click)="previousPage()" data-testid="chiudi">
+      <mat-icon>chevron_left</mat-icon> {{ 'global.button.close' | translate }}
+    </button>
+    <span class="mezzo__spazio"></span>
+    @if (modello().id) {
+      <button mat-stroked-button type="button" (click)="stampa()" data-testid="stampa" [matTooltip]="config.i18n + '.button.print' | translate">
+        <mat-icon>print</mat-icon> {{ 'global.button.print' | translate }}
+      </button>
+    }
+    @if (puoEliminare()) {
+      <button mat-flat-button type="button" class="mezzo__elimina" (click)="confirmDelete()" data-testid="elimina">
+        <mat-icon>delete</mat-icon> {{ 'global.button.remove' | translate }}
+      </button>
+    }
+  </div>
+</div>

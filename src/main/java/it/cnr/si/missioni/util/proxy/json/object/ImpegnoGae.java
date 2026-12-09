@@ -122,7 +122,7 @@ public class ImpegnoGae extends RestServiceBean implements Serializable {
     }
 
     /**
-     * @return The cdUnitaOrganizzativa
+     * @return The cdLineaAttivita
      */
     @JsonProperty("cdLineaAttivita")
     public String getCdLineaAttivita() {
@@ -130,7 +130,7 @@ public class ImpegnoGae extends RestServiceBean implements Serializable {
     }
 
     /**
-     * @param cdUnitaOrganizzativa The cdUnitaOrganizzativa
+     * @param cdLineaAttivita The cdLineaAttivita
      */
     @JsonProperty("cdLineaAttivita")
     public void setCdLineaAttivita(String cdLineaAttivita) {

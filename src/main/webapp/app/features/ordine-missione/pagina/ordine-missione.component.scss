@@ -1,0 +1,184 @@
+@use '../../../styles/barra-azioni' as barra;
+
+// Pagina dell'ordine di missione.
+:host {
+  display: block;
+}
+.ordine__titolo {
+  margin: 4px 0 16px;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 400;
+}
+// Avvisi della pagina (motivo del rifiuto, stato del pagamento): banner con icona.
+.avviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+}
+.avviso mat-icon {
+  flex: none;
+}
+.avviso--errore {
+  color: var(--mat-sys-on-error-container, #410002);
+  background: var(--mat-sys-error-container, #ffdad6);
+}
+.avviso--errore mat-icon {
+  color: var(--mat-sys-error, #ba1a1a);
+}
+.avviso--info {
+  color: var(--mat-sys-on-secondary-container, #0f1c2e);
+  background: var(--mat-sys-secondary-container, #d6e3ff);
+}
+.sezione--dati {
+  --sezione: #a8d5ba; // color-verde-giada
+}
+.sezione--spese {
+  --sezione: #e6b4a8; // color-rosso-mattone
+}
+.sezione--mandato {
+  --sezione: #e8c98a; // color-ocra
+}
+.sezione--aggiuntive {
+  --sezione: #b2bdc7; // color-grigio-ardesia
+}
+// griglia a 12 colonne
+.campi {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 12px 16px;
+  align-items: center;
+}
+.c1 { grid-column: span 1; }
+.c2 { grid-column: span 2; }
+.c3 { grid-column: span 3; }
+.c4 { grid-column: span 4; }
+.c5 { grid-column: span 5; }
+.c6 { grid-column: span 6; }
+.c7 { grid-column: span 7; }
+.c12 { grid-column: 1 / -1; }
+@media (max-width: 900px) {
+  .c1, .c2, .c3, .c4, .c5, .c6, .c7 {
+    grid-column: 1 / -1;
+  }
+}
+.al-destra {
+  text-align: right;
+}
+.al-centro {
+  text-align: center;
+}
+.cella-azione {
+  display: flex;
+  align-items: center;
+}
+.riga-gae {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  app-ricerca-select {
+    flex: 1 1 auto;
+  }
+}
+.ordine__duplica {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+.ordine__duplicabili {
+  flex: 1 1 420px;
+}
+.azioni {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+// Richieste aggiuntive (anticipo, auto propria, taxi, noleggio): riquadri con icona del mezzo e segno Si/No;
+// quando la richiesta e' attiva il riquadro e' evidenziato.
+.richiesta {
+  --mat-button-outlined-container-height: 44px;
+  gap: 8px;
+  padding-inline: 14px;
+  text-align: left;
+}
+.richiesta__icona {
+  color: var(--mat-sys-primary, #40608b);
+}
+.richiesta__segno {
+  margin-left: 4px;
+  color: var(--mat-sys-outline, #74777f);
+}
+.richiesta--attiva {
+  --mat-button-outlined-outline-color: var(--mat-sys-primary, #40608b);
+  background: var(--mat-sys-primary-container, #d4e3ff);
+  font-weight: 500;
+}
+.richiesta--attiva .richiesta__segno {
+  color: var(--mat-sys-primary, #40608b);
+}
+.totale {
+  margin: 0;
+}
+.note-respingi {
+  width: 100%;
+  margin-bottom: 16px;
+}
+.ordine__piede {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 24px;
+  // desktop: la barra dei pulsanti resta visibile in fondo alla finestra
+  @include barra.fissa-in-basso;
+}
+.ordine__spazio {
+  flex: 1 1 auto;
+}
+.ordine__avviso {
+  color: #8a5300;
+}
+.ordine__elimina {
+  --mat-button-filled-container-color: var(--mat-sys-error, #ba1a1a);
+  --mat-button-filled-label-text-color: var(--mat-sys-on-error, #fff);
+}
+
+// Telefono: pulsanti finali su due colonne, a tutta larghezza e alti 44px (area di tocco consigliata);
+// "Chiudi" occupa da solo la prima riga.
+@media (max-width: 599px) {
+  .ordine__piede {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    --mat-button-filled-container-height: 44px;
+    --mat-button-outlined-container-height: 44px;
+    --mat-button-text-container-height: 44px;
+  }
+  .ordine__piede > .mat-mdc-button-base {
+    width: 100%;
+    white-space: normal;
+  }
+  .ordine__piede > .mat-mdc-button-base:first-child {
+    grid-column: 1 / -1;
+  }
+  .ordine__spazio {
+    display: none;
+  }
+}
+
+// Telefono: le richieste aggiuntive (anticipo, auto propria, taxi, noleggio) una per riga, con il testo che va a capo.
+@media (max-width: 599px) {
+  .azioni > .mat-mdc-button-base {
+    width: 100%;
+    height: auto;
+    min-height: 40px;
+    padding-block: 6px;
+    white-space: normal;
+    line-height: 1.3;
+  }
+}

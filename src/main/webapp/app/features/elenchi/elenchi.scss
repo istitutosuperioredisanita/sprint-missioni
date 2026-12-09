@@ -1,0 +1,64 @@
+.elenco {
+  display: block;
+}
+.elenco__titolo {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 400;
+  margin: 4px 0 16px;
+}
+.elenco__vuoto {
+  padding: 16px;
+  text-align: center;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container-low, #f3f3f6);
+  color: var(--mat-sys-on-surface-variant, #44474e);
+}
+
+// filtri su griglia: i campi corti stanno su una riga, gli intervalli di date si allargano
+.filtri {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px 12px;
+  align-items: start;
+}
+.filtri mat-form-field {
+  width: 100%;
+}
+.filtri__corto {
+  grid-column: span 3;
+}
+.filtri__medio {
+  grid-column: span 4;
+}
+.filtri__intervallo {
+  grid-column: span 6;
+}
+.filtri__spunte {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin-bottom: 8px;
+}
+.filtri__azioni {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+@media (max-width: 900px) {
+  .filtri__corto {
+    grid-column: span 6;
+  }
+  .filtri__medio,
+  .filtri__intervallo {
+    grid-column: 1 / -1;
+  }
+}
+@media print {
+  .sezione--ricerca,
+  app-utente-lavoro {
+    display: none;
+  }
+}

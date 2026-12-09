@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./target/out-tsc/app",
+    "types": []
+  },
+  "include": ["src/main/webapp/app/**/*.ts"],
+  "exclude": ["src/main/webapp/app/**/*.spec.ts"]
+}

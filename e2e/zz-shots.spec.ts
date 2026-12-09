@@ -1,0 +1,49 @@
+import { test } from '@playwright/test';
+import { loginAndOpen, mockBackend, TEST_ORDINI, TEST_RIMBORSI } from './mock-backend';
+import { backendOrdine, ORDINE_INS } from './ordine-mock';
+
+/**
+ * Schermate delle pagine principali (desktop 1280 e telefono 390) per confrontare l'interfaccia prima/dopo.
+ * Non fa controlli e parte solo se e' impostata la cartella di destinazione:
+ *   SHOTS=/percorso/cartella npm run e2e -- e2e/zz-shots.spec.ts
+ */
+const DIR = process.env['SHOTS'] ?? '';
+test.skip(!DIR, 'schermate solo con SHOTS=<cartella>');
+test.beforeEach(async ({ page }) => {
+  await page.route('https://apps.cnr.it/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+});
+const pagine: [string, string][] = [
+  ['home', '/'], ['elenco-ordini', '/elenco-ordini-missione'], ['elenco-rimborsi', '/elenco-rimborsi-missione'],
+  ['faq', '/faq'], ['manual', '/manual'], ['auto-propria', '/autoPropria'], ['patente', '/datiPatente'],
+  ['ordine-nuovo', '/ordine-missione'], ['ordine-2', '/ordine-missione/2'], ['settings', '/settings'],
+  ['annullamento-ordine', '/annullamento-ordine-missione'],
+];
+for (const w of [1280, 390]) {
+  for (const [nome, rotta] of pagine) {
+    test(`shot ${nome} ${w}`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 900 });
+      await backendOrdine(page, ORDINE_INS, {
+        ordini: TEST_ORDINI, rimborsi: TEST_RIMBORSI,
+        home: { ordini: TEST_ORDINI, rimborsi: TEST_RIMBORSI },
+        messaggio: 'Manutenzione programmata venerdi sera.',
+      });
+      await loginAndOpen(page, rotta);
+      await page.waitForTimeout(1500);
+      if (nome.startsWith('elenco')) { const b = page.getByRole('button', { name: /cerca/i }).first(); if (await b.count()) { await b.click(); await page.waitForTimeout(800); } }
+      await page.screenshot({ path: `${DIR}/${nome}-${w}.png`, fullPage: true });
+    });
+  }
+}
+test('shot login', async ({ page }) => {
+  await mockBackend(page);
+  await page.goto('/#/login'); await page.waitForTimeout(1200);
+  await page.screenshot({ path: `${DIR}/login-1280.png`, fullPage: true });
+});
+test('shot notifica', async ({ page }) => {
+  await backendOrdine(page, ORDINE_INS);
+  await loginAndOpen(page, '/ordine-missione/2');
+  await page.waitForTimeout(1200);
+  await page.evaluate(() => (window as any).missioni.get('ui').ok_message('Ordine Missione modificata in bozza con successo'));
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${DIR}/notifica-1280.png` });
+});

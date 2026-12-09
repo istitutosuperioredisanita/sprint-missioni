@@ -1,0 +1,55 @@
+<section class="elenco mat-typography">
+  <h2 class="elenco__titolo">{{ 'ordini-missione-da-rendere-definitivi.title' | translate }}</h2>
+
+  <app-utente-lavoro [personaFacoltativa]="true" [ripristino]="sceltaDaRipristinare"
+                     (special)="onSpecial($event)" (utente)="onUtente($event)" (scelta)="onScelta($event)" />
+
+  @if (ricercaAbilitata()) {
+    @if (account(); as a) {
+      <app-info-account [account]="a" />
+    }
+
+    <form class="sezione sezione--ricerca" [formRoot]="modulo">
+      <h3 class="sezione__titolo">{{ 'elenco-ordini-missione.filter.title' | translate }}</h3>
+      <div class="sezione__corpo filtri">
+        <mat-form-field class="filtri__corto">
+          <mat-label>{{ 'elenco-ordini-missione.filter.anno' | translate }}</mat-label>
+          <input matInput type="number" [formField]="modulo.anno" data-testid="anno" />
+        </mat-form-field>
+        <mat-form-field class="filtri__corto">
+          <mat-label>{{ 'elenco-ordini-missione.filter.da-numero' | translate }}</mat-label>
+          <input matInput type="number" [formField]="modulo.daNumero" />
+        </mat-form-field>
+        <mat-form-field class="filtri__corto">
+          <mat-label>{{ 'elenco-ordini-missione.filter.a-numero' | translate }}</mat-label>
+          <input matInput type="number" [formField]="modulo.aNumero" />
+        </mat-form-field>
+        <mat-form-field class="filtri__intervallo">
+          <mat-label>{{ 'elenco-ordini-missione.filter.da-data' | translate }} – {{ 'elenco-ordini-missione.filter.a-data' | translate }}</mat-label>
+          <mat-date-range-input [rangePicker]="pickerInserimento">
+            <input matStartDate [formField]="modulo.daData" placeholder="gg/mm/aaaa" data-testid="daData" />
+            <input matEndDate [formField]="modulo.aData" placeholder="gg/mm/aaaa" data-testid="aData" />
+          </mat-date-range-input>
+          <mat-datepicker-toggle matIconSuffix [for]="pickerInserimento" />
+          <mat-date-range-picker #pickerInserimento />
+        </mat-form-field>
+
+        <div class="filtri__azioni">
+          <button mat-stroked-button type="button" (click)="azzera()" data-testid="azzera">
+            {{ 'elenchi.azzera' | translate }}
+          </button>
+          <button mat-flat-button type="submit" data-testid="cerca">
+            <mat-icon>search</mat-icon> {{ 'global.button.search' | translate }}
+          </button>
+        </div>
+      </div>
+    </form>
+
+    @if (nessunRisultato()) {
+      <p class="elenco__vuoto">{{ 'elenco-ordini-missione.no-result' | translate }}</p>
+    } @else if (risultati(); as righe) {
+      <app-tabella-missioni [righe]="righe" [colonne]="colonne" [stampabile]="false" [esportabile]="false" [paginaIniziale]="paginaIniziale()"
+                            (apri)="apriOrdine($event)" (pagina)="onPagina($event)" />
+    }
+  }
+</section>

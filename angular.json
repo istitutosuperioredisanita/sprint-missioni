@@ -1,0 +1,186 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm",
+    "analytics": false
+  },
+  "newProjectRoot": "projects",
+  "projects": {
+    "missioni": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "",
+      "sourceRoot": "src/main/webapp",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": {
+              "base": "target/www",
+              "browser": ""
+            },
+            "index": "src/main/webapp/index.html",
+            "browser": "src/main/webapp/app/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "favicon.ico",
+                "input": "src/main/webapp",
+                "output": "/"
+              },
+              {
+                "glob": "robots.txt",
+                "input": "src/main/webapp",
+                "output": "/"
+              },
+              {
+                "glob": "logoISS.png",
+                "input": "src/main/webapp",
+                "output": "/"
+              },
+              {
+                "glob": "**/*",
+                "input": "src/main/webapp/i18n",
+                "output": "i18n"
+              },
+              {
+                "glob": "**/*",
+                "input": "src/main/webapp/images",
+                "output": "images"
+              },
+              {
+                "glob": "**/*",
+                "input": "src/main/webapp/protected",
+                "output": "protected"
+              },
+              {
+                "glob": "**/*",
+                "input": "src/main/webapp/swagger-ui",
+                "output": "swagger-ui"
+              },
+              {
+                "glob": "{swagger-ui.css,swagger-ui-bundle.js,swagger-ui-standalone-preset.js,favicon-16x16.png,favicon-32x32.png,oauth2-redirect.html,oauth2-redirect.js}",
+                "input": "node_modules/swagger-ui-dist",
+                "output": "vendor/swagger-ui"
+              }
+            ],
+            "styles": [
+              "src/main/webapp/app/styles/stili-base.scss",
+              "src/main/webapp/app/styles/material-theme.scss",
+              "node_modules/@material-design-icons/font/outlined.css",
+              "src/main/webapp/app/styles/aspetto.scss",
+              {
+                "bundleName": "sso-cnr",
+                "input": "src/main/webapp/app/styles/sso-cnr.scss",
+                "inject": false
+              }
+            ],
+            "scripts": [
+              {
+                "bundleName": "sso-cnr",
+                "inject": false,
+                "input": "node_modules/jquery/dist/jquery.js"
+              },
+              {
+                "bundleName": "sso-cnr",
+                "inject": false,
+                "input": "node_modules/bootstrap/js/transition.js"
+              },
+              {
+                "bundleName": "sso-cnr",
+                "inject": false,
+                "input": "node_modules/bootstrap/js/tooltip.js"
+              },
+              {
+                "bundleName": "sso-cnr",
+                "inject": false,
+                "input": "node_modules/bootstrap/js/popover.js"
+              },
+              {
+                "bundleName": "sso-cnr",
+                "inject": false,
+                "input": "node_modules/bootstrap/js/dropdown.js"
+              },
+              {
+                "bundleName": "sso-cnr",
+                "inject": false,
+                "input": "node_modules/bootstrap/js/collapse.js"
+              }
+            ],
+            "allowedCommonJsDependencies": [
+              "exceljs"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "3MB",
+                  "maximumError": "5MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kB",
+                  "maximumError": "10kB"
+                }
+              ],
+              "outputHashing": "all",
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
+                "fonts": true
+              }
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "missioni:build:production"
+            },
+            "development": {
+              "buildTarget": "missioni:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "tsconfig.spec.json",
+            "include": [
+              "app/**/*.spec.ts"
+            ]
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "src/main/webapp/app/**/*.ts",
+              "src/main/webapp/app/**/*.html"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

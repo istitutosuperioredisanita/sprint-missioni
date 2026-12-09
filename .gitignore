@@ -4,6 +4,9 @@
 dist/
 /.tmp/
 bower_components/
+/.angular/
+/test-results/
+/playwright-report/
 /.classpath
 /.project
 /.settings/.jsdtscope
@@ -26,7 +29,6 @@ bower_components/
 *.iml
 /node/
 /DB-H2/*.*
-/package-lock.json
 /.run/*.*
 
 .env

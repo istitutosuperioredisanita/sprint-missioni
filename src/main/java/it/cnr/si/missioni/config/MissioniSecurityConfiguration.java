@@ -3,6 +3,7 @@ package it.cnr.si.missioni.config;
 import it.cnr.si.missioni.security.jwt.JWTFilter;
 import it.cnr.si.missioni.security.jwt.TokenProvider;
 import it.cnr.si.missioni.service.security.AuthoritiesConstants;
+import it.cnr.si.missioni.util.Costanti;
 import jakarta.inject.Inject;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -97,7 +98,8 @@ public class MissioniSecurityConfiguration {
 
                         // actuator
                         .requestMatchers("/management/health", "/management/info").permitAll()
-                        .requestMatchers("/management/**").hasAuthority(AuthoritiesConstants.ADMIN)
+                        // ROLE_ADMIN (utenti OAuth/account) o ADMIN#missioni (amministratori LDAP, admin.usernames)
+                        .requestMatchers("/management/**").hasAnyAuthority(AuthoritiesConstants.ADMIN, Costanti.ROLE_ADMIN)
 
                         // api protette
                         .requestMatchers("/api/**").authenticated()

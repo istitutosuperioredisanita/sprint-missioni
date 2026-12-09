@@ -1,0 +1,88 @@
+<section class="annullamento mat-typography">
+  <h2 class="annullamento__titolo">{{ 'annullamento-ordine-missione.title' | translate }}</h2>
+
+  @if (esiste()) {
+    <app-stato-annullamento [doc]="annullamento()" />
+  } @else if (!idMissione()) {
+    <app-utente-lavoro (special)="onSpecial($event)" (utente)="onUtente($event)" (scelta)="onScelta($event)" />
+  }
+
+  @if (account(); as a) {
+    <app-info-account [account]="a" />
+  }
+
+  @if (!esiste() && account()) {
+    <section class="sezione sezione--scelta">
+      <h3 class="sezione__titolo">{{ 'ordine-missione.title' | translate }}</h3>
+      <div class="sezione__corpo">
+        @if (elenco(); as ordini) {
+          @if (ordini.length) {
+            <mat-form-field class="annullamento__campo">
+              <mat-label>{{ 'missione.form.ordine-missione.placeholder' | translate }}</mat-label>
+              <mat-select data-testid="ordine" [value]="missione()?.id ?? null" (valueChange)="selezionaMissione($event)">
+                @for (o of ordini; track o.id) {
+                  <mat-option [value]="o.id">
+                    {{ o.anno }}/{{ o.numero }} — {{ o.destinazione }} — {{ o.dataInizioMissione | dataIt: 'dd/MM/yyyy' }} — {{ o.oggetto }}
+                  </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          } @else {
+            <p class="annullamento__vuoto" data-testid="nessun-ordine">Non ci sono ordini di missione annullabili per il dipendente.</p>
+          }
+        }
+      </div>
+    </section>
+  }
+
+  @if (missione(); as m) {
+    <app-riepilogo-missione [missione]="m" [mandato]="mandato()" prefissoDate="ordine-missione" />
+
+    <section class="sezione sezione--motivo">
+      <h3 class="sezione__titolo">{{ 'annullamento-ordine-missione.form.motivo-annullamento' | translate }}</h3>
+      <div class="sezione__corpo">
+        <mat-form-field class="annullamento__campo">
+          <mat-label>{{ 'annullamento-ordine-missione.form.motivo-annullamento' | translate }}</mat-label>
+          <textarea matInput rows="3" [formField]="modulo.motivo" data-testid="motivo"></textarea>
+        </mat-form-field>
+        <mat-checkbox [formField]="modulo.consentiRimborso" data-testid="consenti-rimborso">
+          {{ 'annullamento-ordine-missione.form.consenti-rimborso' | translate }}
+        </mat-checkbox>
+      </div>
+    </section>
+
+    <div class="azioni">
+      <button mat-stroked-button type="button" (click)="chiudiPagina()" data-testid="chiudi">{{ 'global.button.close' | translate }}</button>
+      <span class="azioni__spazio"></span>
+      @if (esiste()) {
+        <a mat-stroked-button target="_blank" [href]="linkStampa(annullamento()?.id, 'printAnnullamentoMissione')" data-testid="stampa">
+          <mat-icon>print</mat-icon> {{ 'global.button.print' | translate }}
+        </a>
+      }
+      @if (puoEliminare()) {
+        <button mat-stroked-button type="button" class="azioni__elimina" (click)="elimina()" data-testid="elimina">
+          <mat-icon>delete</mat-icon> {{ 'global.button.remove' | translate }}
+        </button>
+      }
+      @if (puoSalvare()) {
+        <button mat-stroked-button type="button" (click)="salva()" data-testid="salva">
+          <mat-icon>list_alt</mat-icon> {{ 'annullamento-ordine-missione.button.savedraft' | translate }}
+        </button>
+      }
+      @if (esiste() && !validazione() && !disabilitato() && stato() === 'INS') {
+        <button mat-flat-button type="button" (click)="conferma()" data-testid="conferma">
+          <mat-icon>check</mat-icon>
+          <span [innerHTML]="(utenteAbilitatoValidareUo() ? 'missione.button.sendToSign' : 'missione.button.sendToValidate') | translate"></span>
+        </button>
+      }
+      @if (esiste() && daValidare() && !disabilitato() && utenteAbilitatoValidareUo()) {
+        <button mat-stroked-button type="button" (click)="respingi()" data-testid="respingi">
+          <mat-icon>forward</mat-icon> {{ 'missione.button.returnToSender' | translate }}
+        </button>
+        <button mat-flat-button type="button" (click)="valida()" data-testid="valida">
+          <mat-icon>check</mat-icon> {{ 'missione.button.sendToSign' | translate }}
+        </button>
+      }
+    </div>
+  }
+</section>

@@ -1,0 +1,382 @@
+<div class="ordine" data-testid="ordine-missione">
+  <h2 class="ordine__titolo">{{ 'ordine-missione.title' | translate }}</h2>
+
+  @if (modello().id) {
+    <app-intestazione-documento data-testid="stato-ordine" [numero]="intestazione().numero" [data]="intestazione().data"
+                                [stato]="modello().stato" [descrizioneStato]="modello().decodeStato" [statoFlusso]="modello().statoFlusso" />
+  }
+  @if (motivoFlusso()) {
+    <div class="avviso avviso--errore" role="alert" data-testid="motivazione-flusso">
+      <mat-icon aria-hidden="true">report</mat-icon>
+      <span><b>{{ 'missione.form.motivazione-flusso' | translate }}:</b> {{ modello().commentoFlusso }}</span>
+    </div>
+  }
+
+  @if (!idMissione()) {
+    <app-utente-lavoro (utente)="onUtente($event)" (scelta)="onSceltaUtente($event.uo)" />
+  }
+
+  @if (accountModel(); as account) {
+    <app-info-account [account]="account" />
+  }
+
+  @if (accountModel() && !modello().id) {
+    <section class="sezione sezione--ricerca">
+      <div class="sezione__corpo ordine__duplica">
+        <mat-checkbox data-testid="duplica" [checked]="duplica() === 'S'" (change)="onChangeDuplica($event.checked ? 'S' : 'N')">
+          {{ 'ordine-missione.form.duplica-ordine' | translate }}
+        </mat-checkbox>
+        @if (duplica() === 'S') {
+          <app-ricerca-select class="ordine__duplicabili" testid="ordine-da-duplicare" [etichetta]="'missione.form.ordine-missione.placeholder' | translate"
+                              [opzioni]="opzDuplicabili()" [valore]="idOrdineMissioneDaDuplicare()" [disabilitato]="!elencoOrdiniMissione()"
+                              (valoreChange)="idOrdineMissioneDaDuplicare.set($any($event))" (selezionato)="reloadOrdineMissione($any($event))" />
+        }
+      </div>
+    </section>
+  }
+
+  @if (accountModel()) {
+    <!-- ===================== dati della missione -->
+    <section class="sezione sezione--dati">
+      <h3 class="sezione__titolo">{{ 'missione.form.box-dati' | translate }}</h3>
+      <div class="sezione__corpo campi">
+        <mat-form-field subscriptSizing="dynamic" class="c3">
+          <mat-label>{{ 'ordine-missione.form.priorita' | translate }}</mat-label>
+          <mat-select data-testid="priorita" [value]="modello().priorita" [disabled]="bloccato()" (valueChange)="imposta('priorita', $event)">
+            @for (v of valoriPriorita; track v.value) {
+              <mat-option [value]="v.value">{{ v.priorita }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field subscriptSizing="dynamic" class="c3">
+          <mat-label>{{ 'missione.form.tipo-missione' | translate }}</mat-label>
+          <mat-select data-testid="tipo-missione" [value]="modello().tipoMissione" [disabled]="bloccato()"
+                      (valueChange)="imposta('tipoMissione', $event); onChangeTipoMissione()">
+            @for (v of tipiMissione; track v.value) {
+              <mat-option [value]="v.value">{{ v.tipo }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        @if (missioneEstera()) {
+          <mat-form-field subscriptSizing="dynamic" class="c6">
+            <mat-label>{{ 'missione.form.trattamento' | translate }}</mat-label>
+            <mat-select data-testid="trattamento" [value]="modello().trattamento" [disabled]="bloccato()" (valueChange)="imposta('trattamento', $event)">
+              @for (v of trattamenti; track v.value) {
+                <mat-option [value]="v.value">{{ v.trattamento }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <app-ricerca-select class="c5" testid="nazione" [etichetta]="'missione.form.nazione' | translate" [opzioni]="opzNazioni()"
+                              [valore]="modello().nazione" [disabilitato]="bloccato()" (valoreChange)="imposta('nazione', $any($event))" />
+        }
+        <mat-form-field subscriptSizing="dynamic" [class]="missioneEstera() ? 'c7' : 'c12'">
+          <mat-label>{{ 'missione.form.destinazione-obbligatoria' | translate }}</mat-label>
+          <input matInput data-testid="destinazione" [placeholder]="'missione.form.destinazione.placeholder' | translate"
+                 [formField]="campi.destinazione" />
+        </mat-form-field>
+        <mat-form-field subscriptSizing="dynamic" class="c12">
+          <mat-label>{{ 'missione.form.oggetto-obbligatorio' | translate }}</mat-label>
+          <textarea matInput rows="2" data-testid="oggetto" [placeholder]="'missione.form.oggetto.placeholder' | translate"
+                    [formField]="campi.oggetto"></textarea>
+        </mat-form-field>
+        <mat-form-field subscriptSizing="dynamic" class="c4">
+          <mat-label>{{ 'ordine-missione.form.partenza' | translate }}</mat-label>
+          <mat-select data-testid="partenza" [value]="modello().partenzaDa" [disabled]="bloccato()"
+                      (valueChange)="imposta('partenzaDa', $event); onChangePartenzaDa()">
+            @for (v of luoghiDiPartenza; track v.value) {
+              <mat-option [value]="v.value">{{ v.partenza }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        @if (modello().partenzaDa === 'A') {
+          <mat-form-field subscriptSizing="dynamic" class="c5">
+            <mat-label>{{ 'ordine-missione.form.partenza-da-altro' | translate }}</mat-label>
+            <input matInput data-testid="partenza-altro"
+                   [formField]="campi.partenzaDaAltro" />
+          </mat-form-field>
+        }
+        <mat-form-field subscriptSizing="dynamic" class="c3">
+          <mat-label>{{ 'ordine-missione.form.distanza' | translate }}</mat-label>
+          <input matInput type="number" class="al-destra" data-testid="distanza"
+                 [formField]="campi.distanzaDallaSede" />
+        </mat-form-field>
+        <app-intervallo-date-ora class="c12" [inizio]="$any(modello().dataInizioMissione) ?? null" [fine]="$any(modello().dataFineMissione) ?? null"
+                                 [etichettaInizio]="'ordine-missione.form.data-inizio-obbligatoria' | translate"
+                                 [etichettaFine]="'ordine-missione.form.data-fine-obbligatoria' | translate" [disabilitato]="bloccato()"
+                                 (inizioChange)="onDataInizio($event)" (fineChange)="onDataFine($event)" (cambiato)="onChangeDateInizioFine()" />
+        @if (showObbligoRientro()) {
+          <mat-form-field subscriptSizing="dynamic" class="c4">
+            <mat-label>{{ 'ordine-missione.form.obbligo-rientro' | translate }}</mat-label>
+            <mat-select data-testid="obbligo-rientro" [value]="modello().obbligoRientro" [disabled]="bloccato()" (valueChange)="imposta('obbligoRientro', $event)">
+              @for (v of obblighiRientro; track v.value) {
+                <mat-option [value]="v.value">{{ v.rientro }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+        <mat-form-field subscriptSizing="dynamic" class="c12">
+          <mat-label>{{ 'missione.form.note' | translate }}</mat-label>
+          <textarea matInput rows="2" data-testid="note" [placeholder]="'missione.form.note.placeholder' | translate"
+                    [formField]="campi.note"></textarea>
+        </mat-form-field>
+      </div>
+    </section>
+
+    <!-- ===================== dati finanziari -->
+    <section class="sezione sezione--spese">
+      <h3 class="sezione__titolo">{{ 'missione.form.box-dati-fin' | translate }}</h3>
+      <div class="sezione__corpo campi">
+        <app-ricerca-select class="c12" testid="cds-spesa" [etichetta]="'missione.form.cds-spesa' | translate" [opzioni]="opzCds()" [valore]="modello().cdsSpesa"
+                            [disabilitato]="bloccato()" (valoreChange)="imposta('cdsSpesa', $any($event))" (selezionato)="reloadCds($any($event))" />
+        <app-ricerca-select class="c12" testid="uo-spesa" [etichetta]="'missione.form.uo-spesa' | translate" [opzioni]="opzUo()" [valore]="modello().uoSpesa"
+                            [disabilitato]="!modello().cdsSpesa || bloccato()" (valoreChange)="imposta('uoSpesa', $any($event))" (selezionato)="reloadUo($any($event))" />
+        <app-ricerca-select class="c12" testid="cdr-spesa" [etichetta]="'missione.form.cdr-spesa' | translate" [opzioni]="opzCdr()" [valore]="modello().cdrSpesa"
+                            [disabilitato]="!modello().uoSpesa || bloccato()" (valoreChange)="imposta('cdrSpesa', $any($event))" (selezionato)="reloadCdr($any($event))" />
+        <div class="c12 riga-gae">
+          <app-ricerca-select testid="gae" [etichetta]="'missione.form.gae' | translate" [opzioni]="opzGae()" [valore]="modello().gae" [disabilitato]="bloccatoGae()"
+                              (valoreChange)="imposta('gae', $any($event))" />
+          @if (workingRestGae()) {
+            <mat-spinner diameter="18" data-testid="gae-in-corso" />
+          }
+        </div>
+        <app-ricerca-select class="c12" testid="voce" [etichetta]="'missione.form.voce' | translate" [opzioni]="opzVoci()" [valore]="modello().voce"
+                            [disabilitato]="bloccatoContabile()" (click)="ricaricaVoci()" (valoreChange)="imposta('voce', $any($event))" />
+        <mat-form-field subscriptSizing="dynamic" class="c3">
+          <mat-label>{{ 'ordine-missione.form.fondi' | translate }}</mat-label>
+          <mat-select data-testid="fondi" [value]="modello().fondi" [disabled]="bloccatoContabile()" (valueChange)="imposta('fondi', $event)">
+            @for (v of fondi; track v.value) {
+              <mat-option [value]="v.value">{{ v.fondo }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field subscriptSizing="dynamic" class="c3">
+          <mat-label>{{ 'missione.form.anno-impegno-obbl' | translate }}</mat-label>
+          <input matInput type="number" step="1" class="al-destra" data-testid="anno-impegno"
+                 [formField]="campi.esercizioOriginaleObbligazione" />
+        </mat-form-field>
+        <mat-form-field subscriptSizing="dynamic" class="c3">
+          <mat-label>{{ 'missione.form.numero-impegno-obbl' | translate }}</mat-label>
+          <input matInput type="number" step="1" class="al-destra" data-testid="numero-impegno"
+                 [formField]="campi.pgObbligazione" />
+        </mat-form-field>
+        <div class="c1 cella-azione">
+          <app-impegno-info [fondi]="modello().fondi" [anno]="modello().anno" [cds]="modello().cdsSpesa" [uo]="modello().uoSpesa" [gae]="modello().gae"
+                            [annoImpegno]="modello().esercizioOriginaleObbligazione" [numero]="modello().pgObbligazione" />
+        </div>
+        <mat-form-field subscriptSizing="dynamic" class="c3">
+          <mat-label>{{ 'ordine-missione.form.importo-presunto' | translate }}</mat-label>
+          <input matInput type="number" step="0.01" class="al-destra" data-testid="importo-presunto"
+                 [formField]="campi.importoPresunto" />
+        </mat-form-field>
+        <mat-checkbox class="c3" data-testid="missione-gratuita" [checked]="modello().missioneGratuita === 'S'" [disabled]="bloccato()"
+                      (change)="imposta('missioneGratuita', $event.checked ? 'S' : 'N')">
+          {{ 'ordine-missione.form.missione-gratuita' | translate }}
+        </mat-checkbox>
+        <mat-form-field subscriptSizing="dynamic" class="c4">
+          <mat-label>{{ 'missione.form.cup' | translate }}</mat-label>
+          <input matInput data-testid="cup" [formField]="campi.cup" />
+        </mat-form-field>
+        <mat-checkbox class="c2" data-testid="presidenza" [checked]="modello().presidente === 'S'" [disabled]="bloccatoPresidenza()"
+                      (change)="imposta('presidente', $event.checked ? 'S' : 'N'); cambioPresidenza($event.checked ? 'S' : 'N')">
+          {{ 'missione.form.presidenza' | translate }}
+        </mat-checkbox>
+        <app-ricerca-select class="c12" testid="cds-competenza" [etichetta]="'missione.form.cds-competenza' | translate" [opzioni]="opzCdsCompetenza()"
+                            [valore]="modello().cdsCompetenza" [disabilitato]="bloccato()" (valoreChange)="onCdsCompetenza($any($event))"
+                            (selezionato)="reloadCdsCompetenza($any($event))" />
+        <!-- la UO di competenza compare solo dopo aver scelto il CDS di competenza -->
+        @if (modello().cdsCompetenza && elencoUoCompetenza() !== null) {
+          <app-ricerca-select class="c12" testid="uo-competenza" [etichetta]="'missione.form.uo-competenza' | translate" [opzioni]="opzUoCompetenza()"
+                              [valore]="modello().uoCompetenza" [disabilitato]="bloccato()" (valoreChange)="imposta('uoCompetenza', $any($event))" />
+        }
+        <!-- "Dettagli spese presunte" sta sempre subito sotto la UO di competenza (o sotto il CDS se la UO non c'e') -->
+        @if (showEsisteOrdineMissione()) {
+          <div class="c12">
+            <button mat-stroked-button type="button" data-testid="dettagli-spesa" (click)="goDettagliSpesaPresunta()">
+              {{ 'ordine-missione.button.dettagli-presunti' | translate }}
+            </button>
+          </div>
+        }
+        @if (validazione() === 'S') {
+          <mat-form-field subscriptSizing="dynamic" class="c12">
+            <mat-label>{{ 'ordine-missione.form.note-segreteria' | translate }}</mat-label>
+            <textarea matInput rows="2" data-testid="note-segreteria" [placeholder]="'ordine-missione.form.note-segreteria.placeholder' | translate"
+                      [formField]="campi.noteSegreteria"></textarea>
+          </mat-form-field>
+        }
+      </div>
+    </section>
+
+    <!-- ===================== mandato dell'anticipo -->
+    @if (mostraSezioneMandato()) {
+      <section class="sezione sezione--mandato" data-testid="sezione-mandato">
+        <h3 class="sezione__titolo">{{ 'ordine-missione.mandato.titolo-mandato-anticipo' | translate }}</h3>
+        <div class="sezione__corpo campi">
+          <app-ricerca-select class="c12" testid="mandato-modpag" [etichetta]="'rimborso-missione.form.modalita-pagamento' | translate" [opzioni]="opzModPag()"
+                              [valore]="anticipoMandato()!.modpag" [disabilitato]="!mandatoModificabile()" (valoreChange)="onChangeModpagMandato($any($event))" />
+          @if (anticipoMandato()!.modpag) {
+            <app-ricerca-select class="c12" testid="mandato-banca" [etichetta]="'rimborso-missione.form.dati-modalita-pagamento' | translate" [opzioni]="opzBanche()"
+                                [valore]="anticipoMandato()!.pgBanca" [disabilitato]="!mandatoModificabile()" (valoreChange)="onChangeBancaMandato($any($event))" />
+          }
+          <mat-checkbox class="c2" data-testid="mandato-ricevuto" [checked]="anticipoMandato()!.anticipoRicevuto === 'S'" [disabled]="!mandatoModificabile()"
+                        (change)="impostaMandato({ anticipoRicevuto: $event.checked ? 'S' : 'N' })">
+            {{ 'rimborso-missione.form.anticipo-ricevuto' | translate }}
+          </mat-checkbox>
+          <mat-form-field subscriptSizing="dynamic" class="c3">
+            <mat-label>{{ 'rimborso-missione.form.anno-mandato' | translate }}</mat-label>
+            <input matInput type="number" class="al-centro" data-testid="mandato-anno"
+                   [formField]="campiMandato.anno"
+                   (input)="onChangeEstremiMandato({ anticipoAnnoMandato: numeroDa($event) })" />
+          </mat-form-field>
+          <mat-form-field subscriptSizing="dynamic" class="c3">
+            <mat-label>{{ 'rimborso-missione.form.numero-mandato' | translate }}</mat-label>
+            <input matInput type="number" class="al-centro" data-testid="mandato-numero"
+                   [formField]="campiMandato.numero"
+                   (input)="onChangeEstremiMandato({ anticipoNumeroMandato: numeroDa($event) })" />
+          </mat-form-field>
+          <div class="c1 cella-azione">
+            @if (mandatoModificabile()) {
+              <button mat-icon-button type="button" data-testid="mandato-verifica" (click)="verificaMandatoAnticipo()"
+                      [disabled]="!anticipoMandato()!.anticipoAnnoMandato || !anticipoMandato()!.anticipoNumeroMandato"
+                      [matTooltip]="'rimborso-missione.form.valida-mandato' | translate" [attr.aria-label]="'rimborso-missione.form.valida-mandato' | translate">
+                <mat-icon>search</mat-icon>
+              </button>
+            }
+          </div>
+          <mat-form-field subscriptSizing="dynamic" class="c3">
+            <mat-label>{{ 'rimborso-missione.form.importo-mandato' | translate }}</mat-label>
+            <input matInput class="al-destra" data-testid="mandato-importo" disabled [value]="anticipoMandato()!.anticipoImporto ?? ''" />
+          </mat-form-field>
+          @if (mandatoModificabile()) {
+            <div class="c12">
+              <button mat-flat-button type="button" data-testid="mandato-salva" (click)="salvaMandato()" [matTooltip]="'ordine-missione.button.mandato-salva' | translate">
+                <mat-icon>save</mat-icon> {{ 'ordine-missione.button.mandato-salva' | translate }}
+              </button>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- ===================== informazioni aggiuntive -->
+    @if (showEsisteOrdineMissione()) {
+      <section class="sezione sezione--aggiuntive">
+        <h3 class="sezione__titolo">{{ 'missione.form.box-add-auth' | translate }}</h3>
+        <div class="sezione__corpo campi">
+          @if (mostraResponsabile()) {
+            <app-ricerca-select class="c12" testid="responsabile-gruppo" [etichetta]="'ordine-missione.form.responsabile-gruppo' | translate" [opzioni]="opzResponsabili()"
+                                [valore]="modello().responsabileGruppo" [disabilitato]="disableResponsabileGruppo() || disabilitaOrdineMissione() || !!validazione()"
+                                (valoreChange)="imposta('responsabileGruppo', $any($event))" />
+          }
+          <div class="c12 azioni">
+            <button mat-stroked-button class="richiesta" type="button" data-testid="anticipo" (click)="goMezzo('anticipo')"
+                    [class.richiesta--attiva]="modello().richiestaAnticipo === 'S'">
+              <mat-icon class="richiesta__icona" aria-hidden="true">payments</mat-icon>
+              <span class="richiesta__testo" [innerHTML]="(modello().richiestaAnticipo === 'S' ? 'ordine-missione.button.anticipo-si' : 'ordine-missione.button.anticipo-no') | translate"></span>
+              <mat-icon class="richiesta__segno" aria-hidden="true">{{ modello().richiestaAnticipo === 'S' ? 'check_circle' : 'add_circle_outline' }}</mat-icon>
+            </button>
+            <button mat-stroked-button class="richiesta" type="button" data-testid="auto-propria" (click)="goMezzo('autoPropria')"
+                    [disabled]="modello().utilizzoAutoPropria !== 'S' && (modello().utilizzoTaxi === 'S' || modello().utilizzoAutoNoleggio === 'S')"
+                    [class.richiesta--attiva]="modello().utilizzoAutoPropria === 'S'">
+              <mat-icon class="richiesta__icona" aria-hidden="true">directions_car</mat-icon>
+              <span class="richiesta__testo" [innerHTML]="(modello().utilizzoAutoPropria === 'S' ? 'ordine-missione.button.auto-propria-si' : 'ordine-missione.button.auto-propria-no') | translate"></span>
+              <mat-icon class="richiesta__segno" aria-hidden="true">{{ modello().utilizzoAutoPropria === 'S' ? 'check_circle' : 'add_circle_outline' }}</mat-icon>
+            </button>
+            <button mat-stroked-button class="richiesta" type="button" data-testid="taxi" (click)="goMezzo('taxi')"
+                    [disabled]="modello().utilizzoTaxi !== 'S' && (modello().utilizzoAutoNoleggio === 'S' || modello().utilizzoAutoPropria === 'S')"
+                    [class.richiesta--attiva]="modello().utilizzoTaxi === 'S'">
+              <mat-icon class="richiesta__icona" aria-hidden="true">local_taxi</mat-icon>
+              <span class="richiesta__testo" [innerHTML]="(modello().utilizzoTaxi === 'S' ? 'ordine-missione.button.taxi-si' : 'ordine-missione.button.taxi-no') | translate"></span>
+              <mat-icon class="richiesta__segno" aria-hidden="true">{{ modello().utilizzoTaxi === 'S' ? 'check_circle' : 'add_circle_outline' }}</mat-icon>
+            </button>
+            <button mat-stroked-button class="richiesta" type="button" data-testid="auto-noleggio" (click)="goMezzo('autoNoleggio')"
+                    [disabled]="modello().utilizzoAutoNoleggio !== 'S' && (modello().utilizzoAutoPropria === 'S' || modello().utilizzoTaxi === 'S')"
+                    [class.richiesta--attiva]="modello().utilizzoAutoNoleggio === 'S'">
+              <mat-icon class="richiesta__icona" aria-hidden="true">car_rental</mat-icon>
+              <span class="richiesta__testo" [innerHTML]="(modello().utilizzoAutoNoleggio === 'S' ? 'ordine-missione.button.auto-noleggio-si' : 'ordine-missione.button.auto-noleggio-no') | translate"></span>
+              <mat-icon class="richiesta__segno" aria-hidden="true">{{ modello().utilizzoAutoNoleggio === 'S' ? 'check_circle' : 'add_circle_outline' }}</mat-icon>
+            </button>
+            <app-cronologia-ordine [idMissione]="modello().id" />
+          </div>
+          <p class="c12 totale" data-testid="totale-dettagli">
+            <b>{{ 'ordine-missione-dettagli.form.dettaglio-spese.totale-dettagli' | translate }}</b> {{ totaleSpese() }}
+          </p>
+        </div>
+      </section>
+    }
+
+    <!-- ===================== allegati -->
+    @if (modello().id; as id) {
+      <app-allegati-ordine [idOggetto]="id" [idOrdine]="id" urlElenco="api/rest/ordineMissione/viewAttachments/"
+                           urlCaricamento="api/rest/public/ordineMissione/uploadAllegati?idOrdineMissione=" [eliminabili]="allegatiModificabili()"
+                           [caricabili]="allegatiModificabili()" />
+    }
+
+    @if (mostraNoteRespingi()) {
+      <mat-form-field subscriptSizing="dynamic" class="note-respingi">
+        <mat-label>{{ 'missione.form.motivo-respingi-mittente' | translate }}</mat-label>
+        <textarea matInput rows="2" data-testid="note-respingi" [placeholder]="'missione.form.motivo-respingi-mittente.placeholder' | translate" [formField]="campi.noteRespingi"></textarea>
+      </mat-form-field>
+    }
+
+    <!-- ===================== pulsanti -->
+    <div class="ordine__piede">
+      <!-- "Chiudi" sempre in basso a sinistra, fuori dalle sezioni -->
+      <button mat-stroked-button type="button" class="ordine__chiudi" data-testid="chiudi" (click)="previousPage()">
+        <mat-icon>chevron_left</mat-icon> {{ 'global.button.close' | translate }}
+      </button>
+      <span class="ordine__spazio"></span>
+      @if (mostraConferma()) {
+        <button mat-flat-button type="button" data-testid="conferma" (click)="confirm()" [matTooltip]="'ordine-missione.button.confirm' | translate">
+          <mat-icon>{{ confermaVaAValidazione() ? 'task_alt' : 'forward' }}</mat-icon>
+          <span [innerHTML]="(confermaVaAValidazione() ? 'missione.button.sendToValidate' : 'missione.button.sendToSign') | translate"></span>
+        </button>
+      }
+      @if (mostraInviaResponsabile()) {
+        <button mat-flat-button type="button" data-testid="invia-responsabile" (click)="sendToManagerOrdineMissione()" [matTooltip]="'ordine-missione.button.sendToManager' | translate">
+          <mat-icon>lock</mat-icon> {{ 'ordine-missione.button.sendToManagerShort' | translate }}
+        </button>
+      }
+      @if (mostraValida()) {
+        <button mat-flat-button type="button" data-testid="valida" (click)="validateOrdineMissione()" [matTooltip]="'missione.button.sendToSign' | translate">
+          <mat-icon>forward</mat-icon> {{ 'missione.button.sendToSign' | translate }}
+        </button>
+        <button mat-stroked-button type="button" class="ordine__avviso" data-testid="ritorna-mittente" (click)="ritornaMittenteOrdineMissione()"
+                [matTooltip]="'missione.button.returnToSender' | translate">
+          <mat-icon>undo</mat-icon> {{ 'missione.button.returnToSender' | translate }}
+        </button>
+      }
+      @if (mostraCompleta()) {
+        <button mat-flat-button type="button" data-testid="completa" (click)="finalizeOrdineMissione()" [matTooltip]="'ordine-missione.button.sendToFinal' | translate"
+                [attr.aria-label]="'ordine-missione.button.sendToFinal' | translate">
+          <mat-icon>lock</mat-icon>
+        </button>
+      }
+      @if (mostraSalva()) {
+        <button mat-flat-button type="button" data-testid="salva" (click)="save()" [matTooltip]="'ordine-missione.button.savedraft' | translate">
+          <mat-icon>list_alt</mat-icon> {{ 'ordine-missione.button.savedraft' | translate }}
+        </button>
+      }
+      @if (mostraStampa()) {
+        <a mat-stroked-button target="_blank" [href]="linkStampa()" data-testid="stampa" [matTooltip]="'ordine-missione.button.print' | translate">
+          <mat-icon>print</mat-icon> {{ 'global.button.print' | translate }}
+        </a>
+      }
+      @if (mostraScarica()) {
+        <a mat-stroked-button target="_blank" [href]="linkScarica()" data-testid="scarica" [matTooltip]="'ordine-missione.button.download' | translate">
+          <mat-icon>file_download</mat-icon> {{ 'global.button.download' | translate }}
+        </a>
+      }
+      @if (mostraRespingiResponsabile()) {
+        <button mat-stroked-button type="button" class="ordine__avviso" data-testid="respingi-responsabile" (click)="ritornaMittenteOrdineMissione()"
+                [matTooltip]="'missione.button.returnToSender' | translate">
+          <mat-icon>undo</mat-icon> {{ 'missione.button.returnToSender' | translate }}
+        </button>
+      }
+      @if (mostraElimina()) {
+        <button mat-flat-button type="button" class="ordine__elimina" data-testid="elimina" (click)="confirmDelete()" [matTooltip]="'global.button.remove' | translate">
+          <mat-icon>delete</mat-icon> {{ 'global.button.remove' | translate }}
+        </button>
+      }
+    </div>
+  }
+</div>

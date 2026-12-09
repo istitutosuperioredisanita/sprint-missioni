@@ -1,0 +1,57 @@
+// Sezione delle maschere (card con titolo e striscia del colore di sezione),
+// stesso aspetto delle sezioni a card del tema (aspetto.scss).
+.sezione {
+  background: var(--mat-sys-surface-container-lowest, #fff);
+  border: 1px solid var(--mat-sys-outline-variant, #c4c6d0);
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+.sezione__titolo {
+  margin: 0;
+  padding: 10px 16px 10px 22px;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  border-bottom: 1px solid var(--mat-sys-outline-variant, #c4c6d0);
+  border-radius: 12px 12px 0 0;
+  background: color-mix(in srgb, var(--sezione, #b2bdc7) 38%, white);
+  box-shadow: inset 6px 0 0 var(--sezione, #b2bdc7);
+}
+.sezione__corpo {
+  padding: 16px;
+}
+.sezione--anagrafica {
+  --sezione: #b6bded; // color-celeste-avion
+}
+.sezione--ricerca {
+  --sezione: #a5d4a9; // color-verde-scuro
+}
+
+// Icona Material davanti al titolo, per tipo di sezione. Pseudo-elemento: i lettori di schermo non la leggono.
+.sezione__titolo::before {
+  content: 'description';
+  margin-right: 8px;
+  vertical-align: -5px;
+  font-family: 'Material Icons Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  -webkit-font-feature-settings: 'liga';
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+.sezione--anagrafica > .sezione__titolo::before { content: 'badge'; }
+.sezione--ricerca > .sezione__titolo::before { content: 'search'; }
+.sezione--scelta > .sezione__titolo::before { content: 'playlist_add_check'; }
+.sezione--dati > .sezione__titolo::before { content: 'flight_takeoff'; }
+.sezione--spese > .sezione__titolo::before { content: 'payments'; }
+.sezione--mandato > .sezione__titolo::before { content: 'account_balance'; }
+.sezione--aggiuntive > .sezione__titolo::before { content: 'tune'; }
+.sezione--annullamento > .sezione__titolo::before { content: 'cancel'; }
+.sezione--motivo > .sezione__titolo::before { content: 'edit_note'; }
+.sezione--allegati > .sezione__titolo::before { content: 'attach_file'; }
+.sezione--spostamenti > .sezione__titolo::before { content: 'route'; }

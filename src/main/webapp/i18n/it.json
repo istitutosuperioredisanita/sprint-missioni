@@ -1,6 +1,22 @@
 {
+    "elenchi": {
+        "azzera": "Azzera filtri",
+        "risultato": "risultato",
+        "risultati": "risultati"
+    },
+    "release": {
+        "errore": "Impossibile caricare le note di rilascio."
+    },
     "global": {
         "title": "Missioni",
+        "salta-contenuto": "Salta al contenuto",
+        "paginator": {
+            "di": "di",
+            "successiva": "Pagina successiva",
+            "precedente": "Pagina precedente",
+            "prima": "Prima pagina",
+            "ultima": "Ultima pagina"
+        },
         "home-message": "Messaggio da Mettere in Home",
         "working": "Operazione in corso",
         "browsehappy": "You are using an <strong>outdated</strong> browser. Please <a href=\"http://browsehappy.com/?locale=en\">upgrade your browser</a> to improve your experience.",
@@ -42,6 +58,8 @@
             "helpdesk": "HelpDesk"
         },
         "form": {
+            "cerca": "Cerca",
+            "nessun-risultato": "Nessun risultato",
             "username": "Login",
             "username.placeholder": "User",
             "firstName": "Nome",
@@ -119,13 +137,19 @@
     "main": {
         "release": "Aggiornamento versione {{data}}. Clicca per le News di versione",
         "wait": "Controllo Flussi Missioni in corso",
+        "home_da_gestire": "Da gestire",
+        "home_aggiornamenti": "Aggiornamenti recenti",
+        "home_attenzione_uno": "documento richiede la tua attenzione",
+        "home_attenzione": "documenti richiedono la tua attenzione",
+        "home_apri": "Apri il documento",
+        "home_vuoto": "Nessun documento",
         "subtitle_da_confermare": "Ordini di Missione da Confermare",
         "subtitle_da_confermare_annullamenti": "Annullamenti Ordini di Missione da Confermare",
         "subtitle_da_confermare_annullamenti_rimborsi": "Annullamenti Rimborsi Missione da Confermare",
         "subtitle_da_confermare_rimborso": "Rimborsi Missione da Confermare",
         "subtitle_ko": "Flussi Respinti su Ordini di Missione",
         "subtitle_ko_rimborso": "Flussi Respinti Rimborso Missione",
-        "subtitle_ok": "Flussi su Missioni Regolari",
+        "subtitle_ok": "Nessun documento in lavorazione per questa Unità Organizzativa",
         "subtitle_approvato_annullamento": "Ultimi Annullamenti Ordini di Missione Approvati",
         "subtitle_approvato": "Ultimi Ordini di Missione Approvati",
         "subtitle_approvato_rimborso": "Ultimi Rimborsi Missione Approvati",
@@ -207,7 +231,8 @@
                     "maxlength": "Il numero della Polizza Assicurativa può essere lungo al massimo 50 caratteri"
                 }
             }
-        }
+        },
+        "nessuna": "Nessuna auto propria inserita."
     },
     "ordine-missione-auto-propria": {
         "title": "UTILIZZO AUTO PROPRIA PER ORDINE DI MISSIONE NUMERO {{numeroOrdineMissione}} DEL {{dataOrdineMissione}} ",
@@ -693,7 +718,25 @@
             "categoria": "Categoria",
             "anomalia": "Anomalia",
             "risposta": "Risposta"
-        }
+        },
+        "errore": "Impossibile caricare le FAQ. Riprova più tardi.",
+        "nessuna": "Nessuna FAQ disponibile.",
+        "sottotitolo": "Domande frequenti sull'uso dell'applicazione Missioni",
+        "cerca": "Cerca nelle FAQ",
+        "cerca-esempio": "es. inquadramento, anticipo, dipendente",
+        "cancella-ricerca": "Cancella la ricerca",
+        "apri-tutte": "Apri tutte",
+        "chiudi-tutte": "Chiudi tutte",
+        "tutte": "Tutte",
+        "senza-categoria": "Altro",
+        "totale": "{{n}} domande",
+        "trovate": "{{n}} di {{totale}} domande",
+        "mostra-tutte": "Mostra tutte",
+        "nessun-risultato": "Nessuna FAQ corrisponde alla ricerca.",
+        "non-trovata": "Non hai trovato la risposta?",
+        "vai-manuali": "Consulta i manuali",
+        "fonte": "Contenuti tratti dal manuale \"Linee guida gestione missioni ISS\" (versione 4, 4 dicembre 2026), disponibile nella pagina Manuali.",
+        "riferimento": "Linee guida § {{sezione}}"
     },
     "manual": {
         "title": "Manuali",
@@ -701,7 +744,10 @@
             "name": "Nome",
             "date": "Data Ultima Modifica",
             "version": "Versione"
-        }
+        },
+        "carica": "Carica manuale",
+        "nessuno": "Nessun manuale presente.",
+        "errore": "Impossibile caricare l'elenco dei manuali."
     },
     "helpdesk": {
         "title": "HelpDesk",
@@ -731,7 +777,8 @@
                 "login": {
                     "required": "Your login is required.",
                     "minlength": "Your login is required to be at least 1 character",
-                    "maxlength": "Your login cannot be longer than 50 characters"
+                    "maxlength": "Your login cannot be longer than 50 characters",
+                    "pattern": "Il login può contenere solo lettere minuscole e numeri."
                 },
                 "firstName": {
                     "required": "Nome Obbligatorio."
@@ -993,6 +1040,15 @@
     "errors": {
         "title": "Error page!",
         "403": "You are not authorized to access the page."
+    },
+    "documento": {
+        "avanzamento": "Avanzamento del documento",
+        "passo": {
+            "inserito": "Inserito",
+            "confermato": "Confermato",
+            "firma": "Alla firma",
+            "approvato": "Approvato"
+        }
     },
     "footer": "This is your footer"
 }

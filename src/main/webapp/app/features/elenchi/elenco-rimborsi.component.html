@@ -1,0 +1,96 @@
+<section class="elenco mat-typography">
+  <h2 class="elenco__titolo">{{ 'elenco-rimborsi-missione.title' | translate }}</h2>
+
+  <app-utente-lavoro [personaFacoltativa]="true" [ripristino]="sceltaDaRipristinare"
+                     (special)="onSpecial($event)" (utente)="onUtente($event)" (scelta)="onScelta($event)" />
+
+  @if (ricercaAbilitata()) {
+    @if (account(); as a) {
+      <app-info-account [account]="a" />
+    }
+
+    <form class="sezione sezione--ricerca" [formRoot]="modulo">
+      <h3 class="sezione__titolo">{{ 'elenco-rimborsi-missione.filter.title' | translate }}</h3>
+      <div class="sezione__corpo filtri">
+        <mat-form-field class="filtri__corto">
+          <mat-label>{{ 'elenco-rimborsi-missione.filter.anno' | translate }}</mat-label>
+          <input matInput type="number" [formField]="modulo.anno" data-testid="anno" />
+        </mat-form-field>
+        <mat-form-field class="filtri__corto">
+          <mat-label>{{ 'elenco-rimborsi-missione.filter.da-numero' | translate }}</mat-label>
+          <input matInput type="number" [formField]="modulo.daNumero" />
+        </mat-form-field>
+        <mat-form-field class="filtri__corto">
+          <mat-label>{{ 'elenco-rimborsi-missione.filter.a-numero' | translate }}</mat-label>
+          <input matInput type="number" [formField]="modulo.aNumero" />
+        </mat-form-field>
+        <mat-form-field class="filtri__corto">
+          <mat-label>{{ 'missione.form.cup' | translate }}</mat-label>
+          <input matInput [formField]="modulo.cup" />
+        </mat-form-field>
+
+        <mat-form-field class="filtri__intervallo">
+          <mat-label>{{ 'elenco-ordini-missione.filter.da-data' | translate }} – {{ 'elenco-ordini-missione.filter.a-data' | translate }}</mat-label>
+          <mat-date-range-input [rangePicker]="pickerInserimento">
+            <input matStartDate [formField]="modulo.daData" placeholder="gg/mm/aaaa" data-testid="daData" />
+            <input matEndDate [formField]="modulo.aData" placeholder="gg/mm/aaaa" data-testid="aData" />
+          </mat-date-range-input>
+          <mat-datepicker-toggle matIconSuffix [for]="pickerInserimento" />
+          <mat-date-range-picker #pickerInserimento />
+        </mat-form-field>
+        <mat-form-field class="filtri__intervallo">
+          <mat-label>{{ 'elenco-ordini-missione.filter.da-data-missione' | translate }} – {{ 'elenco-ordini-missione.filter.a-data-missione' | translate }}</mat-label>
+          <mat-date-range-input [rangePicker]="pickerMissione">
+            <input matStartDate [formField]="modulo.daDataMissione" placeholder="gg/mm/aaaa" />
+            <input matEndDate [formField]="modulo.aDataMissione" placeholder="gg/mm/aaaa" />
+          </mat-date-range-input>
+          <mat-datepicker-toggle matIconSuffix [for]="pickerMissione" />
+          <mat-date-range-picker #pickerMissione />
+        </mat-form-field>
+
+        <mat-form-field class="filtri__corto">
+          <mat-label>{{ 'elenco-rimborsi-missione.filter.anno-ordine' | translate }}</mat-label>
+          <input matInput type="number" [formField]="modulo.annoOrdine" />
+        </mat-form-field>
+        <mat-form-field class="filtri__corto">
+          <mat-label>{{ 'elenco-rimborsi-missione.filter.da-numero-ordine' | translate }}</mat-label>
+          <input matInput type="number" [formField]="modulo.daNumeroOrdine" />
+        </mat-form-field>
+        <mat-form-field class="filtri__corto">
+          <mat-label>{{ 'elenco-rimborsi-missione.filter.a-numero-ordine' | translate }}</mat-label>
+          <input matInput type="number" [formField]="modulo.aNumeroOrdine" />
+        </mat-form-field>
+        @if (mostraStati()) {
+          <mat-form-field class="filtri__corto">
+            <mat-label>{{ 'elenco-ordini-missione.filter.stati' | translate }}</mat-label>
+            <mat-select [formField]="modulo.statoFlusso" data-testid="statoFlusso">
+              @for (s of filtroStati; track s.value) {
+                <mat-option [value]="s.value">{{ s.stato }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+
+        <div class="filtri__spunte">
+          <mat-checkbox [formField]="modulo.annullati" (change)="onAnnullati($event.checked)">{{ 'elenco-ordini-missione.filter.annullati' | translate }}</mat-checkbox>
+        </div>
+
+        <div class="filtri__azioni">
+          <button mat-stroked-button type="button" (click)="azzera()" data-testid="azzera">
+            {{ 'elenchi.azzera' | translate }}
+          </button>
+          <button mat-flat-button type="submit" data-testid="cerca">
+            <mat-icon>search</mat-icon> {{ 'global.button.search' | translate }}
+          </button>
+        </div>
+      </div>
+    </form>
+
+    @if (nessunRisultato()) {
+      <p class="elenco__vuoto">{{ 'elenco-rimborsi-missione.no-result' | translate }}</p>
+    } @else if (risultati(); as righe) {
+      <app-tabella-missioni [righe]="righe" [colonne]="colonne()" [paginaIniziale]="paginaIniziale()"
+                            (apri)="apriRimborso($event)" (stampa)="stampa($event)" (excel)="esportaExcel()" (pagina)="onPagina($event)" />
+    }
+  }
+</section>

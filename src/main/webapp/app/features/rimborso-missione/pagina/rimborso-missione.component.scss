@@ -1,0 +1,25 @@
+// Pagina del rimborso di missione: stessa impaginazione dell'ordine (ordine-missione.component.scss).
+.rimborso__ordine {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  text-align: center;
+  background: var(--mat-sys-surface-container-low, #f3f4f9);
+}
+.sezione--ricerca app-ricerca-select {
+  display: block;
+}
+.sezione--annullamento {
+  --sezione: #b7c9d9; // color-azzurro-polvere
+}
+.rimborso__allegati {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+  }
+}

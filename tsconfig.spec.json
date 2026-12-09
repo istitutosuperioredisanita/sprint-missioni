@@ -1,0 +1,9 @@
+/* TypeScript dei test unitari (Vitest, builder @angular/build:unit-test). */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./target/out-tsc/spec",
+    "types": ["vitest/globals"]
+  },
+  "include": ["src/main/webapp/app/**/*.spec.ts", "src/main/webapp/app/**/*.d.ts"]
+}

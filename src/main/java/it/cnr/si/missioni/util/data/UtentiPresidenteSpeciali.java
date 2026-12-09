@@ -66,7 +66,7 @@ public class UtentiPresidenteSpeciali implements Serializable {
     }
 
     /**
-     * @param uo The utentePresidenteSpeciale
+     * @param utentePresidenteSpeciale The utentePresidenteSpeciale
      */
     @JsonProperty("utentePresidenteSpeciale")
     public void setUtentePresidenteSpeciale(List<UtentePresidenteSpeciale> utentePresidenteSpeciale) {

@@ -1,0 +1,52 @@
+<div class="mezzo" data-testid="anticipo">
+  <h2 class="mezzo__titolo">{{ 'ordine-missione-anticipo.title' | translate: titoloParams() }}</h2>
+
+  @if (account(); as a) {
+    <app-info-account [account]="a" />
+  }
+
+  <section class="sezione sezione--ricerca">
+    <h3 class="sezione__titolo">{{ 'ordine-missione-anticipo.form.box-dati' | translate }}</h3>
+    <div class="sezione__corpo">
+      <div class="anticipo__campi">
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ 'ordine-missione-anticipo.form.importo' | translate }}</mat-label>
+          <span matTextPrefix>€&nbsp;</span>
+          <input matInput type="number" step="0.01" class="al-destra" data-testid="importo" [formField]="modulo.importo" />
+        </mat-form-field>
+        <mat-form-field class="anticipo__note" subscriptSizing="dynamic">
+          <mat-label>{{ 'ordine-missione-anticipo.form.note' | translate }}</mat-label>
+          <textarea matInput rows="3" data-testid="note" [placeholder]="'ordine-missione-anticipo.form.note.placeholder' | translate" [formField]="modulo.note"></textarea>
+        </mat-form-field>
+      </div>
+    </div>
+  </section>
+
+  @if (modello().id; as id) {
+    <app-allegati-ordine [idOggetto]="id" [idOrdine]="idOrdineMissione()!" urlElenco="api/rest/ordineMissione/anticipo/viewAttachments/"
+                         urlCaricamento="api/rest/public/ordineMissione/anticipo/uploadAllegati?idAnticipo="
+                         [eliminabili]="modificabile()" [caricabili]="modificabile()" />
+  }
+
+  <div class="mezzo__piede">
+    <button mat-button type="button" (click)="previousPage()" data-testid="chiudi">
+      <mat-icon>chevron_left</mat-icon> {{ 'global.button.close' | translate }}
+    </button>
+    <span class="mezzo__spazio"></span>
+    @if (modello().id) {
+      <a mat-stroked-button target="_blank" [href]="linkStampa()" data-testid="stampa" [matTooltip]="'ordine-missione-anticipo.button.print' | translate">
+        <mat-icon>print</mat-icon> {{ 'global.button.print' | translate }}
+      </a>
+    }
+    @if (modello().id && modificabile()) {
+      <button mat-flat-button type="button" class="mezzo__elimina" (click)="confirmDelete()" data-testid="elimina">
+        <mat-icon>delete</mat-icon> {{ 'global.button.remove' | translate }}
+      </button>
+    }
+    @if (modificabile()) {
+      <button mat-flat-button type="button" [disabled]="!valido()" (click)="save()" data-testid="salva">
+        <mat-icon>check</mat-icon> {{ 'global.button.save' | translate }}
+      </button>
+    }
+  </div>
+</div>

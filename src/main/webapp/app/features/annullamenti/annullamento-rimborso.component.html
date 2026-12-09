@@ -1,0 +1,107 @@
+<section class="annullamento mat-typography">
+  <h2 class="annullamento__titolo">{{ 'annullamento-rimborso-missione.title' | translate }}</h2>
+
+  @if (esiste()) {
+    <app-stato-annullamento [doc]="annullamento()" />
+  } @else if (!idMissione()) {
+    <app-utente-lavoro (special)="onSpecial($event)" (utente)="onUtente($event)" (scelta)="onScelta($event)" />
+  }
+
+  @if (account(); as a) {
+    <app-info-account [account]="a" />
+  }
+
+  @if (!esiste() && account()) {
+    <section class="sezione sezione--scelta">
+      <h3 class="sezione__titolo">{{ 'rimborso-missione.title' | translate }}</h3>
+      <div class="sezione__corpo">
+        @if (elenco(); as rimborsi) {
+          @if (rimborsi.length) {
+            <mat-form-field class="annullamento__campo">
+              <mat-label>{{ 'missione.form.rimborso-missione.placeholder' | translate }}</mat-label>
+              <mat-select data-testid="rimborso" [value]="missione()?.id ?? null" (valueChange)="selezionaMissione($event)">
+                @for (r of rimborsi; track r.id) {
+                  <mat-option [value]="r.id">
+                    {{ r.anno }}/{{ r.numero }} — {{ r.destinazione }} — {{ r.dataInizioMissione | dataIt: 'dd/MM/yyyy' }} — {{ r.oggetto }}
+                  </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          } @else {
+            <p class="annullamento__vuoto" data-testid="nessun-rimborso">Non ci sono rimborsi di missione annullabili per il dipendente.</p>
+          }
+        }
+      </div>
+    </section>
+  }
+
+  @if (missione(); as r) {
+    <app-riepilogo-missione [missione]="r" [mandato]="mandato()" prefissoDate="rimborso-missione" />
+
+    <section class="sezione sezione--motivo">
+      <h3 class="sezione__titolo">{{ 'annullamento-ordine-missione.form.motivo-annullamento' | translate }}</h3>
+      <div class="sezione__corpo">
+        <mat-form-field class="annullamento__campo">
+          <mat-label>{{ 'annullamento-ordine-missione.form.motivo-annullamento' | translate }}</mat-label>
+          <textarea matInput rows="3" [formField]="modulo.motivo" data-testid="motivo"></textarea>
+        </mat-form-field>
+      </div>
+    </section>
+
+    @if (esiste()) {
+      <section class="sezione sezione--allegati">
+        <h3 class="sezione__titolo">Allegati dell'annullamento del rimborso missione*</h3>
+        <div class="sezione__corpo">
+          @if (allegati(); as lista) {
+            @if (lista.length) {
+              <ul class="allegati" data-testid="allegati">
+                @for (a of lista; track a.id) {
+                  <li>
+                    <mat-icon>download</mat-icon>
+                    <a target="_blank" [href]="linkAllegato(a)">{{ a.nomeFile }}</a>
+                    @if (stato() === 'INS' && !disabilitato()) {
+                      <button mat-button type="button" class="azioni__elimina" (click)="eliminaAllegato(a)">
+                        {{ 'rimborso-missione-dettagli.form.dettaglio-spese.remove-file' | translate }}
+                      </button>
+                    }
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="annullamento__vuoto">Nessun allegato.</p>
+            }
+          }
+          @if (!disabilitato()) {
+            <input #file class="allegati__file" type="file" data-testid="upload" (change)="caricaAllegato($event)" />
+            <button mat-stroked-button type="button" [disabled]="caricamento()" (click)="scegliFile()">
+              <mat-icon>attach_file</mat-icon> {{ caricamento() ? 'Caricamento…' : 'Aggiungi allegato' }}
+            </button>
+          }
+        </div>
+      </section>
+    }
+
+    <div class="azioni">
+      <button mat-stroked-button type="button" (click)="chiudiPagina()" data-testid="chiudi">{{ 'global.button.close' | translate }}</button>
+      <span class="azioni__spazio"></span>
+      @if (esiste()) {
+        <a mat-stroked-button target="_blank" [href]="linkStampa(annullamento()?.idRimborsoMissione, 'printRimborsoMissione')" data-testid="stampa">
+          <mat-icon>print</mat-icon> {{ 'global.button.print' | translate }}
+        </a>
+        <button mat-stroked-button type="button" class="azioni__elimina" (click)="elimina()" data-testid="elimina">
+          <mat-icon>delete</mat-icon> {{ 'global.button.remove' | translate }}
+        </button>
+      }
+      @if (puoSalvare()) {
+        <button mat-stroked-button type="button" (click)="salva()" data-testid="salva">
+          <mat-icon>list_alt</mat-icon> {{ 'annullamento-rimborso-missione.button.savedraft' | translate }}
+        </button>
+      }
+      @if (puoConfermare()) {
+        <button mat-flat-button type="button" (click)="conferma()" data-testid="conferma">
+          <mat-icon>check</mat-icon> {{ 'annullamento-rimborso-missione.button.confirm' | translate }}
+        </button>
+      }
+    </div>
+  }
+</section>
