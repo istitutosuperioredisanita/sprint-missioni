@@ -78,6 +78,66 @@ describe('ProxyService', () => {
     expect(seconda.map((p: { uid: string }) => p.uid)).toEqual(['a', 'b', 'd']);
   });
 
+  it('cercaPersone: testo vuoto non chiama il server', async () => {
+    expect(await proxy.cercaPersone('000.123', '')).toEqual([]);
+    expect(await proxy.cercaPersone('000.123', '   ')).toEqual([]);
+    ctrl.expectNone((r) => r.url === 'api/rest/cercaPersone');
+  });
+
+  it('cercaPersone: chiede al server solo il testo (senza accenti), controlla i risultati su SIGLA e usa la cache', async () => {
+    const esito = proxy.cercaPersone('000.123', ' NicolÒ  Ros ');
+    const req = ctrl.expectOne((r) => r.url === 'api/rest/cercaPersone');
+    expect(req.request.params.get('uo')).toBe('000123');
+    expect(req.request.params.get('q')).toBe('nicolo ros');
+    req.flush([{ uid: 'n', nome: 'Nicolò', cognome: 'Rossi', matricola: '42', codice_fiscale: 'NNN' }]);
+    await attendi();
+    ctrl.expectOne((r) => r.url === 'api/rest/direttore').flush(null);
+    await attendi();
+    ctrl.expectOne((r) => r.url === 'api/rest/terzoPerCompenso' && r.params.get('codice_fiscale') === 'NNN').flush({ elements: [] });
+    const lista = await esito;
+    expect(lista.map((p) => p.uid)).toEqual(['n']);
+    // stessa ricerca: dalla cache, senza chiamate
+    expect((await proxy.cercaPersone('000.123', 'nicolo ros')).map((p) => p.uid)).toEqual(['n']);
+    ctrl.expectNone((r) => r.url === 'api/rest/cercaPersone');
+  });
+
+  it('cercaPersone: il direttore entra se corrisponde al testo e non e\' gia\' tra i risultati', async () => {
+    const esito = proxy.cercaPersone('000.123', 'dire');
+    ctrl.expectOne((r) => r.url === 'api/rest/cercaPersone').flush([{ uid: 'x', cognome: 'Direttini', nome: 'Anna', matricola: '1', codice_fiscale: 'XXX' }]);
+    await attendi();
+    ctrl.expectOne((r) => r.url === 'api/rest/direttore').flush({ uid: 'd', cognome: 'Direttore', nome: 'Giulia', matricola: '2', codice_fiscale: 'DDD' });
+    await attendi();
+    ctrl.match((r) => r.url === 'api/rest/terzoPerCompenso').forEach((r) => r.flush({ elements: [] }));
+    expect((await esito).map((p) => p.uid).sort()).toEqual(['d', 'x']);
+    // un direttore che non corrisponde non si aggiunge
+    const altra = proxy.cercaPersone('000.123', 'zzz');
+    ctrl.expectOne((r) => r.url === 'api/rest/cercaPersone').flush([]);
+    await attendi();
+    ctrl.expectNone((r) => r.url === 'api/rest/direttore'); // il direttore e' gia' in memoria
+    expect(await altra).toEqual([]);
+  });
+
+  it('cercaPersone: in errore non si tiene in cache', async () => {
+    const prima = proxy.cercaPersone('000.123', 'rossi');
+    ctrl.expectOne((r) => r.url === 'api/rest/cercaPersone').flush(null, { status: 500, statusText: 'x' });
+    await expect(prima).rejects.toBeDefined();
+    const seconda = proxy.cercaPersone('000.123', 'rossi');
+    ctrl.expectOne((r) => r.url === 'api/rest/cercaPersone').flush([]);
+    await attendi();
+    ctrl.expectOne((r) => r.url === 'api/rest/direttore').flush(null);
+    expect(await seconda).toEqual([]);
+  });
+
+  it('precaricaPersone: chiede l\'elenco senza testo e non fallisce mai', async () => {
+    const esito = proxy.precaricaPersone('000.123');
+    const req = ctrl.expectOne((r) => r.url === 'api/rest/cercaPersone');
+    expect(req.request.params.has('q')).toBe(false);
+    expect(req.request.params.get('uo')).toBe('000123');
+    ctrl.expectOne((r) => r.url === 'api/rest/direttore').flush(null);
+    req.flush(null, { status: 500, statusText: 'x' });
+    await expect(esito).resolves.toBeUndefined();
+  });
+
   it('UO senza persone: elenco vuoto (tenuto in cache); in errore la cache si svuota', async () => {
     const esito = proxy.getPersonsForCds(null, '000.999', true, false);
     ctrl.expectOne((r) => r.url === 'api/rest/personForUo').flush([]);

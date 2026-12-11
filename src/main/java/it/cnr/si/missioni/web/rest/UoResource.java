@@ -20,6 +20,7 @@
 package it.cnr.si.missioni.web.rest;
 
 import com.codahale.metrics.annotation.Timed;
+import it.cnr.si.missioni.service.RicercaPersoneService;
 import it.cnr.si.missioni.service.UoService;
 import it.cnr.si.missioni.service.security.AuthoritiesConstants;
 import it.cnr.si.missioni.util.JSONResponseEntity;
@@ -49,6 +50,9 @@ public class UoResource {
 
     @Autowired
     UoService uoService;
+
+    @Autowired
+    RicercaPersoneService ricercaPersoneService;
 
     /**
      * GET  /rest/direttore -> get the director.
@@ -93,6 +97,30 @@ public class UoResource {
 
         String rest = uoService.getPersone(uo, null);
         return JSONResponseEntity.ok(rest);
+    }
+
+    /**
+     * GET /rest/cercaPersone?uo=...&q=...  (oppure cds=...): le persone che contengono il testo cercato in cognome,
+     * nome, uid o matricola (gia' dalla prima lettera, al massimo 30 risultati). Senza q carica l'elenco in anticipo e
+     * risponde [].
+     */
+    @RequestMapping(value = "/rest/cercaPersone",
+            method = RequestMethod.GET,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @Timed
+    public ResponseEntity cercaPersone(@RequestParam(value = "uo", required = false) String uo,
+                                       @RequestParam(value = "cds", required = false) String cds,
+                                       @RequestParam(value = "q", required = false) String q) {
+        if ((uo == null || uo.isBlank()) && (cds == null || cds.isBlank())) {
+            return JSONResponseEntity.badRequest("Indicare uo o cds");
+        }
+        String uoCercata = uo == null || uo.isBlank() ? null : uo;
+        String cdsCercato = cds == null || cds.isBlank() ? null : cds;
+        if (q == null) {
+            ricercaPersoneService.precarica(uoCercata, cdsCercato);
+            return JSONResponseEntity.ok("[]");
+        }
+        return JSONResponseEntity.ok(ricercaPersoneService.cerca(uoCercata, cdsCercato, q));
     }
 
     /**

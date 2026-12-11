@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import it.cnr.si.missioni.security.jwt.TokenCookie;
 import it.cnr.si.missioni.security.jwt.TokenProvider;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -21,11 +22,15 @@ public class OAuthCompatibilityResource {
 
     private final TokenProvider tokenProvider;
     private final AuthenticationManager authenticationManager;
+    /** Durata del token in secondi: la stessa proprieta' che usa TokenProvider per firmare la scadenza. */
+    private final long durataToken;
 
     public OAuthCompatibilityResource(TokenProvider tokenProvider,
-                                      AuthenticationManager authenticationManager) {
+                                      AuthenticationManager authenticationManager,
+                                      @Value("${jhipster.security.authentication.oauth.tokenValidityInSeconds:1800}") long durataToken) {
         this.tokenProvider = tokenProvider;
         this.authenticationManager = authenticationManager;
+        this.durataToken = durataToken;
     }
 
     /**
@@ -56,7 +61,7 @@ public class OAuthCompatibilityResource {
 
         String jwt = tokenProvider.createToken(authentication, false);
 
-        long durata = tokenProvider.getTokenValidityInSeconds();
+        long durata = durataToken;
         // Risposta compatibile con il formato OAuth2 che il frontend si aspetta
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, TokenCookie.crea(request, jwt, Duration.ofSeconds(durata)).toString())

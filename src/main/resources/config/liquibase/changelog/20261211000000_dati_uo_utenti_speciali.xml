@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+  ~  Copyright (C) 2023  Consiglio Nazionale delle Ricerche
+  ~
+  ~      This program is free software: you can redistribute it and/or modify
+  ~      it under the terms of the GNU Affero General Public License as
+  ~      published by the Free Software Foundation, either version 3 of the
+  ~      License, or (at your option) any later version.
+  ~
+  ~      This program is distributed in the hope that it will be useful,
+  ~      but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~      MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~      GNU Affero General Public License for more details.
+  ~
+  ~      You should have received a copy of the GNU Affero General Public License
+  ~      along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  ~
+  ~
+  -->
+
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.3.xsd">
+
+	<!--
+	  Dati delle UO e utenti speciali: prima erano i file datiUo.json e usersSpecialForUo.json, ora sono tabelle.
+	  Le tabelle si creano VUOTE: ogni ambiente le riempie con i propri dati
+	  e le ricarica con /api/rest/config/datiUo e /api/rest/config/specialUsers.
+	-->
+	<changeSet author="missioni" id="20261211000000-1">
+		<createTable tableName="DATI_UO">
+			<column name="CODICE_UO" type="VARCHAR(20)"><constraints primaryKey="true" nullable="false" primaryKeyName="PK_DATI_UO"/></column>
+			<column name="UID_DIRETTORE" type="VARCHAR(100)"/>
+			<column name="FIRMA_SPESA" type="VARCHAR(100)"/>
+			<column name="ORDINE_DA_VALIDARE" type="VARCHAR(1)" defaultValue="N"><constraints nullable="false"/></column>
+		</createTable>
+		<createTable tableName="UTENTE_SPECIALE">
+			<column name="UID_UTENTE" type="VARCHAR(100)"><constraints primaryKey="true" nullable="false" primaryKeyName="PK_UTENTE_SPECIALE"/></column>
+			<column name="TUTTE_LE_UO" type="VARCHAR(1)" defaultValue="N"><constraints nullable="false"/></column>
+		</createTable>
+		<createTable tableName="UTENTE_SPECIALE_UO">
+			<column name="UID_UTENTE" type="VARCHAR(100)"><constraints nullable="false"/></column>
+			<column name="CODICE_UO" type="VARCHAR(20)"><constraints nullable="false"/></column>
+			<column name="ORDINE_DA_VALIDARE" type="VARCHAR(1)" defaultValue="N"><constraints nullable="false"/></column>
+			<column name="RENDI_DEFINITIVO" type="VARCHAR(1)"/>
+		</createTable>
+		<addPrimaryKey tableName="UTENTE_SPECIALE_UO" columnNames="UID_UTENTE, CODICE_UO" constraintName="PK_UTENTE_SPECIALE_UO"/>
+		<addForeignKeyConstraint baseTableName="UTENTE_SPECIALE_UO" baseColumnNames="UID_UTENTE" constraintName="FK_UTENTE_SPECIALE_UO_UID" referencedTableName="UTENTE_SPECIALE" referencedColumnNames="UID_UTENTE" onDelete="CASCADE"/>
+	</changeSet>
+</databaseChangeLog>

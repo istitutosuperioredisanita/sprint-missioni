@@ -9,6 +9,7 @@ import { UiService } from '../ui/ui.service';
 import {
   BancaTerzo, InquadramentoSigla, MandatoMissione, ModalitaPagamento, RimborsoKm, TipoPasto, TipoSpesa, UnitaOrganizzativa,
 } from '../modelli/modelli';
+import { MINIMO_CARATTERI_RICERCA, corrisponde, normalizzaTesto } from './testo';
 import { ElencoSigla, PersonaSiper, RiferimentiMissioneSigla, MandatoSigla, RispostaProxy, TerzoPerCompenso, TerzoSigla, UtenteLavoro, VoceSigla } from './tipi-proxy';
 
 export type { ElencoSigla, MandatoSigla, PersonaSiper, RispostaProxy, TerzoPerCompenso, TerzoSigla, UtenteLavoro, VoceSigla } from './tipi-proxy';
@@ -42,6 +43,9 @@ export class ProxyService {
   private static readonly CHIAVE_CACHE_PERSONE = 'missioni-cache-persone|';
   private readonly cacheTerzi: Record<string, Promise<ElencoSigla<TerzoPerCompenso>>> = {};
   private readonly cachePersone: Record<string, { scadenza: number; promise: Promise<PersonaSiper[]> }> = {};
+  // Ricerca per testo dei dipendenti di una UO (cercaPersone): risultati recenti e direttore di ogni UO.
+  private readonly cacheRicerche: Record<string, { scadenza: number; promise: Promise<PersonaSiper[]> }> = {};
+  private readonly cacheDirettori: Record<string, Promise<PersonaSiper | null>> = {};
   // Il terzo per compenso si chiede per ogni dipendente della UO (anche centinaia di chiamate): al massimo 4 alla
   // volta, cosi' le altre richieste della pagina (es. "Cerca") non restano in coda dietro a tutte queste.
   private readonly codaTerzi = limitaConcorrenza(4);
@@ -192,6 +196,63 @@ export class ProxyService {
     return promise.then((lista) => structuredClone(lista));
   }
 
+  /**
+   * Chiede al server di caricare in anticipo l'elenco dei dipendenti della UO (le UO grandi impiegano diversi secondi
+   * la prima volta): si chiama appena si sceglie la UO, mentre l'utente scrive, e non si aspetta il risultato.
+   * Insieme si chiede il direttore, che entra nelle ricerche.
+   */
+  precaricaPersone(uo: string): Promise<void> {
+    const uoSiper = uo.replace('.', '');
+    void this.direttoreDellaUo(uo);
+    return firstValueFrom(this.http.get('api/rest/cercaPersone', { params: { uo: uoSiper } })).then(
+      () => undefined,
+      () => undefined,
+    );
+  }
+
+  /**
+   * Cerca i dipendenti di una UO per testo (cognome, nome, uid o matricola; gia' dalla prima lettera)
+   * e restituisce al massimo 30 persone, gia' controllate su SIGLA come in getPersons (niente cessati, duplicati
+   * tolti). Il server risponde dall'elenco in memoria: non si scarica l'elenco intero della UO.
+   */
+  cercaPersone(uo: string, testo: string): Promise<PersonaSiper[]> {
+    const ricerca = normalizzaTesto(testo);
+    if (ricerca.length < MINIMO_CARATTERI_RICERCA) {
+      return Promise.resolve([]);
+    }
+    const chiave = uo + '|' + ricerca;
+    const inCache = this.cacheRicerche[chiave];
+    if (inCache && inCache.scadenza > new Date().getTime()) {
+      return inCache.promise.then((lista) => structuredClone(lista));
+    }
+    const uoSiper = uo.replace('.', '');
+    const promise = firstValueFrom(this.http.get<PersonaSiper[] | null>('api/rest/cercaPersone', { params: { uo: uoSiper, q: ricerca } })).then((trovate) =>
+      this.direttoreDellaUo(uo).then((direttore) => {
+        const lista = [...(trovate ?? [])];
+        if (direttore && corrisponde(direttore, ricerca) && !lista.some((p) => p.uid === direttore.uid)) {
+          lista.push(direttore);
+        }
+        return this.filtraPersone(lista);
+      }),
+    );
+    this.cacheRicerche[chiave] = { scadenza: new Date().getTime() + ProxyService.CACHE_PERSONE_MS, promise };
+    // in errore la ricerca si ripete alla richiesta successiva
+    promise.catch(() => {
+      delete this.cacheRicerche[chiave];
+    });
+    return promise.then((lista) => structuredClone(lista));
+  }
+
+  /** Direttore della UO, chiesto una sola volta (in errore o senza direttore: null). */
+  private direttoreDellaUo(uo: string): Promise<PersonaSiper | null> {
+    let promise = this.cacheDirettori[uo];
+    if (!promise) {
+      promise = this.getDirettore(uo).then((risposta) => (risposta && risposta.data) || null);
+      this.cacheDirettori[uo] = promise;
+    }
+    return promise;
+  }
+
   /** Elenco dei dipendenti salvato nella sessione del browser, se non scaduto. */
   private leggiCachePersone(chiave: string): { scadenza: number; promise: Promise<PersonaSiper[]> } | undefined {
     try {
@@ -236,30 +297,38 @@ export class ProxyService {
             listaPersons.push(direttore);
           }
         }
-        const listaPersone: PersonaSiper[] = [];
-        const listaDuplicati: PersonaSiper[] = [];
-        for (const persona of listaPersons) {
-          const trovatoDuplicato = listaPersons.some((p) => persona.codice_fiscale == p.codice_fiscale && persona.uid !== p.uid);
-          if (!trovatoDuplicato) {
-            listaPersone.push(persona);
-          } else if (!listaDuplicati.some((d) => persona.codice_fiscale == d.codice_fiscale)) {
-            listaPersone.push(persona);
-            listaDuplicati.push(persona);
-          }
-        }
-
-        if (soloDipendenti && !dipendentiCessati) {
-          return listaPersone;
-        }
-
-        const promises = listaPersone.map((personaz) =>
-          this.getTerzoPerCompenso(personaz.codice_fiscale!, this.dataDa, this.dataA).then((data) =>
-            this.processXhr(data, personaz, listaPersone),
-          ),
-        );
-        return Promise.all(promises).then((items) => items.filter((item): item is PersonaSiper => item !== false));
+        return this.filtraPersone(listaPersons, soloDipendenti, dipendentiCessati);
       });
     });
+  }
+
+  /**
+   * Toglie i duplicati (stesso codice fiscale con piu' uid) e, se serve, controlla ogni persona su SIGLA
+   * (terzo per compenso): esclude i cessati e completa i collaboratori.
+   */
+  private filtraPersone(listaPersons: PersonaSiper[], soloDipendenti?: boolean, dipendentiCessati?: boolean): Promise<PersonaSiper[]> {
+    const listaPersone: PersonaSiper[] = [];
+    const listaDuplicati: PersonaSiper[] = [];
+    for (const persona of listaPersons) {
+      const trovatoDuplicato = listaPersons.some((p) => persona.codice_fiscale == p.codice_fiscale && persona.uid !== p.uid);
+      if (!trovatoDuplicato) {
+        listaPersone.push(persona);
+      } else if (!listaDuplicati.some((d) => persona.codice_fiscale == d.codice_fiscale)) {
+        listaPersone.push(persona);
+        listaDuplicati.push(persona);
+      }
+    }
+
+    if (soloDipendenti && !dipendentiCessati) {
+      return Promise.resolve(listaPersone);
+    }
+
+    const promises = listaPersone.map((personaz) =>
+      this.getTerzoPerCompenso(personaz.codice_fiscale!, this.dataDa, this.dataA).then((data) =>
+        this.processXhr(data, personaz, listaPersone),
+      ),
+    );
+    return Promise.all(promises).then((items) => items.filter((item): item is PersonaSiper => item !== false));
   }
 
   private processXhr(data: ElencoSigla<TerzoPerCompenso>, personaz: PersonaSiper, listaPersons: PersonaSiper[]): PersonaSiper | false {

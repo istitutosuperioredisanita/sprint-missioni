@@ -20,6 +20,7 @@
 package it.cnr.si.missioni.web.rest;
 
 import com.codahale.metrics.annotation.Timed;
+import it.cnr.si.missioni.service.AggiornamentoDirettoriUoService;
 import it.cnr.si.missioni.service.ConfigService;
 import it.cnr.si.missioni.service.CronService;
 import it.cnr.si.missioni.service.security.AuthoritiesConstants;
@@ -29,12 +30,14 @@ import it.cnr.si.missioni.util.data.Faq;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.annotation.security.RolesAllowed;
@@ -56,6 +59,9 @@ public class ConfigResource {
 
     @Autowired
     private ConfigService configService;
+
+    @Autowired(required = false)
+    private AggiornamentoDirettoriUoService aggiornamentoDirettoriUoService;
 
     @Secured({AuthoritiesConstants.USER})
     @RequestMapping(value = "/rest/config/message",
@@ -174,6 +180,22 @@ public class ConfigResource {
     public void reloadConfigRestServicesForCache() {
         log.debug("REST request per ricaricare la configurazione di dei Servizi Rest in Cache da Alfresco");
         configService.reloadServicesForCache();
+    }
+
+    /**
+     * GET  /rest/config/direttoriUo -> confronta i direttori delle UO in DATI_UO con quelli di ACE.
+     * Senza parametri mostra soltanto cosa cambierebbe; con ?applica=true aggiorna la tabella e ricarica i dati.
+     */
+    @RequestMapping(value = "/rest/config/direttoriUo",
+            method = RequestMethod.GET,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @Timed
+    public ResponseEntity<?> direttoriUo(@RequestParam(name = "applica", defaultValue = "false") boolean applica) {
+        if (aggiornamentoDirettoriUoService == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Controllo dei direttori delle UO disponibile solo con il profilo iss.");
+        }
+        log.info("REST request per {} i direttori delle UO rispetto ad ACE", applica ? "aggiornare" : "verificare");
+        return ResponseEntity.ok(applica ? aggiornamentoDirettoriUoService.aggiorna() : aggiornamentoDirettoriUoService.verifica());
     }
 
     /**

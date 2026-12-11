@@ -66,6 +66,9 @@ public class LoadFilesService {
     @Autowired
     private Environment env;
 
+    @Autowired
+    private DatiUoRepository datiUoRepository;
+
 
     @CacheEvict(value = Costanti.NOME_CACHE_FAQ, allEntries = true)
     public void evictFaq() {
@@ -100,17 +103,11 @@ public class LoadFilesService {
         }
     }
 
+    /** Dati delle UO, letti dalla tabella DATI_UO (prima erano il file datiUo.json). */
     @Cacheable(value = Costanti.NOME_CACHE_DATI_UO)
     public DatiUo loadDatiUo() {
-        InputStream is = getUo();
-        if (is == null) {
-            throw new AwesomeException(CodiciErrore.ERRGEN, "File dati delle uo non trovato.");
-        }
-        try {
-            return new ObjectMapper().readValue(is, DatiUo.class);
-        } catch (Exception e) {
-            throw new AwesomeException(CodiciErrore.ERRGEN, "Errore in fase di lettura del file JSON delle uo." + Utility.getMessageException(e));
-        }
+        log.info("loadDatiUo");
+        return datiUoRepository.leggiDatiUo();
     }
 
     @Cacheable(value = Costanti.NOME_CACHE_FAQ)
@@ -126,18 +123,11 @@ public class LoadFilesService {
         }
     }
 
+    /** Utenti speciali e UO che possono gestire, letti dalle tabelle UTENTE_SPECIALE (prima il file usersSpecialForUo.json). */
     @Cacheable(value = Costanti.NOME_CACHE_USER_SPECIAL)
     public DataUsersSpecial loadUsersSpecialForUo() {
         log.info("loadUsersSpecialForUo");
-        InputStream is = getUsersSpecial();
-        if (is != null) {
-            try {
-                return new ObjectMapper().readValue(is, DataUsersSpecial.class);
-            } catch (Exception e) {
-                throw new AwesomeException(CodiciErrore.ERRGEN, "Errore in fase di lettura del file JSON dei dati degli utenti speciali per i servizi REST." + Utility.getMessageException(e));
-            }
-        }
-        return null;
+        return datiUoRepository.leggiUtentiSpeciali();
     }
 
     @Cacheable(value = Costanti.NOME_CACHE_SERVICES_SIGLA)
@@ -187,19 +177,6 @@ public class LoadFilesService {
         }
         return this.getClass().getResourceAsStream("/it/cnr/missioni/sourceData/" + fileName);
     }
-    private InputStream getUsersSpecial() {
-        InputStream is = null;
-        String fileName = getFileNameFromUsersSpecial();
-        return getInputStream(fileName);
-
-
-    }
-
-    private InputStream getUo() {
-        String fileName = getFileNameFromDatiUo();
-        return recuperoFile(fileName);
-    }
-
     private InputStream getUtentiPresidenteSpeciali() {
         String fileName = getFileNameFromUtentiPresidenteSpeciali();
         return recuperoFile(fileName);
@@ -218,14 +195,6 @@ public class LoadFilesService {
         return "faq.json";
     }
 
-    private String getFileNameFromDatiUo() {
-        if (env.acceptsProfiles(Costanti.SPRING_PROFILE_DEVELOPMENT)) {
-            return "datiUo.json";
-        } else {
-            return "datiUo.json";
-        }
-    }
-
     private String getFileNameFromUtentiPresidenteSpeciali() {
         return "utentiPresidenteSpeciali.json";
     }
@@ -240,13 +209,6 @@ public class LoadFilesService {
 
     @Value("${spring.config.file.pathFileConfigJson}")
     private String pathFileConfigJson;
-    private String getFileNameFromUsersSpecial() {
-        if (env.acceptsProfiles(Costanti.SPRING_PROFILE_DEVELOPMENT)) {
-            return "usersSpecialForUoDev.json";
-        } else {
-            return "usersSpecialForUo.json";
-        }
-    }
 
     private InputStream getServicesForCache() {
         InputStream is = null;

@@ -8,10 +8,10 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://apps.cnr.it/**', (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
 });
 
-interface Richiesta { path: string; t: number; cf?: string }
+interface Richiesta { path: string; t: number; cf?: string; q?: string }
 
 /** Backend delle persone di una UO con risposte lente, per vedere le chiamate in parallelo. */
-async function backendPersone(page: Page, ritardoTerzo = 300) {
+async function backendPersone(page: Page, ritardoTerzo = 300, ritardoRicerca = 300) {
   const richieste: Richiesta[] = [];
   const persone = [
     { uid: 'anna.bianchi', nome: 'Anna', cognome: 'Bianchi', matricola: '123', codice_fiscale: 'BNCNNA80A41H501X' },
@@ -24,13 +24,16 @@ async function backendPersone(page: Page, ritardoTerzo = 300) {
     { uid: 'paola.esterna', nome: 'Paola', cognome: 'Esterna', codice_fiscale: 'STRPLA90D41H501W' },
   ];
   const t0 = Date.now();
-  await page.route(/\/api\/rest\/(personForUo|direttore|terzoPerCompenso)/, async (route) => {
+  await page.route(/\/api\/rest\/(personForUo|cercaPersone|direttore|terzoPerCompenso)/, async (route) => {
     const url = new URL(route.request().url());
     const cf = url.searchParams.get('codice_fiscale') ?? undefined;
-    richieste.push({ path: url.pathname.replace(/.*\/api\/rest\//, ''), t: Date.now() - t0, cf });
-    await new Promise((r) => setTimeout(r, url.pathname.endsWith('terzoPerCompenso') ? ritardoTerzo : 300));
+    const q = url.searchParams.get('q') ?? undefined;
+    richieste.push({ path: url.pathname.replace(/.*\/api\/rest\//, ''), t: Date.now() - t0, cf, q });
+    await new Promise((r) => setTimeout(r, url.pathname.endsWith('terzoPerCompenso') ? ritardoTerzo : url.pathname.endsWith('cercaPersone') && q !== undefined ? ritardoRicerca : 300));
     const body = url.pathname.endsWith('personForUo')
       ? persone
+      : url.pathname.endsWith('cercaPersone')
+        ? persone.filter((p) => q !== undefined && `${p.cognome} ${p.nome} ${p.uid}`.toLowerCase().includes(q.toLowerCase()))
       : url.pathname.endsWith('direttore')
         ? { uid: 'dir.uo', nome: 'Giulia', cognome: 'Direttore', matricola: '001', codice_fiscale: 'DRTGLI70E41H501V' }
         : { elements: cf === 'STRPLA90D41H501W' ? [{ codice_fiscale: cf, ti_dipendente_altro: 'A', ds_tipo_rapporto: 'Collaborazione', ds_comune_fiscale: 'ROMA' }] : [] };
@@ -84,37 +87,60 @@ test('dipendenti della UO: stesso risultato di prima, direttore in parallelo e c
   expect(richieste.slice(n).filter((r) => r.path === 'terzoPerCompenso')).toHaveLength(0);
 });
 
-test('ricerca del dipendente: parole in qualsiasi ordine, senza accenti, al massimo 100 suggerimenti', async ({ page }) => {
-  await mockBackend(page);
-  await loginAndOpen(page, '/');
-  await page.evaluate(() => {
+/** Fa diventare l'utente "speciale": abilitato a operare per la UO 000.001, e apre la pagina indicata. */
+async function apriComeUtenteSpeciale(page: Page, hash: string) {
+  await page.evaluate((h) => {
     const injector = (window as any).missioni;
-    const proxy = injector.get('ProxyService');
-    proxy.getUos = () => Promise.resolve({ data: { elements: [{ cd_unita_organizzativa: '000.001', ds_unita_organizzativa: 'Ufficio grande' }] } });
-    const persone = Array.from({ length: 150 }, (_, i) => ({ uid: `u${i}`, nome: `Nome${i}`, cognome: `Cognome${i}`, matricola: String(1000 + i) }));
-    persone.push({ uid: 'nicolo', nome: 'Nicolò', cognome: 'Rossi', matricola: '42' });
-    // risposta lenta per vedere l'indicatore di caricamento
-    proxy.getPersons = () => new Promise((r) => setTimeout(() => r(persone), 600));
-    proxy.getPerson = (uid: string) => Promise.resolve({ login: uid, uid, firstName: 'Nicolò', lastName: 'Rossi' });
+    injector.get('ProxyService').getUos = () => Promise.resolve({ data: { elements: [{ cd_unita_organizzativa: '000.001', ds_unita_organizzativa: 'Ufficio uno' }] } });
+    injector.get('ProxyService').getPerson = (uid: string) => Promise.resolve({ login: uid, uid, firstName: 'Anna', lastName: 'Bianchi' });
     const storage = injector.get('sessione');
     storage.storageSet('account', { ...storage.storageGet('account'), codice_uo: '000001', uoForUsersSpecial: [{ codice_uo: '000001' }] });
-    location.hash = '#/datiPatente';
-  });
+    location.hash = h;
+  }, hash);
+}
+
+test('ricerca del dipendente: campo subito disponibile, cerca dalla prima lettera, una sola chiamata per l\'ultimo testo', async ({ page }) => {
+  await mockBackend(page);
+  const richieste = await backendPersone(page, 50);
+  await loginAndOpen(page, '/');
+  await apriComeUtenteSpeciale(page, '#/datiPatente');
   const form = page.locator('app-dati-patente');
-  await expect(form.getByTestId('caricamento-persone')).toContainText('Caricamento dei dipendenti della UO');
-  await expect(form.getByTestId('caricamento-persone')).toHaveCount(0);
-
   const campo = form.getByTestId('persona');
-  await campo.click();
-  await expect(page.getByRole('option')).toHaveCount(101);
-  await expect(page.getByTestId('altri-dipendenti')).toContainText('Altri 51 dipendenti');
 
-  await campo.fill('nicolo rossi');
-  await expect(page.getByRole('option')).toHaveCount(1);
-  await campo.fill('ROSSI nic');
-  await expect(page.getByRole('option')).toHaveText(['Rossi Nicolò (42)']);
-  await page.getByRole('option').click();
-  await expect(campo).toHaveValue('Rossi Nicolò (42)');
+  // scelta la UO il campo c'e' subito (non si aspetta nessun elenco) e il server prepara l'elenco: chiamata senza testo
+  await expect(campo).toBeVisible({ timeout: 20000 });
+  await expect(form.getByTestId('suggerimento-persona')).toContainText('prime lettere');
+  await expect.poll(() => richieste.filter((r) => r.path === 'cercaPersone' && r.q === undefined).length).toBe(1);
+
+  // gia' con una lettera si cerca: cognomi o nomi che iniziano con "b"
+  await campo.fill('b');
+  await expect(page.getByRole('option')).toHaveText(['Bianchi Anna (123)']);
+  expect(richieste.filter((r) => r.q !== undefined).map((r) => r.q)).toEqual(['b']);
+  await campo.fill('');
+  await expect(page.getByRole('option')).toHaveCount(0);
+
+  // scrivendo di seguito parte una sola ricerca, con il testo finale
+  await campo.fill('');
+  await campo.pressSequentially('verdi', { delay: 60 });
+  await expect(page.getByRole('option')).toHaveText(['Verdi Luca (456)']);
+  expect(richieste.filter((r) => r.q !== undefined).map((r) => r.q)).toEqual(['b', 'verdi']);
+
+  // maiuscole e parole in qualsiasi ordine
+  await campo.fill('BIANCHI anna');
+  await expect(page.getByRole('option')).toHaveText(['Bianchi Anna (123)']);
+
+  // nessun risultato
+  await campo.fill('zzz');
+  await expect(form.getByTestId('nessun-dipendente')).toContainText('Nessun dipendente trovato');
+
+  // scelta del dipendente
+  await campo.fill('bianchi');
+  await page.getByRole('option', { name: 'Bianchi Anna (123)' }).click();
+  await expect(campo).toHaveValue('Bianchi Anna (123)');
+  await expect(form.getByTestId('suggerimento-persona')).toHaveCount(0);
+
+  // l'elenco intero della UO non si scarica mai
+  expect(richieste.some((r) => r.path === 'personForUo')).toBe(false);
 });
 
 test('F5 su una pagina: l\'utente resta collegato e sulla stessa pagina', async ({ page }) => {
@@ -138,67 +164,33 @@ test('F5 su una pagina: l\'utente resta collegato e sulla stessa pagina', async 
   await expect.poll(() => page.evaluate(() => location.hash)).toContain('#/login');
 });
 
-test('prima scelta della UO: durante il caricamento niente campo dipendenti, compare a elenco completo', async ({ page }) => {
+test('ordine di missione (Angular): il campo c\'e\' subito, la ricerca mostra l\'indicatore e i dati compaiono dopo la scelta', async ({ page }) => {
   await mockBackend(page);
-  await backendPersone(page, 3000);
+  await backendPersone(page, 300, 1500);
   await loginAndOpen(page, '/');
-  await page.evaluate(() => {
-    const injector = (window as any).missioni;
-    injector.get('ProxyService').getUos = () => Promise.resolve({ data: { elements: [{ cd_unita_organizzativa: '000.001', ds_unita_organizzativa: 'Ufficio uno' }] } });
-    const storage = injector.get('sessione');
-    storage.storageSet('account', { ...storage.storageGet('account'), codice_uo: '000001', uoForUsersSpecial: [{ codice_uo: '000001' }] });
-    location.hash = '#/datiPatente';
-  });
-  const form = page.locator('app-dati-patente');
-  // finche' i dipendenti si caricano: solo l'indicatore, nessun campo di ricerca
-  await expect(form.getByTestId('caricamento-persone')).toBeVisible();
-  await page.waitForTimeout(1500);
-  await expect(form.getByTestId('caricamento-persone')).toBeVisible();
-  await expect(form.getByTestId('persona')).toHaveCount(0);
-
-  // a elenco completo (collaboratore compreso) compare il campo
-  await expect(form.getByTestId('persona')).toBeVisible({ timeout: 15000 });
-  await expect(form.getByTestId('caricamento-persone')).toHaveCount(0);
-  await form.getByTestId('persona').fill('esterna');
-  await expect(page.getByRole('option')).toHaveText(['Esterna Paola']);
-});
-
-test('ordine di missione (Angular): durante il caricamento niente campo dipendenti, compare a elenco completo', async ({ page }) => {
-  await mockBackend(page);
-  await backendPersone(page, 3000);
-  await loginAndOpen(page, '/');
-  await page.evaluate(() => {
-    const injector = (window as any).missioni;
-    injector.get('ProxyService').getUos = () => Promise.resolve({ data: { elements: [{ cd_unita_organizzativa: '000.001', ds_unita_organizzativa: 'Ufficio uno' }] } });
-    const storage = injector.get('sessione');
-    storage.storageSet('account', { ...storage.storageGet('account'), codice_uo: '000001', uoForUsersSpecial: [{ codice_uo: '000001' }] });
-    location.hash = '#/ordine-missione';
-  });
+  await apriComeUtenteSpeciale(page, '#/ordine-missione');
   const pagina = page.getByTestId('ordine-missione');
-  await expect(pagina.getByTestId('caricamento-persone')).toBeVisible();
-  await expect(pagina.getByTestId('persona')).toHaveCount(0);
+  await expect(pagina.getByTestId('persona')).toBeVisible({ timeout: 20000 });
   // finche' non si sceglie il dipendente non compaiono i dati dell'ordine
   await expect(pagina.getByTestId('destinazione')).toHaveCount(0);
-  await expect(pagina.getByTestId('persona')).toBeVisible({ timeout: 15000 });
+  await expect(pagina.getByTestId('caricamento-persone')).toHaveCount(0);
+  await pagina.getByTestId('persona').fill('esterna');
+  await expect(pagina.getByTestId('caricamento-persone')).toBeVisible();
+  await expect(page.getByRole('option')).toHaveText(['Esterna Paola'], { timeout: 15000 });
   await expect(pagina.getByTestId('caricamento-persone')).toHaveCount(0);
 });
 
-test('rimborso di missione (Angular): durante il caricamento niente campo dipendenti, compare a elenco completo', async ({ page }) => {
+test('rimborso di missione (Angular): il campo c\'e\' subito, la ricerca mostra l\'indicatore e l\'ordine da rimborsare compare dopo la scelta', async ({ page }) => {
   await mockBackend(page);
-  await backendPersone(page, 3000);
+  await backendPersone(page, 300, 1500);
   await loginAndOpen(page, '/');
-  await page.evaluate(() => {
-    const injector = (window as any).missioni;
-    injector.get('ProxyService').getUos = () => Promise.resolve({ data: { elements: [{ cd_unita_organizzativa: '000.001', ds_unita_organizzativa: 'Ufficio uno' }] } });
-    const storage = injector.get('sessione');
-    storage.storageSet('account', { ...storage.storageGet('account'), codice_uo: '000001', uoForUsersSpecial: [{ codice_uo: '000001' }] });
-    location.hash = '#/rimborso-missione';
-  });
+  await apriComeUtenteSpeciale(page, '#/rimborso-missione');
   const pagina = page.getByTestId('rimborso-missione');
-  await expect(pagina.getByTestId('caricamento-persone')).toBeVisible();
-  await expect(pagina.getByTestId('persona')).toHaveCount(0);
+  await expect(pagina.getByTestId('persona')).toBeVisible({ timeout: 20000 });
   // finche' non si sceglie il dipendente non compare la scelta dell'ordine da rimborsare
   await expect(pagina.getByTestId('ordine-da-rimborsare')).toHaveCount(0);
-  await expect(pagina.getByTestId('persona')).toBeVisible({ timeout: 15000 });
+  await pagina.getByTestId('persona').fill('esterna');
+  await expect(pagina.getByTestId('caricamento-persone')).toBeVisible();
+  await expect(page.getByRole('option')).toHaveText(['Esterna Paola'], { timeout: 15000 });
   await expect(pagina.getByTestId('caricamento-persone')).toHaveCount(0);
 });

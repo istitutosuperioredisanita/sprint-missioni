@@ -61,6 +61,16 @@ public interface MissioniAceService {
     @Cacheable(value = Costanti.NOME_CACHE_DATI_DIRETTORE)
     public String getDirettore(String uo) ;
 
+    /**
+     * Responsabile (email) della UO letto ogni volta dall'anagrafica, senza cache. Serve al controllo periodico dei
+     * direttori in DATI_UO; solo l'implementazione ISS lo fornisce.
+     *
+     * @param uo codice della UO nel formato di SIGLA (es. 000.009)
+     */
+    default String leggiDirettoreDaAce(String uo) {
+        throw new UnsupportedOperationException("Lettura diretta del direttore da ACE non disponibile");
+    }
+
     public SimplePersonaWebDto getPersona(String user) ;
 
     public List<SimpleUtenteWebDto> findUtentiIstituto(String cds, LocalDate data);

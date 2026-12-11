@@ -105,6 +105,7 @@
     <include file="classpath:config/liquibase/changelog/20250516000005_add_sequences_ordine_missione_dettagli.xml" relativeToChangelogFile="false"/>
     <include file="classpath:config/liquibase/changelog/20261110000000_add_columns_mandato_anticipo.xml" relativeToChangelogFile="false"/>
     <include file="classpath:config/liquibase/changelog/20261130000000_unique_dati_patente.xml" relativeToChangelogFile="false"/>
+    <include file="classpath:config/liquibase/changelog/20261211000000_dati_uo_utenti_speciali.xml" relativeToChangelogFile="false"/>
 
 
     <!-- JHipster will add liquibase changelogs here -->

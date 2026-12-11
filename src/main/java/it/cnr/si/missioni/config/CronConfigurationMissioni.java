@@ -19,6 +19,7 @@
 
 package it.cnr.si.missioni.config;
 
+import it.cnr.si.missioni.service.AggiornamentoDirettoriUoService;
 import it.cnr.si.missioni.service.CronService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -50,8 +51,14 @@ public class CronConfigurationMissioni {
     @Value("${cron.happysign.active}")
     private boolean cronHappySignActive;
 
+    @Value("${cron.direttoriUo.active:false}")
+    private boolean cronDirettoriUoActive;
+
     @Autowired(required = false)
     private CronService cronService;
+
+    @Autowired(required = false)
+    private AggiornamentoDirettoriUoService aggiornamentoDirettoriUoService;
 
 
     @Scheduled(cron = "${cron.comunicaDati.cronExpression}")
@@ -102,6 +109,17 @@ public class CronConfigurationMissioni {
     public void cronHappysign() throws Exception {
         if (cronHappySignActive) {
             cronService.verificaFirmeHappySign();
+        }
+    }
+
+    /**
+     * Una volta al mese (di default alle 03:00 del primo giorno) controlla se i direttori delle UO in DATI_UO sono
+     * ancora quelli di ACE e li aggiorna. Spento se cron.direttoriUo.active non e' true; esiste solo con il profilo iss.
+     */
+    @Scheduled(cron = "${cron.direttoriUo.cronExpression:0 0 3 1 * *}")
+    public void cronDirettoriUo() {
+        if (cronDirettoriUoActive && aggiornamentoDirettoriUoService != null) {
+            aggiornamentoDirettoriUoService.eseguiSchedulato();
         }
     }
 

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormField, form } from '@angular/forms/signals';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
@@ -12,14 +12,13 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { DateService } from '../../core/date/date-utils.service';
 import { AccountUtente, Persona, UnitaOrganizzativa } from '../../core/modelli/modelli';
 import { ProxyService } from '../../core/proxy/proxy.service';
+import { MINIMO_CARATTERI_RICERCA, normalizzaTesto } from '../../core/proxy/testo';
 import { SessioneAppService } from '../../core/sessione/sessione-app.service';
 
-const MAX_SUGGERIMENTI = 100;
-
-/** Testo per la ricerca: minuscolo e senza accenti. */
-function normalizza(testo: string): string {
-  return testo.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-}
+/** Attesa dopo l'ultima lettera scritta prima di cercare (ms). */
+const ATTESA_RICERCA_MS = 300;
+/** Persone che il server restituisce al massimo per ogni ricerca (30): se arrivano tutte, ce ne possono essere altre. */
+const MAX_RISULTATI = 30;
 
 /** Scelta da ripristinare tornando su un elenco (UO, dipendente e relativo account). */
 export interface SceltaUtenteLavoro {
@@ -37,6 +36,10 @@ export interface SceltaUtenteLavoro {
  *
  * Nelle anagrafiche il dipendente e' obbligatorio. Negli elenchi (personaFacoltativa) basta la UO:
  * si cerca su tutta la UO finche' non si sceglie un dipendente.
+ *
+ * I dipendenti della UO non si caricano tutti insieme (nelle UO grandi sono migliaia e il primo caricamento
+ * impiega molti secondi): scelta la UO il campo e' subito disponibile e, dalla prima lettera, il server restituisce solo
+ * le persone che corrispondono (al massimo 30). Intanto il server prepara l'elenco, cosi' la prima ricerca e' veloce.
  */
 @Component({
   selector: 'app-utente-lavoro',
@@ -47,39 +50,45 @@ export interface SceltaUtenteLavoro {
       <div class="utente-lavoro">
         <mat-form-field subscriptSizing="dynamic">
           <mat-label>{{ 'missione.form.uo-userid-missione' | translate }}</mat-label>
-          <mat-select [value]="uo()" (valueChange)="selectUo($event)" [disabled]="loadingPersone()" data-testid="uo">
+          <mat-select [value]="uo()" (valueChange)="selectUo($event)" data-testid="uo">
             @for (u of uos(); track u.cd_unita_organizzativa) {
               <mat-option [value]="u.cd_unita_organizzativa">{{ u.cd_unita_organizzativa }} {{ u.ds_unita_organizzativa }}</mat-option>
             }
           </mat-select>
         </mat-form-field>
 
-        @if (loadingPersone()) {
-          <div class="utente-lavoro__caricamento" data-testid="caricamento-persone">
-            <span>Caricamento dei dipendenti della UO…</span>
-            <mat-progress-bar mode="indeterminate" />
-          </div>
-        }
-        @if (persone().length) {
-          <mat-form-field subscriptSizing="dynamic">
-            <mat-label>{{ 'missione.form.userid-missione' | translate }}</mat-label>
-            <input matInput data-testid="persona" [formField]="modulo.filtro" #campoPersona (input)="onTesto(campoPersona.value)" [matAutocomplete]="auto" />
-            @if (personaFacoltativa() && persona()) {
-              <button matIconSuffix mat-icon-button type="button" (click)="clearPersona()" [attr.aria-label]="'global.button.remove' | translate">
-                <mat-icon>close</mat-icon>
-              </button>
+        @if (uo()) {
+          <div class="utente-lavoro__persona">
+            <mat-form-field subscriptSizing="dynamic">
+              <mat-label>{{ 'missione.form.userid-missione' | translate }}</mat-label>
+              <input matInput data-testid="persona" [formField]="modulo.filtro" #campoPersona (input)="onTesto(campoPersona.value)" [matAutocomplete]="auto" autocomplete="off" />
+              @if (personaFacoltativa() && persona()) {
+                <button matIconSuffix mat-icon-button type="button" (click)="clearPersona()" [attr.aria-label]="'global.button.remove' | translate">
+                  <mat-icon>close</mat-icon>
+                </button>
+              }
+              @if (!persona() && !cercando()) {
+                <mat-hint data-testid="suggerimento-persona">{{ 'missione.form.cerca-dipendente-suggerimento' | translate }}</mat-hint>
+              }
+              <mat-autocomplete #auto="matAutocomplete" [displayWith]="descrizione" (optionSelected)="selectPersona($event.option.value)">
+                @for (p of suggerimenti(); track p.uid) {
+                  <mat-option [value]="p">{{ descrizione(p) }}</mat-option>
+                }
+                @if (suggerimenti().length >= MAX_RISULTATI) {
+                  <mat-option disabled class="utente-lavoro__altri" data-testid="altri-dipendenti">{{ 'missione.form.cerca-dipendente-altri' | translate }}</mat-option>
+                }
+                @if (nessunRisultato()) {
+                  <mat-option disabled class="utente-lavoro__altri" data-testid="nessun-dipendente">{{ 'missione.form.cerca-dipendente-nessuno' | translate }}</mat-option>
+                }
+              </mat-autocomplete>
+            </mat-form-field>
+            @if (cercando()) {
+              <div class="utente-lavoro__caricamento" data-testid="caricamento-persone">
+                <span>{{ 'missione.form.cerca-dipendente-in-corso' | translate }}</span>
+                <mat-progress-bar mode="indeterminate" />
+              </div>
             }
-            <mat-autocomplete #auto="matAutocomplete" [displayWith]="descrizione" (optionSelected)="selectPersona($event.option.value)">
-              @for (p of personeMostrate(); track p.uid) {
-                <mat-option [value]="p">{{ descrizione(p) }}</mat-option>
-              }
-              @if (personeFiltrate().length > personeMostrate().length) {
-                <mat-option disabled class="utente-lavoro__altri" data-testid="altri-dipendenti">
-                  Altri {{ personeFiltrate().length - personeMostrate().length }} dipendenti: continua a scrivere per restringere la ricerca
-                </mat-option>
-              }
-            </mat-autocomplete>
-          </mat-form-field>
+          </div>
         }
       </div>
     }
@@ -91,11 +100,15 @@ export interface SceltaUtenteLavoro {
       gap: 12px;
       margin-bottom: 16px;
     }
+    .utente-lavoro__persona {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
     .utente-lavoro__caricamento {
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      gap: 6px;
+      gap: 4px;
       font-size: 13px;
       color: rgba(0, 0, 0, 0.6);
     }
@@ -124,31 +137,34 @@ export class UtenteLavoroComponent implements OnInit {
 
   readonly uos = signal<UnitaOrganizzativa[]>([]);
   readonly uo = signal<string | null>(null);
+  /** Persone gia' trovate o scelte: servono per ripristinare la scelta e per i nominativi dell'export. */
   readonly persone = signal<Persona[]>([]);
   readonly persona = signal<Persona | null>(null);
-  readonly loadingPersone = signal(false);
+  /** Persone trovate dall'ultima ricerca (al massimo 30), mostrate nel menu. */
+  readonly suggerimenti = signal<Persona[]>([]);
+  /** Ricerca in corso (dopo l'attesa dell'ultima lettera, finche' il server non risponde). */
+  readonly cercando = signal(false);
+  /** Ricerca finita senza risultati. */
+  readonly nessunRisultato = signal(false);
   /** Campo di ricerca del dipendente: testo scritto oppure, dopo la scelta nel menu, il dipendente scelto. */
   private readonly ricerca = signal<{ filtro: string | Persona }>({ filtro: '' });
   protected readonly modulo = form(this.ricerca);
   readonly filtro = computed(() => this.ricerca().filtro);
-  /** Testo di ricerca di ogni dipendente, calcolato una volta per elenco (minuscolo, senza accenti). */
-  private readonly indice = computed(() => this.persone().map((p) => ({ p, testo: normalizza(this.descrizione(p)) })));
-  /** Dipendenti che contengono tutte le parole scritte, in qualsiasi ordine ("mario rossi" trova "Rossi Mario"). */
-  readonly personeFiltrate = computed(() => {
-    const f = this.filtro();
-    const parole = normalizza(typeof f === 'string' ? f : '').split(/\s+/).filter(Boolean);
-    const indice = this.indice();
-    return parole.length ? indice.filter((x) => parole.every((w) => x.testo.includes(w))).map((x) => x.p) : indice.map((x) => x.p);
-  });
-  /** Suggerimenti mostrati: al massimo MAX_SUGGERIMENTI, per non rallentare il menu con UO molto grandi. */
-  readonly personeMostrate = computed(() => this.personeFiltrate().slice(0, MAX_SUGGERIMENTI));
+
+  private readonly destroyRef = inject(DestroyRef);
+  private timerRicerca: ReturnType<typeof setTimeout> | undefined;
+  /** Numero dell'ultima ricerca: una risposta vecchia (arrivata dopo una piu' recente) si scarta. */
+  private numeroRicerca = 0;
 
   private account: AccountUtente | null = null;
+
+  protected readonly MAX_RISULTATI = MAX_RISULTATI;
 
   readonly descrizione = (p: Persona | string | null): string =>
     p && typeof p === 'object' ? `${p.cognome} ${p.nome}${p.matricola ? ` (${p.matricola})` : ''}` : (p ?? '');
 
   ngOnInit(): void {
+    this.destroyRef.onDestroy(() => clearTimeout(this.timerRicerca));
     const account = this.session.account();
     if (!account) return;
     const special = account.uoForUsersSpecial;
@@ -185,6 +201,7 @@ export class UtenteLavoroComponent implements OnInit {
   }
 
   selectUo(uo: string | null): void {
+    this.azzeraRicerca();
     this.uo.set(uo);
     this.persone.set([]);
     this.persona.set(null);
@@ -192,22 +209,59 @@ export class UtenteLavoroComponent implements OnInit {
     this.account = null;
     this.utente.emit(null);
     this.emitScelta();
-    if (!uo) return;
-    this.loadingPersone.set(true);
-    this.run(this.proxy.getPersons(uo), (persone) => {
-      this.persone.set(persone ?? []);
-      this.loadingPersone.set(false);
-      this.emitScelta();
-    });
+    // il server prepara l'elenco della UO mentre si scrive: la prima ricerca non aspetta il caricamento da ACE
+    if (uo) void this.proxy.precaricaPersone(uo);
   }
 
-  /** Testo scritto nel campo (evento 'input'): se viene cancellato a mano, negli elenchi si torna a tutta la UO. */
+  /**
+   * Testo scritto nel campo (evento 'input'). Negli elenchi, se viene cancellato a mano si torna a tutta la UO.
+   * Dalla prima lettera parte la ricerca sul server, dopo una breve attesa dell'ultima lettera.
+   */
   onTesto(testo: string): void {
     if (this.personaFacoltativa() && testo === '' && this.persona()) this.clearPersona();
+    this.azzeraRicerca();
+    const uo = this.uo();
+    if (!uo || normalizzaTesto(testo).length < MINIMO_CARATTERI_RICERCA) {
+      this.suggerimenti.set([]);
+      return;
+    }
+    const numero = this.numeroRicerca;
+    this.cercando.set(true);
+    this.timerRicerca = setTimeout(() => {
+      this.run(
+        this.proxy.cercaPersone(uo, testo).catch(() => [] as Persona[]),
+        (trovate) => {
+          if (numero !== this.numeroRicerca) return; // nel frattempo si e' scritto altro
+          this.suggerimenti.set(trovate);
+          this.nessunRisultato.set(trovate.length === 0);
+          this.cercando.set(false);
+          this.ricordaPersone(trovate);
+        },
+      );
+    }, ATTESA_RICERCA_MS);
+  }
+
+  /** Annulla la ricerca in attesa o in corso (le risposte che arrivano dopo si scartano). */
+  private azzeraRicerca(): void {
+    clearTimeout(this.timerRicerca);
+    this.numeroRicerca++;
+    this.cercando.set(false);
+    this.nessunRisultato.set(false);
+  }
+
+  /** Aggiunge alle persone note quelle trovate (senza doppioni). */
+  private ricordaPersone(trovate: Persona[]): void {
+    if (!trovate.length) return;
+    const note = new Map(this.persone().map((p) => [p.uid, p] as const));
+    trovate.forEach((p) => note.set(p.uid, p));
+    this.persone.set([...note.values()]);
+    this.emitScelta();
   }
 
   selectPersona(persona: Persona): void {
+    this.azzeraRicerca();
     this.persona.set(persona);
+    this.ricordaPersone([persona]);
     this.run(this.proxy.getPerson(persona.uid), (account) => {
       if (!account) return;
       this.account = account;
@@ -217,6 +271,8 @@ export class UtenteLavoroComponent implements OnInit {
   }
 
   clearPersona(): void {
+    this.azzeraRicerca();
+    this.suggerimenti.set([]);
     this.persona.set(null);
     this.ricerca.set({ filtro: '' });
     this.account = null;

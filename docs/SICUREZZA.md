@@ -35,10 +35,10 @@ Con un cookie inviato in automatico serve una protezione contro le richieste par
   non autorizza (non c'è configurazione CORS).
 
 ### Segreto di firma
-`TokenProvider` scrive un errore nel log all'avvio se `jhipster.security.authentication.oauth.secret` è quello di
-default (`mySecretOAuthSecret`) o è più corto di 32 byte: chiunque conosca il segreto può fabbricare token validi.
-In produzione va impostato con un valore casuale lungo (per esempio `openssl rand -base64 48`), da variabile
-d'ambiente o secret, non nel repository.
+`TokenProvider` firma i token con `jhipster.security.authentication.oauth.secret` (predefinito `mySecretOAuthSecret`,
+allungato a 32 byte se piu' corto). Chiunque conosca il segreto puo' fabbricare token validi per qualsiasi utente: il
+valore predefinito e' nel codice, quindi in un ambiente raggiungibile da altri va impostato un valore casuale lungo
+(per esempio `openssl rand -base64 48`), da variabile d'ambiente o secret, non nel repository.
 
 ### Rischio residuo
 Un XSS non può più rubare il token, ma può ancora fare chiamate dalla pagina finché la sessione è aperta. Per questo

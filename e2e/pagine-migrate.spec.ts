@@ -200,10 +200,13 @@ test('anagrafiche: l\'utente abilitato per altre UO sceglie UO e dipendente', as
       { cd_unita_organizzativa: '000.002', ds_unita_organizzativa: 'Ufficio due' },
       { cd_unita_organizzativa: '000.003', ds_unita_organizzativa: 'Non abilitata' },
     ] } });
-    proxy.getPersons = () => Promise.resolve([
+    // la ricerca sul server: qui un elenco fisso filtrato per testo
+    const elenco = [
       { uid: 'anna.bianchi', nome: 'Anna', cognome: 'Bianchi', matricola: '123' },
       { uid: 'luca.verdi', nome: 'Luca', cognome: 'Verdi', matricola: '456' },
-    ]);
+    ];
+    proxy.precaricaPersone = () => Promise.resolve();
+    proxy.cercaPersone = (_uo: string, testo: string) => Promise.resolve(elenco.filter((p) => `${p.cognome} ${p.nome}`.toLowerCase().includes(testo.toLowerCase())));
     proxy.getPerson = (uid: string) => Promise.resolve({ login: uid, uid, firstName: 'Anna', lastName: 'Bianchi' });
     const storage = injector.get('sessione');
     storage.storageSet('account', { ...storage.storageGet('account'), codice_uo: '000001', uoForUsersSpecial: [{ codice_uo: '000001' }, { codice_uo: '000002' }] });

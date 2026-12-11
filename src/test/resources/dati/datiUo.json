@@ -1,0 +1,197 @@
+{
+  "title" : "datiUo",
+  "uo" : [ {
+    "codice_uo" : "000000",
+    "uid_direttore" : "patrizia.tancredi@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000001",
+    "uid_direttore" : "luca.lucentini@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000002",
+    "uid_direttore" : "marco.silano@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000003",
+    "uid_direttore" : "annateresa.palamara@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000004",
+    "uid_direttore" : "daniela.merlo@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000005",
+    "uid_direttore" : "mauro.biffoni@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000006",
+    "uid_direttore" : "umberto.agrimi@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000007",
+    "uid_direttore" : "elena.ortona@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000008",
+    "uid_direttore" : "gemma.calamandrei@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000009",
+    "uid_direttore" : "giulio.pisani@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000010",
+    "uid_direttore" : "simona.pichini@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000011",
+    "uid_direttore" : "velia.bruno@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000012",
+    "uid_direttore" : "velia.bruno@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000013",
+    "uid_direttore" : "marialuisa.scattoni@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000014",
+    "uid_direttore" : "giovanni.capelli@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000015",
+    "uid_direttore" : "alessandro.palombo@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000016",
+    "uid_direttore" : "francesca.cirulli@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000017",
+    "uid_direttore" : "barbara.ensoli@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000018",
+    "uid_direttore" : "raffaella.bucciardini@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000019",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000020",
+    "uid_direttore" : "mauro.valeri@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000021",
+    "uid_direttore" : "alessandro.palombo@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000022",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000023",
+    "uid_direttore" : "romano.arcieri@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000024",
+    "uid_direttore" : "claudia.signoretti@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000025",
+    "uid_direttore" : "luisa.minghetti@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000026",
+    "uid_direttore" : "franco.cardone@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000027",
+    "uid_direttore" : "giada.minelli@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000028",
+    "uid_direttore" : "roberta.marcoaldi@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000029",
+    "uid_direttore" : "luciana.teofili@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000030",
+    "uid_direttore" : "giuseppe.feltrin@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000031",
+    "uid_direttore" : "andrea.piccioli@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000032",
+    "uid_direttore" : "claudia.mastrocola@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000033",
+    "uid_direttore" : "rocco.bellantone@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000034",
+    "uid_direttore" : "flavia.riccardo@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000035",
+    "uid_direttore" : "carlo.petrini@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000036",
+    "uid_direttore" : "annamirella.taranto@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000037",
+    "uid_direttore" : "antonio.mistretta@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000038",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000039",
+    "uid_direttore" : "alfonso.mazzaccara@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000040",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000041",
+    "uid_direttore" : "marco.cinque@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000042",
+    "uid_direttore" : "corrado.dibenedetto@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000043",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "000044",
+    "uid_direttore" : "luca.lucentini@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "001000",
+    "uid_direttore" : "luciana.teofili@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "002000",
+    "uid_direttore" : "giuseppe.feltrin@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "003000",
+    "uid_direttore" : "claudia.mastrocola@iss.it",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "003001",
+    "ordine_da_validare" : "S"
+  }, {
+    "codice_uo" : "999000",
+    "ordine_da_validare" : "S"
+  } ]
+}

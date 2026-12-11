@@ -186,6 +186,18 @@ public class MissioniAceServiceIss implements MissioniAceService {
     @Cacheable(value = Costanti.NOME_CACHE_DATI_DIRETTORE)
     public String getDirettore(String uo) {
         logger.info("MissioniAceServiceIss->getDirettore");
+        return leggiDirettoreDaAce(uo);
+    }
+
+    /**
+     * Responsabile della UO (email) letto ogni volta da ACE, senza passare dalla cache.
+     * Lo usa il controllo periodico dei direttori nella tabella DATI_UO.
+     *
+     * @param uo codice della UO nel formato di SIGLA (es. 000.009)
+     * @return l'email del responsabile, o null se SIGLA o ACE non lo conoscono
+     */
+    @Override
+    public String leggiDirettoreDaAce(String uo) {
         UnitaOrganizzativa unitaOrganizzativa = findUnitaOrganizzativaByUo(uo);
         if (Optional.ofNullable(unitaOrganizzativa).isPresent()) {
             EmployeeDetails employeeDetails = aceService.findResponsabileBySigla(unitaOrganizzativa.getSigla_int_ente());

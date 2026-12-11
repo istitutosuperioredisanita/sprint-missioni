@@ -24,7 +24,6 @@ public class TokenProvider {
 
     private static final Logger log = LoggerFactory.getLogger(TokenProvider.class);
     private static final String AUTHORITIES_KEY = "auth";
-    private static final String SEGRETO_PREDEFINITO = "mySecretOAuthSecret";
 
     private final SecretKey key;
     private final long tokenValidityInMilliseconds;
@@ -34,11 +33,6 @@ public class TokenProvider {
             @Value("${jhipster.security.authentication.oauth.secret:mySecretOAuthSecret}") String secret,
             @Value("${jhipster.security.authentication.oauth.tokenValidityInSeconds:1800}") long tokenValidityInSeconds
     ) {
-        if (SEGRETO_PREDEFINITO.equals(secret) || secret.getBytes(StandardCharsets.UTF_8).length < 32) {
-            // con il segreto predefinito (pubblico nel codice) chiunque puo' firmare un token valido per qualsiasi utente
-            log.error("jhipster.security.authentication.oauth.secret non configurato o piu' corto di 32 byte: "
-                    + "impostare un segreto casuale di almeno 32 caratteri nella configurazione dell'ambiente");
-        }
         byte[] keyBytes = secret.getBytes(StandardCharsets.UTF_8);
         // HMAC-SHA256 richiede almeno 32 byte — padding se necessario
         if (keyBytes.length < 32) {
@@ -47,11 +41,6 @@ public class TokenProvider {
         this.key = Keys.hmacShaKeyFor(keyBytes);
         this.tokenValidityInMilliseconds = tokenValidityInSeconds * 1000;
         this.tokenValidityInMillisecondsForRememberMe = tokenValidityInSeconds * 1000 * 24;
-    }
-
-    /** Durata del token senza "ricordami", in secondi (anche durata del cookie del login). */
-    public long getTokenValidityInSeconds() {
-        return tokenValidityInMilliseconds / 1000;
     }
 
     public String createToken(Authentication authentication, boolean rememberMe) {
