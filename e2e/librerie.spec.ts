@@ -42,7 +42,7 @@ test('ExcelJS non si scarica all\'avvio: arriva in anticipo dopo la prima ricerc
   expect(grandi[0]).toMatch(/\/chunk-[\w-]+\.js$/);
 
   const wb = new ExcelJS.Workbook();
-  await wb.xlsx.load(await readFile(file));
+  await wb.xlsx.load((await readFile(file)) as unknown as ArrayBuffer);
   const foglio = wb.worksheets[0];
   expect(String(foglio.getCell('A1').value)).toMatch(/ordini/i);
   expect(foglio.rowCount).toBeGreaterThan(3);
@@ -83,9 +83,6 @@ const OPENAPI_3 = {
 
 async function apriSwagger(page: Page, v3: boolean) {
   const richieste: Request[] = [];
-  await page.addInitScript(() =>
-    localStorage.setItem('token', JSON.stringify({ access_token: 'test-token', expires_at: Date.now() + 3_600_000 })),
-  );
   await page.route('**/v3/api-docs', (route) => {
     richieste.push(route.request());
     return v3 ? route.fulfill({ json: OPENAPI_3 }) : route.fulfill({ status: 404, body: '' });
@@ -98,14 +95,16 @@ async function apriSwagger(page: Page, v3: boolean) {
   return richieste;
 }
 
-test('swagger-ui 5: legge /v3/api-docs con il token dell\'applicazione', async ({ page }) => {
+test('swagger-ui 5: legge /v3/api-docs con il cookie del login, senza token in JavaScript', async ({ page }) => {
   const errors = collectErrors(page);
   const richieste = await apriSwagger(page, true);
   await expect(page.getByRole('heading', { name: /Missioni API/ })).toBeVisible();
   // operazioni chiuse all'apertura (docExpansion 'none'): si apre il gruppo
   await page.getByRole('button', { name: 'Expand operation' }).click();
   await expect(page.getByText('Elenco ordini')).toBeVisible();
-  expect(richieste[0].headers()['authorization']).toBe('Bearer test-token');
+  // il token arriva al backend nel cookie HttpOnly; la pagina aggiunge solo l'intestazione dell'applicazione
+  expect(richieste[0].headers()['authorization']).toBeUndefined();
+  expect(richieste[0].headers()['x-requested-with']).toBe('XMLHttpRequest');
   expect(errors).toEqual([]);
 });
 

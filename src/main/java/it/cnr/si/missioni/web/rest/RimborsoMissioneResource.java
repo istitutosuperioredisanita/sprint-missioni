@@ -402,7 +402,7 @@ public class RimborsoMissioneResource {
     @Timed
     public @ResponseBody void printRimborsoMissione(HttpServletRequest request,
                                                     @RequestParam(value = "idMissione") String idMissione,
-                                                    @RequestParam(value = "token") String token,
+                                                    @RequestParam(value = "token", required = false) String token,
                                                     HttpServletResponse res) {
         log.debug("REST request per la stampa del rimborso di Missione");
 
@@ -456,7 +456,7 @@ public class RimborsoMissioneResource {
             produces = MediaType.APPLICATION_JSON_VALUE,
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Timed
-    public ResponseEntity<?> uploadAllegati(@RequestParam(value = "idRimborso") String idRimborsoMissione, @RequestParam(value = "token") String token, HttpServletRequest req, @RequestParam("file") MultipartFile file) {
+    public ResponseEntity<?> uploadAllegati(@RequestParam(value = "idRimborso") String idRimborsoMissione, @RequestParam(value = "token", required = false) String token, HttpServletRequest req, @RequestParam("file") MultipartFile file) {
         log.debug("REST request per l'upload di allegati dell'ordine di missione");
         String user = securityService.getCurrentUserLogin();
         if (user != null && idRimborsoMissione != null) {
@@ -498,7 +498,7 @@ public class RimborsoMissioneResource {
     @SuppressWarnings("unchecked")
     public @ResponseBody void scaricaZip(HttpServletRequest request,
                                          @RequestParam(value = "idMissione") String idMissione,
-                                         @RequestParam(value = "token") String token,
+                                         @RequestParam(value = "token", required = false) String token,
                                          HttpServletResponse response) {
         try {
             Long idMissioneLong = Long.valueOf(idMissione);

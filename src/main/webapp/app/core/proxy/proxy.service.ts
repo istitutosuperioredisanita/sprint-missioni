@@ -6,16 +6,12 @@ import { APP_FOR_REST, COSTANTI, SIGLA_REST, URL_REST } from '../costanti/costan
 import { formattaData } from '../date/date-utils.service';
 import { limitaConcorrenza } from '../http/limita-concorrenza';
 import { UiService } from '../ui/ui.service';
+import {
+  BancaTerzo, InquadramentoSigla, MandatoMissione, ModalitaPagamento, RimborsoKm, TipoPasto, TipoSpesa, UnitaOrganizzativa,
+} from '../modelli/modelli';
+import { ElencoSigla, PersonaSiper, RiferimentiMissioneSigla, MandatoSigla, RispostaProxy, TerzoPerCompenso, TerzoSigla, UtenteLavoro, VoceSigla } from './tipi-proxy';
 
-/* eslint-disable @typescript-eslint/no-explicit-any -- i dati di SIPER e SIGLA non hanno un tipo: si passano come arrivano */
-
-/** Risposta con il corpo in data (per SIGLA: data.elements). */
-export interface RispostaProxy<T = any> {
-  data: T;
-}
-
-/** Elenco restituito dalle ricerche SIGLA del proxy. */
-export type ElencoSigla<T = any> = RispostaProxy<{ elements?: T[] } | null>;
+export type { ElencoSigla, MandatoSigla, PersonaSiper, RispostaProxy, TerzoPerCompenso, TerzoSigla, UtenteLavoro, VoceSigla } from './tipi-proxy';
 
 interface Clausola {
   condition: 'AND';
@@ -44,8 +40,8 @@ export class ProxyService {
   //   browser, cosi' dopo un aggiornamento della pagina (F5) o in una nuova scheda non si rifanno tutte le chiamate.
   private static readonly CACHE_PERSONE_MS = 10 * 60 * 1000;
   private static readonly CHIAVE_CACHE_PERSONE = 'missioni-cache-persone|';
-  private readonly cacheTerzi: Record<string, Promise<ElencoSigla>> = {};
-  private readonly cachePersone: Record<string, { scadenza: number; promise: Promise<any> }> = {};
+  private readonly cacheTerzi: Record<string, Promise<ElencoSigla<TerzoPerCompenso>>> = {};
+  private readonly cachePersone: Record<string, { scadenza: number; promise: Promise<PersonaSiper[]> }> = {};
   // Il terzo per compenso si chiede per ogni dipendente della UO (anche centinaia di chiamate): al massimo 4 alla
   // volta, cosi' le altre richieste della pagina (es. "Cerca") non restano in coda dietro a tutte queste.
   private readonly codaTerzi = limitaConcorrenza(4);
@@ -112,7 +108,7 @@ export class ProxyService {
   }
 
   /** Ricerca SIGLA tramite il proxy: POST api/proxy/SIGLA/?proxyURL=... */
-  private sigla<T = any>(proxyURL: string, clauses: Clausola[], orderBy?: { name: string; type: string }[]): Promise<ElencoSigla<T>> {
+  private sigla<T = VoceSigla>(proxyURL: string, clauses: Clausola[], orderBy?: { name: string; type: string }[]): Promise<ElencoSigla<T>> {
     const body: Record<string, unknown> = { activePage: 0, maxItemsPerPage: COSTANTI.DEFAULT_VALUE_MAX_ITEM_FOR_PAGE_SIGLA_REST };
     if (orderBy) {
       body['orderBy'] = orderBy;
@@ -121,7 +117,7 @@ export class ProxyService {
     return this.risposta(this.http.post<{ elements?: T[] } | null>(`${URL_REST.STANDARD}${APP_FOR_REST.SIGLA}/`, body, { params: { proxyURL } }));
   }
 
-  getUos(anno: number, cds: string | null | undefined, _uoRich?: string): Promise<ElencoSigla> {
+  getUos(anno: number, cds: string | null | undefined, _uoRich?: string): Promise<ElencoSigla<UnitaOrganizzativa>> {
     // si usa l'elenco nell'ordine restituito dal server
     const clauses: Clausola[] = cds
       ? [
@@ -144,10 +140,10 @@ export class ProxyService {
   }
 
   /** Dati del dipendente (api/account-info) completati con quelli del terzo per compenso di SIGLA. */
-  getPerson(username: string): Promise<any> {
-    return firstValueFrom(this.http.get<any>('api/account-info?username=' + username)).then((persona) => {
+  getPerson(username: string): Promise<UtenteLavoro | null> {
+    return firstValueFrom(this.http.get<PersonaSiper | null>('api/account-info?username=' + username)).then((persona) => {
       if (persona) {
-        return this.getTerzoPerCompenso(persona.codice_fiscale, this.dataDa, this.dataA).then((terzo) => {
+        return this.getTerzoPerCompenso(persona.codice_fiscale!, this.dataDa, this.dataA).then((terzo) => {
           if (terzo && terzo.data && terzo.data.elements && terzo.data.elements.length > 0) {
             const terzoPerCompenso = terzo.data.elements[0];
             if (terzoPerCompenso.ti_dipendente_altro == 'A') {
@@ -161,16 +157,17 @@ export class ProxyService {
           return this.buildPerson(persona);
         });
       }
-      return [];
+      // persona non trovata (prima si restituiva [], che per i chiamanti era un valore "vero")
+      return null;
     });
   }
 
-  getPersons(uo: string, soloDipendenti?: boolean): Promise<any> {
+  getPersons(uo: string, soloDipendenti?: boolean): Promise<PersonaSiper[]> {
     return this.getPersonsForCds(null, uo, soloDipendenti, true);
   }
 
   /** Dipendenti di una UO (o di un CdS) con il direttore, senza duplicati, con la cache di CACHE_PERSONE_MS. */
-  getPersonsForCds(cds: string | null | undefined, uo: string, soloDipendenti?: boolean, dipendentiCessati?: boolean): Promise<any> {
+  getPersonsForCds(cds: string | null | undefined, uo: string, soloDipendenti?: boolean, dipendentiCessati?: boolean): Promise<PersonaSiper[]> {
     const chiave = (cds ? 'cds' : 'uo') + '|' + uo + '|' + !!soloDipendenti + '|' + !!dipendentiCessati;
     const inCache = this.cachePersone[chiave] ?? this.leggiCachePersone(chiave);
     if (inCache && inCache.scadenza > new Date().getTime()) {
@@ -196,11 +193,11 @@ export class ProxyService {
   }
 
   /** Elenco dei dipendenti salvato nella sessione del browser, se non scaduto. */
-  private leggiCachePersone(chiave: string): { scadenza: number; promise: Promise<any> } | undefined {
+  private leggiCachePersone(chiave: string): { scadenza: number; promise: Promise<PersonaSiper[]> } | undefined {
     try {
       const testo = sessionStorage.getItem(ProxyService.CHIAVE_CACHE_PERSONE + chiave);
       if (!testo) return undefined;
-      const salvato = JSON.parse(testo) as { scadenza: number; lista: any[] };
+      const salvato = JSON.parse(testo) as { scadenza: number; lista: PersonaSiper[] };
       if (!salvato || !Array.isArray(salvato.lista) || !(salvato.scadenza > new Date().getTime())) {
         sessionStorage.removeItem(ProxyService.CHIAVE_CACHE_PERSONE + chiave);
         return undefined;
@@ -213,7 +210,7 @@ export class ProxyService {
     }
   }
 
-  private salvaCachePersone(chiave: string, scadenza: number, lista: any[]): void {
+  private salvaCachePersone(chiave: string, scadenza: number, lista: PersonaSiper[]): void {
     try {
       sessionStorage.setItem(ProxyService.CHIAVE_CACHE_PERSONE + chiave, JSON.stringify({ scadenza, lista }));
     } catch {
@@ -221,11 +218,11 @@ export class ProxyService {
     }
   }
 
-  private caricaPersonsForCdsUo(cds: string | null | undefined, uo: string, soloDipendenti?: boolean, dipendentiCessati?: boolean): Promise<any> {
+  private caricaPersonsForCdsUo(cds: string | null | undefined, uo: string, soloDipendenti?: boolean, dipendentiCessati?: boolean): Promise<PersonaSiper[]> {
     const uoSiper = uo.replace('.', '');
     const persone = cds
-      ? this.http.get<any[]>('api/rest/personForCds', { params: { cds: uoSiper } })
-      : this.http.get<any[]>('api/rest/personForUo', { params: { uo: uoSiper } });
+      ? this.http.get<PersonaSiper[] | null>('api/rest/personForCds', { params: { cds: uoSiper } })
+      : this.http.get<PersonaSiper[] | null>('api/rest/personForUo', { params: { uo: uoSiper } });
     // il direttore si chiede insieme alle persone, non dopo (getDirettore non fallisce mai: in errore restituisce "")
     const direttorePromise = this.getDirettore(uo);
     return firstValueFrom(persone).then((listaPersons) => {
@@ -239,8 +236,8 @@ export class ProxyService {
             listaPersons.push(direttore);
           }
         }
-        const listaPersone: any[] = [];
-        const listaDuplicati: any[] = [];
+        const listaPersone: PersonaSiper[] = [];
+        const listaDuplicati: PersonaSiper[] = [];
         for (const persona of listaPersons) {
           const trovatoDuplicato = listaPersons.some((p) => persona.codice_fiscale == p.codice_fiscale && persona.uid !== p.uid);
           if (!trovatoDuplicato) {
@@ -256,16 +253,16 @@ export class ProxyService {
         }
 
         const promises = listaPersone.map((personaz) =>
-          this.getTerzoPerCompenso(personaz.codice_fiscale, this.dataDa, this.dataA).then((data) =>
+          this.getTerzoPerCompenso(personaz.codice_fiscale!, this.dataDa, this.dataA).then((data) =>
             this.processXhr(data, personaz, listaPersone),
           ),
         );
-        return Promise.all(promises).then((items) => items.filter((item) => item != false));
+        return Promise.all(promises).then((items) => items.filter((item): item is PersonaSiper => item !== false));
       });
     });
   }
 
-  private processXhr(data: ElencoSigla, personaz: any, listaPersons: any[]): any {
+  private processXhr(data: ElencoSigla<TerzoPerCompenso>, personaz: PersonaSiper, listaPersons: PersonaSiper[]): PersonaSiper | false {
     if (data && data.data && data.data.elements && data.data.elements.length > 0) {
       const terzoPerCompenso = data.data.elements[0];
       // eslint-disable-next-line @typescript-eslint/prefer-for-of -- ciclo con indice
@@ -291,18 +288,18 @@ export class ProxyService {
   }
 
   /** Dipendente con matricola e non cessato prima dell'inizio del periodo */
-  private inServizio(personaz: any): boolean {
-    return personaz.matricola != null && ((personaz.data_cessazione && personaz.data_cessazione >= (this.dataDa as any)) || !personaz.data_cessazione);
+  private inServizio(personaz: PersonaSiper): boolean {
+    // confronto stringa/data (la data viene convertita in testo da JavaScript)
+    return personaz.matricola != null && ((personaz.data_cessazione && personaz.data_cessazione >= (this.dataDa as unknown as string)) || !personaz.data_cessazione);
   }
 
-  buildPerson(data: any): any {
-    const userWork: any = {};
-    userWork.login = data.uid;
+  buildPerson(data: PersonaSiper): UtenteLavoro {
+    const userWork = { login: data.uid, userRoles: ['ROLE_USER'], struttura_appartenenza: '', isAccountLDAP: true } as UtenteLavoro;
     userWork.matricola = data.matricola;
-    userWork.firstName = data.nome;
-    userWork.lastName = data.cognome;
-    userWork.email = data.email_comunicazioni;
-    userWork.userRoles = ['ROLE_USER'];
+    // valori di SIPER cosi' come arrivano (anche null)
+    userWork.firstName = data.nome as string | undefined;
+    userWork.lastName = data.cognome as string | undefined;
+    userWork.email = data.email_comunicazioni as string | undefined;
     userWork.comune_nascita = data.comune_nascita;
     userWork.data_nascita = data.data_nascita;
     userWork.comune_residenza = data.comune_residenza;
@@ -331,19 +328,18 @@ export class ProxyService {
     userWork.livello = data.livello_profilo;
     userWork.allUoForUsersSpecial = data.allUoForUsersSpecial;
     userWork.uoForUsersSpecial = data.uoForUsersSpecial;
-    userWork.isAccountLDAP = true;
     return userWork;
   }
 
   /** Direttore della UO (api/rest/direttore): risposta { data }; in errore "" (prima DirettoreUoService). */
-  getDirettore(uo: string): Promise<any> {
-    return this.risposta(this.http.get<any>('api/rest/direttore', { params: { uo } })).then(
-      (risposta) => risposta,
-      () => '',
+  getDirettore(uo: string): Promise<RispostaProxy<PersonaSiper | null> | ''> {
+    return this.risposta(this.http.get<PersonaSiper | null>('api/rest/direttore', { params: { uo } })).then(
+      (risposta): RispostaProxy<PersonaSiper | null> | '' => risposta,
+      (): '' => '',
     );
   }
 
-  getInquadramento(cdAnag: unknown): Promise<ElencoSigla> {
+  getInquadramento(cdAnag: unknown): Promise<ElencoSigla<InquadramentoSigla>> {
     return this.sigla(SIGLA_REST.INQUADRAMENTO, [{ condition: 'AND', fieldName: 'cd_anag', operator: '=', fieldValue: cdAnag }]);
   }
 
@@ -351,7 +347,7 @@ export class ProxyService {
    * Terzo per compenso di SIGLA per codice fiscale. Il periodo parte sempre dalla data calcolata
    * all'avvio (il secondo argomento non e' usato); richieste uguali condividono la stessa chiamata.
    */
-  getTerzoPerCompenso(cf: string, _ser: unknown, dataA: Date | string | number): Promise<ElencoSigla> {
+  getTerzoPerCompenso(cf: string, _ser: unknown, dataA: Date | string | number): Promise<ElencoSigla<TerzoPerCompenso>> {
     const daDataFormatted = formattaData(this.dataDa, 'dd/MM/yyyy');
     const aDataFormatted = formattaData(dataA, 'dd/MM/yyyy');
     const chiaveCache = cf + '|' + daDataFormatted + '|' + aDataFormatted;
@@ -374,7 +370,7 @@ export class ProxyService {
     if (cf != null) params['codice_fiscale'] = cf;
     if (daDataFormatted != null) params['dataDa'] = daDataFormatted;
     if (aDataFormatted != null) params['dataA'] = aDataFormatted;
-    const promise = this.codaTerzi(() => this.risposta(this.http.post<{ elements?: any[] } | null>('api/rest/terzoPerCompenso', body, { params })));
+    const promise = this.codaTerzi(() => this.risposta(this.http.post<{ elements?: TerzoPerCompenso[] } | null>('api/rest/terzoPerCompenso', body, { params })));
     this.cacheTerzi[chiaveCache] = promise;
     // in caso di errore la chiamata si ripete alla richiesta successiva
     promise.catch(() => {
@@ -383,11 +379,11 @@ export class ProxyService {
     return promise;
   }
 
-  getModalitaPagamento(cdTerzo: unknown): Promise<ElencoSigla> {
+  getModalitaPagamento(cdTerzo: unknown): Promise<ElencoSigla<ModalitaPagamento>> {
     return this.sigla(SIGLA_REST.MOD_PAGAMENTO, [{ condition: 'AND', fieldName: 'cd_terzo', operator: '=', fieldValue: cdTerzo }]);
   }
 
-  getMandatiMissioneSigla(rimborso: any): Promise<ElencoSigla> {
+  getMandatiMissioneSigla(rimborso: RiferimentiMissioneSigla): Promise<ElencoSigla<MandatoMissione>> {
     return this.sigla(SIGLA_REST.MANDATO_MISSIONE_SIGLA, [
       { condition: 'AND', fieldName: 'cd_cds_doc_amm', operator: '=', fieldValue: rimborso.cdCdsSigla },
       { condition: 'AND', fieldName: 'cd_uo_doc_amm', operator: '=', fieldValue: rimborso.cdUoSigla },
@@ -397,7 +393,7 @@ export class ProxyService {
     ]);
   }
 
-  getMandato(cdTerzo: unknown, annoMandato: unknown, numeroMandato: unknown): Promise<ElencoSigla> {
+  getMandato(cdTerzo: unknown, annoMandato: unknown, numeroMandato: unknown): Promise<ElencoSigla<MandatoSigla>> {
     return this.sigla(SIGLA_REST.MANDATO, [
       { condition: 'AND', fieldName: 'cd_tipo_documento_cont', operator: '=', fieldValue: 'MAN' },
       { condition: 'AND', fieldName: 'soloAnticipi', operator: '=', fieldValue: 'S' },
@@ -408,7 +404,7 @@ export class ProxyService {
     ]);
   }
 
-  getTipiSpesa(inquadramento: unknown, data: unknown, nazione: unknown, trattamento: unknown): Promise<ElencoSigla> {
+  getTipiSpesa(inquadramento: unknown, data: unknown, nazione: unknown, trattamento: unknown): Promise<ElencoSigla<TipoSpesa>> {
     const clauses: Clausola[] = [
       { condition: 'AND', fieldName: 'nazione', operator: '=', fieldValue: nazione },
       { condition: 'AND', fieldName: 'condizioneTipiSpesaMissione', operator: '=', fieldValue: 'S' },
@@ -424,7 +420,7 @@ export class ProxyService {
     return this.sigla(SIGLA_REST.TIPO_SPESA, clauses);
   }
 
-  getTipiPasto(inquadramento: unknown, data: unknown, nazione: unknown): Promise<ElencoSigla> {
+  getTipiPasto(inquadramento: unknown, data: unknown, nazione: unknown): Promise<ElencoSigla<TipoPasto>> {
     return this.sigla(SIGLA_REST.TIPO_PASTO, [
       { condition: 'AND', fieldName: 'nazione', operator: '=', fieldValue: nazione },
       { condition: 'AND', fieldName: 'condizioneTipiPastoMissione', operator: '=', fieldValue: 'S' },
@@ -433,7 +429,7 @@ export class ProxyService {
     ]);
   }
 
-  getRimborsoKm(tipoAuto: unknown, data: unknown, nazione: unknown): Promise<ElencoSigla> {
+  getRimborsoKm(tipoAuto: unknown, data: unknown, nazione: unknown): Promise<ElencoSigla<RimborsoKm>> {
     return this.sigla(SIGLA_REST.RIMBORSO_KM, [
       { condition: 'AND', fieldName: 'nazione', operator: '=', fieldValue: nazione },
       { condition: 'AND', fieldName: 'condizioneRimborsoKmMissione', operator: '=', fieldValue: 'S' },
@@ -445,7 +441,7 @@ export class ProxyService {
   getDivisa(inquadramento: unknown, data: unknown, nazione: unknown): Promise<RispostaProxy> {
     const objectContext = { context: { esercizio: 2016, cd_unita_organizzativa: '999.000', cd_cds: '999', cd_cdr: '999.000.000' } };
     const url = `${URL_REST.STANDARD}${APP_FOR_REST.SIGLA}/?proxyURL=${SIGLA_REST.DIVISA}&data=${data}&nazione=${nazione}&inquadramento=${inquadramento}`;
-    return this.risposta(this.http.post<any>(url, objectContext));
+    return this.risposta(this.http.post<unknown>(url, objectContext));
   }
 
   getDatiDivisa(divisa: unknown): Promise<ElencoSigla> {
@@ -463,10 +459,10 @@ export class ProxyService {
     km: unknown,
   ): Promise<RispostaProxy> {
     const objectPost = { data, nazione, inquadramento, importoSpesa, divisa, cdTipoSpesa, cdTipoPasto, km };
-    return this.risposta(this.http.post<any>(`${URL_REST.STANDARD}${APP_FOR_REST.SIGLA}/?proxyURL=${SIGLA_REST.VALIDA_RIGA_RIMBORSO}`, objectPost));
+    return this.risposta(this.http.post<unknown>(`${URL_REST.STANDARD}${APP_FOR_REST.SIGLA}/?proxyURL=${SIGLA_REST.VALIDA_RIGA_RIMBORSO}`, objectPost));
   }
 
-  getTerzoModalitaPagamento(cdTerzo: unknown, tipoPagamento: unknown): Promise<ElencoSigla> {
+  getTerzoModalitaPagamento(cdTerzo: unknown, tipoPagamento: unknown): Promise<ElencoSigla<BancaTerzo>> {
     return this.sigla(SIGLA_REST.BANCA, [
       { condition: 'AND', fieldName: 'cd_terzo', operator: '=', fieldValue: cdTerzo },
       { condition: 'AND', fieldName: 'ti_pagamento', operator: '=', fieldValue: tipoPagamento },
@@ -474,7 +470,7 @@ export class ProxyService {
     ]);
   }
 
-  getTerzo(codiceFiscale: string): Promise<ElencoSigla> {
+  getTerzo(codiceFiscale: string): Promise<ElencoSigla<TerzoSigla>> {
     return this.sigla(SIGLA_REST.TERZO, [
       { condition: 'AND', fieldName: 'anagrafico.codice_fiscale', operator: '=', fieldValue: codiceFiscale },
       { condition: 'AND', fieldName: 'dt_fine_rapporto', operator: 'isnull' },

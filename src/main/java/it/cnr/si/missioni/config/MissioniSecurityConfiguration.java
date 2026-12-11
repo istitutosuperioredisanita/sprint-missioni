@@ -48,7 +48,9 @@ public class MissioniSecurityConfiguration {
     public SecurityFilterChain applicationSecurityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
-                .headers(headers -> headers.frameOptions(frame -> frame.disable()))
+                // X-Frame-Options: SAMEORIGIN. L'applicazione non si inserisce in iframe di altri siti (protezione dal
+                // clickjacking); restano ammessi i frame dello stesso dominio, come quelli della console H2 (/h2-console).
+                .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
@@ -87,6 +89,7 @@ public class MissioniSecurityConfiguration {
                         // endpoint pubblici di autenticazione/account
                         .requestMatchers(
                                 "/oauth/token",
+                                "/api/logout",
                                 "/api/register",
                                 "/api/activate",
                                 "/api/authenticate",

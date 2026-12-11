@@ -5,8 +5,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 
-export interface OpzioneRicerca {
-  valore: string | number;
+/** Voce dell'elenco: valore (codice o id) e testo mostrato. */
+export interface OpzioneRicerca<V extends string | number = string | number> {
+  valore: V;
   testo: string;
 }
 
@@ -37,7 +38,7 @@ function normalizza(testo: string): string {
         [disabled]="disabilitato()"
         [matAutocomplete]="auto"
         (focus)="inizia($event)"
-        (input)="scrivi($any($event.target).value)"
+        #campoTesto (input)="scrivi(campoTesto.value)"
       />
       @if (azzerabile() && valore() !== null && valore() !== undefined && valore() !== '' && !disabilitato()) {
         <button matIconSuffix mat-icon-button type="button" class="ricerca__azzera" aria-label="Svuota" (click)="azzera($event)">
@@ -75,16 +76,17 @@ function normalizza(testo: string): string {
     }
   `,
 })
-export class RicercaSelectComponent {
+export class RicercaSelectComponent<V extends string | number = string | number> {
   readonly etichetta = input.required<string>();
-  readonly opzioni = input<OpzioneRicerca[] | null | undefined>([]);
-  readonly valore = input<string | number | null | undefined>(null);
+  readonly opzioni = input<OpzioneRicerca<V>[] | null | undefined>([]);
+  /** Valore scelto: il suo tipo (codice testuale o id numerico) e' anche quello degli eventi. */
+  readonly valore = input<V | null | undefined>(null);
   readonly disabilitato = input(false);
   readonly azzerabile = input(true);
   readonly testid = input('');
 
-  readonly valoreChange = output<string | number | null>();
-  readonly selezionato = output<string | number>();
+  readonly valoreChange = output<V | null>();
+  readonly selezionato = output<V>();
 
   protected readonly inModifica = signal(false);
   protected readonly filtro = signal('');
@@ -112,7 +114,7 @@ export class RicercaSelectComponent {
     this.inModifica.set(true);
   }
 
-  protected scegli(valore: string | number): void {
+  protected scegli(valore: V): void {
     this.inModifica.set(false);
     this.valoreChange.emit(valore);
     this.selezionato.emit(valore);

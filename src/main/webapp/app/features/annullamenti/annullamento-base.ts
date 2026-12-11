@@ -261,7 +261,7 @@ export abstract class AnnullamentoBase<A extends DocumentoFlusso, M extends Miss
   }
 
   linkStampa(id: number | undefined, endpoint: string): string {
-    return `api/rest/public/${endpoint}?idMissione=${id}&token=${this.session.token() ?? ''}`;
+    return `api/rest/public/${endpoint}?idMissione=${id}`;
   }
 
   protected abstract nome(): string;
@@ -287,7 +287,7 @@ export abstract class AnnullamentoBase<A extends DocumentoFlusso, M extends Miss
   }
 }
 
-export function formatoData(d: string | Date | undefined): string {
+export function formatoData(d: string | Date | null | undefined): string {
   // il server manda la data di inserimento come "gg/mm/aaaa": new Date() la leggerebbe come mese/giorno
   return formattaData(d, 'dd/MM/yyyy') ?? '';
 }

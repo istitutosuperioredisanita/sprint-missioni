@@ -226,8 +226,8 @@ test('ordine firmato definitivo: sola lettura, stampa, scarica e mandato dell an
 
   await expect(page.getByTestId('destinazione')).toBeDisabled();
   await expect(page.getByTestId('salva')).toHaveCount(0);
-  await expect(page.getByTestId('stampa')).toHaveAttribute('href', /printOrdineMissione\?idMissione=2&token=/);
-  await expect(page.getByTestId('scarica')).toHaveAttribute('href', /zipDocumentiOrdineMissione\?idMissione=2&token=/);
+  await expect(page.getByTestId('stampa')).toHaveAttribute('href', /printOrdineMissione\?idMissione=2$/);
+  await expect(page.getByTestId('scarica')).toHaveAttribute('href', /zipDocumentiOrdineMissione\?idMissione=2$/);
 
   const mandato = page.getByTestId('sezione-mandato');
   await expect(mandato).toBeVisible();

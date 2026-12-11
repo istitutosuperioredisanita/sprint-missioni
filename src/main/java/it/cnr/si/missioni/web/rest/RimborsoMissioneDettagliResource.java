@@ -171,7 +171,7 @@ public class RimborsoMissioneDettagliResource {
             produces = MediaType.APPLICATION_JSON_VALUE,
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Timed
-    public ResponseEntity<?> uploadAllegatiDettaglioRimborsoMissione(@RequestParam(value = "idDettaglioRimborso") String idDettaglioRimborsoMissione, @RequestParam(value = "token") String token, HttpServletRequest req, @RequestParam("file") MultipartFile file) {
+    public ResponseEntity<?> uploadAllegatiDettaglioRimborsoMissione(@RequestParam(value = "idDettaglioRimborso") String idDettaglioRimborsoMissione, @RequestParam(value = "token", required = false) String token, HttpServletRequest req, @RequestParam("file") MultipartFile file) {
         log.debug("REST request per l'upload di allegati al dettaglio del Rimborso Missione");
         if (idDettaglioRimborsoMissione != null) {
             Long idDettaglioRimborsoLong = Long.valueOf(idDettaglioRimborsoMissione);
@@ -211,7 +211,7 @@ public class RimborsoMissioneDettagliResource {
             method = RequestMethod.GET)
     @Timed
     public @ResponseBody void getAttachment(HttpServletRequest request,
-                                            @RequestParam(value = "id") String id, @RequestParam(value = "token") String token, HttpServletResponse res) {
+                                            @RequestParam(value = "id") String id, @RequestParam(value = "token", required = false) String token, HttpServletResponse res) {
         log.debug("REST request per il downlaod degli allegati ");
 
         if (!StringUtils.isEmpty(id)) {

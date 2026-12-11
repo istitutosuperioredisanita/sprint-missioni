@@ -1,5 +1,5 @@
 <div class="mezzo" [attr.data-testid]="'mezzo-' + config.tipo">
-  <h2 class="mezzo__titolo"><span [innerHTML]="config.i18n + '.title' | translate: titoloParams()"></span></h2>
+  <h2 class="mezzo__titolo"><span>{{ config.i18n + '.title' | translate: titoloParams() }}</span></h2>
 
   @if (account(); as a) {
     <app-info-account [account]="a" />
@@ -7,7 +7,7 @@
 
   <!-- Dati generali -->
   <section class="sezione sezione--ricerca">
-    <h3 class="sezione__titolo"><span [innerHTML]="config.i18n + '.form.box-dati' | translate"></span></h3>
+    <h3 class="sezione__titolo"><span>{{ config.i18n + '.form.box-dati' | translate }}</span></h3>
     <div class="sezione__corpo">
       @if (config.tipo === 'autoPropria') {
         <div class="mezzo__scheda" data-testid="patente">
@@ -16,8 +16,8 @@
             <div class="mezzo__scheda-titolo">{{ 'ordine-missione-auto-propria.form.dati-patente' | translate }}</div>
             <dl class="mezzo__voci">
               <div><dt>{{ 'datiPatente.form.numero' | translate }}</dt><dd>{{ valore('numeroPatente') }}</dd></div>
-              <div><dt>{{ 'datiPatente.form.dataRilascio' | translate }}</dt><dd>{{ $any(valore('dataRilascioPatente')) | dataIt: 'dd/MM/yyyy' }}</dd></div>
-              <div><dt>{{ 'datiPatente.form.dataScadenza' | translate }}</dt><dd>{{ $any(valore('dataScadenzaPatente')) | dataIt: 'dd/MM/yyyy' }}</dd></div>
+              <div><dt>{{ 'datiPatente.form.dataRilascio' | translate }}</dt><dd>{{ valore('dataRilascioPatente') | dataIt: 'dd/MM/yyyy' }}</dd></div>
+              <div><dt>{{ 'datiPatente.form.dataScadenza' | translate }}</dt><dd>{{ valore('dataScadenzaPatente') | dataIt: 'dd/MM/yyyy' }}</dd></div>
               <div><dt>{{ 'datiPatente.form.ente' | translate }}</dt><dd>{{ valore('entePatente') }}</dd></div>
             </dl>
           </div>
@@ -28,13 +28,13 @@
         @for (s of config.spunte; track s.campo) {
           <mat-checkbox [checked]="valore(s.campo) === 'S'" [disabled]="spuntaDisabilitata(s)"
                         (change)="imposta(s.campo, $event.checked ? 'S' : 'N')" [attr.data-testid]="s.campo">
-            <span [innerHTML]="s.label | translate"></span>
+            <span>{{ s.label | translate }}</span>
           </mat-checkbox>
         }
       </div>
 
       <mat-form-field class="mezzo__note" subscriptSizing="dynamic">
-        <mat-label><span [innerHTML]="config.etichettaNote | translate"></span></mat-label>
+        <mat-label><span>{{ config.etichettaNote | translate }}</span></mat-label>
         <textarea matInput rows="2" [formField]="moduloNote.note" data-testid="note"></textarea>
       </mat-form-field>
 
@@ -83,32 +83,32 @@
 
       <p class="mezzo__nb">
         <mat-icon>info</mat-icon>
-        <span><strong><span [innerHTML]="config.i18n + '.NB-title' | translate"></span></strong> <span [innerHTML]="config.i18n + '.NB-text' | translate"></span></span>
+        <span><strong><span>{{ config.i18n + '.NB-title' | translate }}</span></strong> <span>{{ config.i18n + '.NB-text' | translate }}</span></span>
       </p>
     </div>
   </section>
 
   @if (config.allegati && modello().id; as id) {
-    <app-allegati-ordine [idOggetto]="$any(id)" [idOrdine]="idOrdineMissione()!" [urlElenco]="config.allegati.elenco"
+    <app-allegati-ordine [idOggetto]="id" [idOrdine]="idOrdineMissione()!" [urlElenco]="config.allegati.elenco"
                          [urlCaricamento]="config.allegati.caricamento"
                          [eliminabili]="!confermato() && modificabile()" [caricabili]="!confermato() && modificabile()" />
   }
 
   <!-- Spostamenti -->
   <section class="sezione sezione--spostamenti">
-    <h3 class="sezione__titolo"><span [innerHTML]="config.i18n + '.form.box-spostamenti' | translate"></span></h3>
+    <h3 class="sezione__titolo"><span>{{ config.i18n + '.form.box-spostamenti' | translate }}</span></h3>
     <div class="sezione__corpo">
       <button mat-stroked-button type="button" class="mezzo__aggiungi" data-testid="aggiungi-spostamento"
               [disabled]="addSpostamento() || !modello().id || !modificabile()" (click)="aggiungiRigaSpostamento()">
-        <mat-icon>add</mat-icon> <span [innerHTML]="config.i18n + '.form.addSpostamento' | translate"></span>
+        <mat-icon>add</mat-icon> <span>{{ config.i18n + '.form.addSpostamento' | translate }}</span>
       </button>
 
       <div class="scorrimento-orizzontale">
         <table class="spostamenti" data-testid="spostamenti">
           <thead>
             <tr>
-              <th><span [innerHTML]="config.i18n + '.form.percorso-da' | translate"></span></th>
-              <th><span [innerHTML]="config.i18n + '.form.percorso-a' | translate"></span></th>
+              <th><span>{{ config.i18n + '.form.percorso-da' | translate }}</span></th>
+              <th><span>{{ config.i18n + '.form.percorso-a' | translate }}</span></th>
               <th class="spostamenti__azioni"></th>
             </tr>
           </thead>

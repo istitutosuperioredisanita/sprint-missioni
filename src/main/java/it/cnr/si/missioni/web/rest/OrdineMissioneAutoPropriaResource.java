@@ -235,7 +235,7 @@ public class OrdineMissioneAutoPropriaResource {
     @Timed
     public @ResponseBody void printOrdineMissioneAutoPropria(HttpServletRequest request,
                                                              @RequestParam(value = "idMissione") String idMissione,
-                                                             @RequestParam(value = "token") String token,
+                                                             @RequestParam(value = "token", required = false) String token,
                                                              HttpServletResponse res) {
         log.debug("REST request per la stampa della richiesta di auto propria per l'Ordine di Missione ");
 

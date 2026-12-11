@@ -34,7 +34,7 @@ test('login: credenziali rifiutate mostrano l\'errore, poi l\'accesso riesce', a
   await login.locator('#password').fill('sbagliata');
   await login.locator('button[type="submit"]').click();
   await expect(login.getByTestId('errore-login')).toBeVisible();
-  // il messaggio tradotto contiene HTML: il grassetto si applica e i tag non si vedono
+  // titolo in grassetto dal template, testi tradotti senza HTML
   await expect(login.getByTestId('errore-login').locator('strong')).toHaveText('Accesso Fallito!');
   await expect(login.getByTestId('errore-login')).not.toContainText('<strong>');
   await expect(page.locator('app-menu').getByTestId('menu-gestione')).toHaveCount(0);

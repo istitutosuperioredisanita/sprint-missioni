@@ -18,14 +18,8 @@ export interface UnitaOrganizzativa {
   ds_unita_organizzativa: string;
 }
 
-/** Dipendente di una UO restituito da ProxyService.getPersons. */
-export interface Persona {
-  uid: string;
-  nome: string;
-  cognome: string;
-  matricola?: string;
-  codice_fiscale?: string;
-}
+/** Dipendente di una UO restituito da ProxyService.getPersons (dati di SIPER). */
+export type { PersonaSiper as Persona } from '../proxy/tipi-proxy';
 
 /** Inquadramento di SIGLA (ProxyService.getInquadramento). */
 export interface InquadramentoSigla {

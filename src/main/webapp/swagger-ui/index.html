@@ -40,15 +40,8 @@
 <script src="../vendor/swagger-ui/swagger-ui-standalone-preset.js"></script>
 <script>
     (function () {
-        // token dell'applicazione: localStorage 'token' (AccessTokenService), { access_token, expires_at, ... }
-        function token() {
-            try {
-                var t = JSON.parse(localStorage.getItem('token') || 'null');
-                return t && t.access_token ? t.access_token : null;
-            } catch (e) {
-                return null;
-            }
-        }
+        // Il token del login e' nel cookie HttpOnly che il browser manda da solo (stessa origine). Le chiamate che
+        // modificano dati portano X-Requested-With, che il backend chiede insieme al cookie (protezione CSRF).
 
         function avvia(url) {
             window.ui = SwaggerUIBundle({
@@ -62,10 +55,7 @@
                 presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
                 layout: 'BaseLayout',
                 requestInterceptor: function (req) {
-                    var t = token();
-                    if (t) {
-                        req.headers['Authorization'] = 'Bearer ' + t;
-                    }
+                    req.headers['X-Requested-With'] = 'XMLHttpRequest';
                     return req;
                 }
             });
@@ -79,7 +69,7 @@
 
         // springdoc-openapi (pom.xml) pubblica la definizione su /v3/api-docs. /v2/api-docs era di springfox,
         // che con Spring Boot 3 non c'e' piu': chiamarlo dava "Failed to load API definition ... 404 ../v2/api-docs".
-        fetch('../v3/api-docs', { headers: token() ? { Authorization: 'Bearer ' + token() } : {} })
+        fetch('../v3/api-docs', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
             .then(function (r) {
                 if (r.ok) {
                     avvia('../v3/api-docs');

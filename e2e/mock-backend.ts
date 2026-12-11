@@ -61,6 +61,8 @@ export interface MockState {
   impegni: Record<string, unknown>[];
   /** Allegati dei dettagli di spesa del rimborso, per id del dettaglio. */
   allegatiDettagli: Record<string, Record<string, unknown>[]>;
+  /** Chiamate che modificano dati arrivate senza X-Requested-With (il backend le respinge con 401). */
+  senzaIntestazione: string[];
 }
 
 /** Rimborso restituito da api/rest/rimborsoMissione/getById. */
@@ -85,6 +87,8 @@ const json = (route: Route, body: unknown, status = 200) =>
   route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
 
 export const TEST_TOKEN = 'test-token';
+/** Nome del cookie HttpOnly con il token (TokenCookie.NOME nel backend). */
+export const COOKIE_TOKEN = 'missioni_token';
 
 /**
  * Simula il backend Spring: login OAuth2 (oauth/token) e dati dell'utente TEST_ACCOUNT,
@@ -114,6 +118,7 @@ export async function mockBackend(page: Page, overrides: Partial<MockState> = {}
     dettagli: { ordine: [], rimborso: [] },
     impegni: [],
     allegatiDettagli: {},
+    senzaIntestazione: [],
     ...overrides,
   };
 
@@ -122,7 +127,23 @@ export async function mockBackend(page: Page, overrides: Partial<MockState> = {}
     const path = url.pathname;
     calls.push(`${route.request().method()} ${path}`);
     state.urls.push(url);
-    if (path.endsWith('/oauth/token')) return json(route, { access_token: TEST_TOKEN, token_type: 'bearer', expires_in: 3600 });
+    if (path.endsWith('/oauth/token')) {
+      // come il backend (TokenCookie): il token arriva anche nel cookie HttpOnly, che il frontend non legge
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'Set-Cookie': `${COOKIE_TOKEN}=${TEST_TOKEN}; Path=/; HttpOnly; SameSite=Strict` },
+        body: JSON.stringify({ access_token: TEST_TOKEN, token_type: 'bearer', expires_in: 3600 }),
+      });
+    }
+    if (path.endsWith('/api/logout')) {
+      return route.fulfill({ status: 204, headers: { 'Set-Cookie': `${COOKIE_TOKEN}=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict` } });
+    }
+    // come JWTFilter: per le chiamate che modificano dati il cookie vale solo con X-Requested-With (protezione CSRF)
+    if (route.request().method() !== 'GET' && !route.request().headers()['x-requested-with']) {
+      state.senzaIntestazione.push(`${route.request().method()} ${path}`);
+      return json(route, { error: 'Unauthorized' }, 401);
+    }
     if (path.endsWith('/api/profile/info')) return json(route, { keycloakEnabled: false, activeProfiles: ['dev'] });
     if (path.endsWith('/api/rest/ldap/account/token')) return json(route, { uid: TEST_ACCOUNT.uid });
     if (path.endsWith('/api/current-account')) return json(route, state.account);
@@ -176,9 +197,9 @@ export async function mockBackend(page: Page, overrides: Partial<MockState> = {}
       if (op === 'get') return json(route, lista);
       if (op.startsWith('viewAttachments')) return json(route, state.allegatiDettagli[op.split('/')[1]] ?? []);
       if (op === 'create') {
-        const nuovo = { ...(route.request().postDataJSON() as Record<string, unknown>), id: 700 + lista.length };
-        delete nuovo.ordineMissione;
-        delete nuovo.rimborsoMissione;
+        const nuovo: Record<string, unknown> = { ...(route.request().postDataJSON() as Record<string, unknown>), id: 700 + lista.length };
+        delete nuovo['ordineMissione'];
+        delete nuovo['rimborsoMissione'];
         lista.push(nuovo);
         return json(route, nuovo);
       }

@@ -16,11 +16,7 @@ import { TonoStato } from './stato-documento';
       @if (etichetta()) {
         <span class="cdk-visually-hidden">{{ etichetta() }}: </span>
       }
-      @if (html()) {
-        <span [innerHTML]="testo()"></span>
-      } @else {
-        {{ testo() }}
-      }
+      {{ testo() }}
     </mat-chip>
   `,
   styles: `
@@ -74,6 +70,4 @@ export class StatoChipComponent {
   readonly icona = input('radio_button_unchecked');
   /** Etichetta letta solo dai lettori di schermo prima del testo (es. "Stato"). */
   readonly etichetta = input<string | null>(null);
-  /** Il testo e' una traduzione con HTML (sanitizzato da Angular). */
-  readonly html = input(false);
 }

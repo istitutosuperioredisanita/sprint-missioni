@@ -24,6 +24,10 @@
         <title>Missioni</title>
         <meta name="description" content="">
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <!-- Content Security Policy di base: niente plugin (object/embed), <base> e invio di form solo verso
+             l'applicazione. Gli script non sono ristretti perche' il menu SSO del CNR (script esterno, solo con
+             Keycloak) puo' usare link javascript: e gestori inline: vedi docs/SICUREZZA.md prima di restringerli. -->
+        <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
         <link rel="shortcut icon" type="image/png" href="images/logoISS.png">
         <link rel="icon" type="image/png" href="images/logoISS.png">
 

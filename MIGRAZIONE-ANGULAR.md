@@ -7,15 +7,15 @@
   Vedi [Angular 22 senza zone.js](#angular-22-senza-zonejs).
 - **La logica non cambia**: stesse chiamate REST, stessi parametri, controlli, messaggi e navigazione. Cambia la UI.
   Le poche correzioni di comportamenti errati sono elencate più sotto.
-- Indirizzi invariati (`#/percorso`, con gli stessi parametri facoltativi), stesso token in `localStorage`, stessa
-  sessione in `sessionStorage` (chiavi `ngStorage-*`), stesso cookie della lingua: chi aggiorna non perde la sessione.
+- Indirizzi invariati (`#/percorso`, con gli stessi parametri facoltativi), token in un cookie HttpOnly (vedi
+  [docs/SICUREZZA.md](docs/SICUREZZA.md): dopo l'aggiornamento serve un nuovo accesso, una volta), stessa sessione in `sessionStorage` (chiavi `ngStorage-*`), stesso cookie della lingua: chi aggiorna non perde la sessione.
 - Interfaccia Material: intestazione dei documenti con chip di stato e percorso, icone delle sezioni, richieste
   aggiuntive a riquadri, barra dei pulsanti fissa, stato come chip negli elenchi, notifiche (snackbar) per gli esiti
   positivi. Vedi [Interfaccia Material](#interfaccia-material).
 - Interfaccia in **italiano e inglese** (menu "Lingua"); elenchi, export Excel e scelta del dipendente più veloci;
   pagina FAQ con ricerca e categorie.
-- 146 test end-to-end Playwright con backend simulato (`e2e/`, compreso il controllo di accessibilità axe-core) e
-  122 test unitari Vitest (`app/**/*.spec.ts`); lint con ESLint + angular-eslint senza errori.
+- 161 test end-to-end Playwright con backend simulato (`e2e/`, compreso il controllo di accessibilità axe-core) e
+  139 test unitari Vitest (`app/**/*.spec.ts`); lint con ESLint + angular-eslint senza errori.
 - **Stato: completa e pronta per il merge in `master`**, dopo le prove con il backend vero elencate in
   [Prima del merge](#prima-del-merge-prove-con-il-backend-vero).
 
@@ -27,6 +27,7 @@ npm run build     # build di produzione in target/www
 npm run e2e       # test e2e sulla build (prima npm run build)
 npm test          # test unitari (Vitest in jsdom, ng test)
 npm run lint      # ESLint con angular-eslint e typescript-eslint (eslint.config.js)
+npm run test:coverage, npm run e2e:backend, npm run schermate, npm run versione   # vedi README.md
 ```
 Maven compila il frontend da solo (`frontend-maven-plugin`, Node scaricato in `./node`) e mette `target/www` nella war,
 con i profili `dev` e `prod`. Solo backend: `mvn -DskipFrontend ...`.
@@ -82,12 +83,14 @@ Librerie esterne:
 - **marked** 18 (note di rilascio, `features/release-notes`): sostituisce `markdown` 0.5, non più mantenuta.
 - **swagger-ui 5** (`swagger-ui/index.html`, menu Admin → API): legge `/v3/api-docs`, pubblicato da
   **springdoc-openapi 2.6** (aggiunto al `pom.xml`, `springdoc.api-docs.path` in `application.yml`; il backend la lascia
-  pubblica in `MissioniSecurityConfiguration`). Manda il token dell'applicazione (`localStorage['token']`) come
-  `Authorization: Bearer`. Prima il backend non aveva né springdoc né springfox: `/v3` e `/v2/api-docs` davano 404 e la
+  pubblica in `MissioniSecurityConfiguration`). Usa il cookie HttpOnly della sessione e manda
+  `X-Requested-With`. Prima il backend non aveva né springdoc né springfox: `/v3` e `/v2/api-docs` davano 404 e la
   pagina mostrava "Failed to load API definition … 404 ../v2/api-docs". Il ripiego su `/v2` (springfox, che non esiste
   per Spring Boot 3) è tolto: se `/v3/api-docs` manca la pagina lo dice in chiaro.
 
-Backend: solo `FrontendDocumentRootConfiguration.java` (nuovo) e `pom.xml` (build del frontend). Nessun endpoint cambia.
+Backend: `FrontendDocumentRootConfiguration.java` (nuovo) e `pom.xml` (build del frontend); per la sicurezza del token
+`TokenCookie`, `JWTFilter`, `OAuthCompatibilityResource` (cookie e `POST /api/logout`), `X-Frame-Options: SAMEORIGIN`
+(vedi [docs/SICUREZZA.md](docs/SICUREZZA.md)).
 
 ## Struttura
 ```
@@ -242,9 +245,11 @@ protected readonly modulo = form(this.valori, (campi) => {          // le regole
 Tutte le pagine usano i signal forms: nel progetto non ci sono più `ngModel`, `FormsModule` né `ReactiveFormsModule`.
 
 ## Rotte, autenticazione e sessione
-- Pagine caricate a richiesta (`loadComponent`): nel bundle iniziale restano shell, home e login; le altre pagine sono
+- Pagine caricate a richiesta (`loadComponent`): nel bundle iniziale restano shell e login (anche la home è
+  caricata a richiesta); le altre pagine sono
   file separati che il router scarica in background subito dopo l'avvio (`withPreloading(PreloadAllModules)`), quindi
-  la navigazione resta immediata. Bundle iniziale da 1,85 MB a 1,08 MB (trasferiti da ~349 KB a ~250 KB compressi).
+  la navigazione resta immediata. Bundle iniziale da 1,85 MB a 0,82 MB (~184 KB compressi) con la home
+  a richiesta; i limiti in `angular.json` (avviso a 900 KB, errore a 1 MB) fanno fallire la build se cresce troppo.
 - Ogni percorso è confrontato con la stessa espressione regolare di ngRoute e nello stesso ordine
   (`core/routing/rotte.ts`): la stessa URL apre la stessa pagina con gli stessi parametri (percorso + query).
 - Come ngRoute, la pagina si ricrea quando cambiano i parametri; l'URL si aggiorna subito (`urlUpdateStrategy: 'eager'`).
@@ -376,19 +381,19 @@ Tutte le pagine usano i signal forms: nel progetto non ci sono più `ngModel`, `
 
 ## Test
 `npm run build && PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run e2e -- --trace off`
-22 file in `e2e/` (148 test, più gli screenshot attivi solo con `SHOTS`): avvio, login/menu/lingua (compreso il menu SSO del CNR con Keycloak, simulato),
+22 file in `e2e/` (148 test): avvio, login/menu/lingua (compreso il menu SSO del CNR con Keycloak, simulato),
 rotte e sessione, home, elenchi, ordine, mezzi, rimborso, dettagli spese, annullamenti, anagrafiche, amministrazione,
 account (impostazioni, password, registrazione), servizi comuni, dipendenti, telefono, accessibilità (axe-core e tastiera), librerie (ExcelJS a richiesta con
 verifica del file xlsx, marked, swagger-ui 5 con token e avviso senza `/v3/api-docs`, plugin Bootstrap), prestazioni, inglese e FAQ
 (tabella con 600 ordini, chiamate SIGLA al massimo 4 insieme, cache dopo F5, traduzioni complete, ricerca nelle FAQ). I servizi si raggiungono con
 `window.missioni.get('ProxyService' | 'Session' | 'sessione' | 'ui' | 'Router' | …)`.
 
-Schermate per confrontare l'interfaccia (non sono test, partono solo se imposti la cartella di destinazione):
-`SHOTS=/percorso/cartella npm run e2e -- e2e/zz-shots.spec.ts` salva le pagine principali a 1280 e 390 px di larghezza.
-Senza `SHOTS` i 24 passi di `e2e/zz-shots.spec.ts` vengono saltati e `npm run e2e` non rallenta.
+Le schermate delle pagine principali (1280 e 390 px) non fanno parte degli e2e: `npm run schermate`
+(script `scripts/schermate/schermate.spec.ts`, configurazione `playwright.schermate.config.ts`) le salva in
+`target/schermate`, oppure nella cartella indicata con `SHOTS=/percorso/cartella`.
 Le schermate sono state confrontate prima/dopo l'ultima tranche: identiche al pixel.
 
-Test unitari: `npm test` (28 file, 122 test, ~3 s). Coprono i servizi di `core/` (rotte e controllo dei ruoli,
+Test unitari: `npm test` (31 file, 139 test, ~3 s; `npm run test:coverage` con soglie minime in `angular.json`). Coprono i servizi di `core/` (rotte e controllo dei ruoli,
 token e sua scadenza, interceptor di autenticazione ed errori, eventi di login, sessione e `sessionStorage`,
 stato globale con signals, cache del `ProxyService` (anche nella sessione del browser) e coda delle chiamate SIGLA, export Excel, finestre di `UiService`, lingua e cookie, date)
 e le funzioni pure delle pagine (dettagli di spesa, sola lettura di ordine e rimborso, targhe e patenti,
@@ -414,7 +419,7 @@ test), perché dipendono da servizi esterni che qui non si raggiungono. Per ognu
 | 3 | Menu SSO del CNR | dopo il punto 2 | pulsanti "app" e "utente" nella barra (su telefono accanto al logo), popover che si apre | stub con popover Bootstrap: aggancio a `#navbar-collapse > ul` e apertura |
 | 4 | Logout Keycloak | menu utente SSO → esci | `/sso/logout` | logout locale |
 | 5 | Upload allegati | ordine, dettaglio rimborso, annullamento rimborso: "Aggiungi allegato" | file nell'elenco, scaricabile | URL e parametri della chiamata |
-| 6 | Stampe e zip | elenco ordini → stampa; ordine → "Scarica" | PDF e zip si aprono | `token` nell'URL di stampa e zip |
+| 6 | Stampe e zip | elenco ordini → stampa; ordine → "Scarica" | PDF e zip si aprono | niente `token` nell'URL di stampa e zip (cookie) |
 | 7 | Export Excel | elenco ordini o rimborsi → Excel | file `.xlsx` corretto | contenuto del file con ExcelJS |
 | 8 | swagger-ui | menu Admin → API | elenco delle API da `/v3/api-docs` (springdoc); "Try it out" autenticato | v3, avviso se manca, header `Authorization` |
 | 8b | Amministrazione | da admin: Metrics, Health, Configuration, Logs (cambio livello), Audits dopo un login | dati del server in tutte le pagine | conversione delle risposte di `/management/*` |
@@ -435,7 +440,7 @@ nessun endpoint cambia, quindi frontend e backend si possono rilasciare insieme 
 1. Prove della tabella qui sopra.
 2. `npm ci && npm run lint && npm test && npm run build && npm run e2e` (o la build Maven, che esegue `npm ci` e la build).
 3. Merge del branch in `master` e rilascio come di consueto (`mvn -Pprod package`).
-Chi ha la sessione aperta non deve rifare il login: token, sessione e cookie della lingua hanno lo stesso formato.
+Con il login con password serve un nuovo accesso dopo l'aggiornamento (il token passa in un cookie HttpOnly); sessione e cookie della lingua hanno lo stesso formato.
 
 ## Come si aggiunge una pagina
 1. Componente standalone in `app/features/<area>/` (Material, `TranslatePipe`, `<mat-icon>` per le icone); i moduli con

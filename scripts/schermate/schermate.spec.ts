@@ -1,14 +1,14 @@
 import { test } from '@playwright/test';
-import { loginAndOpen, mockBackend, TEST_ORDINI, TEST_RIMBORSI } from './mock-backend';
-import { backendOrdine, ORDINE_INS } from './ordine-mock';
+import { loginAndOpen, mockBackend, TEST_ORDINI, TEST_RIMBORSI } from '../../e2e/mock-backend';
+import { backendOrdine, ORDINE_INS } from '../../e2e/ordine-mock';
 
 /**
  * Schermate delle pagine principali (desktop 1280 e telefono 390) per confrontare l'interfaccia prima/dopo.
- * Non fa controlli e parte solo se e' impostata la cartella di destinazione:
- *   SHOTS=/percorso/cartella npm run e2e -- e2e/zz-shots.spec.ts
+ * Non fa controlli e non fa parte dei test e2e: si lancia a parte (vedi playwright.schermate.config.ts)
+ *   npm run build && npm run schermate
+ * Le immagini vanno in target/schermate, oppure nella cartella indicata con SHOTS=/percorso/cartella.
  */
-const DIR = process.env['SHOTS'] ?? '';
-test.skip(!DIR, 'schermate solo con SHOTS=<cartella>');
+const DIR = process.env['SHOTS'] || 'target/schermate';
 test.beforeEach(async ({ page }) => {
   await page.route('https://apps.cnr.it/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
 });
@@ -43,7 +43,7 @@ test('shot notifica', async ({ page }) => {
   await backendOrdine(page, ORDINE_INS);
   await loginAndOpen(page, '/ordine-missione/2');
   await page.waitForTimeout(1200);
-  await page.evaluate(() => (window as any).missioni.get('ui').ok_message('Ordine Missione modificata in bozza con successo'));
+  await page.evaluate(() => (window as unknown as { missioni: { get(nome: string): { ok_message(testo: string): void } } }).missioni.get('ui').ok_message('Ordine Missione modificata in bozza con successo'));
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${DIR}/notifica-1280.png` });
 });

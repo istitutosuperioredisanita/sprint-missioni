@@ -63,6 +63,11 @@ interface RiquadroHome {
   styleUrl: './home.scss',
 })
 export class HomeComponent implements OnInit {
+  /** Valore di colonna come testo (vuoto se manca), per i chip di stato. */
+  protected comeTesto(valore: unknown): string {
+    return valore === null || valore === undefined ? '' : String(valore);
+  }
+
   private readonly service = inject(HomeService);
   protected readonly tonoFlussoTesto = tonoFlussoTesto;
   protected readonly iconaFlussoTesto = iconaFlussoTesto;

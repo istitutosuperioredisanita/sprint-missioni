@@ -120,7 +120,7 @@ describe('ProxyService', () => {
     ctrl.expectOne((r) => r.url === 'api/rest/terzoPerCompenso').flush({ elements: [] });
     const p = await esito;
     expect(ui.error).toHaveBeenCalledWith('Errore recupero dati per il codice fiscale CF1');
-    expect(p.profilo).toBe('Tecnico');
+    expect(p?.profilo).toBe('Tecnico');
   });
   it('elenco dei dipendenti salvato anche nella sessione del browser: dopo un F5 nessuna chiamata', async () => {
     const prima = proxy.getPersonsForCds(null, '000.321', true, false);

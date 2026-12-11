@@ -39,9 +39,10 @@ export class SessioneAppService {
     this.eventi.broadcast(event, data);
   }
 
-  /** Cancella il token di accesso. */
+  /** Chiude l'accesso con utente e password: il backend cancella il cookie con il token. */
   removeToken(): void {
-    this.accessToken.remove();
+    // con Keycloak non c'e' un accesso con password: nessuna chiamata (la sessione e' quella del SSO)
+    this.accessToken.remove(this.accessToken.attivo());
   }
 
   /** Imposta un valore dello stato globale (es. 'salvataggio' per la barra "Operazione in corso"). */
@@ -65,11 +66,6 @@ export class SessioneAppService {
   /** Parametri della rotta corrente (es. idMissione, validazione) e della query. */
   routeParams(): Record<string, string | undefined> {
     return this.parametri.correnti();
-  }
-
-  /** Token di accesso, per i link di download pubblici (api/rest/public/...?token=). */
-  token(): string | undefined {
-    return this.accessToken.get() ?? undefined;
   }
 
   /** Osserva un valore dello stato globale: il listener parte subito e a ogni cambio. Restituisce la funzione che smette di osservare. */

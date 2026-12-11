@@ -89,7 +89,7 @@ const ROWS_PER_PAGE_KEY = 'rowsPerPage';
   template: `
     <div class="tabella">
       <div class="tabella__barra">
-        <span class="tabella__conteggio" data-testid="conteggio">{{ righe().length }} <span [innerHTML]="(righe().length === 1 ? 'elenchi.risultato' : 'elenchi.risultati') | translate"></span></span>
+        <span class="tabella__conteggio" data-testid="conteggio">{{ righe().length }} <span>{{ (righe().length === 1 ? 'elenchi.risultato' : 'elenchi.risultati') | translate }}</span></span>
         <span class="tabella__spazio"></span>
         <button mat-stroked-button type="button" (click)="stampaPagina()">
           <mat-icon>print</mat-icon> {{ 'global.button.print' | translate }}
@@ -105,14 +105,14 @@ const ROWS_PER_PAGE_KEY = 'rowsPerPage';
         <table mat-table matSort [dataSource]="dataSource" [trackBy]="perRiga" class="tabella__tabella">
           @for (c of colonne(); track c.id) {
             <ng-container [matColumnDef]="c.id">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header [class]="'al-' + (c.align ?? 'left')"><span [innerHTML]="c.header | translate"></span></th>
+              <th mat-header-cell *matHeaderCellDef mat-sort-header [class]="'al-' + (c.align ?? 'left')"><span>{{ c.header | translate }}</span></th>
               <td mat-cell *matCellDef="let r" [class]="'al-' + (c.align ?? 'left')" [attr.data-etichetta]="c.header | translate">
                 @switch (c.tipo) {
-                  @case ('data') { {{ $any(c.value(r)) | dataIt: 'dd/MM/yyyy' }} }
-                  @case ('dataOra') { {{ $any(c.value(r)) | dataIt: 'dd/MM/yyyy HH:mm' }} }
+                  @case ('data') { {{ c.value(r) | dataIt: 'dd/MM/yyyy' }} }
+                  @case ('dataOra') { {{ c.value(r) | dataIt: 'dd/MM/yyyy HH:mm' }} }
                   @case ('stato') {
                     @if (c.stato?.(r); as s) {
-                      <app-stato-chip [testo]="$any(c.value(r))" [tono]="s.tono" [icona]="s.icona" />
+                      <app-stato-chip [testo]="comeTesto(c.value(r))" [tono]="s.tono" [icona]="s.icona" />
                     } @else { {{ c.value(r) }} }
                   }
                   @default { {{ c.value(r) }} }
@@ -254,6 +254,11 @@ const ROWS_PER_PAGE_KEY = 'rowsPerPage';
   `,
 })
 export class TabellaMissioniComponent<T> implements AfterViewInit {
+  /** Valore di colonna come testo (vuoto se manca), per i chip di stato. */
+  protected comeTesto(valore: unknown): string {
+    return valore === null || valore === undefined ? '' : String(valore);
+  }
+
   private readonly session = inject(SessioneAppService);
 
   readonly righe = input.required<T[]>();

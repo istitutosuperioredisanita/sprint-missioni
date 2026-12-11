@@ -55,7 +55,7 @@
                   @if (b.rimborso) {
                     <mat-form-field class="c-3" subscriptSizing="dynamic">
                       <mat-label>{{ 'rimborso-missione-dettagli.form.dettaglio-spese.km' | translate }}</mat-label>
-                      <input matInput inputmode="numeric" class="al-destra" [formField]="e.campi.kmPercorsi" (input)="onChangeKm(d, $any($event.target).value)" data-testid="km" />
+                      <input matInput inputmode="numeric" class="al-destra" [formField]="e.campi.kmPercorsi" #campoKm (input)="onChangeKm(d, campoKm.value)" data-testid="km" />
                     </mat-form-field>
                     <mat-form-field class="c-9" subscriptSizing="dynamic">
                       <mat-label>{{ 'rimborso-missione-dettagli.form.dettaglio-spese.localita-spostamento' | translate }}</mat-label>
@@ -174,7 +174,7 @@
             @if (flagNuova().rimborso) {
               <mat-form-field class="c-3" subscriptSizing="dynamic">
                 <mat-label>{{ 'rimborso-missione-dettagli.form.dettaglio-spese.km' | translate }}</mat-label>
-                <input matInput inputmode="numeric" class="al-destra" [formField]="editorNuova.campi.kmPercorsi" (input)="onChangeKmNuova($any($event.target).value)" data-testid="km" />
+                <input matInput inputmode="numeric" class="al-destra" [formField]="editorNuova.campi.kmPercorsi" #campoKmNuova (input)="onChangeKmNuova(campoKmNuova.value)" data-testid="km" />
               </mat-form-field>
               <mat-form-field class="c-9" subscriptSizing="dynamic">
                 <mat-label>{{ 'rimborso-missione-dettagli.form.dettaglio-spese.localita-spostamento' | translate }}</mat-label>

@@ -22,15 +22,15 @@ import { AccountService, DatiAccount, messaggioErrore } from './account.service'
   styleUrls: ['../../shared/elenco/sezione.scss', './account.scss'],
   template: `
     <section class="account mat-typography">
-      <h2 class="account__titolo" [innerHTML]="'settings.title' | translate: { username: login() }"></h2>
+      <h2 class="account__titolo">{{ 'settings.title' | translate: { username: login() } }}</h2>
       @if (success()) {
-        <p class="account__esito account__esito--ok" role="status" data-testid="esito-ok" [innerHTML]="'settings.messages.success' | translate"></p>
+        <p class="account__esito account__esito--ok" role="status" data-testid="esito-ok">{{ 'settings.messages.success' | translate }}</p>
       }
       @if (errorEmailExists()) {
-        <p class="account__esito account__esito--ko" role="alert" data-testid="esito-email" [innerHTML]="'settings.messages.error.emailexists' | translate"></p>
+        <p class="account__esito account__esito--ko" role="alert" data-testid="esito-email">{{ 'settings.messages.error.emailexists' | translate }}</p>
       }
       @if (error()) {
-        <p class="account__esito account__esito--ko" role="alert" data-testid="esito-ko" [innerHTML]="'settings.messages.error.fail' | translate"></p>
+        <p class="account__esito account__esito--ko" role="alert" data-testid="esito-ko">{{ 'settings.messages.error.fail' | translate }}</p>
       }
       <section class="sezione sezione--anagrafica">
         <form class="account__form" [formRoot]="modulo">

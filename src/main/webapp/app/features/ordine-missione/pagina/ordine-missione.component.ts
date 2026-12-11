@@ -13,21 +13,23 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { DateService, dataOraLocale } from '../../../core/date/date-utils.service';
 import { StatoElencoService, sostituisciIndirizzo } from '../../../core/elenchi/stato-elenco.service';
-import { AccountUtente, BancaTerzo, ModalitaPagamento, Persona, UnitaOrganizzativa } from '../../../core/modelli/modelli';
+import { AccountUtente, Persona } from '../../../core/modelli/modelli';
 import { ProxyService } from '../../../core/proxy/proxy.service';
 import { SessioneAppService } from '../../../core/sessione/sessione-app.service';
 import { UiService } from '../../../core/ui/ui.service';
 import { AllegatiOrdineComponent } from '../../../shared/allegati-ordine/allegati-ordine.component';
 import { InfoAccountComponent } from '../../../shared/info-account/info-account.component';
 import { IntervalloDateOraComponent } from '../../../shared/intervallo-date-ora/intervallo-date-ora.component';
-import { OpzioneRicerca, RicercaSelectComponent } from '../../../shared/ricerca-select/ricerca-select.component';
+import { RicercaSelectComponent } from '../../../shared/ricerca-select/ricerca-select.component';
 import { UtenteLavoroComponent } from '../../../shared/utente-lavoro/utente-lavoro.component';
 import { formatoData, uoSpeciale } from '../../annullamenti/annullamento-base';
 import { CronologiaOrdineComponent } from './cronologia.component';
 import { ImpegnoInfoComponent } from './impegno-info.component';
 import { AnticipoMandato, AzioneOrdine, dataPerServer, Ordine, OrdineForm, ordineForm, OrdineMissioneService } from './ordine-missione.service';
 import { numeroDa } from '../../../shared/form/eventi';
-import { Cdr, Cds, Gae, Modulo, Nazione, SiglaOrdineService, Voce } from './sigla-ordine.service';
+import { SiglaOrdineService } from './sigla-ordine.service';
+import { CatenaContabile } from './catena-contabile';
+import { MandatoAnticipoOrdine } from './mandato-anticipo';
 
 /** Elenchi di scelta di ProxyService (valueTipiMissione, valueLuoghiDiPartenza, ...). */
 const TIPI_MISSIONE = [
@@ -153,7 +155,6 @@ export class OrdineMissioneComponent implements OnInit {
   readonly valida = signal(false);
   readonly showResponsabile = signal(false);
   readonly disableResponsabileGruppo = signal(false);
-  readonly workingRestGae = signal(false);
   readonly cupDaSigla = signal(false);
   readonly duplica = signal<'S' | 'N'>('N');
   readonly idOrdineMissioneDaDuplicare = signal<number | null>(null);
@@ -164,21 +165,41 @@ export class OrdineMissioneComponent implements OnInit {
   private ultimaUoLavoro: string | null = null;
 
   // --- elenchi
-  readonly elencoCds = signal<Cds[]>([]);
-  readonly elencoCdsCompetenza = signal<Cds[]>([]);
-  readonly nazioni = signal<Nazione[]>([]);
-  readonly elencoUo = signal<UnitaOrganizzativa[]>([]);
+  /** Ricerche SIGLA a cascata della parte contabile (comuni con il rimborso). */
+  private readonly contabile = new CatenaContabile({
+    sigla: this.sigla,
+    proxy: this.proxy,
+    modello: () => this.modello(),
+    aggiorna: (campi) => this.aggiorna(campi as Partial<Ordine>),
+    campoCds: 'cdsSpesa',
+    dopoUoUnica: (uo) => this.impostaGestioneResponsabileGruppo(uo),
+  });
+  readonly workingRestGae = this.contabile.workingRestGae;
+  readonly elencoCds = this.contabile.elencoCds;
+  readonly elencoCdsCompetenza = this.contabile.elencoCdsCompetenza;
+  readonly nazioni = this.contabile.nazioni;
+  readonly elencoUo = this.contabile.elencoUo;
   /** null finche' non viene caricato (il campo si mostra solo con l'elenco valorizzato). */
-  readonly elencoUoCompetenza = signal<UnitaOrganizzativa[] | null>(null);
-  readonly elencoCdr = signal<Cdr[]>([]);
-  readonly elencoModuli = signal<Modulo[]>([]);
-  readonly elencoGae = signal<Gae[]>([]);
-  readonly elencoVoci = signal<Voce[]>([]);
+  readonly elencoUoCompetenza = this.contabile.elencoUoCompetenza;
+  readonly elencoCdr = this.contabile.elencoCdr;
+  readonly elencoModuli = this.contabile.elencoModuli;
+  readonly elencoGae = this.contabile.elencoGae;
+  readonly elencoVoci = this.contabile.elencoVoci;
   readonly elencoResponsabiliGruppo = signal<Persona[]>([]);
   readonly elencoOrdiniMissione = signal<Ordine[] | null>(null);
 
   // --- mandato dell'anticipo
-  readonly anticipoMandato = signal<AnticipoMandato | null>(null);
+  private readonly mandato = new MandatoAnticipoOrdine({
+    servizio: this.servizio,
+    proxy: this.proxy,
+    ui: this.ui,
+    salvataggio: (inCorso) => this.session.setRootValue('salvataggio', inCorso),
+    account: () => this.accountModel(),
+    ordine: () => this.modello(),
+    firmatoDefinitivo: () => this.isOrdineFirmatoDefinitivo(),
+    utenteAbilitatoValidare: () => this.utenteAbilitatoValidareUo() === 'S',
+  });
+  readonly anticipoMandato = this.mandato.anticipo;
   /** Anno e numero del mandato (signal forms): seguono il mandato caricato e si modificano solo quando è modificabile. */
   protected readonly estremiMandato = linkedSignal(() => ({
     anno: this.anticipoMandato()?.anticipoAnnoMandato ?? null,
@@ -189,33 +210,32 @@ export class OrdineMissioneComponent implements OnInit {
     disabled(f.numero, () => !this.mandatoModificabile());
   });
   protected readonly numeroDa = numeroDa;
-  readonly mandatoVerificato = signal(false);
-  readonly terzoSiglaMandato = signal<{ cd_terzo: number } | null>(null);
-  readonly modalitaPagamentosMandato = signal<ModalitaPagamento[]>([]);
-  readonly bancheMandato = signal<BancaTerzo[]>([]);
+  readonly mandatoVerificato = this.mandato.verificato;
+  readonly modalitaPagamentosMandato = this.mandato.modalitaPagamento;
+  readonly bancheMandato = this.mandato.banche;
 
   // --- opzioni per i campi di ricerca
-  protected readonly opzCds = computed<OpzioneRicerca[]>(() => this.elencoCds().map((c) => ({ valore: c.cd_proprio_unita, testo: `${c.cd_proprio_unita} ${c.ds_unita_organizzativa}` })));
-  protected readonly opzCdsCompetenza = computed<OpzioneRicerca[]>(() =>
+  protected readonly opzCds = computed(() => this.elencoCds().map((c) => ({ valore: c.cd_proprio_unita, testo: `${c.cd_proprio_unita} ${c.ds_unita_organizzativa}` })));
+  protected readonly opzCdsCompetenza = computed(() =>
     this.elencoCdsCompetenza().map((c) => ({ valore: c.cd_proprio_unita, testo: `${c.cd_proprio_unita} ${c.ds_unita_organizzativa}` })),
   );
-  protected readonly opzNazioni = computed<OpzioneRicerca[]>(() => this.nazioni().map((n) => ({ valore: n.pg_nazione, testo: n.ds_nazione })));
-  protected readonly opzUo = computed<OpzioneRicerca[]>(() => this.elencoUo().map((u) => ({ valore: u.cd_unita_organizzativa, testo: `${u.cd_unita_organizzativa} ${u.ds_unita_organizzativa}` })));
-  protected readonly opzUoCompetenza = computed<OpzioneRicerca[]>(() =>
+  protected readonly opzNazioni = computed(() => this.nazioni().map((n) => ({ valore: n.pg_nazione, testo: n.ds_nazione })));
+  protected readonly opzUo = computed(() => this.elencoUo().map((u) => ({ valore: u.cd_unita_organizzativa, testo: `${u.cd_unita_organizzativa} ${u.ds_unita_organizzativa}` })));
+  protected readonly opzUoCompetenza = computed(() =>
     (this.elencoUoCompetenza() ?? []).map((u) => ({ valore: u.cd_unita_organizzativa, testo: `${u.cd_unita_organizzativa} ${u.ds_unita_organizzativa}` })),
   );
-  protected readonly opzCdr = computed<OpzioneRicerca[]>(() => this.elencoCdr().map((c) => ({ valore: c.cd_centro_responsabilita, testo: `${c.cd_centro_responsabilita} ${c.ds_cdr}` })));
-  protected readonly opzGae = computed<OpzioneRicerca[]>(() => this.elencoGae().map((g) => ({ valore: g.cd_linea_attivita, testo: `${g.cd_linea_attivita} ${g.ds_linea_attivita}` })));
-  protected readonly opzVoci = computed<OpzioneRicerca[]>(() => this.elencoVoci().map((v) => ({ valore: v.cd_elemento_voce, testo: `${v.cd_elemento_voce} ${v.ds_elemento_voce}` })));
-  protected readonly opzResponsabili = computed<OpzioneRicerca[]>(() => this.elencoResponsabiliGruppo().map((p) => ({ valore: p.uid, testo: `${p.cognome} ${p.nome}` })));
-  protected readonly opzDuplicabili = computed<OpzioneRicerca[]>(() =>
+  protected readonly opzCdr = computed(() => this.elencoCdr().map((c) => ({ valore: c.cd_centro_responsabilita, testo: `${c.cd_centro_responsabilita} ${c.ds_cdr}` })));
+  protected readonly opzGae = computed(() => this.elencoGae().map((g) => ({ valore: g.cd_linea_attivita, testo: `${g.cd_linea_attivita} ${g.ds_linea_attivita}` })));
+  protected readonly opzVoci = computed(() => this.elencoVoci().map((v) => ({ valore: v.cd_elemento_voce, testo: `${v.cd_elemento_voce} ${v.ds_elemento_voce}` })));
+  protected readonly opzResponsabili = computed(() => this.elencoResponsabiliGruppo().map((p) => ({ valore: p.uid, testo: `${p.cognome} ${p.nome}` })));
+  protected readonly opzDuplicabili = computed(() =>
     (this.elencoOrdiniMissione() ?? []).map((o) => ({
       valore: o.id as number,
       testo: `${o.anno} / ${o.numero} - Dal ${giorno(o.dataInizioMissione as string)} Al ${giorno(o.dataFineMissione as string)} - ${o.destinazione} - ${o.oggetto}`,
     })),
   );
-  protected readonly opzModPag = computed<OpzioneRicerca[]>(() => this.modalitaPagamentosMandato().map((m) => ({ valore: m.cd_modalita_pag, testo: m.ds_modalita_pag })));
-  protected readonly opzBanche = computed<OpzioneRicerca[]>(() =>
+  protected readonly opzModPag = computed(() => this.modalitaPagamentosMandato().map((m) => ({ valore: m.cd_modalita_pag, testo: m.ds_modalita_pag })));
+  protected readonly opzBanche = computed(() =>
     this.bancheMandato().map((b) => ({ valore: b.pg_banca, testo: `${b.ds_abicab} ${b.numero_conto} ${b.codice_iban}` })),
   );
 
@@ -305,13 +325,11 @@ export class OrdineMissioneComponent implements OnInit {
 
   // --- mandato
   protected readonly isOrdineFirmatoDefinitivo = computed(() => this.modello().statoFlusso === 'APP' && this.modello().stato === 'DEF');
-  protected readonly mostraSezioneMandato = computed(() => !!this.anticipoMandato() && this.isOrdineFirmatoDefinitivo());
-  protected readonly mandatoModificabile = computed(
-    () => this.mostraSezioneMandato() && this.utenteAbilitatoValidareUo() === 'S' && this.anticipoMandato()!.statoMandato !== 'DEF',
-  );
+  protected readonly mostraSezioneMandato = this.mandato.visibile;
+  protected readonly mandatoModificabile = this.mandato.modificabile;
 
-  readonly linkStampa = computed(() => `api/rest/public/printOrdineMissione?idMissione=${this.modello().id}&token=${this.session.token() ?? ''}`);
-  readonly linkScarica = computed(() => `api/rest/public/zipDocumentiOrdineMissione?idMissione=${this.modello().id}&token=${this.session.token() ?? ''}`);
+  readonly linkStampa = computed(() => `api/rest/public/printOrdineMissione?idMissione=${this.modello().id}`);
+  readonly linkScarica = computed(() => `api/rest/public/zipDocumentiOrdineMissione?idMissione=${this.modello().id}`);
 
   constructor() {
     // CUP da SIGLA: se la GAE ne ha uno solo si imposta e il campo si disabilita, altrimenti resta modificabile
@@ -322,7 +340,7 @@ export class OrdineMissioneComponent implements OnInit {
     // il terzo del mandato si cerca quando e' noto il dipendente (watch su accountModel)
     effect(() => {
       this.accountModel();
-      untracked(() => this.caricaTerzoMandato());
+      untracked(() => this.mandato.caricaTerzo());
     });
   }
 
@@ -401,11 +419,11 @@ export class OrdineMissioneComponent implements OnInit {
 
   private serviziRestInizialiInserimento(): void {
     const m = this.modello();
-    this.restNazioni();
-    this.restCds(m.anno!, m['cdsRich'] as string);
+    this.contabile.caricaNazioni();
+    this.contabile.caricaCds(m.anno!, m['cdsRich'] as string);
     this.reloadCds(m['cdsRich'] as string);
     this.restCapitoli(m.anno!, m.presidente);
-    this.restCdsCompetenza(m.anno!);
+    this.contabile.caricaCdsCompetenza(m.anno!);
   }
 
   // ===================== ordine esistente
@@ -425,20 +443,20 @@ export class OrdineMissioneComponent implements OnInit {
           }
         });
       }
-      this.restNazioni();
-      this.restCds(model.anno!, model.cdsSpesa);
-      this.restCdsCompetenza(model.anno!);
-      this.restUo(model.anno!, model.cdsSpesa, model.uoSpesa);
-      this.restUoCompetenza(model.anno!, model.cdsCompetenza, model.uoCompetenza);
-      this.restCdr(model.uoSpesa, 'S');
-      this.restGae(model.anno!, model.pgProgetto, model.cdrSpesa, model.uoSpesa);
-      this.restModulo(model.anno!, model.uoSpesa, model.pgProgetto);
+      this.contabile.caricaNazioni();
+      this.contabile.caricaCds(model.anno!, model.cdsSpesa);
+      this.contabile.caricaCdsCompetenza(model.anno!);
+      this.contabile.caricaUo(model.anno!, model.cdsSpesa, model.uoSpesa);
+      this.contabile.caricaUoCompetenza(model.anno!, model.cdsCompetenza, model.uoCompetenza);
+      this.contabile.caricaCdr(model.uoSpesa, 'S');
+      this.contabile.caricaGae(model.anno!, model.pgProgetto, model.cdrSpesa, model.uoSpesa);
+      this.contabile.caricaModulo(model.anno!, model.uoSpesa, model.pgProgetto);
       this.restCapitoli(model.anno!, model.presidente);
       this.sostituisciModello(model);
       this.inizializzaFormPerModifica();
       this.gestioneUtenteAbilitatoValidare(model.uoSpesa);
       this.getDatiUo(model.uoSpesa);
-      this.caricaMandatoAnticipo();
+      this.mandato.carica();
     });
   }
 
@@ -521,147 +539,9 @@ export class OrdineMissioneComponent implements OnInit {
 
   // ===================== ricerche SIGLA a cascata
 
-  private restCds(anno: number, cds: string | null | undefined): void {
-    this.sigla.cds(anno).subscribe({
-      next: (lista) => {
-        if (!lista) {
-          this.elencoCds.set([]);
-          return;
-        }
-        if (lista.length === 1) {
-          this.elencoCds.set(lista);
-          this.aggiorna({ cdsSpesa: lista[0].cd_proprio_unita });
-        } else if (cds) {
-          // il CdS richiesto in testa all'elenco
-          this.elencoCds.set([...lista.filter((c) => c.cd_proprio_unita === cds), ...lista.filter((c) => c.cd_proprio_unita !== cds)]);
-          this.aggiorna({ cdsSpesa: cds });
-        }
-      },
-      error: () => undefined,
-    });
-  }
-
-  private restCdsCompetenza(anno: number): void {
-    this.sigla.cds(anno).subscribe({
-      next: (lista) => {
-        this.elencoCdsCompetenza.set(lista ?? []);
-      },
-      error: () => undefined,
-    });
-  }
-
-  private restNazioni(): void {
-    this.sigla.nazioni().subscribe((lista) => {
-      if (lista !== undefined) this.nazioni.set(lista);
-    });
-  }
-
-  private restUo(anno: number, cds: string | null | undefined, uoRich: string | null | undefined): void {
-    this.run(this.proxy.getUos(anno, cds ?? null, uoRich as string), (result) => {
-      if (result && result.data) {
-        const elementi = result.data.elements;
-        this.elencoUo.set(elementi ?? []);
-        if (elementi && elementi.length === 1) {
-          const uo = elementi[0].cd_unita_organizzativa;
-          this.aggiorna({ uoSpesa: uo });
-          this.impostaGestioneResponsabileGruppo(uo);
-          this.restCdr(uo, 'N');
-        }
-      } else {
-        this.elencoUo.set([]);
-      }
-    });
-  }
-
-  private restUoCompetenza(anno: number, cds: string | null | undefined, uo: string | null | undefined): void {
-    this.elencoUoCompetenza.set([]);
-    if (!cds) return;
-    this.run(this.proxy.getUos(anno, cds, uo as string), (result) => {
-      if (result && result.data) {
-        const elementi = result.data.elements;
-        this.elencoUoCompetenza.set(elementi ?? []);
-        if (elementi && elementi.length === 1) this.aggiorna({ uoCompetenza: elementi[0].cd_unita_organizzativa });
-      } else {
-        this.elencoUoCompetenza.set([]);
-      }
-    });
-  }
-
-  private restCdr(uo: string | null | undefined, daQuery: string): void {
-    if (!uo) {
-      this.elencoCdr.set([]);
-      return;
-    }
-    this.elencoCdr.set([]);
-    this.sigla.cdr(uo).subscribe({
-      next: (lista) => {
-        if (lista === undefined) return;
-        this.elencoCdr.set(lista);
-        if (lista.length === 1) {
-          this.aggiorna({ cdrSpesa: lista[0].cd_centro_responsabilita });
-          if (daQuery !== 'S') {
-            const m = this.modello();
-            this.restGae(m.anno!, m.pgProgetto, m.cdrSpesa, m.uoSpesa);
-            this.restModulo(m.anno!, m.uoSpesa, m.pgProgetto);
-          }
-        }
-      },
-      error: () => undefined,
-    });
-  }
-
-  private restModulo(anno: number, uo: string | null | undefined, pgProgetto: number | null | undefined): void {
-    if (!uo) {
-      this.elencoModuli.set([]);
-      return;
-    }
-    this.elencoModuli.set([]);
-    this.sigla.moduli(anno, uo, pgProgetto).subscribe({
-      next: (lista) => {
-        if (!lista) {
-          this.elencoModuli.set([]);
-          return;
-        }
-        this.elencoModuli.set(lista);
-        // con un solo modulo si salva la descrizione (campo 'modulo' dell'ordine)
-        if (lista.length === 1) this.aggiorna({ modulo: lista[0].ds_progetto });
-      },
-      error: () => undefined,
-    });
-  }
-
-  private restGae(anno: number, modulo: number | null | undefined, cdr: string | null | undefined, uo: string | null | undefined): void {
-    if (!(cdr || modulo || uo)) {
-      this.elencoGae.set([]);
-      return;
-    }
-    this.elencoGae.set([]);
-    // senza modulo e senza CdR non c'e' nulla da cercare
-    if (!modulo && !cdr) return;
-    this.workingRestGae.set(true);
-    this.sigla.gae(anno, modulo, cdr, uo).subscribe({
-      next: (lista) => {
-        this.workingRestGae.set(false);
-        if (lista === undefined) return;
-        this.elencoGae.set(lista);
-        if (lista.length === 1) this.aggiorna({ gae: lista[0].cd_linea_attivita });
-      },
-      error: () => this.workingRestGae.set(false),
-    });
-  }
-
+  /** Voci di bilancio dell'ordine (anche per la presidenza); in errore l'elenco si svuota. */
   restCapitoli(anno: number, presidente: string | undefined): void {
-    this.sigla.voci(anno, presidente).subscribe({
-      next: (lista) => {
-        if (!lista) {
-          this.elencoVoci.set([]);
-          return;
-        }
-        this.elencoVoci.set(lista);
-        if (lista.length === 1) this.aggiorna({ voce: lista[0].cd_elemento_voce });
-      },
-      error: () => this.elencoVoci.set([]),
-    });
+    this.contabile.caricaVoci(this.sigla.voci(anno, presidente), true);
   }
 
   /** Click sul campo della voce: l'elenco viene riletto. */
@@ -708,7 +588,7 @@ export class OrdineMissioneComponent implements OnInit {
 
   reloadCds(cds: string | null | undefined): void {
     this.annullaUo();
-    this.restUo(this.anno, cds, this.modello()['uoRich'] as string);
+    this.contabile.caricaUo(this.anno, cds, this.modello()['uoRich'] as string);
   }
 
   reloadUo(uo: string): void {
@@ -716,14 +596,14 @@ export class OrdineMissioneComponent implements OnInit {
     this.gestioneUtenteAbilitatoValidare(uo);
     this.annullaCdr();
     this.impostaGestioneResponsabileGruppo(uo);
-    this.restCdr(uo, 'N');
+    this.contabile.caricaCdr(uo, 'N');
   }
 
   reloadCdr(cdr: string): void {
     this.annullaModulo();
     const m = this.modello();
-    this.restGae(this.anno, null, cdr, m.uoSpesa);
-    this.restModulo(this.anno, m.uoSpesa, m.pgProgetto);
+    this.contabile.caricaGae(this.anno, null, cdr, m.uoSpesa);
+    this.contabile.caricaModulo(this.anno, m.uoSpesa, m.pgProgetto);
   }
 
   /** Cambio del CDS di competenza: se lo si toglie, si toglie anche la UO di competenza (e il suo elenco). */
@@ -731,13 +611,13 @@ export class OrdineMissioneComponent implements OnInit {
     this.imposta('cdsCompetenza', cds == null || cds === '' ? null : String(cds));
     if (!cds) {
       this.aggiorna({ uoCompetenza: null });
-      this.elencoUoCompetenza.set(null);
+      this.contabile.svuotaUoCompetenza();
     }
   }
 
   reloadCdsCompetenza(cds: string): void {
     this.aggiorna({ uoCompetenza: null });
-    this.restUoCompetenza(this.anno, cds, null);
+    this.contabile.caricaUoCompetenza(this.anno, cds, null);
   }
 
   private impostaGestioneResponsabileGruppo(uo: string): void {
@@ -837,13 +717,13 @@ export class OrdineMissioneComponent implements OnInit {
     const m = this.modello();
     if (m.uoSpesa) {
       this.getDatiUo(m.uoSpesa);
-      this.restUo(m.anno!, m.cdsSpesa, m.uoSpesa);
-      this.restGae(m.anno!, m.pgProgetto, m.cdrSpesa, m.uoSpesa);
-      this.restModulo(m.anno!, m.uoSpesa, m.pgProgetto);
+      this.contabile.caricaUo(m.anno!, m.cdsSpesa, m.uoSpesa);
+      this.contabile.caricaGae(m.anno!, m.pgProgetto, m.cdrSpesa, m.uoSpesa);
+      this.contabile.caricaModulo(m.anno!, m.uoSpesa, m.pgProgetto);
     }
-    if (m.cdsCompetenza) this.restCdsCompetenza(m.anno!);
-    if (m.uoCompetenza) this.restUoCompetenza(m.anno!, m.cdsCompetenza, m.uoCompetenza);
-    if (m.cdrSpesa) this.restCdr(m.uoSpesa, 'S');
+    if (m.cdsCompetenza) this.contabile.caricaCdsCompetenza(m.anno!);
+    if (m.uoCompetenza) this.contabile.caricaUoCompetenza(m.anno!, m.cdsCompetenza, m.uoCompetenza);
+    if (m.cdrSpesa) this.contabile.caricaCdr(m.uoSpesa, 'S');
   }
 
   // ===================== salvataggio e invio
@@ -998,148 +878,25 @@ export class OrdineMissioneComponent implements OnInit {
     location.hash = `#/ordine-missione/ordine-missione-dettagli/${m.id}/${modalita}/${dataOraLocale(m.dataInizioMissione as string | Date)}/${dataOraLocale(m.dataFineMissione as string | Date)}`;
   }
 
-  // ===================== mandato dell'anticipo
-
-  private pulisciAnticipoMandato(anticipo: AnticipoMandato): AnticipoMandato {
-    const copia = { ...anticipo };
-    delete copia['ordineMissione'];
-    delete copia['dataRichiesta'];
-    delete copia['dataMandato'];
-    return copia;
-  }
-
-  private caricaMandatoAnticipo(): void {
-    this.anticipoMandato.set(null);
-    this.terzoSiglaMandato.set(null);
-    if (!this.isOrdineFirmatoDefinitivo() || !this.modello().id) return;
-    this.servizio.anticipo(this.modello().id!).subscribe((anticipo) => {
-      if (!anticipo || !anticipo.id) return;
-      const a = this.pulisciAnticipoMandato(anticipo);
-      if (!a.anticipoRicevuto) a.anticipoRicevuto = 'N';
-      this.anticipoMandato.set(a);
-      // estremi già salvati con importo: mandato già verificato
-      this.mandatoVerificato.set(!!(a.anticipoAnnoMandato && a.anticipoNumeroMandato && a.anticipoImporto !== null && a.anticipoImporto !== undefined));
-      this.caricaTerzoMandato();
-    });
-  }
-
-  private caricaTerzoMandato(): void {
-    const account = this.accountModel();
-    const cf = account ? (account['codice_fiscale'] as string | undefined) : undefined;
-    if (!this.anticipoMandato() || this.terzoSiglaMandato() || !cf) return;
-    this.run(this.proxy.getTerzo(cf), (ret) => {
-      const terzo = ret?.data?.elements?.[0];
-      if (terzo) {
-        this.terzoSiglaMandato.set(terzo);
-        this.run(this.proxy.getModalitaPagamento(terzo.cd_terzo), (mp) => {
-          if (mp && mp.data) this.modalitaPagamentosMandato.set(mp.data.elements ?? []);
-        });
-        this.recuperoBancheMandato(this.anticipoMandato()!.tipoPagamento);
-      } else {
-        this.ui.error('Errore recupero dati SIGLA per il codice fiscale ' + cf);
-      }
-    });
-  }
-
-  private recuperoBancheMandato(tipoPagamento: string | null | undefined): void {
-    this.bancheMandato.set([]);
-    const terzo = this.terzoSiglaMandato();
-    if (!terzo || !tipoPagamento) return;
-    this.run(this.proxy.getTerzoModalitaPagamento(terzo.cd_terzo, tipoPagamento), (ret) => {
-      if (ret && ret.data) {
-        const banche = ret.data.elements ?? [];
-        this.bancheMandato.set(banche);
-        if (this.mandatoModificabile() && !this.anticipoMandato()!.pgBanca && banche.length === 1) {
-          this.impostaMandato({ pgBanca: banche[0].pg_banca, iban: banche[0].codice_iban });
-        }
-      }
-    });
-  }
+  // ===================== mandato dell'anticipo (MandatoAnticipoOrdine)
 
   impostaMandato(patch: Partial<AnticipoMandato>): void {
-    this.anticipoMandato.update((a) => (a ? { ...a, ...patch } : a));
+    this.mandato.imposta(patch);
   }
-
   onChangeModpagMandato(modpag: string | null): void {
-    this.impostaMandato({ modpag, pgBanca: null, iban: null, tipoPagamento: null });
-    const trovata = modpag ? this.modalitaPagamentosMandato().find((m) => m.cd_modalita_pag === modpag) : undefined;
-    if (trovata) {
-      this.impostaMandato({ tipoPagamento: trovata.ti_pagamento });
-      this.recuperoBancheMandato(trovata.ti_pagamento);
-    }
+    this.mandato.cambiaModalitaPagamento(modpag);
   }
-
   onChangeBancaMandato(pgBanca: number | null): void {
-    const banca = pgBanca ? this.bancheMandato().find((b) => b.pg_banca === pgBanca) : undefined;
-    this.impostaMandato({ pgBanca, iban: banca ? banca.codice_iban : null });
+    this.mandato.cambiaBanca(pgBanca);
   }
-
-  /** Cambiando anno o numero il mandato va verificato di nuovo. */
   onChangeEstremiMandato(patch: Partial<AnticipoMandato>): void {
-    this.mandatoVerificato.set(false);
-    this.impostaMandato({ ...patch, anticipoImporto: null });
+    this.mandato.cambiaEstremi(patch);
   }
-
   verificaMandatoAnticipo(): void {
-    const m = this.anticipoMandato()!;
-    if (!m.anticipoAnnoMandato || !m.anticipoNumeroMandato) {
-      this.ui.error("Indicare l'anno e il numero del mandato");
-      return;
-    }
-    const terzo = this.terzoSiglaMandato();
-    if (!terzo) {
-      this.ui.error('Dati SIGLA del richiedente non ancora disponibili. Riprovare.');
-      return;
-    }
-    this.mandatoVerificato.set(false);
-    this.run(this.proxy.getMandato(terzo.cd_terzo, m.anticipoAnnoMandato, m.anticipoNumeroMandato), (ret) => {
-      const dati = ret && ret.data && ret.data.elements ? ret.data.elements[0] : null;
-      if (dati) {
-        this.impostaMandato({ anticipoImporto: dati.im_pagato_incassato });
-        this.mandatoVerificato.set(true);
-      } else {
-        this.impostaMandato({ anticipoImporto: null });
-        this.ui.error('Il mandato specificato non esiste oppure è stato EMESSO ma non ancora PAGATO. Si prega di verificare.');
-      }
-    });
+    this.mandato.verifica();
   }
-
   salvaMandato(): void {
-    const m = this.anticipoMandato()!;
-    if (!m.modpag) {
-      this.ui.error('Indicare la Modalità di Pagamento');
-      return;
-    }
-    if (!m.pgBanca) {
-      this.ui.error('Indicare i Dati della Modalità di Pagamento');
-      return;
-    }
-    const datiMandatoIndicati = m.anticipoRicevuto === 'S' || m.anticipoAnnoMandato || m.anticipoNumeroMandato;
-    if (datiMandatoIndicati && !(m.anticipoRicevuto === 'S' && m.anticipoAnnoMandato && m.anticipoNumeroMandato)) {
-      this.ui.error("E' necessario indicare tutti i campi dell'anticipo ricevuto e del mandato, oppure nessuno.");
-      return;
-    }
-    if (datiMandatoIndicati && !this.mandatoVerificato()) {
-      this.ui.error('Verificare l\'esistenza del mandato cliccando sull\'icona <mat-icon>search</mat-icon>');
-      return;
-    }
-    this.ui.confirmCRUD(
-      `Si stanno salvando i dati del mandato dell'Ordine di Missione Numero: ${this.modello().numero}. Dopo il salvataggio non saranno più modificabili e verranno riportati nel rimborso. Si desidera continuare?`,
-      () => this.eseguiSalvataggioMandato(),
-    );
-  }
-
-  /** Salvataggio unico (definitivo): dopo il salvataggio i dati del mandato non sono più modificabili. */
-  private eseguiSalvataggioMandato(): void {
-    this.session.setRootValue('salvataggio', true);
-    this.servizio.salvaMandato(this.pulisciAnticipoMandato(this.anticipoMandato()!)).subscribe({
-      next: (risposta) => {
-        this.session.setRootValue('salvataggio', false);
-        this.anticipoMandato.set(this.pulisciAnticipoMandato(risposta));
-        this.ui.ok_message('Dati del mandato salvati.');
-      },
-      error: () => this.session.setRootValue('salvataggio', false),
-    });
+    this.mandato.salva();
   }
 
   /** Le callback delle promesse rientrano nella zona di Angular per aggiornare i signal. */

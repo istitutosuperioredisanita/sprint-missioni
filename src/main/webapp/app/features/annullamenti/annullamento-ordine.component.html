@@ -72,7 +72,7 @@
       @if (esiste() && !validazione() && !disabilitato() && stato() === 'INS') {
         <button mat-flat-button type="button" (click)="conferma()" data-testid="conferma">
           <mat-icon>check</mat-icon>
-          <span [innerHTML]="(utenteAbilitatoValidareUo() ? 'missione.button.sendToSign' : 'missione.button.sendToValidate') | translate"></span>
+          <span>{{ (utenteAbilitatoValidareUo() ? 'missione.button.sendToSign' : 'missione.button.sendToValidate') | translate }}</span>
         </button>
       }
       @if (esiste() && daValidare() && !disabilitato() && utenteAbilitatoValidareUo()) {

@@ -9,6 +9,13 @@ type Estremo = 'inizio' | 'fine';
 
 const due = (n: number) => String(n).padStart(2, '0');
 
+/** Valore dell'input come Date (null se vuoto o non valido). */
+function comeData(valore: Date | string | null | undefined): Date | null {
+  if (valore === null || valore === undefined || valore === '') return null;
+  const data = valore instanceof Date ? valore : new Date(valore);
+  return isNaN(data.getTime()) ? null : data;
+}
+
 /**
  * Data e ora di inizio e fine.
  * La fine non puo' precedere l'inizio: una scelta che lo violerebbe viene rifiutata.
@@ -32,7 +39,7 @@ const due = (n: number) => String(n).padStart(2, '0');
           <mat-form-field subscriptSizing="dynamic" class="intervallo__ora">
             <mat-label>Ora</mat-label>
             <input matInput type="text" inputmode="numeric" maxlength="5" placeholder="hh:mm" class="intervallo__testo-ora" data-testid="ora-inizio" [value]="ora(inizio())" [disabled]="disabilitato() || !inizio()"
-                   (change)="cambiaOra('inizio', $any($event.target).value)" />
+                   #oraInizio (change)="cambiaOra('inizio', oraInizio.value)" />
           </mat-form-field>
         </div>
         <div class="intervallo__estremo">
@@ -46,7 +53,7 @@ const due = (n: number) => String(n).padStart(2, '0');
           <mat-form-field subscriptSizing="dynamic" class="intervallo__ora">
             <mat-label>Ora</mat-label>
             <input matInput type="text" inputmode="numeric" maxlength="5" placeholder="hh:mm" class="intervallo__testo-ora" data-testid="ora-fine" [value]="ora(fine())" [disabled]="disabilitato() || !fine()"
-                   (change)="cambiaOra('fine', $any($event.target).value)" />
+                   #oraFine (change)="cambiaOra('fine', oraFine.value)" />
           </mat-form-field>
         </div>
       </div>
@@ -78,8 +85,9 @@ const due = (n: number) => String(n).padStart(2, '0');
   `,
 })
 export class IntervalloDateOraComponent {
-  readonly inizio = input<Date | null>(null);
-  readonly fine = input<Date | null>(null);
+  /** Data e ora di inizio: anche come testo ISO, come arriva dal server. */
+  readonly inizio = input<Date | null, Date | string | null | undefined>(null, { transform: comeData });
+  readonly fine = input<Date | null, Date | string | null | undefined>(null, { transform: comeData });
   readonly etichettaInizio = input('');
   readonly etichettaFine = input('');
   readonly disabilitato = input(false);

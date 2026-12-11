@@ -123,13 +123,13 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "3MB",
-                  "maximumError": "5MB"
+                  "maximumWarning": "900kB",
+                  "maximumError": "1MB"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "6kB",
-                  "maximumError": "10kB"
+                  "maximumWarning": "5kB",
+                  "maximumError": "8kB"
                 }
               ],
               "outputHashing": "all",
@@ -168,7 +168,24 @@
             "tsConfig": "tsconfig.spec.json",
             "include": [
               "app/**/*.spec.ts"
-            ]
+            ],
+            "coverageInclude": [
+              "src/main/webapp/app/**/*.ts"
+            ],
+            "coverageExclude": [
+              "src/main/webapp/app/**/*.spec.ts"
+            ],
+            "coverageReporters": [
+              "text-summary",
+              "html",
+              "lcov"
+            ],
+            "coverageThresholds": {
+              "statements": 22,
+              "branches": 27,
+              "functions": 17,
+              "lines": 22
+            }
           }
         },
         "lint": {

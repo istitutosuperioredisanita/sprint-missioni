@@ -10,7 +10,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 
-import { AccessTokenService } from '../../core/auth/access-token.service';
 import { isApplicationError } from '../../core/http/app-error.interceptor';
 import { SessioneAppService } from '../../core/sessione/sessione-app.service';
 import { UiService } from '../../core/ui/ui.service';
@@ -40,7 +39,6 @@ export class ManualComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly ui = inject(UiService);
   private readonly session = inject(SessioneAppService);
-  private readonly tokens = inject(AccessTokenService);
 
   readonly admin = this.session.isAdmin();
   readonly columns = this.admin ? ['nomeFile', 'version', 'date', 'azioni'] : ['nomeFile', 'version', 'date'];
@@ -53,9 +51,9 @@ export class ManualComponent implements OnInit {
     this.load(this.http.get<Manuale[]>('api/rest/manual'));
   }
 
-  /** Il download avviene con un link: il token va nella URL (api/rest/public/getAttachment). */
+  /** Il download avviene con un link: il browser manda da solo il cookie del login, nessun token nella URL. */
   downloadUrl(m: Manuale): string {
-    const params = new URLSearchParams({ id: m.id, token: this.tokens.getToken() ?? '' });
+    const params = new URLSearchParams({ id: m.id });
     return `api/rest/public/getAttachment?${params}`;
   }
 

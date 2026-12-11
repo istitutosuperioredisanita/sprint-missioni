@@ -318,7 +318,7 @@ export abstract class MezzoOrdineBase implements OnInit {
     if (!this.spostamenti()?.length) {
       this.ui.error('Per stampare il report, inserire almeno uno spostamento');
     } else {
-      window.open(`${this.config.stampa}?idMissione=${this.idOrdineMissione()}&token=${this.session.token() ?? ''}`, '_blank');
+      window.open(`${this.config.stampa}?idMissione=${this.idOrdineMissione()}`, '_blank');
     }
   }
 

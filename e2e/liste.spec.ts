@@ -100,7 +100,8 @@ test('elenco ordini: stampa PDF ed esportazione Excel', async ({ page }) => {
   expect((await pdf).suggestedFilename()).toBe('stampa.pdf');
   const stampa = lastUrl(calls.state.urls, /printOrdineMissione$/)!;
   expect(stampa.searchParams.get('idMissione')).toBe(String(TEST_ORDINI[0].id));
-  expect(stampa.searchParams.get('token')).toBe('test-token');
+  // niente token nella URL: il backend riconosce l'utente dal cookie HttpOnly del login
+  expect(stampa.searchParams.get('token')).toBeNull();
 
   const xlsx = page.waitForEvent('download');
   await elenco.getByTestId('excel').click();

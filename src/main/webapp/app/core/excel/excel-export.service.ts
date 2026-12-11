@@ -2,9 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import type { Alignment, Border, CellValue, Fill } from 'exceljs';
+
 import { limitaConcorrenza } from '../http/limita-concorrenza';
 
-/* eslint-disable @typescript-eslint/no-explicit-any -- foglio ExcelJS costruito dinamicamente */
+/** Modulo ExcelJS caricato con l'import dinamico. */
+type ModuloExcelJS = typeof import('exceljs');
 
 /** Colonna del foglio: intestazione, valore per riga, larghezza massima, solo data, allineamento. */
 export interface ColonnaExcel<T> {
@@ -98,7 +101,7 @@ function download(buffer: ArrayBuffer, fileName: string): void {
 @Injectable({ providedIn: 'root' })
 export class ExcelExportService {
   private readonly http = inject(HttpClient);
-  private caricamento: Promise<any> | null = null;
+  private caricamento: Promise<ModuloExcelJS> | null = null;
   private readonly cacheNominativi: Record<string, string> = {};
   // una richiesta api/account-info per ogni utente senza nome: al massimo 4 alla volta
   private readonly codaNominativi = limitaConcorrenza(4);
@@ -116,10 +119,11 @@ export class ExcelExportService {
   }
 
   /** ExcelJS come chunk separato della build, scaricato al primo export (import dinamico). */
-  private loadExcelJS(): Promise<any> {
+  private loadExcelJS(): Promise<ModuloExcelJS> {
     if (!this.caricamento) {
       this.caricamento = import('exceljs')
-        .then((m: any) => m.default ?? m)
+        // il pacchetto e' CommonJS: a seconda del bundler le classi sono in default o nel modulo stesso
+        .then((m) => (m as ModuloExcelJS & { default?: ModuloExcelJS }).default ?? m)
         .catch(() => {
           this.caricamento = null;
           throw new Error('Impossibile caricare la libreria ExcelJS');
@@ -156,7 +160,7 @@ export class ExcelExportService {
   }
 
   /** "Cognome Nome" per uid: dalle persone gia' note, altrimenti da api/account-info (con cache). */
-  nominativi(uids: string[], personeNote?: { uid?: string; cognome?: string; nome?: string }[]): Promise<Record<string, string | null>> {
+  nominativi(uids: string[], personeNote?: { uid?: string; cognome?: string | null; nome?: string | null }[]): Promise<Record<string, string | null>> {
     // la libreria si scarica mentre si cercano i nomi, non dopo
     void this.loadExcelJS().catch(() => undefined);
     const risultato: Record<string, string | null> = {};
@@ -271,7 +275,7 @@ export class ExcelExportService {
           sheet.mergeCells(n, 1, n, numeroColonne);
         }
 
-        const bordo = { style: 'thin', color: { argb: COLORE_BORDO } };
+        const bordo: Partial<Border> = { style: 'thin', color: { argb: COLORE_BORDO } };
         const intestazione = sheet.getRow(rigaIntestazione);
         intestazione.height = 30;
         colonne.forEach((col, i) => {
@@ -285,9 +289,9 @@ export class ExcelExportService {
 
         // stili condivisi fra le celle (prima un oggetto nuovo per ogni cella): stesso foglio, meno lavoro e memoria
         const bordi = { top: bordo, left: bordo, bottom: bordo, right: bordo };
-        const rigaAlterna = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORE_RIGA_ALTERNA } };
-        const allineamenti: Record<string, object> = {};
-        const allinea = (orizzontale: string) =>
+        const rigaAlterna: Fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORE_RIGA_ALTERNA } };
+        const allineamenti: Partial<Record<Alignment['horizontal'], Partial<Alignment>>> = {};
+        const allinea = (orizzontale: Alignment['horizontal']): Partial<Alignment> =>
           (allineamenti[orizzontale] ??= { vertical: 'top', horizontal: orizzontale, wrapText: true });
 
         valori.forEach((riga, indice) => {
@@ -300,7 +304,7 @@ export class ExcelExportService {
               value = toExcelDate(value);
             }
             const cell = excelRow.getCell(i + 1);
-            cell.value = value;
+            cell.value = value as CellValue;
             const isData = value instanceof Date;
             if (isData) {
               cell.numFmt = col.dateOnly ? 'dd/mm/yyyy' : 'dd/mm/yyyy hh:mm';
@@ -326,6 +330,6 @@ export class ExcelExportService {
 
         return workbook.xlsx.writeBuffer();
       })
-      .then((buffer: ArrayBuffer) => download(buffer, name));
+      .then((buffer) => download(buffer as ArrayBuffer, name));
   }
 }

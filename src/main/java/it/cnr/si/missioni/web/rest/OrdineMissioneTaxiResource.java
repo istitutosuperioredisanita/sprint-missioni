@@ -161,7 +161,7 @@ public class OrdineMissioneTaxiResource {
             produces = MediaType.APPLICATION_JSON_VALUE,
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Timed
-    public ResponseEntity<?> uploadAllegatiTaxi(@RequestParam(value = "idTaxi") String idTaxi, @RequestParam(value = "token") String token, HttpServletRequest req, @RequestParam("file") MultipartFile file) {
+    public ResponseEntity<?> uploadAllegatiTaxi(@RequestParam(value = "idTaxi") String idTaxi, @RequestParam(value = "token", required = false) String token, HttpServletRequest req, @RequestParam("file") MultipartFile file) {
         log.debug("REST request per l'upload di allegati del taxi");
 
         if (idTaxi != null) {

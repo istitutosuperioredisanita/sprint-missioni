@@ -2,7 +2,6 @@ import { Routes } from '@angular/router';
 
 import { USER_ROLES } from './core/costanti/costanti';
 import { rotta } from './core/routing/rotte';
-import { HomeComponent } from './features/home/home.component';
 import { LoginComponent } from './features/login/login.component';
 
 const tutti = [USER_ROLES.all];
@@ -11,11 +10,13 @@ const admin = [USER_ROLES.admin];
 
 /**
  * Rotte dell'applicazione, con i ruoli ammessi per ciascuna. Gli indirizzi sono nel formato #/percorso (withHashLocation in app.config.ts).
- * Home e login sono nel bundle iniziale; le altre pagine sono file separati, caricati alla prima apertura
- * o in background subito dopo l'avvio (withPreloading in app.config.ts).
+ * Solo il login e' nel bundle iniziale; le altre pagine, home compresa, sono file separati, caricati alla prima
+ * apertura o in background subito dopo l'avvio (withPreloading in app.config.ts). Cosi' chi arriva al login o a
+ * un link diretto non scarica le tabelle, i chip e le select della home.
  */
+const home = () => import('./features/home/home.component').then((m) => m.HomeComponent);
 export const routes: Routes = [
-  rotta('/', HomeComponent, tutti),
+  rotta('/', home, tutti),
   rotta('/manual', () => import('./features/manual/manual.component').then((m) => m.ManualComponent), utente),
   rotta('/release', () => import('./features/release-notes/release-notes.component').then((m) => m.ReleaseNotesComponent), utente),
   rotta('/faq', () => import('./features/faq/faq.component').then((m) => m.FaqComponent), utente),
@@ -47,5 +48,5 @@ export const routes: Routes = [
   rotta('/ordine-missione/autoNoleggio/:idOrdineMissione/:validazione?', () => import('./features/ordine-missione/mezzi/auto-noleggio-ordine.component').then((m) => m.AutoNoleggioOrdineComponent), utente),
   rotta('/logout', () => import('./features/login/logout.component').then((m) => m.LogoutComponent), tutti),
   // otherwise: qualsiasi altro indirizzo apre la home
-  { ...rotta('/', HomeComponent, tutti), matcher: (segmenti) => ({ consumed: segmenti }) },
+  { ...rotta('/', home, tutti), matcher: (segmenti) => ({ consumed: segmenti }) },
 ];

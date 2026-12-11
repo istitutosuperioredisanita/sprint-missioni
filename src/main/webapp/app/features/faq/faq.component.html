@@ -19,7 +19,7 @@
       <mat-form-field class="faq__ricerca" subscriptSizing="dynamic">
         <mat-icon matPrefix>search</mat-icon>
         <mat-label>{{ 'faq.cerca' | translate }}</mat-label>
-        <input matInput type="search" data-testid="faq-cerca" [value]="ricerca()" (input)="ricerca.set($any($event.target).value)"
+        <input matInput type="search" data-testid="faq-cerca" #campoRicerca [value]="ricerca()" (input)="ricerca.set(campoRicerca.value)"
                [placeholder]="'faq.cerca-esempio' | translate" autocomplete="off" />
         @if (ricerca()) {
           <button matSuffix mat-icon-button type="button" (click)="ricerca.set('')" [attr.aria-label]="'faq.cancella-ricerca' | translate">
@@ -44,7 +44,7 @@
         </mat-chip-option>
         @for (c of categorie(); track c.tipo) {
           <mat-chip-option [selected]="categoria() === c.tipo" (selectionChange)="$event.isUserInput && scegliCategoria(c.tipo)">
-            <span [innerHTML]="c.tipo || ('faq.senza-categoria' | translate)"></span> ({{ c.numero }})
+            <span>{{ c.tipo || ('faq.senza-categoria' | translate) }}</span> ({{ c.numero }})
           </mat-chip-option>
         }
       </mat-chip-listbox>

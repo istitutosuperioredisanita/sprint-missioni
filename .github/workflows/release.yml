@@ -23,6 +23,8 @@ jobs:
           mvn -B versions:set \
             -DnewVersion=${{ github.event.release.tag_name }} \
             -DgenerateBackupPoms=false
+          # stessa versione anche per il frontend (package.json, package-lock.json)
+          node scripts/versione.mjs --allinea
       - name: Generate CHANGELOG.md
         run: mvn -B se.bjurr.gitchangelog:git-changelog-maven-plugin:git-changelog
         env:
@@ -54,6 +56,7 @@ jobs:
           mvn -B versions:set \
             -DnewVersion=${{ github.event.release.tag_name }}-SNAPSHOT \
             -DgenerateBackupPoms=false
+          node scripts/versione.mjs --allinea
       - name: Commit and push changes
         run: |
           git config --global user.email "dirgensa@iss.it"

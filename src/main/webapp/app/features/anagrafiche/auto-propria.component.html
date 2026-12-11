@@ -10,7 +10,7 @@
       </button>
     </div>
     @if (patenteInserita() === false) {
-      <p class="anagrafica__note" [innerHTML]="'autoPropria.messages.patenteMancante' | translate"></p>
+      <p class="anagrafica__note">{{ 'autoPropria.messages.patenteMancante' | translate }}</p>
     }
 
     @if (loading()) {
@@ -51,7 +51,7 @@
             <td mat-cell *matCellDef="let r">
               @if (r.editor; as e) {
                 <mat-form-field subscriptSizing="dynamic">
-                  <input matInput [formField]="e.modulo.targa" (input)="cercaDatiTarga(r, $any($event.target).value)"
+                  <input matInput [formField]="e.modulo.targa" #campoTarga (input)="cercaDatiTarga(r, campoTarga.value)"
                          [attr.aria-label]="'autoPropria.form.targa' | translate" />
                   @if (e.valori().targa && !targaValida(e.valori().targa)) {
                     <mat-hint class="anagrafica__danger">{{ 'autoPropria.messages.validate.targa.pattern' | translate }}</mat-hint>

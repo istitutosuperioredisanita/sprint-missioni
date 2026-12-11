@@ -19,7 +19,7 @@
         },
         "home-message": "Messaggio da Mettere in Home",
         "working": "Operazione in corso",
-        "browsehappy": "You are using an <strong>outdated</strong> browser. Please <a href=\"http://browsehappy.com/?locale=en\">upgrade your browser</a> to improve your experience.",
+        "browsehappy": "Stai usando un browser obsoleto. Aggiornalo per migliorare l'esperienza.",
         "menu": {
             "home": "Home",
             "manual": "Manuali",
@@ -31,20 +31,20 @@
             },
             "account": {
                 "main": "Gestione",
-                "settings": "Settings",
+                "settings": "Impostazioni",
                 "config": "Aggiorna Configurazione",
                 "password": "Password",
-                "sessions": "Sessions",
-                "tracker": "User tracker",
-                "metrics": "Metrics",
-                "health": "Health",
-                "configuration": "Configuration",
-                "logs": "Logs",
-                "audits": "Audits",
+                "sessions": "Sessioni",
+                "tracker": "Attività utenti",
+                "metrics": "Metriche",
+                "health": "Stato del sistema",
+                "configuration": "Configurazione",
+                "logs": "Log",
+                "audits": "Audit",
                 "login": "Accedi",
                 "logout": "Disconnetti",
                 "apidocs": "API",
-                "register": "Register",
+                "register": "Registra utente",
                 "ordine-missione": "Nuovo Ordine di Missione",
                 "elenco-ordini-missione": "Elenco Ordini di Missione",
                 "elenco-ordini-missione-per-definitivo": "Ordini di Missione da Rendere Definitivi",
@@ -53,25 +53,25 @@
                 "rimborso-missione": "Nuovo Rimborso Missione",
                 "elenco-rimborsi-missione": "Elenco Rimborsi Missione"
             },
-            "admin": "Administration",
+            "admin": "Amministrazione",
             "language": "Lingua",
             "helpdesk": "HelpDesk"
         },
         "form": {
             "cerca": "Cerca",
             "nessun-risultato": "Nessun risultato",
-            "username": "Login",
+            "username": "Utente",
             "username.placeholder": "User",
             "firstName": "Nome",
             "firstName.placeholder": "Nome",
             "lastName": "Cognome",
             "lastName.placeholder": "Cognome",
-            "newpassword": "New password",
-            "newpassword.placeholder": "New password",
-            "confirmpassword": "New password confirmation",
-            "confirmpassword.placeholder": "Confirm the new password",
+            "newpassword": "Nuova password",
+            "newpassword.placeholder": "Nuova password",
+            "confirmpassword": "Conferma della nuova password",
+            "confirmpassword.placeholder": "Conferma la nuova password",
             "email": "E-mail",
-            "email.placeholder": "Your e-mail",
+            "email.placeholder": "La tua e-mail",
             "items-per-page": "Elementi per pagina:"
         },
         "button": {
@@ -95,32 +95,32 @@
         },
         "messages": {
             "info": {
-                "authenticated": "If you want to <a href=\"#/login\">authenticate</a>, you can try the default accounts:<br/>- Administrator (login=\"admin\" and password=\"admin\") <br/>- User (login=\"user\" and password=\"user\").",
-                "register": "You don't have an account yet? <a href=\"#/register\">Register a new account</a>"
+                "authenticated": "Hai già un account?",
+                "register": "Non hai ancora un account? Registrati"
             },
             "error": {
-                "dontmatch" : "The password and its confirmation do not match!"
+                "dontmatch" : "La password e la sua conferma non coincidono!"
             },
-            "success_refresh": "<strong>Aggiornamento Effettuato!</strong>",
-            "success": "<strong>Salvataggio Effettuato!</strong>",
-            "delSuccess": "<strong>Cancellazione Effettuata!</strong>",
+            "success_refresh": "Aggiornamento Effettuato!",
+            "success": "Salvataggio Effettuato!",
+            "delSuccess": "Cancellazione Effettuata!",
             "validate": {
                 "newpassword": {
-                    "required": "Your password is required.",
-                    "minlength": "Your password is required to be at least 5 characters",
-                    "maxlength": "Your password cannot be longer than 50 characters",
-                    "strength": "Password strength:"
+                    "required": "La password è obbligatoria.",
+                    "minlength": "La password deve avere almeno 5 caratteri",
+                    "maxlength": "La password non può superare i 50 caratteri",
+                    "strength": "Robustezza della password:"
                 },
                 "confirmpassword": {
-                    "required": "Your confirmation password is required.",
-                    "minlength": "Your confirmation password is required to be at least 5 characters",
-                    "maxlength": "Your confirmation password cannot be longer than 50 characters"
+                    "required": "La conferma della password è obbligatoria.",
+                    "minlength": "La conferma della password deve avere almeno 5 caratteri",
+                    "maxlength": "La conferma della password non può superare i 50 caratteri"
                 },
                 "email": {
-                    "required": "Your e-mail is required.",
-                    "invalid": "Your e-mail is invalid.",
-                    "minlength": "Your e-mail is required to be at least 5 characters",
-                    "maxlength": "Your e-mail cannot be longer than 50 characters"
+                    "required": "L'e-mail è obbligatoria.",
+                    "invalid": "L'e-mail non è valida.",
+                    "minlength": "L'e-mail deve avere almeno 5 caratteri",
+                    "maxlength": "L'e-mail non può superare i 50 caratteri"
                 }
             }
         }
@@ -197,11 +197,11 @@
             "addAuto": "Aggiungi Auto"
         },
         "messages": {
-            "patenteMancante": "<strong>Dati patente mancanti</strong>: per inserire un'auto propria è prima necessario inserire i dati della patente.",
+            "patenteMancante": "Dati patente mancanti: per inserire un'auto propria è prima necessario inserire i dati della patente.",
             "error": {
-                "fail": "<strong>Errore</strong> Le informazioni dell'auto propria non sono state salvate.",
-                "targaExists": "<strong>La targa indicata già esiste</strong>.",
-                "cartaCircolazioneExists": "<strong>La Carta di Circolazione indicata già esiste</strong>."
+                "fail": "Errore Le informazioni dell'auto propria non sono state salvate.",
+                "targaExists": "La targa indicata già esiste.",
+                "cartaCircolazioneExists": "La Carta di Circolazione indicata già esiste."
             },
             "validate": {
                 "marca": {
@@ -244,7 +244,7 @@
             "percorso-da": "Percorso Da",
             "percorso-a": "Percorso A",
             "motivi-ispettivi": "Per lo svolgimento di funzioni istituzionali relative a compiti ispettivi, di verifica e controllo",
-            "motivi-sedi-disagiate" : "Nei casi di accertata convenienza economica per l’ISS, anche per lo svolgimento di funzioni diverse da quelle istituzionali relative a compiti ispettivi,</br> di verifica e controllo, in caso di oggettive situazioni di disagio o di difficoltà all’uso dei mezzi di trasporto ordinari",
+            "motivi-sedi-disagiate" : "Nei casi di accertata convenienza economica per l’ISS, anche per lo svolgimento di funzioni diverse da quelle istituzionali relative a compiti ispettivi, di verifica e controllo, in caso di oggettive situazioni di disagio o di difficoltà all’uso dei mezzi di trasporto ordinari",
             "motivi-urgenza": "L’attività sia caratterizzata da emergenza, urgenza, indifferibilità, tra cui i casi di mancanza assoluta di mezzi di trasporto",
             "motivi-trasporto": "Per Attività che richiede necessariamente il trasporto di materiale, o attrezzature ingombranti, pesanti, o fragili in dotazione",
             "altri-motivi": "NOTE",
@@ -278,8 +278,8 @@
             "percorso-da": "Percorso Da",
             "percorso-a": "Percorso A",
             "mancanza-assoluta-mezzi-pubblici": "Inadeguatezza dei mezzi ordinari di linea per raggiungere il luogo della missione nei tempi necessari",
-            "mancanza-non-assoluta-mezzi-pubblici": "Mancanza assoluta di mezzi pubblici nel luogo di missione, anche per sospensione del servizio per sciopero e/o per eventi eccezionali </br> opportunamente documentati",
-            "necessità-trasporto-materiale": "Necessità di trasporto di materiale attinente al servizio avente dimensioni e peso rilevanti (solo se corredato da autorizzazione preventiva </br> ed elenco dettagliato del materiale trasportato)",
+            "mancanza-non-assoluta-mezzi-pubblici": "Mancanza assoluta di mezzi pubblici nel luogo di missione, anche per sospensione del servizio per sciopero e/o per eventi eccezionali opportunamente documentati",
+            "necessità-trasporto-materiale": "Necessità di trasporto di materiale attinente al servizio avente dimensioni e peso rilevanti (solo se corredato da autorizzazione preventiva ed elenco dettagliato del materiale trasportato)",
             "motivi-handicap-disabilità": "Personale con disabilità/portatore di handicap",
             "altri-motivi": "NOTE",
             "addSpostamento": "Aggiungi Spostamento",
@@ -326,10 +326,10 @@
         },
         "messages": {
             "error": {
-                "fail": "<strong>Errore</strong> Le informazioni della patente non sono state salvate.",
-                "numeroExists": "<strong>Il numero patente già esiste</strong>."
+                "fail": "Errore Le informazioni della patente non sono state salvate.",
+                "numeroExists": "Il numero patente già esiste."
             },
-            "success": "<strong>Salvataggio Effettuato!</strong>",
+            "success": "Salvataggio Effettuato!",
             "validate": {
                 "numero": {
                     "required": "Il numero patente è obbligatorio",
@@ -430,10 +430,10 @@
         },
         "messages": {
             "error": {
-                "fail": "<strong>Errore</strong> Le informazioni dell'ordine di missione non sono state salvate.",
-                "cartaCircolazioneExists": "<strong>La Carta di Circolazione indicata già esiste</strong>."
+                "fail": "Errore Le informazioni dell'ordine di missione non sono state salvate.",
+                "cartaCircolazioneExists": "La Carta di Circolazione indicata già esiste."
             },
-            "successConfirm": "<strong>Ordine di Missione Confermato con successo!</strong>",
+            "successConfirm": "Ordine di Missione Confermato con successo!",
             "validate": {
                 "marca": {
                     "required": "La marca dell'auto è obbligatoria.",
@@ -686,7 +686,7 @@
                 "importo": "Importo €*",
                 "importoSenzaSimbolo": "Importo",
                 "spesa-anticipata": "Spesa Anticipata dall'ente",
-                "download-file": "Download File",
+                "download-file": "Scarica file",
                 "remove-file": "Elimina File",
                 "km": "Km percorsi*",
                 "impegno": "Impegno",
@@ -761,23 +761,23 @@
         }
     },
     "activate": {
-        "title": "Activation",
+        "title": "Attivazione",
         "messages": {
-            "success": "<strong>Your user has been activated.</strong> Please <a href=\"#/login\">authenticate</a>.",
-            "error": "<strong>Your user could not be activated.</strong> Please use the registration form to sign up."
+            "success": "L'utente è stato attivato. Effettua l'accesso.",
+            "error": "Non è stato possibile attivare l'utente. Usa il modulo di registrazione per iscriverti."
         }
     },
     "register": {
-        "title": "Registration",
+        "title": "Registrazione",
         "form": {
-            "button": "Register"
+            "button": "Registra"
         },
         "messages": {
             "validate": {
                 "login": {
-                    "required": "Your login is required.",
-                    "minlength": "Your login is required to be at least 1 character",
-                    "maxlength": "Your login cannot be longer than 50 characters",
+                    "required": "L'utente è obbligatorio.",
+                    "minlength": "L'utente deve avere almeno 1 carattere",
+                    "maxlength": "L'utente non può superare i 50 caratteri",
                     "pattern": "Il login può contenere solo lettere minuscole e numeri."
                 },
                 "firstName": {
@@ -787,11 +787,11 @@
                     "required": "Cognome Obbligatorio."
                 }
             },
-            "success": "<strong>Registration saved!</strong> Please check your email for confirmation.",
+            "success": "Registrazione salvata! Controlla la posta per la conferma.",
             "error": {
-                "fail": "<strong>Registration failed!</strong> Please try again later.",
-                "userexists": "<strong>Login name already registered!</strong> Please choose another one.",
-                "emailexists": "<strong>E-mail is already in use!</strong> Please choose another one."
+                "fail": "Registrazione non riuscita! Riprova più tardi.",
+                "userexists": "Utente già registrato! Scegline un altro.",
+                "emailexists": "E-mail già in uso! Scegline un’altra."
             }
         }
     },
@@ -807,134 +807,135 @@
         },
         "messages": {
             "error": {
-                "authentication": "<strong>Accesso Fallito!</strong> Verifica i dati inseriti e riprova."
+                "authenticationTitle": "Accesso Fallito!",
+                "authentication": "Verifica i dati inseriti e riprova."
             }
         }
     },
     "settings": {
-        "title": "User settings for [<b>{{username}}</b>]",
+        "title": "Impostazioni di [{{username}}]",
         "form": {
             "firstname": "Nome",
-            "firstname.placeholder": "Your first name",
-            "lastname": "Last Name",
-            "lastname.placeholder": "Your last name",
-            "button": "Save"
+            "firstname.placeholder": "Il tuo nome",
+            "lastname": "Cognome",
+            "lastname.placeholder": "Il tuo cognome",
+            "button": "Salva"
         },
         "messages": {
             "error": {
-                "fail": "<strong>An error has occurred!</strong> Settings could not be saved.",
-                "emailexists": "<strong>E-mail is already in use!</strong> Please choose another one."
+                "fail": "Si è verificato un errore! Impossibile salvare le impostazioni.",
+                "emailexists": "E-mail già in uso! Scegline un’altra."
             },
-            "success": "<strong>Settings saved!</strong>",
+            "success": "Impostazioni salvate!",
             "validate": {
                 "firstname": {
-                    "required": "Your first name is required.",
-                    "minlength": "Your first name is required to be at least 1 character",
-                    "maxlength": "Your first name cannot be longer than 50 characters"
+                    "required": "Il nome è obbligatorio.",
+                    "minlength": "Il nome deve avere almeno 1 carattere",
+                    "maxlength": "Il nome non può superare i 50 caratteri"
                 },
                 "lastname": {
-                    "required": "Your last name is required.",
-                    "minlength": "Your last name is required to be at least 1 character",
-                    "maxlength": "Your last name cannot be longer than 50 characters"
+                    "required": "Il cognome è obbligatorio.",
+                    "minlength": "Il cognome deve avere almeno 1 carattere",
+                    "maxlength": "Il cognome non può superare i 50 caratteri"
                 }
             }
         }
     },
     "password": {
-        "title": "Password for [<b>{{username}}</b>]",
+        "title": "Password di [{{username}}]",
         "form": {
-            "button": "Save"
+            "button": "Salva"
         },
         "messages": {
-            "error":  "<strong>An error has occurred!</strong> The password could not be changed.",
-            "success": "<strong>Password changed!</strong>"
+            "error": "Si è verificato un errore! Impossibile cambiare la password.",
+            "success": "Password cambiata!"
         }
     },
     "sessions": {
-        "title": "Active sessions for [<b>{{username}}</b>]",
+        "title": "Sessioni attive di [{{username}}]",
         "table": {
-            "ipaddress": "IP address",
-            "useragent": "User Agent",
-            "date": "Date",
-            "button": "Invalidate"
+            "ipaddress": "Indirizzo IP",
+            "useragent": "User agent",
+            "date": "Data",
+            "button": "Invalida"
         },
         "messages": {
-            "success": "<strong>Session invalidated!</strong>",
-            "error": "<strong>An error has occurred!</strong> The session could not be invalidated."
+            "success": "Sessione invalidata!",
+            "error": "Si è verificato un errore! Impossibile invalidare la sessione."
         }
     },
     "tracker": {
-        "title": "Real-time user activities",
+        "title": "Attività degli utenti in tempo reale",
         "table": {
-            "userlogin": "User",
-            "ipaddress": "IP Address",
+            "userlogin": "Utente",
+            "ipaddress": "Indirizzo IP",
             "userAgent": "User agent",
-            "page": "Current page",
-            "time": "Time"
+            "page": "Pagina corrente",
+            "time": "Ora"
         }
     },
     "metrics": {
-        "title": "Application Metrics",
-        "refresh.button": "Refresh",
-        "updating": "Updating...",
+        "title": "Metriche dell'applicazione",
+        "refresh.button": "Aggiorna",
+        "updating": "Aggiornamento...",
         "jvm": {
-            "title": "JVM Metrics",
+            "title": "Metriche JVM",
             "memory": {
-                "title": "Memory",
-                "total": "Total Memory",
-                "heap": "Heap Memory",
-                "nonheap": "Non-Heap Memory"
+                "title": "Memoria",
+                "total": "Memoria totale",
+                "heap": "Memoria heap",
+                "nonheap": "Memoria non heap"
             },
             "threads": {
-                "title": "Threads",
-                "all": "All",
-                "runnable": "Runnable",
-                "timedwaiting": "Timed waiting",
-                "waiting": "Waiting",
-                "blocked": "Blocked",
+                "title": "Thread",
+                "all": "Tutti",
+                "runnable": "In esecuzione",
+                "timedwaiting": "In attesa a tempo",
+                "waiting": "In attesa",
+                "blocked": "Bloccati",
                 "dump": {
-                    "title": "Threads dump",
+                    "title": "Dump dei thread",
                     "id": "Id: ",
-                    "blockedtime": "Blocked Time",
-                    "blockedcount": "Blocked Count",
-                    "waitedtime": "Waited Time",
-                    "waitedcount": "Waited Count",
-                    "lockname": "Lock name",
-                    "stacktrace": "Stacktrace",
-                    "show": "Show",
-                    "hide": "Hide"
+                    "blockedtime": "Tempo di blocco",
+                    "blockedcount": "Numero di blocchi",
+                    "waitedtime": "Tempo di attesa",
+                    "waitedcount": "Numero di attese",
+                    "lockname": "Nome del lock",
+                    "stacktrace": "Stack trace",
+                    "show": "Mostra",
+                    "hide": "Nascondi"
                 }
             },
             "gc": {
-                "title": "Garbage collections",
-                "marksweepcount": "Mark Sweep count",
-                "marksweeptime": "Mark Sweep time",
-                "scavengecount": "Scavenge count",
-                "scavengetime": "Scavenge time"
+                "title": "Garbage collection",
+                "marksweepcount": "Numero di Mark Sweep",
+                "marksweeptime": "Tempo di Mark Sweep",
+                "scavengecount": "Numero di Scavenge",
+                "scavengetime": "Tempo di Scavenge"
             },
             "http": {
-                "title": "HTTP requests (events per second)",
-                "active": "Active requests:",
-                "total": "Total requests:",
+                "title": "Richieste HTTP (eventi al secondo)",
+                "active": "Richieste attive:",
+                "total": "Richieste totali:",
                 "table": {
-                    "code": "Code",
-                    "count": "Count",
-                    "mean": "Mean",
-                    "average": "Average"
+                    "code": "Codice",
+                    "count": "Numero",
+                    "mean": "Media",
+                    "average": "Media"
                 },
                 "code": {
                     "ok": "Ok",
-                    "notfound": "Not found",
-                    "servererror": "Server Error"
+                    "notfound": "Non trovato",
+                    "servererror": "Errore del server"
                 }
             }
         },
         "servicesstats": {
-            "title": "Services statistics (time in millisecond)",
+            "title": "Statistiche dei servizi (tempi in millisecondi)",
             "table": {
-                "name": "Service name",
-                "count": "Count",
-                "mean": "Mean",
+                "name": "Nome del servizio",
+                "count": "Numero",
+                "mean": "Media",
                 "min": "Min",
                 "max": "Max",
                 "p50": "p50",
@@ -944,19 +945,19 @@
             }
         },
         "ehcache": {
-            "title": "Ehcache statistics",
-            "cachename": "Cache name",
-            "objects": "Objects",
-            "hits": "Hits",
-            "misses": "Misses",
-            "evictioncount": "Eviction count",
-            "mean": "Mean get time (ms)"
+            "title": "Statistiche Ehcache",
+            "cachename": "Nome della cache",
+            "objects": "Oggetti",
+            "hits": "Successi",
+            "misses": "Fallimenti",
+            "evictioncount": "Numero di rimozioni",
+            "mean": "Tempo medio di lettura (ms)"
         },
         "datasource": {
-            "title": "DataSource statistics (time in millisecond)",
-            "name": "Pool usage",
-            "count": "Count",
-            "mean": "Mean",
+            "title": "Statistiche del DataSource (tempi in millisecondi)",
+            "name": "Uso del pool",
+            "count": "Numero",
+            "mean": "Media",
             "min": "Min",
             "max": "Max",
             "p50": "p50",
@@ -966,21 +967,21 @@
         }
     },
     "health": {
-        "title": "Health checks",
-        "refresh.button": "Refresh",
-        "stacktrace": "Stacktrace",
+        "title": "Controlli di stato",
+        "refresh.button": "Aggiorna",
+        "stacktrace": "Stack trace",
         "indicator": {
             "db": "Database",
-            "mail": "Email",
+            "mail": "E-mail",
             "mongo": "Mongo DB"
         },
         "table": {
-            "service": "Service name",
-            "status": "Status"
+            "service": "Nome del servizio",
+            "status": "Stato"
         },
         "status": {
-            "UP": "UP",
-            "DOWN": "DOWN"
+            "UP": "ATTIVO",
+            "DOWN": "NON ATTIVO"
         }
     },
     "config": {
@@ -995,51 +996,51 @@
         "sendMessage.button": "Invia Messaggio"
     },
     "configuration": {
-        "title": "Configuration",
-        "filter": "Filter (by prefix)",
+        "title": "Configurazione",
+        "filter": "Filtro (per prefisso)",
         "table": {
-            "prefix": "Prefix",
-            "properties": "Properties"
+            "prefix": "Prefisso",
+            "properties": "Proprietà"
         }
     },
     "logs": {
-        "title": "Logs",
-        "nbloggers": "There are {{ total }} loggers.",
-        "filter": "Filter",
+        "title": "Log",
+        "nbloggers": "Ci sono {{ total }} logger.",
+        "filter": "Filtro",
         "table": {
-            "name": "Name",
-            "level": "Level"
+            "name": "Nome",
+            "level": "Livello"
         }
     },
     "audits": {
-        "title": "Audits",
+        "title": "Audit",
         "filter": {
-            "title": "Filter per date",
-            "from": "from",
-            "to": "to",
+            "title": "Filtra per data",
+            "from": "dal",
+            "to": "al",
             "button": {
-                "weeks": "Weeks",
-                "today": "today",
-                "clear": "clear",
-                "close": "close"
+                "weeks": "Settimane",
+                "today": "oggi",
+                "clear": "azzera",
+                "close": "chiudi"
             }
         },
         "table": {
             "header": {
-                "principal": "User",
-                "date": "Date",
-                "status": "State",
-                "data": "Extra data"
+                "principal": "Utente",
+                "date": "Data",
+                "status": "Stato",
+                "data": "Dati aggiuntivi"
             },
             "data": {
-                "remoteAddress": "Remote Address:"
+                "remoteAddress": "Indirizzo remoto:"
             }
         }
 
     },
     "errors": {
-        "title": "Error page!",
-        "403": "You are not authorized to access the page."
+        "title": "Pagina di errore!",
+        "403": "Non sei autorizzato ad accedere alla pagina."
     },
     "documento": {
         "avanzamento": "Avanzamento del documento",

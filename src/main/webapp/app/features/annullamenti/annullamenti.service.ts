@@ -180,11 +180,10 @@ export class AnnullamentiService {
     return this.http.get(`${BASE.rimborso}/deleteAttachment/${idAllegato}/${idAnnullamento}`);
   }
 
-  caricaAllegatoRimborso(idAnnullamento: number, file: File, token: string | undefined): Observable<Allegato> {
+  caricaAllegatoRimborso(idAnnullamento: number, file: File): Observable<Allegato> {
     const form = new FormData();
     form.append('file', file, file.name);
-    let params = new HttpParams().set('idAnnullamentoRimborsoMissione', idAnnullamento);
-    if (token) params = params.set('token', token);
+    const params = new HttpParams().set('idAnnullamentoRimborsoMissione', idAnnullamento);
     return this.http.post<Allegato>('api/rest/public/annullamentoRimborsoMissione/uploadAllegati', form, { params });
   }
 }

@@ -41,10 +41,10 @@ import { AmministrazioneService, HealthCheck, StatoServizio } from './amministra
             <tbody>
               @for (s of servizi(); track s.nome) {
                 <tr>
-                  <td><span [innerHTML]="'health.indicator.' + s.nome | translate"></span></td>
+                  <td><span>{{ 'health.indicator.' + s.nome | translate }}</span></td>
                   <td>
                     <span class="amm__stato" [class.amm__stato--ok]="s.stato.status === 'UP'" [class.amm__stato--ko]="s.stato.status !== 'UP'">
-                      <span [innerHTML]="'health.status.' + s.stato.status | translate"></span>
+                      <span>{{ 'health.status.' + s.stato.status | translate }}</span>
                     </span>
                   </td>
                   <td>

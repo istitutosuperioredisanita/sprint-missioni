@@ -148,7 +148,7 @@ export class AllegatiOrdineComponent {
   }
 
   link(a: AllegatoOrdine): string {
-    return `api/rest/public/getAttachment?id=${encodeURIComponent(a.id)}&token=${this.session.token() ?? ''}`;
+    return `api/rest/public/getAttachment?id=${encodeURIComponent(a.id)}`;
   }
 
   elimina(a: AllegatoOrdine): void {
@@ -179,7 +179,7 @@ export class AllegatiOrdineComponent {
     }
     const form = new FormData();
     form.append('file', file, file.name);
-    const url = `${this.urlCaricamento()}${this.idOggetto()}&token=${this.session.token() ?? ''}`;
+    const url = `${this.urlCaricamento()}${this.idOggetto()}`;
     this.caricamento.set(true);
     this.session.setRootValue('salvataggio', true);
     this.http.post<AllegatoOrdine>(url, form).subscribe({

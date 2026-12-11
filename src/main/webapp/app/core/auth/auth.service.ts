@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 
 import { COSTANTI } from '../costanti/costanti';
 import { DateUtils } from '../date/date-utils.service';
-import { ProxyService } from '../proxy/proxy.service';
+import { PersonaSiper, ProxyService, TerzoPerCompenso } from '../proxy/proxy.service';
 import { SessioneService } from '../sessione/sessione.service';
 import { SessionStorageService } from '../sessione/session-storage.service';
 import { StatoAppService } from '../sessione/stato-app.service';
@@ -21,22 +21,19 @@ export interface ProfiloApp {
 }
 
 /** Utente restituito da api/current-account (LDAP/SIPER o Keycloak). */
-export interface UtenteServer {
-  uid: string;
-  // dati dell'utente cosi' come arrivano dal server (LDAP, SIGLA, Keycloak): struttura variabile
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  [campo: string]: any;
-}
+export type UtenteServer = PersonaSiper & {
+  // campi di Keycloak e del login locale, oltre a quelli di SIPER
+  firstName?: string | null;
+  lastName?: string | null;
+  email?: string | null;
+  roles?: string[] | null;
+  // altri dati come arrivano dal server (LDAP, SIGLA, Keycloak): struttura variabile
+  [campo: string]: unknown;
+};
 
 /** Credenziali della form di accesso o utente gia' autenticato dal SSO. */
 export type ParametroLogin = { username: string; password: string } | { user: { uid?: string; [altro: string]: unknown } };
 
-/** Terzo per compenso di SIGLA usato per completare i dati dell'utente. */
-interface TerzoPerCompenso {
-  ti_dipendente_altro?: string;
-  ds_comune_fiscale?: unknown;
-  ds_tipo_rapporto?: string;
-}
 
 /**
  * Accesso, verifica della sessione e uscita, con i listener degli eventi di autenticazione.
@@ -153,7 +150,7 @@ export class AuthService {
                 this.stato.set('authenticated', false);
                 this.stato.set('authenticationError', true);
                 this.session.invalidate();
-                this.accessToken.remove();
+                this.accessToken.remove(false);
                 this.eventi.broadcast('event:auth-loginRequired', httpResponse.error);
               },
             });
@@ -165,13 +162,13 @@ export class AuthService {
   }
 
   valid(authorizedRoles: string[]): void {
-    const token = this.accessToken.get();
-    const headers = token !== null ? new HttpHeaders({ Authorization: 'Bearer ' + token }) : undefined;
+    // accesso con utente e password: il token e' nel cookie HttpOnly, qui si sa solo se c'e' e quando scade
+    const conPassword = this.accessToken.attivo();
 
-    this.http.get('protected/authentication_check.gif', { headers, responseType: 'blob', context: contesto(true) }).subscribe({
+    this.http.get('protected/authentication_check.gif', { responseType: 'blob', context: contesto(true) }).subscribe({
       next: () => {
-        if (!this.session.login || token != undefined) {
-          if (token == undefined || this.accessToken.expired()) {
+        if (!this.session.login || conPassword) {
+          if (!conPassword || this.accessToken.expired()) {
             this.eventi.broadcast('event:auth-loginRequired');
             return;
           }
@@ -237,7 +234,7 @@ export class AuthService {
                     }
                     this.salvaAccount();
 
-                    if (!this.isAuthorized(authorizedRoles) && (token == undefined || this.accessToken.expired())) {
+                    if (!this.isAuthorized(authorizedRoles) && (!conPassword || this.accessToken.expired())) {
                       this.eventi.broadcast('event:auth-notAuthorized');
                     } else {
                       this.eventi.broadcast('event:auth-loginConfirmed');
@@ -285,10 +282,9 @@ export class AuthService {
     this.stato.set('authenticated', false);
     this.stato.set('account', null);
     this.storage.set('account', null);
-    const token = this.accessToken.get();
-    if (token !== null) {
+    if (this.accessToken.attivo()) {
+      // il backend cancella il cookie con il token (POST api/logout)
       this.accessToken.remove();
-      this.http.get('api/logout', { context: contesto() }).subscribe({ error: () => undefined });
     } else {
       location.href = '/sso/logout';
     }
@@ -321,7 +317,7 @@ export class AuthService {
   }
 
   /** Session.create con i dati completi dell'utente (residenza, profilo, sede...). */
-  private creaSessione(u: UtenteServer, login: string, matricola: string | null, comune_residenza: unknown, profilo: string | null, sede: unknown, livello: unknown): void {
+  private creaSessione(u: UtenteServer, login: string, matricola: string | null | undefined, comune_residenza: unknown, profilo: string | null | undefined, sede: unknown, livello: unknown): void {
     this.session.create(
       login, matricola, u['nome'], u['cognome'], u['email_comunicazioni'], u['roles'],
       u['allUoForUsersSpecial'], u['uoForUsersSpecial'], true,

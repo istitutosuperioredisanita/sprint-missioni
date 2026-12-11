@@ -63,7 +63,7 @@ export interface SceltaUtenteLavoro {
         @if (persone().length) {
           <mat-form-field subscriptSizing="dynamic">
             <mat-label>{{ 'missione.form.userid-missione' | translate }}</mat-label>
-            <input matInput data-testid="persona" [formField]="modulo.filtro" (input)="onTesto($any($event.target).value)" [matAutocomplete]="auto" />
+            <input matInput data-testid="persona" [formField]="modulo.filtro" #campoPersona (input)="onTesto(campoPersona.value)" [matAutocomplete]="auto" />
             @if (personaFacoltativa() && persona()) {
               <button matIconSuffix mat-icon-button type="button" (click)="clearPersona()" [attr.aria-label]="'global.button.remove' | translate">
                 <mat-icon>close</mat-icon>

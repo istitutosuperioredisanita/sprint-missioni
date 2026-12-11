@@ -74,7 +74,7 @@ export const OPERAZIONI: Operazione[] = [
     <section class="mat-typography">
       <h2 class="config__titolo">{{ 'config.title' | translate }}</h2>
       @if (esito()) {
-        <p class="config__esito" role="status" data-testid="esito" [innerHTML]="'global.messages.success_refresh' | translate"></p>
+        <p class="config__esito" role="status" data-testid="esito">{{ 'global.messages.success_refresh' | translate }}</p>
       }
 
       <section class="sezione">
@@ -82,7 +82,7 @@ export const OPERAZIONI: Operazione[] = [
         <div class="sezione__corpo config__operazioni">
           @for (op of operazioni; track op.id) {
             <button mat-stroked-button type="button" [disabled]="inCorso() === op.id" (click)="esegui(op)" [attr.data-testid]="op.id">
-              <mat-icon>{{ op.icona }}</mat-icon>&nbsp;<span [innerHTML]="op.label | translate"></span>
+              <mat-icon>{{ op.icona }}</mat-icon>&nbsp;<span>{{ op.label | translate }}</span>
             </button>
           }
         </div>

@@ -33,13 +33,13 @@ export function filtraTipiSpesa(tipi: TipoSpesa[], ricerca: string, scelto?: str
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-form-field class="tipo-spesa" subscriptSizing="dynamic">
-      <mat-label><span [innerHTML]="etichetta() | translate"></span></mat-label>
+      <mat-label><span>{{ etichetta() | translate }}</span></mat-label>
       <mat-select [value]="valore()" (selectionChange)="cambio.emit($event.value)" [disabled]="disabilitato()"
                   (openedChange)="aperta($event)" panelClass="tipo-spesa__pannello" data-testid="tipo-spesa">
         <div class="tipo-spesa__ricerca">
           <mat-icon aria-hidden="true">search</mat-icon>
           <input #campo type="text" data-testid="tipo-spesa-cerca" autocomplete="off" (keydown)="tasto($event)"
-                 [value]="ricerca()" (input)="ricerca.set($any($event.target).value)"
+                 [value]="ricerca()" (input)="ricerca.set(campo.value)"
                  [attr.aria-label]="'global.form.cerca' | translate" [placeholder]="'global.form.cerca' | translate" />
         </div>
         @for (t of filtrati(); track t.cd_ti_spesa) {

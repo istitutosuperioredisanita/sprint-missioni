@@ -39,7 +39,7 @@ test('impostazioni: dati letti dal server, validazione dei campi e salvataggio',
   // Campo obbligatorio svuotato: messaggio di errore e pulsante disabilitato.
   await pagina.getByTestId('firstName').fill('');
   await pagina.getByTestId('firstName').blur();
-  await expect(pagina.locator('mat-error')).toContainText('Your first name is required');
+  await expect(pagina.locator('mat-error')).toContainText('Il nome è obbligatorio');
   await expect(salva).toBeDisabled();
 
   // E-mail non valida e troppo corta.
@@ -73,7 +73,7 @@ test('password: lunghezza, password diverse e invio', async ({ page }) => {
   await expect(salva).toBeDisabled();
   await pagina.getByTestId('password').fill('abc');
   await pagina.getByTestId('password').blur();
-  await expect(pagina.locator('mat-error')).toContainText('at least 5 characters');
+  await expect(pagina.locator('mat-error')).toContainText('almeno 5 caratteri');
   await expect(salva).toBeDisabled();
 
   await pagina.getByTestId('password').fill('segreta1');

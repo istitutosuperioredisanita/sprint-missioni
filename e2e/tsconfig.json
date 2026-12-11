@@ -1,0 +1,15 @@
+/* Test Playwright (e2e, e2e-backend, scripts/schermate): girano in Node, non nel browser. */
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"],
+    "strict": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "noEmit": true
+  },
+  "include": ["./**/*.ts", "../e2e-backend/**/*.ts", "../scripts/**/*.ts", "../playwright*.config.ts"]
+}

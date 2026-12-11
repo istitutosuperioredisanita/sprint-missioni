@@ -36,7 +36,7 @@ import { OrdineMissioneService, StoriaOrdine } from './ordine-missione.service';
               @for (s of elenco; track $index) {
                 <tr>
                   <td>{{ s.dataInserimento | dataIt: 'dd/MM/yyyy HH:mm:ss' }}</td>
-                  <td><span [innerHTML]="'missione.form.' + s.translateStatoFlusso | translate"></span></td>
+                  <td><span>{{ 'missione.form.' + s.translateStatoFlusso | translate }}</span></td>
                   <td>{{ s.uidInsert }}</td>
                   <td>{{ s.motivoRespingi }}</td>
                 </tr>

@@ -1,6 +1,6 @@
 {
   "name": "missioni",
-  "version": "0.0.0",
+  "version": "5.0.6-SNAPSHOT",
   "description": "Missioni - frontend Angular",
   "private": true,
   "scripts": {
@@ -10,8 +10,14 @@
     "build:dev": "ng build --configuration development",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false",
+    "test:coverage": "ng test --watch=false --coverage",
     "lint": "ng lint",
-    "e2e": "playwright test --trace off"
+    "e2e": "playwright test --trace off",
+    "e2e:backend": "playwright test --config playwright.backend.config.ts --trace off",
+    "versione": "node scripts/versione.mjs",
+    "versione:allinea": "node scripts/versione.mjs --allinea",
+    "tipi:e2e": "tsc -p e2e/tsconfig.json",
+    "schermate": "playwright test --config playwright.schermate.config.ts --trace off"
   },
   "dependencies": {
     "@angular/cdk": "22.3.0",
@@ -40,12 +46,20 @@
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "1.65.2",
+    "@types/node": "22.20.8",
+    "@vitest/coverage-v8": "5.1.2",
     "angular-eslint": "22.8.0",
     "eslint": "10.16.0",
     "jsdom": "31.0.1",
     "typescript": "~6.0.2",
     "typescript-eslint": "8.74.0",
     "vitest": "5.1.2"
+  },
+  "overrides": {
+    "exceljs": {
+      "unzipper": "0.12.5",
+      "uuid": "11.1.1"
+    }
   },
   "engines": {
     "node": "^22.22.3 || ^24.15.0"

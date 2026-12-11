@@ -207,7 +207,7 @@ test('richiesta anticipo: inserimento, allegato, stampa ed eliminazione', async 
   await p.getByTestId('salva').click();
   expect(corpo(calls, /anticipo\/create$/)).toMatchObject({ importo: 350.5, note: 'Hotel e trasporti', ordineMissione: { id: 2 } });
 
-  await expect(p.getByTestId('stampa')).toHaveAttribute('href', /printOrdineMissioneAnticipo\?idMissione=2&token=/);
+  await expect(p.getByTestId('stampa')).toHaveAttribute('href', /printOrdineMissioneAnticipo\?idMissione=2$/);
   await p.getByTestId('upload').setInputFiles({ name: 'preventivo.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') });
   await expect(p.getByTestId('allegati')).toContainText('ricevuta.pdf');
 

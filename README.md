@@ -83,3 +83,37 @@ docker run -p 8080:8080 -e SPRING_PROFILES_ACTIVE=showcase,swagger consiglionazi
 
 Collegarsi a http://localhost:8080 username: **_user_** password: **_user_**, oppure come amministratore del sistema, username: **_admin_** password: **_admin_** 
 
+
+Sviluppo del frontend
+---------------------
+Il frontend è un'applicazione Angular in `src/main/webapp` (dettagli in
+[MIGRAZIONE-ANGULAR.md](MIGRAZIONE-ANGULAR.md), convenzioni in [CONTRIBUTING.md](CONTRIBUTING.md),
+sicurezza del token e CSP in [docs/SICUREZZA.md](docs/SICUREZZA.md)). Serve Node 22 (la stessa versione che Maven
+scarica in `./node`, `node.version` nel `pom.xml`).
+
+Avvio in sviluppo:
+```bash
+npm ci                               # dipendenze da package-lock.json
+mvn -DskipFrontend spring-boot:run   # backend su http://localhost:8080 (profilo dev; showcase con h2 in memoria)
+npm start                            # frontend su http://localhost:4200, api/, oauth/ e sso/ inoltrate a :8080 (proxy.conf.json)
+```
+In alternativa `npm run build` e poi solo il backend: Spring Boot serve `target/www` su http://localhost:8080.
+Con il profilo `keycloak` il login passa da Keycloak, che torna sulla porta 8080: in quel caso usa la build e non `npm start`.
+
+Test e controlli:
+```bash
+npm run lint               # ESLint + angular-eslint
+npm test                   # test unitari Vitest
+npm run test:coverage      # test unitari con copertura (soglie minime in angular.json), report in coverage/
+npm run build              # build di produzione in target/www (con i limiti di dimensione del bundle)
+npm run e2e                # test Playwright sulla build, con backend simulato (e2e/mock-backend.ts)
+npm run e2e:backend        # smoke test contro un backend vero (E2E_BACKEND_URL, E2E_UTENTE, E2E_PASSWORD)
+npm run schermate          # schermate delle pagine principali in target/schermate (o SHOTS=/cartella)
+npm run versione           # controlla che package.json e pom.xml abbiano la stessa versione
+```
+Se Playwright non trova il browser, installalo con `npx playwright install chromium` oppure indica un Chromium già
+presente con `PW_CHROMIUM_PATH=/percorso/chromium`.
+
+La CI (`.github/workflows/frontend.yml`) esegue gli stessi passi a ogni push e pull request: versione, `npm audit`
+(vulnerabilità alte nelle dipendenze di produzione), lint, test unitari con copertura, build ed e2e.
+Dependabot (`.github/dependabot.yml`) propone ogni settimana gli aggiornamenti di npm e Maven.

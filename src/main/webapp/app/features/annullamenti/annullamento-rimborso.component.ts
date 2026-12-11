@@ -112,7 +112,7 @@ export class AnnullamentoRimborsoComponent extends AnnullamentoBase<Annullamento
   }
 
   linkAllegato(a: Allegato): string {
-    return `api/rest/public/getAttachment?id=${encodeURIComponent(a.id)}&token=${this.session.token() ?? ''}`;
+    return `api/rest/public/getAttachment?id=${encodeURIComponent(a.id)}`;
   }
 
   scegliFile(): void {
@@ -132,7 +132,7 @@ export class AnnullamentoRimborsoComponent extends AnnullamentoBase<Annullamento
       return;
     }
     this.caricamento.set(true);
-    this.service.caricaAllegatoRimborso(id, file, this.session.token()).subscribe({
+    this.service.caricaAllegatoRimborso(id, file).subscribe({
       next: (allegato) => {
         this.caricamento.set(false);
         this.allegati.update((l) => [...(l ?? []), allegato]);

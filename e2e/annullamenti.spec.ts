@@ -103,7 +103,7 @@ test('annullamento ordine: scelta dell\'ordine, riepilogo, bozza e invio alla va
   await expect(intestazione.locator('.percorso__passo')).toHaveText([/1\s*Inserito/, /2\s*Confermato/, /3\s*Alla firma/, /4\s*Approvato/]);
   await expect(intestazione.locator('.percorso__passo--corrente')).toContainText('Inserito');
   await expect(pagina.getByTestId('motivo')).toHaveValue('Riunione rinviata a data da destinarsi');
-  await expect(pagina.getByTestId('stampa')).toHaveAttribute('href', /printAnnullamentoMissione\?idMissione=501&token=test-token/);
+  await expect(pagina.getByTestId('stampa')).toHaveAttribute('href', /printAnnullamentoMissione\?idMissione=501$/);
 
   await pagina.getByTestId('conferma').click();
   await confermaModale(page, /Si sta per confermare l'Annullamento dell'Ordine di Missione Numero: 7 del 15\/10\/2026/);

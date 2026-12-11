@@ -44,7 +44,7 @@
         <div class="sezione__corpo">
           <app-ricerca-select testid="ordine-da-rimborsare" [etichetta]="'ordine-missione.title' | translate" [opzioni]="opzOrdini()"
                               [valore]="modello().idOrdineMissione ?? null" [disabilitato]="bloccatoOrdine()"
-                              (valoreChange)="imposta('idOrdineMissione', $any($event))" (selezionato)="reloadOrdineMissione($any($event))" />
+                              (valoreChange)="imposta('idOrdineMissione', $event)" (selezionato)="reloadOrdineMissione($event)" />
         </div>
       </section>
     }
@@ -57,8 +57,8 @@
           <p class="c12 rimborso__ordine" data-testid="ordine-del-rimborso">
             <b>{{ 'ordine-missione.title' | translate }} - {{ 'missione.form.numero' | translate }}:</b>
             {{ modello().ordineMissione?.anno }}/{{ modello().ordineMissione?.numero }}
-            <b> - Dal </b> {{ formatoData($any(modello().ordineMissione?.dataInizioMissione)) }}
-            <b> - Al </b> {{ formatoData($any(modello().ordineMissione?.dataFineMissione)) }} - {{ modello().ordineMissione?.destinazione }}
+            <b> - Dal </b> {{ formatoData(modello().ordineMissione?.dataInizioMissione) }}
+            <b> - Al </b> {{ formatoData(modello().ordineMissione?.dataFineMissione) }} - {{ modello().ordineMissione?.destinazione }}
           </p>
         }
         <mat-form-field subscriptSizing="dynamic" class="c6">
@@ -80,7 +80,7 @@
             </mat-select>
           </mat-form-field>
           <app-ricerca-select class="c5" testid="nazione" [etichetta]="'missione.form.nazione' | translate" [opzioni]="opzNazioni()"
-                              [valore]="modello().nazione" [disabilitato]="bloccatoDatiOrdine()" (valoreChange)="imposta('nazione', $any($event))" />
+                              [valore]="modello().nazione" [disabilitato]="bloccatoDatiOrdine()" (valoreChange)="imposta('nazione', $event)" />
         }
         <mat-form-field subscriptSizing="dynamic" [class]="missioneEstera() ? 'c7' : 'c12'">
           <mat-label>{{ 'missione.form.destinazione-obbligatoria' | translate }}</mat-label>
@@ -92,13 +92,13 @@
           <textarea matInput rows="2" data-testid="oggetto" [placeholder]="'missione.form.oggetto.placeholder' | translate"
                     [formField]="campi.oggetto"></textarea>
         </mat-form-field>
-        <app-intervallo-date-ora class="c12" [inizio]="$any(modello().dataInizioMissione) ?? null" [fine]="$any(modello().dataFineMissione) ?? null"
+        <app-intervallo-date-ora class="c12" [inizio]="modello().dataInizioMissione" [fine]="modello().dataFineMissione"
                                  [etichettaInizio]="'rimborso-missione.form.data-inizio-obbligatoria' | translate"
                                  [etichettaFine]="'rimborso-missione.form.data-fine-obbligatoria' | translate" [disabilitato]="bloccatoDatiOrdine()"
                                  (inizioChange)="onDataInizio($event)" (fineChange)="onDataFine($event)" />
         @if (missioneEsteraConTam()) {
-          <app-intervallo-date-ora class="c12" data-testid="date-frontiera" [inizio]="$any(modello().dataInizioEstero) ?? null"
-                                   [fine]="$any(modello().dataFineEstero) ?? null"
+          <app-intervallo-date-ora class="c12" data-testid="date-frontiera" [inizio]="modello().dataInizioEstero"
+                                   [fine]="modello().dataFineEstero"
                                    [etichettaInizio]="'rimborso-missione.form.data-inizio-frontiera' | translate"
                                    [etichettaFine]="'rimborso-missione.form.data-fine-frontiera' | translate" [disabilitato]="bloccato()"
                                    (inizioChange)="onDataInizioEstero($event)" (fineChange)="onDataFineEstero($event)" />
@@ -110,12 +110,12 @@
         @if (modello().anno) {
           <app-ricerca-select class="c12" testid="modpag" [etichetta]="'rimborso-missione.form.modalita-pagamento' | translate" [opzioni]="opzModPag()"
                               [valore]="modello().modpag" [disabilitato]="bloccatoPagamento()"
-                              (valoreChange)="imposta('modpag', $any($event))" (selezionato)="onChangeModpag($any($event))" />
+                              (valoreChange)="imposta('modpag', $event)" (selezionato)="onChangeModpag($event)" />
         }
         @if (modello().modpag) {
           <app-ricerca-select class="c12" testid="banca" [etichetta]="'rimborso-missione.form.dati-modalita-pagamento' | translate" [opzioni]="opzBanche()"
                               [valore]="modello().pgBanca" [disabilitato]="bloccatoPagamento()"
-                              (valoreChange)="imposta('pgBanca', $any($event))" (selezionato)="onChangeTerzoModpag($any($event))" />
+                              (valoreChange)="imposta('pgBanca', $event)" (selezionato)="onChangeTerzoModpag($event)" />
         }
         <mat-form-field subscriptSizing="dynamic" class="c3">
           <mat-label>{{ 'rimborso-missione.form.altre-spese-importo' | translate }}</mat-label>
@@ -139,20 +139,20 @@
       <h3 class="sezione__titolo">{{ 'missione.form.box-dati-fin' | translate }}</h3>
       <div class="sezione__corpo campi">
         <app-ricerca-select class="c12" testid="cds-spesa" [etichetta]="'missione.form.cds-spesa' | translate" [opzioni]="opzCds()" [valore]="modello().cdsSpesa"
-                            [disabilitato]="bloccatoCds()" (valoreChange)="imposta('cdsSpesa', $any($event))" (selezionato)="reloadCds($any($event))" />
+                            [disabilitato]="bloccatoCds()" (valoreChange)="imposta('cdsSpesa', $event)" (selezionato)="reloadCds($event)" />
         <app-ricerca-select class="c12" testid="uo-spesa" [etichetta]="'missione.form.uo-spesa' | translate" [opzioni]="opzUo()" [valore]="modello().uoSpesa"
-                            [disabilitato]="bloccatoUo()" (valoreChange)="imposta('uoSpesa', $any($event))" (selezionato)="reloadUo($any($event))" />
+                            [disabilitato]="bloccatoUo()" (valoreChange)="imposta('uoSpesa', $event)" (selezionato)="reloadUo($event)" />
         <app-ricerca-select class="c12" testid="cdr-spesa" [etichetta]="'missione.form.cdr-spesa' | translate" [opzioni]="opzCdr()" [valore]="modello().cdrSpesa"
-                            [disabilitato]="bloccatoCdr()" (valoreChange)="imposta('cdrSpesa', $any($event))" (selezionato)="reloadCdr($any($event))" />
+                            [disabilitato]="bloccatoCdr()" (valoreChange)="imposta('cdrSpesa', $event)" (selezionato)="reloadCdr($event)" />
         <div class="c12 riga-gae">
           <app-ricerca-select testid="gae" [etichetta]="'missione.form.gae' | translate" [opzioni]="opzGae()" [valore]="modello().gae" [disabilitato]="bloccatoGae()"
-                              (valoreChange)="imposta('gae', $any($event))" />
+                              (valoreChange)="imposta('gae', $event)" />
           @if (workingRestGae()) {
             <mat-spinner diameter="18" data-testid="gae-in-corso" />
           }
         </div>
         <app-ricerca-select class="c12" testid="voce" [etichetta]="'missione.form.voce' | translate" [opzioni]="opzVoci()" [valore]="modello().voce"
-                            [disabilitato]="bloccatoVoce()" (valoreChange)="imposta('voce', $any($event))" />
+                            [disabilitato]="bloccatoVoce()" (valoreChange)="imposta('voce', $event)" />
         <mat-form-field subscriptSizing="dynamic" class="c3">
           <mat-label>{{ 'missione.form.anno-impegno' | translate }}</mat-label>
           <input matInput type="number" class="al-centro" data-testid="anno-impegno"
@@ -187,11 +187,11 @@
           </mat-form-field>
         }
         <app-ricerca-select class="c12" testid="cds-competenza" [etichetta]="'missione.form.cds-competenza' | translate" [opzioni]="opzCdsCompetenza()"
-                            [valore]="modello().cdsCompetenza" [disabilitato]="bloccatoDatiOrdine()" (valoreChange)="imposta('cdsCompetenza', $any($event))"
-                            (selezionato)="reloadCdsCompetenza($any($event))" />
+                            [valore]="modello().cdsCompetenza" [disabilitato]="bloccatoDatiOrdine()" (valoreChange)="imposta('cdsCompetenza', $event)"
+                            (selezionato)="reloadCdsCompetenza($event)" />
         @if (elencoUoCompetenza() !== null) {
           <app-ricerca-select class="c12" testid="uo-competenza" [etichetta]="'missione.form.uo-competenza' | translate" [opzioni]="opzUoCompetenza()"
-                              [valore]="modello().uoCompetenza" [disabilitato]="bloccatoDatiOrdine()" (valoreChange)="imposta('uoCompetenza', $any($event))" />
+                              [valore]="modello().uoCompetenza" [disabilitato]="bloccatoDatiOrdine()" (valoreChange)="imposta('uoCompetenza', $event)" />
         }
       </div>
     </section>
@@ -299,7 +299,7 @@
       @if (mostraConferma()) {
         <button mat-flat-button type="button" data-testid="conferma" (click)="confirm()" [matTooltip]="'rimborso-missione.button.confirm' | translate">
           <mat-icon>{{ utenteAbilitatoValidareUo() === 'S' ? 'forward' : utenteAbilitatoValidareUo() === 'N' ? 'task_alt' : '' }}</mat-icon>
-          <span [innerHTML]="(utenteAbilitatoValidareUo() === 'S' ? 'missione.button.sendToSign' : 'missione.button.sendToValidate') | translate"></span>
+          <span>{{ (utenteAbilitatoValidareUo() === 'S' ? 'missione.button.sendToSign' : 'missione.button.sendToValidate') | translate }}</span>
         </button>
       }
       @if (mostraValida()) {

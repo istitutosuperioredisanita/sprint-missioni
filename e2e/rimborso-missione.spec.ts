@@ -222,8 +222,8 @@ test('rimborso definitivo: sola lettura, stato del pagamento, stampa e scarica',
   await expect(page.getByTestId('salva')).toHaveCount(0);
   await expect(page.getByTestId('modpag')).toBeDisabled();
   await expect(page.getByTestId('altri-anticipi')).toBeDisabled();
-  await expect(page.getByTestId('stampa')).toHaveAttribute('href', /printRimborsoMissione\?idMissione=31&token=/);
-  await expect(page.getByTestId('scarica')).toHaveAttribute('href', /zipDocumentiRimborsoMissione\?idMissione=31&token=/);
+  await expect(page.getByTestId('stampa')).toHaveAttribute('href', /printRimborsoMissione\?idMissione=31$/);
+  await expect(page.getByTestId('scarica')).toHaveAttribute('href', /zipDocumentiRimborsoMissione\?idMissione=31$/);
   // rimborso chiuso: i dettagli si aprono in sola consultazione
   await page.getByTestId('dettagli-spesa').click();
   await expect.poll(() => hash(page)).toMatch(/^#\/rimborso-missione\/rimborso-missione-dettagli\/31\/D\//);

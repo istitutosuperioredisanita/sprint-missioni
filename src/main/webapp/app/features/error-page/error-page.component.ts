@@ -40,7 +40,7 @@ import { SessioneAppService } from '../../core/sessione/sessione-app.service';
       } @else {
         <h1>{{ 'errors.title' | translate }}</h1>
         @if (authenticated && errorMessage) {
-          <p class="error-page__message" [innerHTML]="errorMessage | translate"></p>
+          <p class="error-page__message">{{ errorMessage | translate }}</p>
         }
       }
     </section>

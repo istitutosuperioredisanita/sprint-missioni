@@ -1,0 +1,48 @@
+# Aggiornamenti automatici delle dipendenze (pull request settimanali).
+version: 2
+updates:
+  # frontend Angular: Angular, Material e CDK si aggiornano insieme
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      angular:
+        patterns:
+          - '@angular/*'
+          - '@angular-devkit/*'
+          - 'angular-eslint'
+      test:
+        patterns:
+          - 'vitest'
+          - '@vitest/*'
+          - '@playwright/test'
+          - '@axe-core/*'
+          - 'jsdom'
+      lint:
+        patterns:
+          - 'eslint'
+          - '@eslint/*'
+          - 'typescript-eslint'
+    ignore:
+      # jQuery e Bootstrap 3 servono solo allo script del menu SSO del CNR: le major cambierebbero le API che usa
+      - dependency-name: 'bootstrap'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'jquery'
+        update-types: ['version-update:semver-major']
+
+  # backend Spring Boot
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+
+  # azioni dei workflow GitHub
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

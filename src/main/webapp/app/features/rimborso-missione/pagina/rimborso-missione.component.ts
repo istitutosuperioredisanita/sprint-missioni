@@ -13,20 +13,21 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { DateService, dataOraLocale } from '../../../core/date/date-utils.service';
 import { StatoElencoService, sostituisciIndirizzo } from '../../../core/elenchi/stato-elenco.service';
-import { AccountUtente, BancaTerzo, InquadramentoSigla, ModalitaPagamento, UnitaOrganizzativa } from '../../../core/modelli/modelli';
+import { AccountUtente, BancaTerzo, InquadramentoSigla, ModalitaPagamento } from '../../../core/modelli/modelli';
 import { ProxyService } from '../../../core/proxy/proxy.service';
 import { SessioneAppService } from '../../../core/sessione/sessione-app.service';
 import { UiService } from '../../../core/ui/ui.service';
 import { AllegatiOrdineComponent } from '../../../shared/allegati-ordine/allegati-ordine.component';
 import { InfoAccountComponent } from '../../../shared/info-account/info-account.component';
 import { IntervalloDateOraComponent } from '../../../shared/intervallo-date-ora/intervallo-date-ora.component';
-import { OpzioneRicerca, RicercaSelectComponent } from '../../../shared/ricerca-select/ricerca-select.component';
+import { RicercaSelectComponent } from '../../../shared/ricerca-select/ricerca-select.component';
 import { UtenteLavoroComponent } from '../../../shared/utente-lavoro/utente-lavoro.component';
 import { formatoData, uoSpeciale } from '../../annullamenti/annullamento-base';
 import { CronologiaOrdineComponent } from '../../ordine-missione/pagina/cronologia.component';
 import { ImpegnoInfoComponent } from '../../ordine-missione/pagina/impegno-info.component';
 import { dataPerServer, Ordine } from '../../ordine-missione/pagina/ordine-missione.service';
-import { Cdr, Cds, Gae, Nazione, SiglaOrdineService, Voce } from '../../ordine-missione/pagina/sigla-ordine.service';
+import { SiglaOrdineService } from '../../ordine-missione/pagina/sigla-ordine.service';
+import { CatenaContabile } from '../../ordine-missione/pagina/catena-contabile';
 import { AllegatoAnnullamento, AnticipoOrdine, AzioneRimborso, Rimborso, RimborsoForm, rimborsoForm, RimborsoMissioneService } from './rimborso-missione.service';
 
 /** Elenchi di scelta di ProxyService (valueTipiMissione, valueTrattamenti). */
@@ -122,7 +123,6 @@ export class RimborsoMissioneComponent implements OnInit {
   readonly utenteAbilitatoValidareUoContrAmm = signal<'S' | 'N'>('N');
   readonly missioneEstera = signal(false);
   readonly missioneEsteraConTam = signal(false);
-  readonly workingRestGae = signal(false);
   /** Dati di pagamento presi dal mandato definitivo dell'ordine: non modificabili. */
   readonly datiPagamentoDaOrdine = signal(false);
   /** L'ordine ha una richiesta di anticipo: compare la sezione dei dati del mandato. */
@@ -138,38 +138,47 @@ export class RimborsoMissioneComponent implements OnInit {
 
   // --- elenchi
   readonly elencoOrdiniMissione = signal<Ordine[] | null>(null);
-  readonly elencoCds = signal<Cds[]>([]);
-  readonly elencoCdsCompetenza = signal<Cds[]>([]);
-  readonly nazioni = signal<Nazione[]>([]);
-  readonly elencoUo = signal<UnitaOrganizzativa[]>([]);
+  /** Ricerche SIGLA a cascata della parte contabile (comuni con l'ordine). */
+  private readonly contabile = new CatenaContabile({
+    sigla: this.sigla,
+    proxy: this.proxy,
+    modello: () => this.modello(),
+    aggiorna: (campi) => this.aggiorna(campi as Partial<Rimborso>),
+    campoCds: 'cdsRich',
+  });
+  readonly workingRestGae = this.contabile.workingRestGae;
+  readonly elencoCds = this.contabile.elencoCds;
+  readonly elencoCdsCompetenza = this.contabile.elencoCdsCompetenza;
+  readonly nazioni = this.contabile.nazioni;
+  readonly elencoUo = this.contabile.elencoUo;
   /** null finche' non viene caricato (il campo si mostra solo con l'elenco valorizzato). */
-  readonly elencoUoCompetenza = signal<UnitaOrganizzativa[] | null>(null);
-  readonly elencoCdr = signal<Cdr[]>([]);
-  readonly elencoGae = signal<Gae[]>([]);
-  readonly elencoVoci = signal<Voce[]>([]);
+  readonly elencoUoCompetenza = this.contabile.elencoUoCompetenza;
+  readonly elencoCdr = this.contabile.elencoCdr;
+  readonly elencoGae = this.contabile.elencoGae;
+  readonly elencoVoci = this.contabile.elencoVoci;
   readonly allegatiAnnullamento = signal<AllegatoAnnullamento[]>([]);
 
   // --- opzioni per i campi di ricerca
-  protected readonly opzOrdini = computed<OpzioneRicerca[]>(() =>
+  protected readonly opzOrdini = computed(() =>
     (this.elencoOrdiniMissione() ?? []).map((o) => ({
       valore: o.id as number,
       testo: `${o.anno} / ${o.numero} - Dal ${formatoData(o.dataInizioMissione as string)} Al ${formatoData(o.dataFineMissione as string)} - ${o.destinazione} - ${o.oggetto}`,
     })),
   );
-  protected readonly opzCds = computed<OpzioneRicerca[]>(() => this.elencoCds().map((c) => ({ valore: c.cd_proprio_unita, testo: `${c.cd_proprio_unita} ${c.ds_unita_organizzativa}` })));
-  protected readonly opzCdsCompetenza = computed<OpzioneRicerca[]>(() =>
+  protected readonly opzCds = computed(() => this.elencoCds().map((c) => ({ valore: c.cd_proprio_unita, testo: `${c.cd_proprio_unita} ${c.ds_unita_organizzativa}` })));
+  protected readonly opzCdsCompetenza = computed(() =>
     this.elencoCdsCompetenza().map((c) => ({ valore: c.cd_proprio_unita, testo: `${c.cd_proprio_unita} ${c.ds_unita_organizzativa}` })),
   );
-  protected readonly opzNazioni = computed<OpzioneRicerca[]>(() => this.nazioni().map((n) => ({ valore: n.pg_nazione, testo: n.ds_nazione })));
-  protected readonly opzUo = computed<OpzioneRicerca[]>(() => this.elencoUo().map((u) => ({ valore: u.cd_unita_organizzativa, testo: `${u.cd_unita_organizzativa} ${u.ds_unita_organizzativa}` })));
-  protected readonly opzUoCompetenza = computed<OpzioneRicerca[]>(() =>
+  protected readonly opzNazioni = computed(() => this.nazioni().map((n) => ({ valore: n.pg_nazione, testo: n.ds_nazione })));
+  protected readonly opzUo = computed(() => this.elencoUo().map((u) => ({ valore: u.cd_unita_organizzativa, testo: `${u.cd_unita_organizzativa} ${u.ds_unita_organizzativa}` })));
+  protected readonly opzUoCompetenza = computed(() =>
     (this.elencoUoCompetenza() ?? []).map((u) => ({ valore: u.cd_unita_organizzativa, testo: `${u.cd_unita_organizzativa} ${u.ds_unita_organizzativa}` })),
   );
-  protected readonly opzCdr = computed<OpzioneRicerca[]>(() => this.elencoCdr().map((c) => ({ valore: c.cd_centro_responsabilita, testo: `${c.cd_centro_responsabilita} ${c.ds_cdr}` })));
-  protected readonly opzGae = computed<OpzioneRicerca[]>(() => this.elencoGae().map((g) => ({ valore: g.cd_linea_attivita, testo: `${g.cd_linea_attivita} ${g.ds_linea_attivita}` })));
-  protected readonly opzVoci = computed<OpzioneRicerca[]>(() => this.elencoVoci().map((v) => ({ valore: v.cd_elemento_voce, testo: `${v.cd_elemento_voce} ${v.ds_elemento_voce}` })));
-  protected readonly opzModPag = computed<OpzioneRicerca[]>(() => (this.modalitaPagamentos() ?? []).map((m) => ({ valore: m.cd_modalita_pag, testo: m.ds_modalita_pag })));
-  protected readonly opzBanche = computed<OpzioneRicerca[]>(() =>
+  protected readonly opzCdr = computed(() => this.elencoCdr().map((c) => ({ valore: c.cd_centro_responsabilita, testo: `${c.cd_centro_responsabilita} ${c.ds_cdr}` })));
+  protected readonly opzGae = computed(() => this.elencoGae().map((g) => ({ valore: g.cd_linea_attivita, testo: `${g.cd_linea_attivita} ${g.ds_linea_attivita}` })));
+  protected readonly opzVoci = computed(() => this.elencoVoci().map((v) => ({ valore: v.cd_elemento_voce, testo: `${v.cd_elemento_voce} ${v.ds_elemento_voce}` })));
+  protected readonly opzModPag = computed(() => (this.modalitaPagamentos() ?? []).map((m) => ({ valore: m.cd_modalita_pag, testo: m.ds_modalita_pag })));
+  protected readonly opzBanche = computed(() =>
     this.terzoModalitaPagamentos().map((b) => ({ valore: b.pg_banca, testo: `${b.ds_abicab} ${b.numero_conto} ${b.codice_iban}` })),
   );
 
@@ -227,11 +236,11 @@ export class RimborsoMissioneComponent implements OnInit {
   );
   protected readonly allegatiModificabili = computed(() => !this.disabilitaRimborsoMissione() && (!this.validazione() || this.validazione() === 'N'));
 
-  readonly linkStampa = computed(() => `api/rest/public/printRimborsoMissione?idMissione=${this.modello().id}&token=${this.session.token() ?? ''}`);
-  readonly linkScarica = computed(() => `api/rest/public/zipDocumentiRimborsoMissione?idMissione=${this.modello().id}&token=${this.session.token() ?? ''}`);
+  readonly linkStampa = computed(() => `api/rest/public/printRimborsoMissione?idMissione=${this.modello().id}`);
+  readonly linkScarica = computed(() => `api/rest/public/zipDocumentiRimborsoMissione?idMissione=${this.modello().id}`);
 
   linkAllegato(id: number): string {
-    return `api/rest/public/getAttachment?id=${id}&token=${this.session.token() ?? ''}`;
+    return `api/rest/public/getAttachment?id=${id}`;
   }
 
   ngOnInit(): void {
@@ -344,11 +353,11 @@ export class RimborsoMissioneComponent implements OnInit {
 
   private serviziRestInizialiInserimento(): void {
     const m = this.modello();
-    this.restNazioni();
-    this.restCds(m.anno!, m['cdsRich'] as string);
+    this.contabile.caricaNazioni();
+    this.contabile.caricaCds(m.anno!, m['cdsRich'] as string);
     this.restUoRich(m.anno!, m['cdsRich'] as string, m['uoRich'] as string);
     this.restCapitoli(m.anno!);
-    this.restCdsCompetenza(m.anno!);
+    this.contabile.caricaCdsCompetenza(m.anno!);
   }
 
   /** Scelta dell'ordine da rimborsare: il rimborso parte dai dati dell'ordine. */
@@ -406,13 +415,13 @@ export class RimborsoMissioneComponent implements OnInit {
     );
     const r = this.modello();
     if (r.uoSpesa) {
-      this.restUo(r.anno!, r.cdsSpesa, r.uoSpesa);
-      this.restModulo(r.anno!, r.uoSpesa, r.pgProgetto);
-      this.restGae(r.anno!, r.pgProgetto, r.cdrSpesa, r.uoSpesa);
+      this.contabile.caricaUo(r.anno!, r.cdsSpesa, r.uoSpesa);
+      this.contabile.caricaModulo(r.anno!, r.uoSpesa, r.pgProgetto);
+      this.contabile.caricaGae(r.anno!, r.pgProgetto, r.cdrSpesa, r.uoSpesa);
     }
-    if (r.cdsCompetenza) this.restCdsCompetenza(r.anno!);
-    if (r.uoCompetenza) this.restUoCompetenza(r.anno!, r.cdsCompetenza, r.uoCompetenza);
-    if (r.cdrSpesa) this.restCdr(r.uoSpesa, 'S');
+    if (r.cdsCompetenza) this.contabile.caricaCdsCompetenza(r.anno!);
+    if (r.uoCompetenza) this.contabile.caricaUoCompetenza(r.anno!, r.cdsCompetenza, r.uoCompetenza);
+    if (r.cdrSpesa) this.contabile.caricaCdr(r.uoSpesa, 'S');
     this.aggiorna({ anticipoRicevuto: 'N', speseTerziRicevute: 'N', rimborso0: 'N' });
     this.verificaMandatoOrdinePerNuovoRimborso(idOrdineMissione);
     this.inizializzaForm();
@@ -498,14 +507,14 @@ export class RimborsoMissioneComponent implements OnInit {
           if (persona) dopoAccount(persona);
         });
       }
-      this.restNazioni();
-      this.restCds(model.anno!, model.cdsSpesa);
-      this.restCdsCompetenza(model.anno!);
-      this.restUo(model.anno!, model.cdsSpesa, model.uoSpesa);
-      this.restUoCompetenza(model.anno!, model.cdsCompetenza, model.uoCompetenza);
-      this.restCdr(model.uoSpesa, 'S');
-      this.restModulo(model.anno!, model.uoSpesa, model.pgProgetto);
-      this.restGae(model.anno!, model.pgProgetto, model.cdrSpesa, model.uoSpesa);
+      this.contabile.caricaNazioni();
+      this.contabile.caricaCds(model.anno!, model.cdsSpesa);
+      this.contabile.caricaCdsCompetenza(model.anno!);
+      this.contabile.caricaUo(model.anno!, model.cdsSpesa, model.uoSpesa);
+      this.contabile.caricaUoCompetenza(model.anno!, model.cdsCompetenza, model.uoCompetenza);
+      this.contabile.caricaCdr(model.uoSpesa, 'S');
+      this.contabile.caricaModulo(model.anno!, model.uoSpesa, model.pgProgetto);
+      this.contabile.caricaGae(model.anno!, model.pgProgetto, model.cdrSpesa, model.uoSpesa);
       this.restCapitoli(model.anno!);
       this.modello.set(rimborsoForm(conDate(model)));
       this.impostaDatiPagamentoDaOrdine(model.ordineMissione?.id);
@@ -617,54 +626,6 @@ export class RimborsoMissioneComponent implements OnInit {
 
   // ===================== ricerche SIGLA a cascata
 
-  private restCds(anno: number, cds: string | null | undefined): void {
-    this.sigla.cds(anno).subscribe({
-      next: (lista) => {
-        if (!lista) {
-          this.elencoCds.set([]);
-          return;
-        }
-        if (lista.length === 1) {
-          this.elencoCds.set(lista);
-          this.aggiorna({ cdsRich: lista[0].cd_proprio_unita });
-        } else if (cds) {
-          // il CdS richiesto in testa all'elenco
-          this.elencoCds.set([...lista.filter((c) => c.cd_proprio_unita === cds), ...lista.filter((c) => c.cd_proprio_unita !== cds)]);
-          this.aggiorna({ cdsRich: cds });
-        }
-      },
-      error: () => undefined,
-    });
-  }
-
-  private restCdsCompetenza(anno: number): void {
-    this.sigla.cds(anno).subscribe({
-      next: (lista) => this.elencoCdsCompetenza.set(lista ?? []),
-      error: () => undefined,
-    });
-  }
-
-  private restNazioni(): void {
-    this.sigla.nazioni().subscribe((lista) => {
-      if (lista !== undefined) this.nazioni.set(lista);
-    });
-  }
-
-  private restUo(anno: number, cds: string | null | undefined, uoRich: string | null | undefined): void {
-    this.run(this.proxy.getUos(anno, cds ?? null, uoRich as string), (result) => {
-      if (result && result.data) {
-        const elementi = result.data.elements;
-        this.elencoUo.set(elementi ?? []);
-        if (elementi && elementi.length === 1) {
-          this.aggiorna({ uoSpesa: elementi[0].cd_unita_organizzativa });
-          this.restCdr(elementi[0].cd_unita_organizzativa, 'N');
-        }
-      } else {
-        this.elencoUo.set([]);
-      }
-    });
-  }
-
   /** UO e CdR del richiedente (restUoRich / restCdrRich): impostati se unici. */
   private restUoRich(anno: number, cds: string, uoRich: string): void {
     this.run(this.proxy.getUos(anno, cds, uoRich), (result) => {
@@ -682,76 +643,9 @@ export class RimborsoMissioneComponent implements OnInit {
     });
   }
 
-  private restUoCompetenza(anno: number, cds: string | null | undefined, uo: string | null | undefined): void {
-    this.elencoUoCompetenza.set([]);
-    if (!cds) return;
-    this.run(this.proxy.getUos(anno, cds, uo as string), (result) => {
-      if (result && result.data) {
-        const elementi = result.data.elements;
-        this.elencoUoCompetenza.set(elementi ?? []);
-        if (elementi && elementi.length === 1) this.aggiorna({ uoCompetenza: elementi[0].cd_unita_organizzativa });
-      } else {
-        this.elencoUoCompetenza.set([]);
-      }
-    });
-  }
-
-  private restCdr(uo: string | null | undefined, daQuery: string): void {
-    this.elencoCdr.set([]);
-    if (!uo) return;
-    this.sigla.cdr(uo).subscribe({
-      next: (lista) => {
-        if (lista === undefined) return;
-        this.elencoCdr.set(lista);
-        if (lista.length === 1) {
-          this.aggiorna({ cdrSpesa: lista[0].cd_centro_responsabilita });
-          if (daQuery !== 'S') {
-            const m = this.modello();
-            this.restModulo(m.anno!, m.uoSpesa, m.pgProgetto);
-            this.restGae(m.anno!, m.pgProgetto, m.cdrSpesa, m.uoSpesa);
-          }
-        }
-      },
-      error: () => undefined,
-    });
-  }
-
-  private restModulo(anno: number, uo: string | null | undefined, pgProgetto: number | null | undefined): void {
-    if (!uo) return;
-    this.sigla.moduli(anno, uo, pgProgetto).subscribe({
-      next: (lista) => {
-        // con un solo modulo si salva la descrizione (campo 'modulo' del rimborso)
-        if (lista && lista.length === 1) this.aggiorna({ modulo: lista[0].ds_progetto });
-      },
-      error: () => undefined,
-    });
-  }
-
-  private restGae(anno: number, modulo: number | null | undefined, cdr: string | null | undefined, uo: string | null | undefined): void {
-    this.elencoGae.set([]);
-    if (!(cdr || modulo || uo)) return;
-    // senza modulo e senza CdR non c'e' nulla da cercare
-    if (!modulo && !cdr) return;
-    this.workingRestGae.set(true);
-    this.sigla.gae(anno, modulo, cdr, uo).subscribe({
-      next: (lista) => {
-        this.workingRestGae.set(false);
-        if (lista === undefined) return;
-        this.elencoGae.set(lista);
-        if (lista.length === 1) this.aggiorna({ gae: lista[0].cd_linea_attivita });
-      },
-      error: () => this.workingRestGae.set(false),
-    });
-  }
-
+  /** Voci di bilancio delle missioni; in errore resta l'elenco precedente. */
   private restCapitoli(anno: number): void {
-    this.sigla.vociMissioni(anno).subscribe({
-      next: (lista) => {
-        this.elencoVoci.set(lista ?? []);
-        if (lista && lista.length === 1) this.aggiorna({ voce: lista[0].cd_elemento_voce });
-      },
-      error: () => undefined,
-    });
+    this.contabile.caricaVoci(this.sigla.vociMissioni(anno), false);
   }
 
   // ===================== azioni sui campi della parte contabile
@@ -767,25 +661,25 @@ export class RimborsoMissioneComponent implements OnInit {
   reloadCds(cds: string): void {
     this.annullaCdr();
     this.aggiorna({ uoSpesa: null });
-    this.restUo(this.anno, cds, null);
+    this.contabile.caricaUo(this.anno, cds, null);
   }
 
   reloadUo(uo: string): void {
     this.gestioneUtenteAbilitatoValidare(uo);
     this.annullaCdr();
-    this.restCdr(uo, 'N');
+    this.contabile.caricaCdr(uo, 'N');
   }
 
   reloadCdr(cdr: string): void {
     this.annullaModulo();
     const m = this.modello();
-    this.restModulo(this.anno, m.uoSpesa, m.pgProgetto);
-    this.restGae(this.anno, null, cdr, m.uoSpesa);
+    this.contabile.caricaModulo(this.anno, m.uoSpesa, m.pgProgetto);
+    this.contabile.caricaGae(this.anno, null, cdr, m.uoSpesa);
   }
 
   reloadCdsCompetenza(cds: string): void {
     this.aggiorna({ uoCompetenza: null });
-    this.restUoCompetenza(this.anno, cds, null);
+    this.contabile.caricaUoCompetenza(this.anno, cds, null);
   }
 
   private gestioneUtenteAbilitatoValidare(uo: string | null | undefined): void {

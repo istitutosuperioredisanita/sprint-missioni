@@ -3,10 +3,20 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
- * Guardia: i testi tradotti che contengono tag HTML (o entità come &egrave;) vanno mostrati con [innerHTML],
- * altrimenti a schermo comparirebbero i tag ("<strong>Accesso Fallito!</strong>") invece del grassetto.
+ * Guardia: le traduzioni sono testo semplice (niente tag HTML né entità come &egrave;) e si mostrano con
+ * l'interpolazione {{ }}. La formattazione (grassetto, a capo, link) sta nei template e nel CSS, non nei file i18n.
+ * [innerHTML] resta solo dove il contenuto è HTML per natura: note di rilascio (markdown convertito), messaggio
+ * della home e testi di dialog e notifiche che possono arrivare dal server.
  */
 const radice = join(__dirname, '..', 'src/main/webapp');
+
+/** File che possono usare [innerHTML], con il motivo. */
+const INNER_HTML_AMMESSO: Record<string, string> = {
+  'app/features/release-notes/release-notes.component.ts': 'markdown del changelog convertito in HTML',
+  'app/features/home/home.component.html': 'messaggio della home impostato dagli amministratori',
+  'app/core/ui/messaggio-dialog.component.ts': 'messaggi di errore che possono arrivare dal server',
+  'app/core/ui/notifica.component.ts': 'messaggi di esito che possono arrivare dal server',
+};
 
 function chiaviConHtml(file: string): string[] {
   const out: string[] = [];
@@ -21,6 +31,25 @@ function chiaviConHtml(file: string): string[] {
   return out;
 }
 
+function piatto(file: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  const visita = (o: Record<string, unknown>, p: string): void => {
+    for (const [k, v] of Object.entries(o)) {
+      const q = p ? `${p}.${k}` : k;
+      if (v && typeof v === 'object') visita(v as Record<string, unknown>, q);
+      else if (typeof v === 'string') out[q] = v;
+    }
+  };
+  visita(JSON.parse(readFileSync(join(radice, 'i18n', file), 'utf8').replace(/^﻿/, '')), '');
+  return out;
+}
+
+/** Testi uguali in it.json e en.json che vanno bene cosi': nomi propri, sigle e termini tecnici. */
+const UGUALI_AMMESSI = new RegExp(
+  '^(global\\.(title|menu\\.(home|faq|helpdesk|account\\.(password|apidocs))|form\\.email)|main\\.|footer$|faq\\.title|helpdesk\\.title|login\\.form\\.password|' +
+    'missione\\.form\\.(gae|cdr)|ordine-missione-.*NB-title|tracker\\.table\\.userAgent|metrics\\..*\\.(id|ok|min|max|p\\d+)$|health\\.indicator\\.(db|mongo))',
+);
+
 function sorgenti(dir: string): string[] {
   return readdirSync(dir).flatMap((n: string) => {
     const p = join(dir, n);
@@ -29,39 +58,37 @@ function sorgenti(dir: string): string[] {
   });
 }
 
-test.describe('testi tradotti con HTML', () => {
-  const chiavi = [...new Set([...chiaviConHtml('it.json'), ...chiaviConHtml('en.json')])];
-  const file = sorgenti(join(radice, 'app')).map((p) => ({ p, testo: readFileSync(p, 'utf8') }));
+test.describe('testi tradotti senza HTML', () => {
+  const file = sorgenti(join(radice, 'app')).map((p) => ({
+    rel: p.slice(radice.length + 1).replace(/\\/g, '/'),
+    testo: readFileSync(p, 'utf8'),
+  }));
 
-  test('ci sono chiavi con HTML da controllare', () => {
-    expect(chiavi.length).toBeGreaterThan(0);
+  for (const lingua of ['it.json', 'en.json']) {
+    test(`${lingua}: nessuna traduzione contiene tag HTML o entità`, () => {
+      expect(chiaviConHtml(lingua)).toEqual([]);
+    });
+  }
+
+  test('it.json: nessun testo è rimasto in inglese (uguale a en.json) salvo termini tecnici', () => {
+    const it = piatto('it.json');
+    const en = piatto('en.json');
+    const uguali = Object.keys(it).filter((k) => it[k] === en[k] && /[a-z]{3}/i.test(it[k]) && !UGUALI_AMMESSI.test(k));
+    expect(uguali).toEqual([]);
   });
 
-  test('nessuna chiave con HTML è mostrata come testo semplice ({{ }}) o in un attributo', () => {
-    const errori: string[] = [];
-    for (const k of chiavi) {
-      const esc = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const interpolata = new RegExp(`\\{\\{[^}]*'${esc}'[^}]*\\|\\s*translate[^}]*\\}\\}`);
-      const attributo = new RegExp(`(?<!\\[innerHTML\\])=\\s*"[^"]*'${esc}'\\s*\\|\\s*translate`);
-      const istantanea = new RegExp(`instant\\(\\s*'${esc}'`);
-      for (const { p, testo } of file) {
-        for (const r of [interpolata, attributo, istantanea]) {
-          const m = r.exec(testo);
-          if (m && !/\[innerHTML\]\s*=\s*"$/.test(testo.slice(Math.max(0, m.index - 40), m.index + 1))) {
-            errori.push(`${k} in ${p.slice(radice.length)}: ${m[0]}`);
-          }
-        }
-      }
-    }
+  test('nessun [innerHTML] mostra una traduzione', () => {
+    const errori = file.flatMap(({ rel, testo }) =>
+      [...testo.matchAll(/\[innerHTML\]\s*=\s*"[^"]*\|\s*translate[^"]*"/g)].map((m) => `${rel}: ${m[0]}`),
+    );
     expect(errori).toEqual([]);
   });
 
-  test('le traduzioni con chiave calcolata sono mostrate con [innerHTML]', () => {
-    const variabili = file.flatMap(({ p, testo }) =>
-      [...testo.matchAll(/\{\{((?:[^}']|'[^']*')*)\|\s*translate[^}]*\}\}/g)]
-        .filter((m) => !/^\s*'[^']*'\s*$/.test(m[1]))
-        .map((m) => `${p.slice(radice.length)}: ${m[0]}`),
-    );
-    expect(variabili).toEqual([]);
+  test('[innerHTML] solo nei file ammessi', () => {
+    const fuori = file
+      .filter(({ testo }) => /\[innerHTML\]\s*=/.test(testo))
+      .map(({ rel }) => rel)
+      .filter((rel) => !(rel in INNER_HTML_AMMESSO));
+    expect(fuori).toEqual([]);
   });
 });

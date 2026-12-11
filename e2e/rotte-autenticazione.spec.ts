@@ -1,6 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 
-import { loginAndOpen, mockBackend, TEST_TOKEN } from './mock-backend';
+import { COOKIE_TOKEN, loginAndOpen, mockBackend, TEST_TOKEN } from './mock-backend';
 
 // Rotte, sessione e lingua: indirizzi #/percorso, sessione del browser (chiavi ngStorage-*)
 // e cookie della lingua.
@@ -64,22 +64,24 @@ test('cambiando solo i parametri la pagina si ricrea (come ngRoute)', async ({ p
   expect(await page.evaluate(() => (document.querySelector('app-annullamento-rimborso') as any).__segno)).toBeUndefined();
 });
 
-test('ricaricando la pagina la sessione resta: token, account in ngStorage-account e menu', async ({ page }) => {
+test('ricaricando la pagina la sessione resta: cookie del login, account in ngStorage-account e menu', async ({ page }) => {
   const errors = collectErrors(page);
   await mockBackend(page);
   await loginAndOpen(page, '/faq');
-  const salvati = () =>
-    page.evaluate(() => ({
-      token: JSON.parse(localStorage.getItem('token') ?? 'null')?.access_token,
+  const salvati = async () => ({
+    cookie: (await page.context().cookies()).find((c) => c.name === COOKIE_TOKEN)?.value,
+    ...(await page.evaluate(() => ({
+      scadenza: !!JSON.parse(localStorage.getItem('accesso') ?? 'null')?.expires_at,
       login: JSON.parse(sessionStorage.getItem('ngStorage-account') ?? 'null')?.login,
-    }));
-  expect(await salvati()).toEqual({ token: TEST_TOKEN, login: 'mario.rossi' });
+    }))),
+  });
+  expect(await salvati()).toEqual({ cookie: TEST_TOKEN, scadenza: true, login: 'mario.rossi' });
 
   await page.reload();
   await expect(page.locator('app-faq')).toHaveCount(1);
   await expect(page.locator('app-menu').getByTestId('menu-esci')).toBeVisible();
   expect(await page.evaluate(() => location.hash)).toBe('#/faq');
-  expect(await salvati()).toEqual({ token: TEST_TOKEN, login: 'mario.rossi' });
+  expect(await salvati()).toEqual({ cookie: TEST_TOKEN, scadenza: true, login: 'mario.rossi' });
   expect(errors).toEqual([]);
 });
 
@@ -103,8 +105,10 @@ test('Disconnetti e indirizzo protetto: di nuovo il login, sessione e token canc
   await page.locator('app-menu').getByTestId('menu-esci').click();
   await expect.poll(() => page.evaluate(() => location.hash)).toContain('#/login');
   expect(
-    await page.evaluate(() => ({ token: localStorage.getItem('token'), account: sessionStorage.getItem('ngStorage-account') })),
-  ).toEqual({ token: null, account: 'null' });
+    await page.evaluate(() => ({ accesso: localStorage.getItem('accesso'), account: sessionStorage.getItem('ngStorage-account') })),
+  ).toEqual({ accesso: null, account: 'null' });
+  // il backend ha cancellato il cookie HttpOnly con il token (POST api/logout)
+  await expect.poll(async () => (await page.context().cookies()).some((c) => c.name === COOKIE_TOKEN)).toBe(false);
   await page.evaluate(() => (location.hash = '#/elenco-ordini-missione'));
   await expect.poll(() => page.evaluate(() => location.hash)).toContain('#/login');
   await expect(page.locator('app-menu').getByTestId('menu-esci')).toHaveCount(0);

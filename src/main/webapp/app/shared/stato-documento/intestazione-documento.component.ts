@@ -37,7 +37,7 @@ import { aspettoStatoDocumento, iconaFlusso, PASSI_DOCUMENTO, passoDocumento, re
                           [etichetta]="'missione.form.stato' | translate" />
           @if (mostraFlusso()) {
             <app-stato-chip data-testid="chip-flusso" [tono]="tonoFlusso()" [icona]="iconaFlusso()"
-                            [etichetta]="'missione.form.stato-flusso' | translate" [html]="!descrizioneFlusso()"
+                            [etichetta]="'missione.form.stato-flusso' | translate"
                             [testo]="descrizioneFlusso() || ('missione.form.stato-flusso.' + statoFlusso() | translate)" />
           }
         </div>
@@ -57,7 +57,7 @@ import { aspettoStatoDocumento, iconaFlusso, PASSI_DOCUMENTO, passoDocumento, re
                   {{ i + 1 }}
                 }
               </span>
-              <span class="percorso__testo" [innerHTML]="p | translate"></span>
+              <span class="percorso__testo">{{ p | translate }}</span>
             </li>
           }
         </ol>

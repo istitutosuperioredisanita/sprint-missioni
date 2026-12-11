@@ -55,7 +55,7 @@
       @if (totaleDaFare()) {
         <div class="home__totale">
           <span class="home__totale-numero">{{ totaleDaFare() }}</span>
-          <span class="home__totale-testo" [innerHTML]="(totaleDaFare() === 1 ? 'main.home_attenzione_uno' : 'main.home_attenzione') | translate"></span>
+          <span class="home__totale-testo">{{ (totaleDaFare() === 1 ? 'main.home_attenzione_uno' : 'main.home_attenzione') | translate }}</span>
         </div>
       }
       <div class="home__chips">
@@ -63,7 +63,7 @@
           <button type="button" [class]="'home__chip tipo--' + r.sezione.tipo" [class.home__chip--azione]="r.sezione.azione"
                   (click)="vaiA(r.sezione.id)" [attr.data-testid]="'chip-' + r.sezione.id">
             <span class="home__chip-numero">{{ r.righe.length }}</span>
-            <span class="home__chip-testo" [innerHTML]="r.sezione.titolo | translate"></span>
+            <span class="home__chip-testo">{{ r.sezione.titolo | translate }}</span>
           </button>
         }
       </div>
@@ -92,7 +92,7 @@
 <ng-template #riquadro let-r>
   <section [class]="'riquadro tipo--' + r.sezione.tipo" [id]="'riquadro-' + r.sezione.id" [attr.data-testid]="'riquadro-' + r.sezione.id">
     <h3 class="riquadro__titolo">
-      <span [innerHTML]="r.sezione.titolo | translate"></span>
+      <span>{{ r.sezione.titolo | translate }}</span>
       <span class="riquadro__conteggio">{{ r.righe.length }}</span>
     </h3>
     @if (r.righe.length) {
@@ -100,20 +100,20 @@
         <table mat-table [dataSource]="r.righe" class="riquadro__tabella">
           @for (c of r.colonne; track c.id) {
             <ng-container [matColumnDef]="c.id">
-              <th mat-header-cell *matHeaderCellDef [class]="'al-' + (c.align ?? 'left')"><span [innerHTML]="c.header | translate"></span></th>
+              <th mat-header-cell *matHeaderCellDef [class]="'al-' + (c.align ?? 'left')"><span>{{ c.header | translate }}</span></th>
               <td mat-cell *matCellDef="let row" [class]="'al-' + (c.align ?? 'left') + ' col-' + c.id">
                 @switch (c.tipo) {
-                  @case ('data') { {{ $any(c.value(row)) | dataIt: 'dd/MM/yyyy' }} }
-                  @case ('dataOra') { {{ $any(c.value(row)) | dataIt: 'dd/MM/yyyy HH:mm' }} }
+                  @case ('data') { {{ c.value(row) | dataIt: 'dd/MM/yyyy' }} }
+                  @case ('dataOra') { {{ c.value(row) | dataIt: 'dd/MM/yyyy HH:mm' }} }
                   @case ('statoLavoro') {
                     @if (statoRespinto(row); as respinto) {
                       <app-stato-chip [testo]="respinto | translate" tono="errore" icona="report" />
                     } @else {
-                      <app-stato-chip [html]="true" [testo]="c.statoLavoro!.testo | translate" [tono]="c.statoLavoro!.tono" [icona]="c.statoLavoro!.icona" />
+                      <app-stato-chip [testo]="c.statoLavoro!.testo | translate" [tono]="c.statoLavoro!.tono" [icona]="c.statoLavoro!.icona" />
                     }
                   }
                   @case ('statoFlusso') {
-                    @if ($any(c.value(row)); as testo) {
+                    @if (comeTesto(c.value(row)); as testo) {
                       <app-stato-chip [testo]="testo" [tono]="tonoFlussoTesto(testo)" [icona]="iconaFlussoTesto(testo)" />
                     }
                   }

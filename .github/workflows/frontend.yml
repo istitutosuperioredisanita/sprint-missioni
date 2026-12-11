@@ -1,0 +1,100 @@
+name: Frontend
+
+# Lint, test unitari con soglia di coverage, build, test e2e (backend simulato) e controllo delle dipendenze
+# del frontend Angular, a ogni push e pull request che tocca il frontend.
+on:
+  push:
+    paths:
+      - 'src/main/webapp/**'
+      - 'e2e/**'
+      - 'e2e-backend/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'pom.xml'
+      - 'angular.json'
+      - 'tsconfig*.json'
+      - 'eslint.config.js'
+      - 'playwright*.config.ts'
+      - '.github/workflows/frontend.yml'
+  pull_request:
+    paths:
+      - 'src/main/webapp/**'
+      - 'e2e/**'
+      - 'e2e-backend/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'pom.xml'
+      - 'angular.json'
+      - 'tsconfig*.json'
+      - 'eslint.config.js'
+      - 'playwright*.config.ts'
+      - '.github/workflows/frontend.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Versione allineata a pom.xml
+        run: npm run versione
+
+      - name: Dipendenze
+        run: npm ci
+
+      - name: Vulnerabilita' note nelle dipendenze di produzione
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tipi dei test e2e
+        run: npm run tipi:e2e
+
+      - name: Test unitari con coverage
+        run: npm run test:coverage
+
+      - name: Build di produzione
+        run: npm run build
+
+      - name: Browser per Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Test e2e (backend simulato)
+        run: npm run e2e
+        env:
+          CI: 'true'
+
+      - name: Rapporto della coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Risultati dei test e2e falliti
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7

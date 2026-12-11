@@ -120,20 +120,20 @@ test('ricerca del dipendente: parole in qualsiasi ordine, senza accenti, al mass
 test('F5 su una pagina: l\'utente resta collegato e sulla stessa pagina', async ({ page }) => {
   await mockBackend(page);
   await loginAndOpen(page, '/elenco-ordini-missione');
-  expect(await page.evaluate(() => localStorage.getItem('token'))).toContain('test-token');
+  // il token e' solo nel cookie HttpOnly (JavaScript non lo vede); in localStorage c'e' solo la scadenza
+  expect(await page.evaluate(() => document.cookie)).not.toContain('test-token');
+  expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain('test-token');
+  expect((await page.context().cookies()).find((c) => c.name === 'missioni_token')).toMatchObject({ httpOnly: true, sameSite: 'Strict' });
 
   await page.reload();
   await expect(page.locator('app-elenco-ordini')).toHaveCount(1);
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => location.hash)).toBe('#/elenco-ordini-missione');
-  expect(await page.evaluate(() => localStorage.getItem('token'))).toContain('test-token');
+  expect(await page.evaluate(() => localStorage.getItem('accesso'))).toContain('expires_at');
   await expect(page.locator('nav')).toContainText('Disconnetti');
 
-  // token scaduto: si torna al login
-  await page.evaluate(() => {
-    const t = JSON.parse(localStorage.getItem('token')!);
-    localStorage.setItem('token', JSON.stringify({ ...t, expires_at: Date.now() - 1000 }));
-  });
+  // accesso scaduto: si torna al login
+  await page.evaluate(() => localStorage.setItem('accesso', JSON.stringify({ expires_at: Date.now() - 1000 })));
   await page.reload();
   await expect.poll(() => page.evaluate(() => location.hash)).toContain('#/login');
 });

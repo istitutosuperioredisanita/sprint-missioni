@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { primoErrore } from '../../shared/form/errori';
@@ -17,26 +18,26 @@ import { PasswordStrengthComponent } from './password-strength.component';
  */
 @Component({
   selector: 'app-register',
-  imports: [MatIconModule, FormField, FormRoot, MatButtonModule, MatFormFieldModule, MatInputModule, TranslatePipe, PasswordStrengthComponent],
+  imports: [MatIconModule, FormField, FormRoot, MatButtonModule, MatFormFieldModule, MatInputModule, TranslatePipe, PasswordStrengthComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/elenco/sezione.scss', './account.scss'],
   template: `
     <section class="account mat-typography">
       <h2 class="account__titolo">{{ 'register.title' | translate }}</h2>
       @if (success()) {
-        <p class="account__esito account__esito--ok" role="status" data-testid="esito-ok" [innerHTML]="'register.messages.success' | translate"></p>
+        <p class="account__esito account__esito--ok" role="status" data-testid="esito-ok">{{ 'register.messages.success' | translate }}</p>
       }
       @if (error()) {
-        <p class="account__esito account__esito--ko" role="alert" data-testid="esito-ko" [innerHTML]="'register.messages.error.fail' | translate"></p>
+        <p class="account__esito account__esito--ko" role="alert" data-testid="esito-ko">{{ 'register.messages.error.fail' | translate }}</p>
       }
       @if (errorUserExists()) {
-        <p class="account__esito account__esito--ko" role="alert" data-testid="esito-login" [innerHTML]="'register.messages.error.userexists' | translate"></p>
+        <p class="account__esito account__esito--ko" role="alert" data-testid="esito-login">{{ 'register.messages.error.userexists' | translate }}</p>
       }
       @if (errorEmailExists()) {
-        <p class="account__esito account__esito--ko" role="alert" data-testid="esito-email" [innerHTML]="'register.messages.error.emailexists' | translate"></p>
+        <p class="account__esito account__esito--ko" role="alert" data-testid="esito-email">{{ 'register.messages.error.emailexists' | translate }}</p>
       }
       @if (doNotMatch()) {
-        <p class="account__esito account__esito--ko" role="alert" data-testid="esito-diverse" [innerHTML]="'global.messages.error.dontmatch' | translate"></p>
+        <p class="account__esito account__esito--ko" role="alert" data-testid="esito-diverse">{{ 'global.messages.error.dontmatch' | translate }}</p>
       }
       @if (!success()) {
         <section class="sezione sezione--anagrafica">
@@ -130,7 +131,9 @@ import { PasswordStrengthComponent } from './password-strength.component';
             </div>
           </form>
         </section>
-        <p class="account__esito account__esito--info" [innerHTML]="'global.messages.info.authenticated' | translate"></p>
+        <p class="account__esito account__esito--info">
+          {{ 'global.messages.info.authenticated' | translate }} <a routerLink="/login">{{ 'global.menu.account.login' | translate }}</a>
+        </p>
       }
     </section>
   `,

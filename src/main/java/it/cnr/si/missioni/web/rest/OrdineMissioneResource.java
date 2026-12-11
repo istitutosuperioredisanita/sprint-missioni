@@ -436,7 +436,7 @@ public class OrdineMissioneResource {
             method = RequestMethod.GET)
     @Timed
     public @ResponseBody void printOrdineMissione(HttpServletRequest request,
-                                                  @RequestParam(value = "idMissione") String idMissione, @RequestParam(value = "token") String token, HttpServletResponse res) {
+                                                  @RequestParam(value = "idMissione") String idMissione, @RequestParam(value = "token", required = false) String token, HttpServletResponse res) {
         log.debug("REST request per la stampa dell'Ordine di Missione ");
 
         String user = securityService.getCurrentUserLogin();
@@ -477,7 +477,7 @@ public class OrdineMissioneResource {
     @Timed
     public @ResponseBody void scaricaZipOrdineMissione(HttpServletRequest request,
                                                        @RequestParam(value = "idMissione") String idMissione,
-                                                       @RequestParam(value = "token") String token,
+                                                       @RequestParam(value = "token", required = false) String token,
                                                        HttpServletResponse response) {
         log.debug("REST request per lo scarico dello zip dei documenti dell'Ordine di Missione ");
         String user = securityService.getCurrentUserLogin();
@@ -545,7 +545,7 @@ public class OrdineMissioneResource {
             produces = MediaType.APPLICATION_JSON_VALUE,
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Timed
-    public ResponseEntity<?> uploadAllegati(@RequestParam(value = "idOrdineMissione") String idOrdineMissione, @RequestParam(value = "token") String token, HttpServletRequest req, @RequestParam("file") MultipartFile file) {
+    public ResponseEntity<?> uploadAllegati(@RequestParam(value = "idOrdineMissione") String idOrdineMissione, @RequestParam(value = "token", required = false) String token, HttpServletRequest req, @RequestParam("file") MultipartFile file) {
         log.debug("REST request per l'upload di allegati dell'ordine di missione");
         if (idOrdineMissione != null) {
             Long idMissioneLong = Long.valueOf(idOrdineMissione);

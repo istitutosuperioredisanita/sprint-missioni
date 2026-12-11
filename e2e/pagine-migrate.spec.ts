@@ -27,7 +27,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://apps.cnr.it/**', (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
 });
 
-test('manuali: elenco con link di download col token, senza azioni per l\'utente normale', async ({ page }) => {
+test('manuali: elenco con link di download senza token nella URL, senza azioni per l\'utente normale', async ({ page }) => {
   const errors = collectErrors(page);
   await mockBackend(page);
   await loginAndOpen(page, '/manual');
@@ -35,7 +35,7 @@ test('manuali: elenco con link di download col token, senza azioni per l\'utente
   const manual = page.locator('app-manual');
   await expect(manual.getByRole('heading', { name: 'Manuali' })).toBeVisible();
   const link = manual.getByRole('link', { name: TEST_MANUALI[0].nomeFile });
-  await expect(link).toHaveAttribute('href', /api\/rest\/public\/getAttachment\?id=man-1&token=test-token/);
+  await expect(link).toHaveAttribute('href', /api\/rest\/public\/getAttachment\?id=man-1$/);
   await expect(manual.getByText('01/10/2026')).toBeVisible();
   await expect(manual.getByRole('button', { name: /Carica manuale/ })).toHaveCount(0);
   expect(errors).toEqual([]);

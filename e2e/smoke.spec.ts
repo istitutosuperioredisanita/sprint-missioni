@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { loginAndOpen, mockBackend, TEST_FAQ, TEST_TOKEN } from './mock-backend';
+import { COOKIE_TOKEN, loginAndOpen, mockBackend, TEST_FAQ, TEST_TOKEN } from './mock-backend';
 
 /** Errori in console e nella pagina, esclusi quelli dovuti all'ambiente di test. */
 function collectErrors(page: import('@playwright/test').Page) {
@@ -54,15 +54,19 @@ test('FAQ: pagina Angular Material dentro ngRoute', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('le chiamate HttpClient di Angular portano il token', async ({ page }) => {
-  await mockBackend(page);
-  const faqRequests: (string | undefined)[] = [];
-  page.on('request', (req) => {
-    if (req.url().includes('api/rest/config/faq')) faqRequests.push(req.headers()['authorization']);
+test('le chiamate HttpClient portano il cookie HttpOnly del login e X-Requested-With, mai Authorization', async ({ page }) => {
+  const calls = await mockBackend(page);
+  const faqRequests: Record<string, string>[] = [];
+  page.on('request', async (req) => {
+    if (req.url().includes('api/rest/config/faq')) faqRequests.push(await req.allHeaders());
   });
   await loginAndOpen(page, '/faq');
-  // La prima richiesta parte prima del login; quella dopo il login ha il token.
-  await expect.poll(() => faqRequests.at(-1)).toBe(`Bearer ${TEST_TOKEN}`);
+  // La prima richiesta parte prima del login; quella dopo il login porta il cookie, che il browser aggiunge da solo.
+  await expect.poll(() => faqRequests.at(-1)?.['cookie'] ?? '').toContain(`${COOKIE_TOKEN}=${TEST_TOKEN}`);
+  expect(faqRequests.at(-1)?.['authorization']).toBeUndefined();
+  expect(faqRequests.at(-1)?.['x-requested-with']).toBe('XMLHttpRequest');
+  // nessuna chiamata che modifica dati e' partita senza l'intestazione che il backend chiede con il cookie
+  expect(calls.state.senzaIntestazione).toEqual([]);
 });
 
 test('utente non autenticato: redirect al login', async ({ page }) => {
@@ -198,11 +202,10 @@ test('pagina senza residui: lingua it, solo traduzioni it/en, sessione dai servi
       classe: s.constructor.name,
       login: s.account()?.login,
       admin: s.isAdmin(),
-      token: typeof s.token(),
       metodi: ['rootValue', 'setRootValue', 'storageGet', 'storageSet', 'storageRemove', 'routeParams', 'broadcast', 'removeToken', 'watch'].every((m) => typeof s[m] === 'function'),
     };
   });
-  expect(sessione).toMatchObject({ login: expect.any(String), token: 'string', metodi: true });
+  expect(sessione).toMatchObject({ login: expect.any(String), metodi: true });
   expect(sessione.classe).not.toMatch(/legacy/i);
   expect(errors).toEqual([]);
 });

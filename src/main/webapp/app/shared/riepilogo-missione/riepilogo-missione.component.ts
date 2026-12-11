@@ -67,11 +67,11 @@ const TRATTAMENTI: Record<string, string> = { R: 'Rimborso Documentato', T: 'Tra
           <dl class="riepilogo" data-testid="riepilogo-dati">
             @for (v of datiMissione(); track v.label) {
               <div class="riepilogo__voce" [class.riepilogo__voce--larga]="v.label === 'missione.form.oggetto' || v.label === 'missione.form.note'">
-                <dt><span [innerHTML]="etichetta(v.label | translate)"></span></dt>
+                <dt><span>{{ etichetta(v.label | translate) }}</span></dt>
                 <dd>
                   @switch (v.tipo) {
-                    @case ('data') { {{ $any(v.value) | dataIt: 'dd/MM/yyyy' }} }
-                    @case ('dataOra') { {{ $any(v.value) | dataIt: 'dd/MM/yyyy HH:mm' }} }
+                    @case ('data') { {{ v.value | dataIt: 'dd/MM/yyyy' }} }
+                    @case ('dataOra') { {{ v.value | dataIt: 'dd/MM/yyyy HH:mm' }} }
                     @default { {{ v.value }} }
                   }
                 </dd>
@@ -88,7 +88,7 @@ const TRATTAMENTI: Record<string, string> = { R: 'Rimborso Documentato', T: 'Tra
             <dl class="riepilogo" data-testid="riepilogo-finanziari">
               @for (v of datiFinanziari(); track v.label) {
                 <div class="riepilogo__voce">
-                  <dt><span [innerHTML]="etichetta(v.label | translate)"></span></dt>
+                  <dt><span>{{ etichetta(v.label | translate) }}</span></dt>
                   <dd>{{ v.value }}</dd>
                 </div>
               }
@@ -104,7 +104,7 @@ const TRATTAMENTI: Record<string, string> = { R: 'Rimborso Documentato', T: 'Tra
             <dl class="riepilogo" data-testid="riepilogo-mandato">
               @for (v of datiMandato(); track v.label) {
                 <div class="riepilogo__voce">
-                  <dt><span [innerHTML]="etichetta(v.label | translate)"></span></dt>
+                  <dt><span>{{ etichetta(v.label | translate) }}</span></dt>
                   <dd>
                     @switch (v.tipo) {
                       @case ('si-no') { {{ v.value === 'S' ? 'Sì' : 'No' }} }
@@ -125,7 +125,7 @@ const TRATTAMENTI: Record<string, string> = { R: 'Rimborso Documentato', T: 'Tra
             <dl class="riepilogo" data-testid="riepilogo-mezzi">
               @for (v of mezzi(); track v.label) {
                 <div class="riepilogo__voce" [class.riepilogo__voce--larga]="v.tipo !== 'si-no'">
-                  <dt><span [innerHTML]="etichetta(v.label | translate)"></span></dt>
+                  <dt><span>{{ etichetta(v.label | translate) }}</span></dt>
                   <dd>{{ v.tipo === 'si-no' ? (v.value === 'S' ? 'Sì' : 'No') : v.value }}</dd>
                 </div>
               }

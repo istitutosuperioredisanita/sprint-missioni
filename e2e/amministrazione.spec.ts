@@ -281,7 +281,7 @@ test('amministrazione: metrics, health, configuration, logs e audits con gli end
   await expect(metrics.getByTestId('servizi')).not.toContainText('/actuator/x');
   await metrics.getByTestId('apri-dump').click();
   await expect(metrics.getByTestId('dump')).toContainText('main');
-  await metrics.getByTestId('dump').getByRole('option', { name: /Waiting · 1/ }).click();
+  await metrics.getByTestId('dump').getByRole('option', { name: /In attesa · 1/ }).click();
   await expect(metrics.getByTestId('dump')).not.toContainText('main');
   await expect(metrics.getByTestId('dump')).toContainText('pool-1');
 
@@ -290,7 +290,7 @@ test('amministrazione: metrics, health, configuration, logs e audits con gli end
   const health = page.locator('app-health');
   await expect(health.getByTestId('tabella').locator('tbody tr')).toHaveCount(2);
   await expect(health.getByTestId('tabella')).toContainText('Database');
-  await health.getByRole('button', { name: 'Stacktrace' }).click();
+  await health.getByRole('button', { name: 'Stack trace' }).click();
   await expect(health).toContainText('Connessione SMTP rifiutata');
 
   // Configuration: ordinata per prefisso e filtrabile

@@ -22,15 +22,15 @@ import { PasswordStrengthComponent } from './password-strength.component';
   styleUrls: ['../../shared/elenco/sezione.scss', './account.scss'],
   template: `
     <section class="account mat-typography">
-      <h2 class="account__titolo" [innerHTML]="'password.title' | translate: { username: login() }"></h2>
+      <h2 class="account__titolo">{{ 'password.title' | translate: { username: login() } }}</h2>
       @if (success()) {
-        <p class="account__esito account__esito--ok" role="status" data-testid="esito-ok" [innerHTML]="'password.messages.success' | translate"></p>
+        <p class="account__esito account__esito--ok" role="status" data-testid="esito-ok">{{ 'password.messages.success' | translate }}</p>
       }
       @if (error()) {
-        <p class="account__esito account__esito--ko" role="alert" data-testid="esito-ko" [innerHTML]="'password.messages.error' | translate"></p>
+        <p class="account__esito account__esito--ko" role="alert" data-testid="esito-ko">{{ 'password.messages.error' | translate }}</p>
       }
       @if (doNotMatch()) {
-        <p class="account__esito account__esito--ko" role="alert" data-testid="esito-diverse" [innerHTML]="'global.messages.error.dontmatch' | translate"></p>
+        <p class="account__esito account__esito--ko" role="alert" data-testid="esito-diverse">{{ 'global.messages.error.dontmatch' | translate }}</p>
       }
       <section class="sezione sezione--anagrafica">
         <form class="account__form" [formRoot]="modulo">

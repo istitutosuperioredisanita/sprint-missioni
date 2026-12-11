@@ -129,7 +129,7 @@ export class RichiestaAnticipoComponent implements OnInit {
   }
 
   linkStampa(): string {
-    return `api/rest/public/printOrdineMissioneAnticipo?idMissione=${this.idOrdineMissione()}&token=${this.session.token() ?? ''}`;
+    return `api/rest/public/printOrdineMissioneAnticipo?idMissione=${this.idOrdineMissione()}`;
   }
 
   private inizializzaDati(): void {

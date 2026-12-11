@@ -19,7 +19,7 @@
         },
         "home-message": "Home page message",
         "working": "Operation in progress",
-        "browsehappy": "You are using an <strong>outdated</strong> browser. Please <a href=\"http://browsehappy.com/?locale=en\">upgrade your browser</a> to improve your experience.",
+        "browsehappy": "You are using an outdated browser. Please upgrade your browser to improve your experience.",
         "menu": {
             "home": "Home",
             "manual": "Manuals",
@@ -95,15 +95,15 @@
         },
         "messages": {
             "info": {
-                "authenticated": "If you want to <a href=\"#/login\">authenticate</a>, you can try the default accounts:<br/>- Administrator (login=\"admin\" and password=\"admin\") <br/>- User (login=\"user\" and password=\"user\").",
-                "register": "You don't have an account yet? <a href=\"#/register\">Register a new account</a>"
+                "authenticated": "Already have an account?",
+                "register": "You don't have an account yet? Register a new account"
             },
             "error": {
                 "dontmatch": "The password and its confirmation do not match!"
             },
-            "success_refresh": "<strong>Update completed!</strong>",
-            "success": "<strong>Saved successfully!</strong>",
-            "delSuccess": "<strong>Deleted successfully!</strong>",
+            "success_refresh": "Update completed!",
+            "success": "Saved successfully!",
+            "delSuccess": "Deleted successfully!",
             "validate": {
                 "newpassword": {
                     "required": "Your password is required.",
@@ -199,11 +199,11 @@
             "addAuto": "Add Car"
         },
         "messages": {
-            "patenteMancante": "<strong>Driving licence details missing</strong>: before adding your own car you must enter your driving licence details.",
+            "patenteMancante": "Driving licence details missing: before adding your own car you must enter your driving licence details.",
             "error": {
-                "fail": "<strong>Error</strong> The car details were not saved.",
-                "targaExists": "<strong>The licence plate entered already exists</strong>.",
-                "cartaCircolazioneExists": "<strong>The Registration Certificate entered already exists</strong>."
+                "fail": "Error The car details were not saved.",
+                "targaExists": "The licence plate entered already exists.",
+                "cartaCircolazioneExists": "The Registration Certificate entered already exists."
             },
             "validate": {
                 "marca": {
@@ -246,7 +246,7 @@
             "percorso-da": "Route From",
             "percorso-a": "Route To",
             "motivi-ispettivi": "To carry out institutional duties related to inspection, verification and control tasks",
-            "motivi-sedi-disagiate": "Where it is demonstrably cost-effective for the ISS, also to carry out duties other than institutional inspection,</br> verification and control tasks, in case of objective hardship or difficulty in using ordinary means of transport",
+            "motivi-sedi-disagiate": "Where it is demonstrably cost-effective for the ISS, also to carry out duties other than institutional inspection, verification and control tasks, in case of objective hardship or difficulty in using ordinary means of transport",
             "motivi-urgenza": "The activity involves an emergency, urgency or cannot be postponed, including cases where no means of transport at all are available",
             "motivi-trasporto": "For activities that necessarily require transporting bulky, heavy or fragile material or equipment",
             "altri-motivi": "NOTES",
@@ -280,8 +280,8 @@
             "percorso-da": "Route From",
             "percorso-a": "Route To",
             "mancanza-assoluta-mezzi-pubblici": "Ordinary scheduled transport is not adequate to reach the mission location in the time required",
-            "mancanza-non-assoluta-mezzi-pubblici": "No public transport at all at the mission location, including suspension of service due to strikes and/or exceptional events </br> duly documented",
-            "necessità-trasporto-materiale": "Need to transport work-related material of significant size and weight (only with prior authorisation </br> and a detailed list of the material transported)",
+            "mancanza-non-assoluta-mezzi-pubblici": "No public transport at all at the mission location, including suspension of service due to strikes and/or exceptional events duly documented",
+            "necessità-trasporto-materiale": "Need to transport work-related material of significant size and weight (only with prior authorisation and a detailed list of the material transported)",
             "motivi-handicap-disabilità": "Staff with disabilities",
             "altri-motivi": "NOTES",
             "addSpostamento": "Add Journey",
@@ -326,10 +326,10 @@
         },
         "messages": {
             "error": {
-                "fail": "<strong>Error</strong> The driving licence details were not saved.",
-                "numeroExists": "<strong>The licence number already exists</strong>."
+                "fail": "Error The driving licence details were not saved.",
+                "numeroExists": "The licence number already exists."
             },
-            "success": "<strong>Saved successfully!</strong>",
+            "success": "Saved successfully!",
             "validate": {
                 "numero": {
                     "required": "The licence number is required",
@@ -430,10 +430,10 @@
         },
         "messages": {
             "error": {
-                "fail": "<strong>Error</strong> The mission order details were not saved.",
-                "cartaCircolazioneExists": "<strong>The Registration Certificate entered already exists</strong>."
+                "fail": "Error The mission order details were not saved.",
+                "cartaCircolazioneExists": "The Registration Certificate entered already exists."
             },
-            "successConfirm": "<strong>Mission Order confirmed successfully!</strong>",
+            "successConfirm": "Mission Order confirmed successfully!",
             "validate": {
                 "marca": {
                     "required": "The car make is required.",
@@ -763,8 +763,8 @@
     "activate": {
         "title": "Activation",
         "messages": {
-            "success": "<strong>Your user has been activated.</strong> Please <a href=\"#/login\">authenticate</a>.",
-            "error": "<strong>Your user could not be activated.</strong> Please use the registration form to sign up."
+            "success": "Your user has been activated. Please authenticate.",
+            "error": "Your user could not be activated. Please use the registration form to sign up."
         }
     },
     "register": {
@@ -787,11 +787,11 @@
                     "required": "Last name is required."
                 }
             },
-            "success": "<strong>Registration saved!</strong> Please check your email for confirmation.",
+            "success": "Registration saved! Please check your email for confirmation.",
             "error": {
-                "fail": "<strong>Registration failed!</strong> Please try again later.",
-                "userexists": "<strong>Login name already registered!</strong> Please choose another one.",
-                "emailexists": "<strong>E-mail is already in use!</strong> Please choose another one."
+                "fail": "Registration failed! Please try again later.",
+                "userexists": "Login name already registered! Please choose another one.",
+                "emailexists": "E-mail is already in use! Please choose another one."
             }
         }
     },
@@ -807,12 +807,13 @@
         },
         "messages": {
             "error": {
-                "authentication": "<strong>Authentication failed!</strong> Please check your credentials and try again."
+                "authenticationTitle": "Authentication failed!",
+                "authentication": "Please check your credentials and try again."
             }
         }
     },
     "settings": {
-        "title": "User settings for [<b>{{username}}</b>]",
+        "title": "User settings for [{{username}}]",
         "form": {
             "firstname": "First Name",
             "firstname.placeholder": "Your first name",
@@ -822,10 +823,10 @@
         },
         "messages": {
             "error": {
-                "fail": "<strong>An error has occurred!</strong> Settings could not be saved.",
-                "emailexists": "<strong>E-mail is already in use!</strong> Please choose another one."
+                "fail": "An error has occurred! Settings could not be saved.",
+                "emailexists": "E-mail is already in use! Please choose another one."
             },
-            "success": "<strong>Settings saved!</strong>",
+            "success": "Settings saved!",
             "validate": {
                 "firstname": {
                     "required": "Your first name is required.",
@@ -841,17 +842,17 @@
         }
     },
     "password": {
-        "title": "Password for [<b>{{username}}</b>]",
+        "title": "Password for [{{username}}]",
         "form": {
             "button": "Save"
         },
         "messages": {
-            "error": "<strong>An error has occurred!</strong> The password could not be changed.",
-            "success": "<strong>Password changed!</strong>"
+            "error": "An error has occurred! The password could not be changed.",
+            "success": "Password changed!"
         }
     },
     "sessions": {
-        "title": "Active sessions for [<b>{{username}}</b>]",
+        "title": "Active sessions for [{{username}}]",
         "table": {
             "ipaddress": "IP address",
             "useragent": "User Agent",
@@ -859,8 +860,8 @@
             "button": "Invalidate"
         },
         "messages": {
-            "success": "<strong>Session invalidated!</strong>",
-            "error": "<strong>An error has occurred!</strong> The session could not be invalidated."
+            "success": "Session invalidated!",
+            "error": "An error has occurred! The session could not be invalidated."
         }
     },
     "tracker": {

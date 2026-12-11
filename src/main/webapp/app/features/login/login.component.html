@@ -9,7 +9,7 @@
       @if (errore()) {
         <div class="login__errore" role="alert" data-testid="errore-login">
           <mat-icon>error</mat-icon>
-          <span [innerHTML]="'login.messages.error.authentication' | translate"></span>
+          <span><strong>{{ 'login.messages.error.authenticationTitle' | translate }}</strong> {{ 'login.messages.error.authentication' | translate }}</span>
         </div>
       }
 

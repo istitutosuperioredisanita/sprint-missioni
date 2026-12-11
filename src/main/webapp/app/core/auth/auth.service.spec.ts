@@ -48,13 +48,13 @@ describe('AuthService', () => {
     expect(auth.isAuthorizedApp()).toBe(true);
   });
 
-  it('logout con token: cancella token e account, chiama api/logout e annuncia loginCancelled', () => {
+  it('logout con accesso a password: dimentica l\'accesso (il backend cancella il cookie), cancella l\'account e annuncia loginCancelled', () => {
     const token = TestBed.inject(AccessTokenService);
     const eventi = TestBed.inject(EventiAuthService);
     const stato = TestBed.inject(StatoAppService);
     const storage = TestBed.inject(SessionStorageService);
     const http = TestBed.inject(HttpTestingController);
-    vi.spyOn(token, 'get').mockReturnValue('abc');
+    vi.spyOn(token, 'attivo').mockReturnValue(true);
     const remove = vi.spyOn(token, 'remove').mockImplementation(() => null);
     const annullato = vi.fn();
     eventi.on('event:auth-loginCancelled', annullato);
@@ -63,8 +63,7 @@ describe('AuthService', () => {
 
     auth.logout();
 
-    expect(remove).toHaveBeenCalled();
-    http.expectOne('api/logout').flush({});
+    expect(remove).toHaveBeenCalledWith();
     expect(stato.get('authenticated')).toBe(false);
     expect(storage.get('account')).toBeNull();
     expect(sessione.login).toBeNull();

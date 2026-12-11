@@ -17,7 +17,7 @@
         @for (m of memorie(); track m.etichetta) {
           <div class="misura">
             <div class="misura__testa">
-              <span [innerHTML]="m.etichetta | translate"></span>
+              <span>{{ m.etichetta | translate }}</span>
               <span class="misura__valore">{{ mb(m.usato) }}M / {{ mb(m.massimo) }}M ({{ numero(percentuale(m.usato, m.massimo)) }}%)</span>
             </div>
             <mat-progress-bar mode="determinate" [value]="percentuale(m.usato, m.massimo)" />
@@ -35,7 +35,7 @@
         @for (t of threads().righe; track t.etichetta) {
           <div class="misura">
             <div class="misura__testa">
-              <span [innerHTML]="t.etichetta | translate"></span>
+              <span>{{ t.etichetta | translate }}</span>
               <span class="misura__valore">{{ t.valore }} ({{ numero(percentuale(t.valore, threads().totale)) }}%)</span>
             </div>
             <mat-progress-bar mode="determinate" [value]="percentuale(t.valore, threads().totale)" />
@@ -46,7 +46,7 @@
       <div data-testid="gc">
         <h4>{{ 'metrics.jvm.gc.title' | translate }}</h4>
         @for (g of gc(); track g.etichetta) {
-          <div class="riga-kv"><span [innerHTML]="g.etichetta | translate"></span><strong>{{ g.valore }}</strong></div>
+          <div class="riga-kv"><span>{{ g.etichetta | translate }}</span><strong>{{ g.valore }}</strong></div>
         }
       </div>
     </div>
@@ -73,7 +73,7 @@
             <span class="amm__stato" [class]="'amm__stato ' + classeStatoThread(t.threadState)">{{ t.threadState }}</span>
             &nbsp;<strong>{{ t.threadName }}</strong> ({{ 'metrics.jvm.threads.dump.id' | translate }}{{ t.threadId }})
             <button mat-button type="button" (click)="toggleStack(i)">
-              <span [innerHTML]="(stackAperti().has(i) ? 'metrics.jvm.threads.dump.hide' : 'metrics.jvm.threads.dump.show') | translate"></span>
+              <span>{{ (stackAperti().has(i) ? 'metrics.jvm.threads.dump.hide' : 'metrics.jvm.threads.dump.show') | translate }}</span>
             </button>
             <div class="thread__dettagli">
               {{ 'metrics.jvm.threads.dump.blockedtime' | translate }}: {{ t.blockedTime }} ·
@@ -112,7 +112,7 @@
           <tbody>
             @for (c of http().codici; track c.etichetta) {
               <tr>
-                <td><span [innerHTML]="c.etichetta | translate"></span></td>
+                <td><span>{{ c.etichetta | translate }}</span></td>
                 <td class="barra">
                   <div class="misura__testa"><span>{{ c.v.count }}</span><span class="misura__valore">{{ numero(percentuale(c.v.count, http().totale)) }}%</span></div>
                   <mat-progress-bar mode="determinate" [value]="percentuale(c.v.count, http().totale)" />

@@ -2,7 +2,6 @@ import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 
-import { AccessTokenService } from '../../core/auth/access-token.service';
 
 /** Ordine di missione come lo restituisce api/rest/ordiniMissione/list. */
 export interface OrdineMissione {
@@ -69,7 +68,6 @@ export function dataFiltro(d: Date | null | undefined): string | null {
 @Injectable({ providedIn: 'root' })
 export class ElenchiService {
   private readonly http = inject(HttpClient);
-  private readonly tokens = inject(AccessTokenService);
 
   /** Ordini filtrati per stato del flusso: la ricerca generica oppure uno degli elenchi "da ...". */
   ordini(stato: FiltroStato, filtri: Params, filtroAnticipo: string | null): Observable<OrdineMissione[]> {
@@ -102,13 +100,13 @@ export class ElenchiService {
 
   /**
    * Scarica la stampa PDF di un ordine o rimborso. Il documento vuoto e' un errore.
-   * Il token va nella URL perche' l'endpoint e' pubblico (api/rest/public/print...).
+   * L'utente arriva al backend con il cookie del login (o la sessione Keycloak): nessun token nella URL.
    */
   stampa(tipo: 'ordine' | 'rimborso', idMissione: number): Observable<void> {
     const url = tipo === 'ordine' ? 'api/rest/public/printOrdineMissione' : 'api/rest/public/printRimborsoMissione';
     return this.http
       .get(url, {
-        params: params({ idMissione, token: this.tokens.getToken() }),
+        params: params({ idMissione }),
         responseType: 'blob',
         observe: 'response',
       })

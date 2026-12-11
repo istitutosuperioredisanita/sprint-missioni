@@ -1,76 +1,80 @@
-import { Injectable } from '@angular/core';
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
 
-/** Token OAuth2 salvato in localStorage con la chiave 'token'. */
-interface StoredToken {
-  access_token?: string;
+import { RICHIESTA_AUTH } from './auth-module.interceptor';
+
+/** Dato salvato in localStorage per l'accesso con utente e password: solo la scadenza, mai il token. */
+interface AccessoSalvato {
   expires_at?: number;
 }
 
 /** Risposta di oauth/token. */
 export interface RispostaOAuth {
-  access_token: string;
+  access_token?: string;
   expires_in: number | string;
 }
 
 /**
- * Token di accesso dell'utente collegato con utente e password:
- * get/set/remove/expired sul valore in localStorage;
- * getToken() e' usato dall'interceptor HTTP e scarta il token scaduto.
+ * Accesso con utente e password. Il token JWT sta in un cookie HttpOnly che il backend imposta su oauth/token
+ * (TokenCookie): JavaScript non lo legge e non lo salva, quindi uno script iniettato non puo' rubarlo, e il browser lo
+ * manda da solo a ogni chiamata, anche nelle schede nuove aperte dai link delle email e nei link di stampa e download.
+ *
+ * Qui resta solo la scadenza (localStorage 'accesso'), per sapere senza chiamare il server se l'accesso con password e'
+ * attivo e quando chiedere di rifarlo. Il logout chiede al backend di cancellare il cookie (POST api/logout).
  */
 @Injectable({ providedIn: 'root' })
 export class AccessTokenService {
-  static readonly STORAGE_KEY = 'token';
+  static readonly STORAGE_KEY = 'accesso';
+  /** Chiave della versione precedente, che conteneva il token in chiaro: va cancellata. */
+  static readonly CHIAVE_VECCHIA = 'token';
 
-  /** Token letto la prima volta da localStorage e tenuto in memoria. */
-  private token: StoredToken | null = null;
+  private readonly http = inject(HttpClient);
 
-  /** access_token in uso, anche se scaduto; null se non c'e'. */
-  get(): string | null {
-    if (this.token == null) {
-      this.token = this.read();
-    }
-    if (this.token != null) {
-      return this.token.access_token ?? null;
-    }
-    return null;
+  /** Accesso letto la prima volta da localStorage e tenuto in memoria. */
+  private accesso: AccessoSalvato | null = null;
+
+  constructor() {
+    // il token in chiaro lasciato dalla versione precedente non serve piu' (vale solo il cookie): si cancella
+    localStorage.removeItem(AccessTokenService.CHIAVE_VECCHIA);
   }
 
-  set(oauthResponse: RispostaOAuth): StoredToken {
-    this.token = { access_token: oauthResponse.access_token };
-    const minuti = parseInt(String(oauthResponse.expires_in), 10) / 60;
-    this.token.expires_at = new Date(new Date().getTime() + minuti * 60000).getTime();
-    localStorage.setItem(AccessTokenService.STORAGE_KEY, JSON.stringify(this.token));
-    return this.token;
+  /** True se c'e' un accesso con utente e password, anche se scaduto. */
+  attivo(): boolean {
+    if (this.accesso == null) {
+      this.accesso = this.read();
+    }
+    return this.accesso != null;
   }
 
-  remove(): null {
-    this.token = null;
+  /** Registra l'accesso appena fatto: salva solo la scadenza (il token e' nel cookie HttpOnly). */
+  set(oauthResponse: RispostaOAuth): AccessoSalvato {
+    const secondi = parseInt(String(oauthResponse.expires_in), 10);
+    this.accesso = { expires_at: Date.now() + secondi * 1000 };
+    localStorage.setItem(AccessTokenService.STORAGE_KEY, JSON.stringify(this.accesso));
+    return this.accesso;
+  }
+
+  /** Dimentica l'accesso; con conServer il backend cancella anche il cookie con il token. */
+  remove(conServer = true): null {
+    this.accesso = null;
     localStorage.removeItem(AccessTokenService.STORAGE_KEY);
+    if (conServer) {
+      this.http
+        .post('api/logout', null, { context: new HttpContext().set(RICHIESTA_AUTH, true) })
+        .subscribe({ error: () => undefined });
+    }
     return null;
   }
 
-  /** True se il token in memoria ha una scadenza gia' passata. */
+  /** True se l'accesso in memoria ha una scadenza gia' passata. */
   expired(): boolean {
-    return !!(this.token && this.token.expires_at && this.token.expires_at < new Date().getTime());
+    return !!(this.accesso && this.accesso.expires_at && this.accesso.expires_at < Date.now());
   }
 
-  /** Restituisce il token valido, oppure null se assente o scaduto (per l'intestazione Authorization). */
-  getToken(): string | null {
-    const stored = this.read();
-    if (!stored?.access_token || this.isExpired(stored)) {
-      return null;
-    }
-    return stored.access_token;
-  }
-
-  isExpired(stored: StoredToken | null = this.read()): boolean {
-    return !!stored?.expires_at && stored.expires_at < Date.now();
-  }
-
-  private read(): StoredToken | null {
+  private read(): AccessoSalvato | null {
     try {
       const raw = localStorage.getItem(AccessTokenService.STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as StoredToken) : null;
+      return raw ? (JSON.parse(raw) as AccessoSalvato) : null;
     } catch {
       return null;
     }
