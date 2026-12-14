@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal, TemplateRef, viewChild } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { UiService } from '../../../core/ui/ui.service';
 import { SiglaOrdineService } from './sigla-ordine.service';
+import { IconaComponent } from '../../../shared/icona/icona.component';
 
 /**
  * Pulsante "Info disponibilita'" dell'impegno con la sua finestra
@@ -14,12 +13,12 @@ import { SiglaOrdineService } from './sigla-ordine.service';
  */
 @Component({
   selector: 'app-impegno-info',
-  imports: [MatIconModule, MatButtonModule, MatDialogModule, MatTooltipModule, TranslatePipe],
+  imports: [IconaComponent, MatDialogModule, MatTooltipModule, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <button mat-icon-button type="button" data-testid="info-impegno" [disabled]="!annoImpegno() || !numero()" (click)="verifica()"
+    <button class="btn btn-icona" type="button" data-testid="info-impegno" [disabled]="!annoImpegno() || !numero()" (click)="verifica()"
             [matTooltip]="'missione.form.info-disponibilita' | translate" [attr.aria-label]="'missione.form.info-disponibilita' | translate">
-      <mat-icon>info</mat-icon>
+      <app-icona nome="info" />
     </button>
     <ng-template #finestra>
       <h2 mat-dialog-title>{{ 'missione.form.info-disponibilita' | translate }}</h2>
@@ -41,7 +40,7 @@ import { SiglaOrdineService } from './sigla-ordine.service';
         }
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button mat-dialog-close>{{ 'global.button.close' | translate }}</button>
+        <button class="btn btn-outline-primary btn-xs" type="button" mat-dialog-close>{{ 'global.button.close' | translate }}</button>
       </mat-dialog-actions>
     </ng-template>
   `,

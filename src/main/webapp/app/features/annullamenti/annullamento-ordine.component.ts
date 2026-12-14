@@ -1,12 +1,9 @@
 import { DataItPipe } from '../../core/date/date-utils.service';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 
@@ -16,17 +13,17 @@ import { UtenteLavoroComponent } from '../../shared/utente-lavoro/utente-lavoro.
 import { AnnullamentoBase, formatoData, uoSpeciale } from './annullamento-base';
 import { AnnullamentoOrdine, MandatoAnticipo, Missione } from './annullamenti.service';
 import { StatoAnnullamentoComponent } from './stato-annullamento.component';
+import { IconaComponent } from '../../shared/icona/icona.component';
+import { SpuntaComponent } from '../../shared/spunta/spunta.component';
 
 /**
  * Annullamento di un ordine di missione (rotta '#/annullamento-ordine-missione/:idMissione?/:validazione?').
  */
 @Component({
   selector: 'app-annullamento-ordine',
-  imports: [MatIconModule, 
-    FormField,
+  imports: [IconaComponent, FormField,
     DataItPipe,
-    MatButtonModule,
-    MatCheckboxModule,
+    SpuntaComponent,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,

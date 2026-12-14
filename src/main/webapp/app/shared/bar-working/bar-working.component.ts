@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslatePipe } from '@ngx-translate/core';
+import { BarraAvanzamentoComponent } from '../caricamento/barra-avanzamento.component';
 
 /**
  * Indicatore "Operazione in corso", mostrato mentre l'applicazione salva o carica dati.
@@ -9,13 +9,13 @@ import { TranslatePipe } from '@ngx-translate/core';
  */
 @Component({
   selector: 'app-bar-working',
-  imports: [MatProgressBarModule, TranslatePipe],
+  imports: [BarraAvanzamentoComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (salvataggio()) {
       <div class="bar-working" role="status" aria-live="polite">
         <span class="bar-working__label">{{ 'global.working' | translate }}</span>
-        <mat-progress-bar mode="indeterminate" />
+        <app-barra-avanzamento />
       </div>
     }
   `,
@@ -29,8 +29,8 @@ import { TranslatePipe } from '@ngx-translate/core';
       width: min(420px, calc(100vw - 32px));
       padding: 12px 16px 14px;
       border-radius: 8px;
-      background: var(--mat-sys-surface-container-high, #fff);
-      color: var(--mat-sys-on-surface, #1a1c1e);
+      background: var(--mat-sys-surface-container-high, #e6e6e6);
+      color: var(--mat-sys-on-surface, #1a1c20);
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
       display: grid;
       gap: 8px;

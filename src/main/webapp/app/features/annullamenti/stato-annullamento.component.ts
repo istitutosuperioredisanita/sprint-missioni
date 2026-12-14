@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { IntestazioneDocumentoComponent } from '../../shared/stato-documento/intestazione-documento.component';
 import { DocumentoFlusso } from './annullamenti.service';
 import { formatoData } from './annullamento-base';
+import { IconaComponent } from '../../shared/icona/icona.component';
 
 /**
  * Intestazione dell'annullamento salvato: la stessa di ordini e rimborsi (numero, data, stato e stato del flusso come
@@ -12,7 +12,7 @@ import { formatoData } from './annullamento-base';
  */
 @Component({
   selector: 'app-stato-annullamento',
-  imports: [IntestazioneDocumentoComponent, MatIconModule, TranslatePipe],
+  imports: [IconaComponent, IntestazioneDocumentoComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
@@ -24,9 +24,9 @@ import { formatoData } from './annullamento-base';
       gap: 8px;
       padding: 10px 14px;
       margin: -4px 0 16px;
-      border-radius: 12px;
-      background: var(--mat-sys-error-container, #ffdad6);
-      color: var(--mat-sys-on-error-container, #410002);
+      border-radius: 4px;
+      background: var(--mat-sys-error-container, #fbe9ec);
+      color: var(--mat-sys-on-error-container, #8a1f31);
     }
   `,
   template: `
@@ -35,7 +35,7 @@ import { formatoData } from './annullamento-base';
                                   [statoFlusso]="d.statoFlusso" [descrizioneFlusso]="d.decodeStatoFlusso" />
       @if (respinto()) {
         <div class="respinto" role="alert" data-testid="motivazione-flusso">
-          <mat-icon aria-hidden="true">report</mat-icon>
+          <app-icona nome="report" />
           <span><b>{{ 'missione.form.motivazione-flusso' | translate }}:</b> {{ d.commentoFlusso }}</span>
         </div>
       }

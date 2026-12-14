@@ -11,15 +11,18 @@ import { BarWorkingComponent } from './shared/bar-working/bar-working.component'
 import { MenuComponent } from './shared/menu/menu.component';
 
 /**
- * Struttura della pagina: menu, banner in home e sul login, pagina corrente,
- * piede e barra "Operazione in corso". 
+ * Struttura della pagina (Bootstrap Italia): skiplink, intestazione con il menu, banner in home e sul login,
+ * pagina corrente, piede e barra "Operazione in corso".
  */
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, MenuComponent, BarWorkingComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <button type="button" class="salta-contenuto" (click)="vaiAlContenuto()">{{ 'global.salta-contenuto' | translate }}</button>
+    <!-- skiplink di Bootstrap Italia: un pulsante, perche' con gli indirizzi #/percorso un link #contenuto cambierebbe pagina -->
+    <div class="skiplinks">
+      <button type="button" class="salta-contenuto" (click)="vaiAlContenuto()">{{ 'global.salta-contenuto' | translate }}</button>
+    </div>
     <div class="development" aria-hidden="true"></div>
     <app-menu [autenticato]="autenticato()" [autorizzato]="autorizzato()" [admin]="admin()" [definitivo]="definitivo()" [locale]="locale()" />
 
@@ -32,18 +35,51 @@ import { MenuComponent } from './shared/menu/menu.component';
       </div>
     }
 
-    <div class="container">
+    <!-- corpo della pagina: occupa lo spazio libero, cosi' il piede resta in fondo anche con poco contenuto -->
+    <div class="container pagina__corpo">
       <main class="well vista" id="contenuto" tabindex="-1">
         <router-outlet />
       </main>
-
-      <div class="container footer">
-        <span class="text-muted">copyright ©2023 Istituto Superiore di Sanità</span>
-      </div>
     </div>
+
+    <!-- piede di Bootstrap Italia -->
+    <footer class="it-footer footer">
+      <div class="it-footer-main">
+        <div class="container">
+          <div class="it-brand-wrapper">
+            <a href="#/">
+              <img class="piede__logo" src="images/logoISS.png" alt="" width="56" height="56" />
+              <div class="it-brand-text">
+                <div class="it-brand-title">{{ 'global.title' | translate }}</div>
+                <div class="it-brand-tagline">Istituto Superiore di Sanità</div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="it-footer-small-prints">
+        <div class="container">
+          <p class="it-footer-small-prints-list">copyright ©2023 Istituto Superiore di Sanità</p>
+        </div>
+      </div>
+    </footer>
     <app-bar-working [salvataggio]="salvataggio()" />
   `,
-  styles: ':host { display: contents; }',
+  styles: `
+    /* pagina a colonna alta almeno quanto la finestra: il corpo si allunga e il piede resta in fondo */
+    :host {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+    .pagina__corpo {
+      flex: 1 0 auto;
+    }
+    .it-footer {
+      flex: none;
+    }
+  `,
 })
 export class AppComponent {
   private readonly stato = inject(StatoAppService);

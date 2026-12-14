@@ -2,12 +2,10 @@ import { SelectTipoSpesaComponent } from '../../shared/select-ricerca/select-tip
 import { tornaIndietro } from '../../core/elenchi/stato-elenco.service';
 import { ChangeDetectionStrategy, Component, computed, inject, Injector, OnInit, signal } from '@angular/core';
 import { disabled, FormField } from '@angular/forms/signals';
-import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AccountUtente, TipoSpesa } from '../../core/modelli/modelli';
@@ -17,6 +15,7 @@ import { UiService } from '../../core/ui/ui.service';
 import { InfoAccountComponent } from '../../shared/info-account/info-account.component';
 import { creaEditorDettaglio, dettaglioDaForm, dettaglioForm, EditorDettaglio, RegoleDettaglio } from './editor-dettaglio';
 import { aServer, centesimi, dataTestata, DettaglioSpesa, DettagliSpesaService, euro, MissioneDettagli, tiCdTiSpesa, totale } from './dettagli-spesa.service';
+import { IconaComponent } from '../../shared/icona/icona.component';
 
 /**
  * Ordine non modificabile: le spese presunte si possono aggiungere, modificare ed eliminare solo con l'ordine
@@ -53,7 +52,7 @@ export function applicaTipoSpesaOrdine(d: DettaglioSpesa, tipi: TipoSpesa[], cd:
  */
 @Component({
   selector: 'app-ordine-dettagli',
-  imports: [SelectTipoSpesaComponent, MatIconModule, FormField, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTooltipModule, TranslatePipe, InfoAccountComponent],
+  imports: [IconaComponent, SelectTipoSpesaComponent, FormField, MatFormFieldModule, MatInputModule, MatSelectModule, MatTooltipModule, TranslatePipe, InfoAccountComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/elenco/sezione.scss', './dettagli-spesa.scss'],
   templateUrl: './ordine-dettagli.component.html',

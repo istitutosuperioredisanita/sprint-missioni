@@ -1,0 +1,109 @@
+// Bootstrap Italia 2 (design system AgID / Designers Italia, licenza BSD-3-Clause), dai sorgenti SCSS del pacchetto
+// npm "bootstrap-italia". Si importano solo le parti usate dall'applicazione (base, intestazione, piede, pulsanti,
+// avvisi, chip, accordion, barre di avanzamento, caselle di spunta): il foglio completo pesa ~600 KB. Moduli, varianti
+// di colore e classi di utilita' non usati sono esclusi (circa 150 KB compilati in meno).
+// Lo script di Bootstrap Italia non serve: menu, finestre e campi sono componenti Angular.
+// Colore primario: quello predefinito di Bootstrap Italia (#0066CC, hsb(210, 100, 80)).
+
+@import 'bootstrap-italia/src/scss/base/mixins/banner';
+
+@import 'bootstrap-italia/src/scss/base/version';
+@import 'bootstrap-italia/src/scss/base/functions';
+@import 'bootstrap-italia/src/scss/base/variables';
+@import 'bootstrap-italia/src/scss/base/mixins';
+@import 'bootstrap-italia/src/scss/base/maps';
+@import 'bootstrap-italia/src/scss/base/utilities';
+
+// Classi di utilita': solo quelle di visualizzazione per punto di rottura (d-none, d-md-block, d-lg-none), le uniche
+// usate nei template. Le altre (margini, padding, flex, testo, colori...) pesano circa 40 KB e l'applicazione impagina
+// con i propri stili. Per una nuova classe di utilita', aggiungerne la chiave qui (es. 'margin-bottom' per mb-*).
+$utilities: map-get-multiple(
+  $utilities,
+  (
+    'display',
+  )
+);
+
+// Layout
+@import 'bootstrap-italia/src/scss/base/root';
+@import 'bootstrap-italia/src/scss/base/reboot';
+@import 'bootstrap-italia/src/scss/base/containers';
+@import 'bootstrap-italia/src/scss/base/transitions';
+
+// Utilita'
+@import 'bootstrap-italia/src/scss/base/helpers';
+@import 'bootstrap-italia/src/scss/base/utilities/api';
+// utilities/focus non si importa: mette l'indicatore di fuoco su ogni :focus e lo toglie per il mouse solo con lo
+// script di Bootstrap Italia, che qui non c'e'. Lo stesso indicatore, solo da tastiera, e' in _compatibilita.scss.
+// Restano i segnaposto %focus e %focusmouse, estesi da alcuni componenti (pulsanti, caselle).
+%focus {
+  border-color: $focus-outline-color-out !important;
+  box-shadow:
+    0 0 0 2px $focus-outline-color-in,
+    0 0 0 5px $focus-outline-color-out !important;
+  outline: 3px solid transparent !important;
+  outline-offset: 3px !important;
+}
+%focusmouse {
+  border-color: inherit !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+@import 'bootstrap-italia/src/scss/utilities/icons';
+
+// Intestazione (slim, centrale, barra di navigazione)
+@import 'bootstrap-italia/src/scss/components/nav';
+@import 'bootstrap-italia/src/scss/components/navbar';
+@import 'bootstrap-italia/src/scss/components/headerslim';
+@import 'bootstrap-italia/src/scss/components/headerslimtheme';
+@import 'bootstrap-italia/src/scss/components/headercenter';
+@import 'bootstrap-italia/src/scss/components/headercentertheme';
+@import 'bootstrap-italia/src/scss/components/headernavbar';
+@import 'bootstrap-italia/src/scss/components/headernavbartheme';
+@import 'bootstrap-italia/src/scss/components/header';
+@import 'bootstrap-italia/src/scss/components/navigation';
+@import 'bootstrap-italia/src/scss/components/navigationtheme';
+
+// Componenti
+@import 'bootstrap-italia/src/scss/components/type';
+// components/tables, breadcrumb, linklist e badge non si importano: le tabelle sono mat-table o hanno stili propri,
+// e briciole di pane, elenchi di link e badge non si usano.
+// Griglia: solo .row e .col-12 (intestazione); la griglia completa (col-*, offset, order, g-* per ogni punto di
+// rottura) pesa circa 15 KB.
+.row {
+  @include make-row();
+  > * {
+    @include make-col-ready();
+  }
+}
+.col-12 {
+  @include make-col(12);
+}
+@import 'bootstrap-italia/src/scss/components/alert';
+@import 'bootstrap-italia/src/scss/components/button-group';
+// Pulsanti: le varianti di colore (.btn-*, .btn-outline-*) solo per i colori usati, primario e pericolo; quelle per
+// tutta la palette pesano circa 30 KB. Per un nuovo colore (es. .btn-success) aggiungerlo alla mappa.
+$_theme-colors-tutti: $theme-colors;
+$theme-colors: map-get-multiple($theme-colors, ('primary', 'danger'));
+@import 'bootstrap-italia/src/scss/components/buttons';
+$theme-colors: $_theme-colors-tutti;
+@import 'bootstrap-italia/src/scss/components/font';
+@import 'bootstrap-italia/src/scss/components/dropdown';
+@import 'bootstrap-italia/src/scss/components/skiplinks';
+// components/card non si importa (circa 28 KB): l'unica scheda, nella pagina di errore, ha i propri stili.
+@import 'bootstrap-italia/src/scss/components/accordion';
+@import 'bootstrap-italia/src/scss/components/progress-bars';
+@import 'bootstrap-italia/src/scss/components/progress-spinners';
+@import 'bootstrap-italia/src/scss/components/chips';
+@import 'bootstrap-italia/src/scss/components/print';
+
+// Moduli (campi nativi: caselle di spunta, etichette, testi di aiuto). Niente validazione: gli errori dei campi
+// sono quelli di Angular Material (mat-error).
+@import 'bootstrap-italia/src/scss/forms/forms';
+@import 'bootstrap-italia/src/scss/forms/labels';
+@import 'bootstrap-italia/src/scss/forms/form-text';
+@import 'bootstrap-italia/src/scss/forms/form-control';
+@import 'bootstrap-italia/src/scss/forms/form-check';
+
+// Piede
+@import 'bootstrap-italia/src/scss/components/footer';

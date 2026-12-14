@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { StatoChipComponent } from './stato-chip.component';
 import { aspettoStatoDocumento, iconaFlusso, PASSI_DOCUMENTO, passoDocumento, respingimento, statoRespinto, tonoFlusso } from './stato-documento';
+import { IconaComponent } from '../icona/icona.component';
 
 /**
  * Intestazione di ordini e rimborsi: numero e data di inserimento, stato e stato del flusso come chip
@@ -12,20 +12,20 @@ import { aspettoStatoDocumento, iconaFlusso, PASSI_DOCUMENTO, passoDocumento, re
  */
 @Component({
   selector: 'app-intestazione-documento',
-  imports: [MatIconModule, StatoChipComponent, TranslatePipe],
+  imports: [IconaComponent, StatoChipComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intestazione">
       <div class="intestazione__riga">
         <div class="intestazione__dati">
           <span class="voce">
-            <mat-icon aria-hidden="true">tag</mat-icon>
+            <app-icona nome="tag" />
             <span class="voce__etichetta">{{ 'missione.form.numero' | translate }}:</span>
             <b>{{ numero() }}</b>
           </span>
           @if (data()) {
             <span class="voce">
-              <mat-icon aria-hidden="true">event</mat-icon>
+              <app-icona nome="event" />
               <span class="voce__etichetta">{{ 'missione.form.data-inserimento' | translate }}:</span>
               <b>{{ data() }}</b>
             </span>
@@ -50,9 +50,9 @@ import { aspettoStatoDocumento, iconaFlusso, PASSI_DOCUMENTO, passoDocumento, re
                 [class.percorso__passo--respinto]="i === passo() && respinto()" [attr.aria-current]="i === passo() ? 'step' : null">
               <span class="percorso__segno" aria-hidden="true">
                 @if (i < passo() || (i === passo() && i === passi.length - 1)) {
-                  <mat-icon>check</mat-icon>
+                  <app-icona nome="check" />
                 } @else if (i === passo() && respinto()) {
-                  <mat-icon>priority_high</mat-icon>
+                  <app-icona nome="priority_high" />
                 } @else {
                   {{ i + 1 }}
                 }
@@ -71,9 +71,9 @@ import { aspettoStatoDocumento, iconaFlusso, PASSI_DOCUMENTO, passoDocumento, re
     }
     .intestazione {
       padding: 12px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--mat-sys-outline-variant, #c4c6d0);
-      background: var(--mat-sys-surface-container-low, #f3f4f9);
+      border-radius: 4px;
+      border: 1px solid var(--mat-sys-outline-variant, #d9dadb);
+      background: var(--mat-sys-surface-container-low, #f3f7fc);
     }
     .intestazione__riga {
       display: flex;
@@ -99,14 +99,14 @@ import { aspettoStatoDocumento, iconaFlusso, PASSI_DOCUMENTO, passoDocumento, re
       gap: 4px;
       color: var(--mat-sys-on-surface, #1a1c20);
     }
-    :host ::ng-deep .voce mat-icon {
+    :host ::ng-deep .voce app-icona {
       font-size: 18px;
       width: 18px;
       height: 18px;
-      color: var(--mat-sys-primary, #40608b);
+      color: var(--mat-sys-primary, #0066cc);
     }
     :host ::ng-deep .voce__etichetta {
-      color: var(--mat-sys-on-surface-variant, #44474e);
+      color: var(--mat-sys-on-surface-variant, #5d7083);
     }
 
     /* percorso del documento */
@@ -128,7 +128,7 @@ import { aspettoStatoDocumento, iconaFlusso, PASSI_DOCUMENTO, passoDocumento, re
       text-align: center;
       font-size: 12px;
       line-height: 16px;
-      color: var(--mat-sys-on-surface-variant, #44474e);
+      color: var(--mat-sys-on-surface-variant, #5d7083);
     }
     /* linea che unisce i passi */
     .percorso__passo + .percorso__passo::before {
@@ -139,10 +139,10 @@ import { aspettoStatoDocumento, iconaFlusso, PASSI_DOCUMENTO, passoDocumento, re
       left: calc(-50% + 16px);
       height: 2px;
       border-radius: 1px;
-      background: var(--mat-sys-outline-variant, #c4c6d0);
+      background: var(--mat-sys-outline-variant, #d9dadb);
     }
     .percorso__passo--fatto + .percorso__passo::before {
-      background: var(--mat-sys-primary, #40608b);
+      background: var(--mat-sys-primary, #0066cc);
     }
     .percorso__segno {
       display: inline-flex;
@@ -152,18 +152,18 @@ import { aspettoStatoDocumento, iconaFlusso, PASSI_DOCUMENTO, passoDocumento, re
       height: 26px;
       border-radius: 50%;
       font-weight: 500;
-      border: 2px solid var(--mat-sys-outline-variant, #c4c6d0);
+      border: 2px solid var(--mat-sys-outline-variant, #d9dadb);
       background: var(--mat-sys-surface, #fff);
       box-sizing: border-box;
     }
-    .percorso__segno mat-icon {
+    .percorso__segno app-icona {
       font-size: 16px;
       width: 16px;
       height: 16px;
     }
     .percorso__passo--fatto .percorso__segno {
-      border-color: var(--mat-sys-primary, #40608b);
-      background: var(--mat-sys-primary, #40608b);
+      border-color: var(--mat-sys-primary, #0066cc);
+      background: var(--mat-sys-primary, #0066cc);
       color: var(--mat-sys-on-primary, #fff);
     }
     .percorso__passo--corrente {
@@ -171,14 +171,14 @@ import { aspettoStatoDocumento, iconaFlusso, PASSI_DOCUMENTO, passoDocumento, re
       font-weight: 500;
     }
     .percorso__passo--corrente .percorso__segno {
-      border-color: var(--mat-sys-primary, #40608b);
-      background: var(--mat-sys-primary-container, #d4e3ff);
-      color: var(--mat-sys-on-primary-container, #001c39);
+      border-color: var(--mat-sys-primary, #0066cc);
+      background: var(--mat-sys-primary-container, #e6f2ff);
+      color: var(--mat-sys-on-primary-container, #004d99);
     }
     .percorso__passo--respinto .percorso__segno {
-      border-color: var(--mat-sys-error, #ba1a1a);
-      background: var(--mat-sys-error-container, #ffdad6);
-      color: var(--mat-sys-on-error-container, #410002);
+      border-color: var(--mat-sys-error, #cc334d);
+      background: var(--mat-sys-error-container, #fbe9ec);
+      color: var(--mat-sys-on-error-container, #8a1f31);
     }
     .percorso__testo {
       max-width: 100%;

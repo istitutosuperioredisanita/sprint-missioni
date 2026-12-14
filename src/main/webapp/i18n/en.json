@@ -9,6 +9,7 @@
     },
     "global": {
         "title": "Missioni",
+        "sottotitolo": "Business travel management platform",
         "salta-contenuto": "Skip to content",
         "paginator": {
             "di": "of",
@@ -19,6 +20,7 @@
         },
         "home-message": "Home page message",
         "working": "Operation in progress",
+        "caricamento": "Loading",
         "browsehappy": "You are using an outdated browser. Please upgrade your browser to improve your experience.",
         "menu": {
             "home": "Home",
@@ -54,6 +56,9 @@
                 "elenco-rimborsi-missione": "Mission Reimbursements"
             },
             "admin": "Administration",
+            "principale": "Main menu",
+            "apri": "Open the menu",
+            "chiudi": "Close the menu",
             "language": "Language",
             "helpdesk": "HelpDesk"
         },
@@ -237,7 +242,7 @@
         "nessuna": "No private car registered."
     },
     "ordine-missione-auto-propria": {
-        "title": "USE OF OWN CAR FOR MISSION ORDER NUMBER {{numeroOrdineMissione}} OF {{dataOrdineMissione}} ",
+        "title": "Use of own car for mission order number {{numeroOrdineMissione}} of {{dataOrdineMissione}}",
         "NB-title": "NB: ",
         "NB-text": "the use of one's own vehicle is not allowed for non-employee staff or to reach a mission destination abroad.",
         "form": {
@@ -259,7 +264,7 @@
         }
     },
     "ordine-missione-anticipo": {
-        "title": "ADVANCE REQUEST FOR MISSION ORDER NUMBER {{numeroOrdineMissione}} OF {{dataOrdineMissione}} ",
+        "title": "Advance request for mission order number {{numeroOrdineMissione}} of {{dataOrdineMissione}}",
         "form": {
             "importo": "Advance Amount Requested*",
             "note": "Notes",
@@ -271,7 +276,7 @@
         }
     },
     "ordine-missione-taxi": {
-        "title": "TAXI REQUEST FOR MISSION ORDER NUMBER {{numeroOrdineMissione}} OF {{dataOrdineMissione}} ",
+        "title": "Taxi request for mission order number {{numeroOrdineMissione}} of {{dataOrdineMissione}}",
         "NB-title": "NB: ",
         "NB-text": "to be reimbursed, taxi receipts must state the amount, the name of the passenger, the route, the date and the time.",
         "form": {
@@ -293,7 +298,7 @@
         }
     },
     "ordine-missione-auto-noleggio": {
-        "title": "CAR RENTAL/CAR SHARING REQUEST FOR MISSION ORDER NUMBER {{numeroOrdineMissione}} OF {{dataOrdineMissione}} ",
+        "title": "Car rental/car sharing request for mission order number {{numeroOrdineMissione}} of {{dataOrdineMissione}}",
         "NB-title": "NB: ",
         "NB-text": "the use of a rental vehicle is not allowed for non-employee staff or to reach a mission destination abroad.",
         "form": {
@@ -374,7 +379,7 @@
         }
     },
     "ordine-missione": {
-        "title": "MISSION ORDER",
+        "title": "Mission order",
         "form": {
             "priorita": "Priority*",
             "obbligo-rientro": "Daily Return Required*",
@@ -464,7 +469,7 @@
         }
     },
     "ordine-missione-dettagli": {
-        "title": "MISSION ORDER  {{numeroOrdineMissione}} OF {{dataOrdineMissione}}  ({{destinazioneOrdineMissione}})  - ESTIMATED EXPENSE DETAILS",
+        "title": "Mission order {{numeroOrdineMissione}} of {{dataOrdineMissione}} ({{destinazioneOrdineMissione}}) - Estimated expense details",
         "form": {
             "box-dettaglio-spese": "Estimated Expense Details",
             "dettaglio-spese": {
@@ -575,7 +580,7 @@
         }
     },
     "elenco-ordini-missione": {
-        "title": "MISSION ORDERS",
+        "title": "Mission orders",
         "no-result": "No Mission Orders match the search criteria",
         "filter": {
             "title": "Search Criteria",
@@ -601,10 +606,10 @@
         }
     },
     "ordini-missione-da-rendere-definitivi": {
-        "title": "MISSION ORDERS TO FINALISE"
+        "title": "Mission orders to finalise"
     },
     "annullamento-ordine-missione": {
-        "title": "CANCELLATION OF APPROVED MISSION ORDER",
+        "title": "Cancellation of approved mission order",
         "form": {
             "numero": "Cancellation Number",
             "motivo-annullamento.placeholder": "Enter the reason for cancelling the approved mission order",
@@ -618,7 +623,7 @@
         }
     },
     "annullamento-rimborso-missione": {
-        "title": "CANCELLATION OF APPROVED MISSION REIMBURSEMENT",
+        "title": "Cancellation of approved mission reimbursement",
         "form": {
             "numero": "Cancellation Number",
             "motivo-annullamento.placeholder": "Enter the reason for cancelling the approved mission reimbursement",
@@ -631,7 +636,7 @@
         }
     },
     "rimborso-missione": {
-        "title": "MISSION REIMBURSEMENT ",
+        "title": "Mission reimbursement",
         "form": {
             "ordine-missione.placeholder": "Select the Mission Order",
             "data-inizio-obbligatoria": "Start Date*",
@@ -677,7 +682,7 @@
         }
     },
     "rimborso-missione-dettagli": {
-        "title": "MISSION REIMBURSEMENT  {{numeroRimborsoMissione}} OF {{dataRimborsoMissione}}  ({{destinazioneRimborsoMissione}})  - EXPENSE DETAILS",
+        "title": "Mission reimbursement {{numeroRimborsoMissione}} of {{dataRimborsoMissione}} ({{destinazioneRimborsoMissione}}) - Expense details",
         "form": {
             "box-dettaglio-spese": "Expense Details",
             "dettaglio-spese": {
@@ -702,7 +707,7 @@
         }
     },
     "elenco-rimborsi-missione": {
-        "title": "MISSION REIMBURSEMENTS",
+        "title": "Mission reimbursements",
         "no-result": "No Mission Reimbursements match the search criteria",
         "filter": {
             "title": "Search Criteria",

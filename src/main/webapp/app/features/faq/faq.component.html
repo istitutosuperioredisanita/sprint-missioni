@@ -1,6 +1,6 @@
 <section class="faq mat-typography">
   <header class="faq__testata">
-    <mat-icon class="faq__icona" aria-hidden="true">quiz</mat-icon>
+    <app-icona class="faq__icona" nome="quiz" />
     <div>
       <h2 class="faq__title">{{ 'faq.title' | translate }}</h2>
       <p class="faq__sottotitolo">{{ 'faq.sottotitolo' | translate }}</p>
@@ -9,7 +9,7 @@
   </header>
 
   @if (loading()) {
-    <div class="faq__state"><mat-spinner diameter="32" /></div>
+    <div class="faq__state"><app-caricamento /></div>
   } @else if (failed()) {
     <p class="faq__state faq__state--error">{{ 'faq.errore' | translate }}</p>
   } @else if (totale() === 0) {
@@ -17,43 +17,51 @@
   } @else {
     <div class="faq__strumenti">
       <mat-form-field class="faq__ricerca" subscriptSizing="dynamic">
-        <mat-icon matPrefix>search</mat-icon>
+        <app-icona matPrefix nome="search" />
         <mat-label>{{ 'faq.cerca' | translate }}</mat-label>
         <input matInput type="search" data-testid="faq-cerca" #campoRicerca [value]="ricerca()" (input)="ricerca.set(campoRicerca.value)"
                [placeholder]="'faq.cerca-esempio' | translate" autocomplete="off" />
         @if (ricerca()) {
-          <button matSuffix mat-icon-button type="button" (click)="ricerca.set('')" [attr.aria-label]="'faq.cancella-ricerca' | translate">
-            <mat-icon>close</mat-icon>
+          <button class="btn btn-icona" matSuffix type="button" (click)="ricerca.set('')" [attr.aria-label]="'faq.cancella-ricerca' | translate">
+            <app-icona nome="close" />
           </button>
         }
       </mat-form-field>
       <div class="faq__azioni">
-        <button mat-stroked-button type="button" data-testid="faq-apri-tutte" (click)="apriTutte()">
-          <mat-icon>unfold_more</mat-icon> {{ 'faq.apri-tutte' | translate }}
+        <button class="btn btn-outline-primary btn-xs" type="button" data-testid="faq-apri-tutte" (click)="apriTutte()">
+          <app-icona nome="unfold_more" /> {{ 'faq.apri-tutte' | translate }}
         </button>
-        <button mat-stroked-button type="button" data-testid="faq-chiudi-tutte" (click)="chiudiTutte()">
-          <mat-icon>unfold_less</mat-icon> {{ 'faq.chiudi-tutte' | translate }}
+        <button class="btn btn-outline-primary btn-xs" type="button" data-testid="faq-chiudi-tutte" (click)="chiudiTutte()">
+          <app-icona nome="unfold_less" /> {{ 'faq.chiudi-tutte' | translate }}
         </button>
       </div>
     </div>
 
     @if (categorie().length > 1) {
-      <mat-chip-listbox class="faq__categorie" [attr.aria-label]="'faq.form.categoria' | translate" data-testid="faq-categorie">
-        <mat-chip-option [selected]="categoria() === null" (selectionChange)="$event.isUserInput && $event.selected && categoria.set(null)">
-          {{ 'faq.tutte' | translate }} ({{ totale() }})
-        </mat-chip-option>
+      <div class="faq__categorie" role="group" [attr.aria-label]="'faq.form.categoria' | translate" data-testid="faq-categorie">
+        <button type="button" class="chip chip-simple chip-filtro" [class.chip-filtro--scelto]="categoria() === null"
+                [attr.aria-pressed]="categoria() === null" (click)="categoria.set(null)">
+          @if (categoria() === null) {
+            <app-icona nome="check" />
+          }
+          <span class="chip-label">{{ 'faq.tutte' | translate }} ({{ totale() }})</span>
+        </button>
         @for (c of categorie(); track c.tipo) {
-          <mat-chip-option [selected]="categoria() === c.tipo" (selectionChange)="$event.isUserInput && scegliCategoria(c.tipo)">
-            <span>{{ c.tipo || ('faq.senza-categoria' | translate) }}</span> ({{ c.numero }})
-          </mat-chip-option>
+          <button type="button" class="chip chip-simple chip-filtro" [class.chip-filtro--scelto]="categoria() === c.tipo"
+                  [attr.aria-pressed]="categoria() === c.tipo" (click)="scegliCategoria(c.tipo)">
+            @if (categoria() === c.tipo) {
+              <app-icona nome="check" />
+            }
+            <span class="chip-label">{{ c.tipo || ('faq.senza-categoria' | translate) }} ({{ c.numero }})</span>
+          </button>
         }
-      </mat-chip-listbox>
+      </div>
     }
 
     <p class="faq__conteggio" data-testid="faq-conteggio" aria-live="polite">
       @if (filtroAttivo()) {
         {{ 'faq.trovate' | translate: { n: trovate(), totale: totale() } }}
-        <button mat-button type="button" class="faq__azzera" (click)="azzera()">{{ 'faq.mostra-tutte' | translate }}</button>
+        <button type="button" class="btn btn-link btn-xs faq__azzera" (click)="azzera()">{{ 'faq.mostra-tutte' | translate }}</button>
       } @else {
         {{ 'faq.totale' | translate: { n: totale() } }}
       }
@@ -66,41 +74,49 @@
           <span class="faq__numero">{{ group.items.length }}</span>
         </h3>
       }
-      <mat-accordion multi class="faq__elenco">
+      <div class="accordion faq__elenco">
         @for (q of group.items; track $index) {
-          <mat-expansion-panel [expanded]="filtroAttivo() && trovate() <= 3">
-            <mat-expansion-panel-header>
-              <mat-panel-title>
+          @let chiave = group.tipo + '|' + $index;
+          @let espansa = aperta(chiave);
+          <div class="accordion-item faq__voce" [class.faq__voce--aperta]="espansa">
+            <h4 class="accordion-header" [id]="'faq-d-' + idChiave(chiave)">
+              <button type="button" class="accordion-button" [class.collapsed]="!espansa" [attr.aria-expanded]="espansa"
+                      [attr.aria-controls]="'faq-r-' + idChiave(chiave)" (click)="alterna(chiave)">
                 <span class="faq__domanda">
                   @for (s of evidenzia(q.anomalia); track $index){@if (s.trovato) {<mark>{{ s.testo }}</mark>} @else {<span>{{ s.testo }}</span>}}
                 </span>
-              </mat-panel-title>
-            </mat-expansion-panel-header>
-            @let r = risposta(q);
-            <p class="faq__label">{{ 'faq.form.risposta' | translate }}</p>
-            <p class="faq__answer">
-              @for (s of evidenzia(r.testo); track $index){@if (s.trovato) {<mark>{{ s.testo }}</mark>} @else {<span>{{ s.testo }}</span>}}
-            </p>
-            @if (r.sezione) {
-              <a class="faq__riferimento" href="#/manual" data-testid="faq-riferimento">
-                <mat-icon aria-hidden="true">menu_book</mat-icon> {{ 'faq.riferimento' | translate: { sezione: r.sezione } }}
-              </a>
-            }
-          </mat-expansion-panel>
+              </button>
+            </h4>
+            <div class="accordion-collapse collapse" [class.show]="espansa" role="region" [id]="'faq-r-' + idChiave(chiave)"
+                 [attr.aria-labelledby]="'faq-d-' + idChiave(chiave)">
+              <div class="accordion-body">
+                @let r = risposta(q);
+                <p class="faq__label">{{ 'faq.form.risposta' | translate }}</p>
+                <p class="faq__answer">
+                  @for (s of evidenzia(r.testo); track $index){@if (s.trovato) {<mark>{{ s.testo }}</mark>} @else {<span>{{ s.testo }}</span>}}
+                </p>
+                @if (r.sezione) {
+                  <a class="faq__riferimento" href="#/manual" data-testid="faq-riferimento">
+                    <app-icona nome="menu_book" /> {{ 'faq.riferimento' | translate: { sezione: r.sezione } }}
+                  </a>
+                }
+              </div>
+            </div>
+          </div>
         }
-      </mat-accordion>
+      </div>
     } @empty {
       <div class="faq__vuoto" data-testid="faq-nessun-risultato">
-        <mat-icon aria-hidden="true">search_off</mat-icon>
+        <app-icona nome="search_off" />
         <p>{{ 'faq.nessun-risultato' | translate }}</p>
-        <button mat-stroked-button type="button" (click)="azzera()">{{ 'faq.mostra-tutte' | translate }}</button>
+        <button class="btn btn-outline-primary btn-xs" type="button" (click)="azzera()">{{ 'faq.mostra-tutte' | translate }}</button>
       </div>
     }
 
     <aside class="faq__aiuto">
-      <mat-icon aria-hidden="true">menu_book</mat-icon>
+      <app-icona nome="menu_book" />
       <span>{{ 'faq.non-trovata' | translate }}</span>
-      <a mat-button href="#/manual">{{ 'faq.vai-manuali' | translate }}</a>
+      <a class="btn btn-link btn-xs" href="#/manual">{{ 'faq.vai-manuali' | translate }}</a>
     </aside>
   }
 </section>

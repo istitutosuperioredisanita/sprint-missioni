@@ -1,10 +1,14 @@
-// Tema Angular Material dell'applicazione.
-// - Colore primario generato dal blu del logo ISS (#012c54), vedi _theme-colors.scss
-//   (rigenerabile con: ng generate @angular/material:theme-color --primary-color='#012c54').
+// Tema Angular Material dell'applicazione, allineato a Bootstrap Italia (design system AgID).
+// Material resta per i controlli complessi (campi, selezioni, calendari, autocompletamento, tabelle ordinabili,
+// finestre, notifiche) e prende colori, carattere e angoli di Bootstrap Italia (stili-base.scss).
+// - Palette generata dai colori di Bootstrap Italia: primario #0066CC, terziario (successo) #008055,
+//   neutro #5D7083, vedi _theme-colors.scss (rigenerabile con: ng generate @angular/material:theme-color
+//   --primary-color='#0066CC' --tertiary-color='#008055' --neutral-color='#5d7083'). Il primario e' poi
+//   fissato esattamente a #0066CC (--mat-sys-primary), come i pulsanti .btn-primary.
 // - Densita' ridotta (-3): campi da circa 40px invece di 56px, adatti alle maschere dense.
-// - Stesso font della base Bootstrap 3, per non avere due caratteri diversi.
-// Il tema imposta solo variabili CSS e classi .mat-*; l'aspetto delle pagine Bootstrap 3
-// e' allineato da aspetto.scss, che usa queste stesse variabili.
+// - Carattere Titillium Web, come Bootstrap Italia; angoli a 4px come i controlli di Bootstrap Italia.
+// - Indicatore di fuoco: resta di 3px nel colore primario (l'arancio di Bootstrap Italia su fondo bianco
+//   ha contrasto 2:1, sotto il 3:1 richiesto da WCAG 2.2 per gli indicatori di fuoco).
 @use 'sass:list';
 @use '@angular/material' as mat;
 @use './theme-colors' as colors;
@@ -20,18 +24,211 @@ html {
         theme-type: light,
       ),
       typography: (
-        plain-family: "'Helvetica Neue', Helvetica, Arial, sans-serif",
-        brand-family: "'Helvetica Neue', Helvetica, Arial, sans-serif",
+        plain-family: "'Titillium Web', Geneva, Tahoma, sans-serif",
+        brand-family: "'Titillium Web', Geneva, Tahoma, sans-serif",
       ),
       density: -3,
     )
   );
+
+  // colori e forme di Bootstrap Italia
+  @include mat.theme-overrides(
+    (
+      primary: #0066cc,
+      on-primary: #ffffff,
+      // azzurro chiaro di Bootstrap Italia (primary-a1): il testo #0066CC sopra resta leggibile (5:1)
+      primary-container: #e6f2ff,
+      on-primary-container: #004d99,
+      // colori di sistema con i token di Bootstrap Italia 2.18: testo base, testo attenuato (slate-44), bordi
+      // (slate-85), fondi azzurri (blue-97) e neutri (gray-96/90); verde e rosso accessibili per esiti ed errori.
+      // Li usano anche i riquadri delle pagine (var(--mat-sys-*)), che cosi' prendono i colori di Bootstrap Italia.
+      on-surface: #1a1c20,
+      on-surface-variant: #5d7083,
+      outline: #5d7083,
+      outline-variant: #d9dadb,
+      surface: #ffffff,
+      surface-container-lowest: #ffffff,
+      surface-container-low: #f3f7fc,
+      surface-container: #f5f5f5,
+      surface-container-high: #e6e6e6,
+      surface-container-highest: #d9dadb,
+      secondary: #30475f,
+      secondary-container: #f3f7fc,
+      on-secondary-container: #17334f,
+      // terziario = verde "success" di Bootstrap Italia (esiti positivi, novita' di versione)
+      tertiary: #008055,
+      tertiary-container: #e6f5ee,
+      on-tertiary-container: #00573a,
+      error: #cc334d,
+      error-container: #fbe9ec,
+      on-error-container: #8a1f31,
+      corner-extra-small: 4px,
+      corner-small: 4px,
+      corner-medium: 4px,
+      corner-large: 8px,
+      corner-extra-large: 8px,
+    )
+  );
 }
 
-// Bootstrap 3 imposta html { font-size: 10px }, mentre Material esprime i caratteri in rem:
-// senza questa correzione il testo dei componenti Material risulterebbe troppo piccolo.
-// Si riportano le dimensioni della scala tipografica Material 3 in pixel.
-$_font: "'Helvetica Neue', Helvetica, Arial, sans-serif";
+// Finestre e tabelle con l'aspetto di Bootstrap Italia (modale e .table): il comportamento resta di Material
+// (apertura, fuoco, Esc, ordinamento, paginazione), cambiano carattere, colori, angoli e separatori.
+html {
+  @include mat.dialog-overrides(
+    (
+      container-shape: 4px,
+      container-color: #ffffff,
+      subhead-font: "'Titillium Web', Geneva, Tahoma, sans-serif",
+      subhead-size: 24px,
+      subhead-line-height: 32px,
+      subhead-weight: 600,
+      subhead-color: #1a1c20,
+      supporting-text-font: "'Titillium Web', Geneva, Tahoma, sans-serif",
+      supporting-text-size: 16px,
+      supporting-text-line-height: 24px,
+      supporting-text-color: #1a1c20,
+      actions-padding: 16px 24px 24px,
+    )
+  );
+  @include mat.table-overrides(
+    (
+      header-headline-color: #1a1c20,
+      header-headline-weight: 600,
+      header-headline-size: 14px,
+      row-item-label-text-color: #1a1c20,
+      row-item-outline-color: #d9dadb,
+    )
+  );
+  @include mat.paginator-overrides(
+    (
+      container-text-color: #1a1c20,
+      container-text-size: 14px,
+    )
+  );
+  // Menu a tendina come le dropdown di Bootstrap Italia: link blu in semi-grassetto su pannello bianco
+  @include mat.menu-overrides(
+    (
+      container-shape: 4px,
+      container-color: #fff,
+      container-elevation-shadow: 0 6px 24px rgb(0 0 0 / 15%),
+      item-label-text-color: #0066cc,
+      item-label-text-weight: 600,
+      item-label-text-size: 16px,
+      item-icon-color: #0066cc,
+      item-hover-state-layer-color: rgb(0 102 204 / 8%),
+      item-focus-state-layer-color: rgb(0 102 204 / 12%),
+    )
+  );
+  // Notifica di esito come le notification di Bootstrap Italia: riquadro bianco con bordo verde (aspetto.scss)
+  @include mat.snack-bar-overrides(
+    (
+      container-color: #fff,
+      container-shape: 4px,
+      supporting-text-color: #1a1c20,
+      supporting-text-size: 16px,
+      button-color: #0066cc,
+    )
+  );
+  // Campi (input, select, autocomplete, calendari) con i colori dei form di Bootstrap Italia: bordo grigio-blu
+  // #5D7083 (contrasto 5:1 sul bianco), blu primario al fuoco, rosso #CC334D per gli errori, testo #1A1C20.
+  // I campi disabilitati (dati in sola lettura) restano leggibili: testo #5D7083 invece del 38% di opacita'.
+  @include mat.form-field-overrides(
+    (
+      outlined-outline-color: #5d7083,
+      outlined-hover-outline-color: #17324d,
+      outlined-focus-outline-color: #0066cc,
+      outlined-focus-outline-width: 2px,
+      outlined-label-text-color: #5d7083,
+      outlined-hover-label-text-color: #17324d,
+      outlined-focus-label-text-color: #0066cc,
+      outlined-input-text-color: #1a1c20,
+      outlined-input-text-placeholder-color: #5d7083,
+      outlined-caret-color: #0066cc,
+      outlined-disabled-outline-color: #d9dadb,
+      outlined-disabled-input-text-color: #5d7083,
+      outlined-disabled-label-text-color: #5d7083,
+      outlined-error-outline-color: #cc334d,
+      outlined-error-hover-outline-color: #cc334d,
+      outlined-error-focus-outline-color: #cc334d,
+      outlined-error-label-text-color: #cc334d,
+      outlined-error-hover-label-text-color: #cc334d,
+      outlined-error-focus-label-text-color: #cc334d,
+      outlined-error-caret-color: #cc334d,
+      error-text-color: #cc334d,
+      leading-icon-color: #5d7083,
+      enabled-select-arrow-color: #5d7083,
+      focus-select-arrow-color: #0066cc,
+    )
+  );
+  @include mat.select-overrides(
+    (
+      panel-background-color: #fff,
+      enabled-trigger-text-color: #1a1c20,
+      disabled-trigger-text-color: #5d7083,
+      placeholder-text-color: #5d7083,
+      enabled-arrow-color: #5d7083,
+      focused-arrow-color: #0066cc,
+      invalid-arrow-color: #cc334d,
+      container-elevation-shadow: 0 6px 24px rgb(0 0 0 / 15%),
+    )
+  );
+  @include mat.autocomplete-overrides(
+    (
+      background-color: #fff,
+      container-shape: 4px,
+      container-elevation-shadow: 0 6px 24px rgb(0 0 0 / 15%),
+    )
+  );
+  // Voci di select e autocomplete: scelta in azzurro chiaro con testo blu, come le liste di Bootstrap Italia
+  @include mat.option-overrides(
+    (
+      label-text-color: #1a1c20,
+      selected-state-label-text-color: #0066cc,
+      selected-state-layer-color: #e6f2ff,
+      hover-state-layer-color: rgb(0 102 204 / 8%),
+      focus-state-layer-color: rgb(0 102 204 / 12%),
+    )
+  );
+  @include mat.datepicker-overrides(
+    (
+      calendar-container-background-color: #fff,
+      calendar-container-shape: 4px,
+      calendar-container-elevation-shadow: 0 6px 24px rgb(0 0 0 / 15%),
+      calendar-container-text-color: #1a1c20,
+      calendar-header-text-color: #5d7083,
+      calendar-header-divider-color: #d9dadb,
+      calendar-body-label-text-color: #5d7083,
+      calendar-period-button-text-color: #0066cc,
+      calendar-period-button-icon-color: #0066cc,
+      calendar-navigation-button-icon-color: #0066cc,
+      calendar-date-text-color: #1a1c20,
+      calendar-date-selected-state-background-color: #0066cc,
+      calendar-date-selected-state-text-color: #fff,
+      calendar-date-today-outline-color: #0066cc,
+      calendar-date-today-selected-state-outline-color: #fff,
+      calendar-date-hover-state-background-color: rgb(0 102 204 / 8%),
+      calendar-date-focus-state-background-color: rgb(0 102 204 / 12%),
+      calendar-date-in-range-state-background-color: #e6f2ff,
+      range-input-separator-color: #5d7083,
+      toggle-icon-color: #5d7083,
+      toggle-active-state-icon-color: #0066cc,
+    )
+  );
+  // Tooltip di Bootstrap Italia: fondo blu scuro, testo bianco 14px
+  @include mat.tooltip-overrides(
+    (
+      container-color: #17324d,
+      container-shape: 4px,
+      supporting-text-color: #fff,
+      supporting-text-size: 14px,
+      supporting-text-line-height: 20px,
+    )
+  );
+}
+
+// Scala tipografica Material 3 in pixel con il carattere di Bootstrap Italia. Titillium Web ha lettere piu'
+// piccole di Helvetica: testo dei campi a 16px, corpo a 15px, etichette e titoli in semi-grassetto (600).
+$_font: "'Titillium Web', Geneva, Tahoma, sans-serif";
 $_type-scale: (
   display-large: (400, 57px, 64px),
   display-medium: (400, 45px, 52px),
@@ -40,14 +237,14 @@ $_type-scale: (
   headline-medium: (400, 28px, 36px),
   headline-small: (400, 24px, 32px),
   title-large: (400, 22px, 28px),
-  title-medium: (500, 16px, 24px),
-  title-small: (500, 14px, 20px),
+  title-medium: (600, 16px, 24px),
+  title-small: (600, 14px, 20px),
   body-large: (400, 16px, 24px),
-  body-medium: (400, 14px, 20px),
+  body-medium: (400, 15px, 22px),
   body-small: (400, 12px, 16px),
-  label-large: (500, 14px, 20px),
-  label-medium: (500, 12px, 16px),
-  label-small: (500, 11px, 16px),
+  label-large: (600, 15px, 20px),
+  label-medium: (600, 12px, 16px),
+  label-small: (600, 11px, 16px),
 );
 
 html {

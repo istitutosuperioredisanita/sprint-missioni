@@ -45,42 +45,42 @@
           <mat-label>{{ 'annullamento-ordine-missione.form.motivo-annullamento' | translate }}</mat-label>
           <textarea matInput rows="3" [formField]="modulo.motivo" data-testid="motivo"></textarea>
         </mat-form-field>
-        <mat-checkbox [formField]="modulo.consentiRimborso" data-testid="consenti-rimborso">
+        <app-spunta [formField]="modulo.consentiRimborso" data-testid="consenti-rimborso">
           {{ 'annullamento-ordine-missione.form.consenti-rimborso' | translate }}
-        </mat-checkbox>
+        </app-spunta>
       </div>
     </section>
 
     <div class="azioni">
-      <button mat-stroked-button type="button" (click)="chiudiPagina()" data-testid="chiudi">{{ 'global.button.close' | translate }}</button>
+      <button class="btn btn-outline-primary btn-xs" type="button" (click)="chiudiPagina()" data-testid="chiudi">{{ 'global.button.close' | translate }}</button>
       <span class="azioni__spazio"></span>
       @if (esiste()) {
-        <a mat-stroked-button target="_blank" [href]="linkStampa(annullamento()?.id, 'printAnnullamentoMissione')" data-testid="stampa">
-          <mat-icon>print</mat-icon> {{ 'global.button.print' | translate }}
+        <a class="btn btn-outline-primary btn-xs" target="_blank" [href]="linkStampa(annullamento()?.id, 'printAnnullamentoMissione')" data-testid="stampa">
+          <app-icona nome="print" /> {{ 'global.button.print' | translate }}
         </a>
       }
       @if (puoEliminare()) {
-        <button mat-stroked-button type="button" class="azioni__elimina" (click)="elimina()" data-testid="elimina">
-          <mat-icon>delete</mat-icon> {{ 'global.button.remove' | translate }}
+        <button type="button" class="btn btn-outline-danger btn-xs azioni__elimina" (click)="elimina()" data-testid="elimina">
+          <app-icona nome="delete" /> {{ 'global.button.remove' | translate }}
         </button>
       }
       @if (puoSalvare()) {
-        <button mat-stroked-button type="button" (click)="salva()" data-testid="salva">
-          <mat-icon>list_alt</mat-icon> {{ 'annullamento-ordine-missione.button.savedraft' | translate }}
+        <button class="btn btn-outline-primary btn-xs" type="button" (click)="salva()" data-testid="salva">
+          <app-icona nome="list_alt" /> {{ 'annullamento-ordine-missione.button.savedraft' | translate }}
         </button>
       }
       @if (esiste() && !validazione() && !disabilitato() && stato() === 'INS') {
-        <button mat-flat-button type="button" (click)="conferma()" data-testid="conferma">
-          <mat-icon>check</mat-icon>
+        <button class="btn btn-primary btn-xs" type="button" (click)="conferma()" data-testid="conferma">
+          <app-icona nome="check" />
           <span>{{ (utenteAbilitatoValidareUo() ? 'missione.button.sendToSign' : 'missione.button.sendToValidate') | translate }}</span>
         </button>
       }
       @if (esiste() && daValidare() && !disabilitato() && utenteAbilitatoValidareUo()) {
-        <button mat-stroked-button type="button" (click)="respingi()" data-testid="respingi">
-          <mat-icon>forward</mat-icon> {{ 'missione.button.returnToSender' | translate }}
+        <button class="btn btn-outline-primary btn-xs" type="button" (click)="respingi()" data-testid="respingi">
+          <app-icona nome="forward" /> {{ 'missione.button.returnToSender' | translate }}
         </button>
-        <button mat-flat-button type="button" (click)="valida()" data-testid="valida">
-          <mat-icon>check</mat-icon> {{ 'missione.button.sendToSign' | translate }}
+        <button class="btn btn-primary btn-xs" type="button" (click)="valida()" data-testid="valida">
+          <app-icona nome="check" /> {{ 'missione.button.sendToSign' | translate }}
         </button>
       }
     </div>

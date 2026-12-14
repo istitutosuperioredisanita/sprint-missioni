@@ -2,13 +2,13 @@
   <div class="login">
     <section class="login__card">
       <header class="login__intestazione">
-        <mat-icon class="login__icona">lock</mat-icon>
+        <app-icona class="login__icona" nome="lock" />
         <h2 class="login__titolo">{{ 'login.title' | translate }}</h2>
       </header>
 
       @if (errore()) {
         <div class="login__errore" role="alert" data-testid="errore-login">
-          <mat-icon>error</mat-icon>
+          <app-icona nome="error" />
           <span><strong>{{ 'login.messages.error.authenticationTitle' | translate }}</strong> {{ 'login.messages.error.authentication' | translate }}</span>
         </div>
       }
@@ -24,8 +24,8 @@
           <input matInput type="password" id="password" autocomplete="current-password"
                  [formField]="modulo.password" />
         </mat-form-field>
-        <button mat-flat-button type="submit" class="login__pulsante" [disabled]="!completo()">
-          {{ 'login.form.button' | translate }} <mat-icon>login</mat-icon>
+        <button type="submit" class="btn btn-primary btn-xs login__pulsante" [disabled]="!completo()">
+          {{ 'login.form.button' | translate }} <app-icona nome="login" />
         </button>
       </form>
     </section>

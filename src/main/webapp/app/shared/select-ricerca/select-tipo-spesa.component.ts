@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, input, output, signal, viewChild } from '@angular/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { TipoSpesa } from '../../core/modelli/modelli';
+import { IconaComponent } from '../icona/icona.component';
 
 /** Minuscolo e senza accenti, per cercare "pasto" in "Pasto" o "citta" in "Città". */
 const normalizza = (s: string) =>
@@ -29,7 +29,7 @@ export function filtraTipiSpesa(tipi: TipoSpesa[], ricerca: string, scelto?: str
  */
 @Component({
   selector: 'app-select-tipo-spesa',
-  imports: [MatFormFieldModule, MatIconModule, MatSelectModule, TranslatePipe],
+  imports: [IconaComponent, MatFormFieldModule, MatSelectModule, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-form-field class="tipo-spesa" subscriptSizing="dynamic">
@@ -37,7 +37,7 @@ export function filtraTipiSpesa(tipi: TipoSpesa[], ricerca: string, scelto?: str
       <mat-select [value]="valore()" (selectionChange)="cambio.emit($event.value)" [disabled]="disabilitato()"
                   (openedChange)="aperta($event)" panelClass="tipo-spesa__pannello" data-testid="tipo-spesa">
         <div class="tipo-spesa__ricerca">
-          <mat-icon aria-hidden="true">search</mat-icon>
+          <app-icona nome="search" />
           <input #campo type="text" data-testid="tipo-spesa-cerca" autocomplete="off" (keydown)="tasto($event)"
                  [value]="ricerca()" (input)="ricerca.set(campo.value)"
                  [attr.aria-label]="'global.form.cerca' | translate" [placeholder]="'global.form.cerca' | translate" />
@@ -65,10 +65,10 @@ export function filtraTipiSpesa(tipi: TipoSpesa[], ricerca: string, scelto?: str
       align-items: center;
       gap: 8px;
       padding: 8px 16px;
-      border-bottom: 1px solid var(--mat-sys-outline-variant, #c4c6d0);
-      background: var(--mat-sys-surface-container, #eceef4);
-      mat-icon {
-        color: var(--mat-sys-on-surface-variant, #44474e);
+      border-bottom: 1px solid var(--mat-sys-outline-variant, #d9dadb);
+      background: var(--mat-sys-surface-container, #f5f5f5);
+      app-icona {
+        color: var(--mat-sys-on-surface-variant, #5d7083);
       }
       input {
         flex: 1;
@@ -84,7 +84,7 @@ export function filtraTipiSpesa(tipi: TipoSpesa[], ricerca: string, scelto?: str
     .tipo-spesa__vuoto {
       margin: 0;
       padding: 12px 16px;
-      color: var(--mat-sys-on-surface-variant, #44474e);
+      color: var(--mat-sys-on-surface-variant, #5d7083);
     }
   `,
 })

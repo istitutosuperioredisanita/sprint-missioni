@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
+import { IconaComponent } from '../../shared/icona/icona.component';
 
 /** Tipo di finestra: decide icona e colore del titolo. */
 export type TipoMessaggio = 'messaggio' | 'ok' | 'errore' | 'richiesta';
@@ -25,22 +24,22 @@ const ICONE: Record<TipoMessaggio, string> = {
 /** Finestra dei messaggi e delle conferme dell'applicazione (servizio UiService). */
 @Component({
   selector: 'app-messaggio-dialog',
-  imports: [MatIconModule, MatButtonModule, MatDialogModule],
+  imports: [IconaComponent, MatDialogModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="messaggio" [class]="'messaggio--' + dati.tipo">
-      <button type="button" class="messaggio__chiudi" data-testid="chiudi-messaggio" aria-label="Chiudi" mat-dialog-close>
-        <mat-icon>close</mat-icon>
+      <button type="button" class="btn btn-icona messaggio__chiudi" data-testid="chiudi-messaggio" aria-label="Chiudi" mat-dialog-close>
+        <app-icona nome="close" />
       </button>
       <h2 mat-dialog-title class="messaggio__titolo">
-        <mat-icon class="messaggio__icona" data-testid="icona-messaggio">{{ icona }}</mat-icon>
+        <app-icona class="messaggio__icona" data-testid="icona-messaggio" [nome]="icona" />
         <span [innerHTML]="dati.titolo"></span>
       </h2>
       <mat-dialog-content class="messaggio__testo" data-testid="testo-messaggio" [innerHTML]="dati.contenuto" />
       @if (dati.conferma) {
         <mat-dialog-actions align="end">
-          <button mat-button type="button" mat-dialog-close data-testid="annulla-messaggio">Annulla</button>
-          <button mat-flat-button type="button" data-testid="conferma-messaggio" (click)="conferma()">Conferma</button>
+          <button class="btn btn-outline-primary btn-xs" type="button" mat-dialog-close data-testid="annulla-messaggio">Annulla</button>
+          <button class="btn btn-primary btn-xs" type="button" data-testid="conferma-messaggio" (click)="conferma()">Conferma</button>
         </mat-dialog-actions>
       }
     </div>
@@ -51,20 +50,9 @@ const ICONE: Record<TipoMessaggio, string> = {
     }
     .messaggio__chiudi {
       position: absolute;
-      top: 12px;
-      right: 12px;
-      width: 36px;
-      height: 36px;
-      border: 0;
-      border-radius: 50%;
-      background: transparent;
-      color: var(--mat-sys-on-surface-variant, #44474e);
-      cursor: pointer;
+      top: 16px;
+      right: 16px;
       z-index: 1;
-      &:hover,
-      &:focus-visible {
-        background: var(--mat-sys-surface-container-highest, #e2e2e5);
-      }
     }
     .messaggio__titolo {
       display: flex;
@@ -78,15 +66,16 @@ const ICONE: Record<TipoMessaggio, string> = {
       height: 26px;
       vertical-align: -6px;
     }
+    /* colori di stato di Bootstrap Italia */
     .messaggio--errore .messaggio__icona {
-      color: var(--mat-sys-error, #ba1a1a);
+      color: #cc334d;
     }
     .messaggio--ok .messaggio__icona {
-      color: #1b7a3d;
+      color: #008055;
     }
     .messaggio--messaggio .messaggio__icona,
     .messaggio--richiesta .messaggio__icona {
-      color: var(--mat-sys-primary, #40608b);
+      color: #0066cc;
     }
     .messaggio__testo {
       overflow-wrap: anywhere;

@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 import { MAT_SNACK_BAR_DATA, MatSnackBarModule, MatSnackBarRef } from '@angular/material/snack-bar';
+import { IconaComponent } from '../../shared/icona/icona.component';
 
 /** Testo della notifica; puo' contenere HTML semplice, come le finestre dei messaggi. */
 export interface DatiNotifica {
@@ -9,19 +8,19 @@ export interface DatiNotifica {
 }
 
 /**
- * Notifica di esito positivo (UiService.ok e ok_message): snackbar Material in basso, con icona e "Chiudi",
+ * Notifica di esito positivo (UiService.ok e ok_message): snackbar Material in basso con l'aspetto delle notification di Bootstrap Italia (bianca, bordo e icona verdi), con "Chiudi",
  * che non blocca la pagina e si chiude da sola. Errori, avvisi e conferme restano finestre di dialogo.
  */
 @Component({
   selector: 'app-notifica',
-  imports: [MatButtonModule, MatIconModule, MatSnackBarModule],
+  imports: [IconaComponent, MatSnackBarModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="notifica" data-testid="notifica">
-      <mat-icon class="notifica__icona" aria-hidden="true">check_circle</mat-icon>
+      <app-icona class="notifica__icona" nome="check_circle" />
       <span matSnackBarLabel class="notifica__testo" data-testid="testo-notifica" [innerHTML]="dati.testo"></span>
       <span matSnackBarActions>
-        <button mat-button matSnackBarAction type="button" data-testid="chiudi-notifica" (click)="ref.dismissWithAction()">Chiudi</button>
+        <button class="btn btn-xs notifica__chiudi" matSnackBarAction type="button" data-testid="chiudi-notifica" (click)="ref.dismissWithAction()">Chiudi</button>
       </span>
     </div>
   `,
@@ -33,10 +32,20 @@ export interface DatiNotifica {
     }
     .notifica__icona {
       flex: none;
-      color: #9fdca6;
+      color: #008055;
     }
     .notifica__testo {
       flex: 1 1 auto;
+    }
+    .notifica__chiudi {
+      color: #0066cc;
+      font-weight: 600;
+      text-decoration: underline;
+      background: transparent;
+      border: 0;
+    }
+    .notifica__chiudi:hover {
+      color: #004d99;
     }
   `,
 })

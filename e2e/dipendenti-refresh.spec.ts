@@ -156,7 +156,7 @@ test('F5 su una pagina: l\'utente resta collegato e sulla stessa pagina', async 
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => location.hash)).toBe('#/elenco-ordini-missione');
   expect(await page.evaluate(() => localStorage.getItem('accesso'))).toContain('expires_at');
-  await expect(page.locator('nav')).toContainText('Disconnetti');
+  await expect(page.locator('app-menu')).toContainText('Disconnetti');
 
   // accesso scaduto: si torna al login
   await page.evaluate(() => localStorage.setItem('accesso', JSON.stringify({ expires_at: Date.now() - 1000 })));

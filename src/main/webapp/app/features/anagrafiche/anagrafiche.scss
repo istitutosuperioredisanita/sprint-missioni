@@ -20,8 +20,8 @@
   gap: 8px;
   margin-top: 8px;
 }
-.anagrafica__danger {
-  color: var(--mat-sys-error, #ba1a1a);
+mat-hint.anagrafica__danger {
+  color: var(--mat-sys-error, #cc334d);
 }
 .anagrafica__state {
   display: flex;
@@ -29,7 +29,7 @@
   padding: 24px 0;
 }
 .anagrafica__note {
-  color: var(--mat-sys-on-surface-variant, #44474e);
+  color: var(--mat-sys-on-surface-variant, #5d7083);
   margin: 0;
 }
 .anagrafica__table {

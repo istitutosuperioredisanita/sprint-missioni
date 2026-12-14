@@ -3,46 +3,48 @@
 // (material-theme.scss): se cambia la palette in _theme-colors.scss cambia anche qui.
 
 body {
-  background:var(--mat-sys-surface, #f9f9fc);
-  color:var(--mat-sys-on-surface, #1a1c1f);
+  background:var(--mat-sys-surface, #fff);
+  color:var(--mat-sys-on-surface, #1a1c20);
   font-size:14px;
   -webkit-font-smoothing:antialiased;
 }
 a {
-  color:var(--mat-sys-primary, #40608b);
+  color:var(--mat-sys-primary, #0066cc);
 }
 a:hover,
 a:focus {
-  color:var(--mat-sys-on-primary-container, #001c39);
+  color:var(--mat-sys-on-primary-container, #004d99);
 }
 h1,
 h2,
 h3,
 h4 {
-  color:var(--mat-sys-on-surface, #1a1c1f);
+  color:var(--mat-sys-on-surface, #1a1c20);
   letter-spacing:0;
 }
+// Titoli delle pagine come i titoli di Bootstrap Italia: Titillium in grassetto, 24px
 .vista>div>h2:first-child,
 .vista>div>h4:first-child {
-  font-size:22px;
-  line-height:28px;
-  font-weight:400;
+  font-size:24px;
+  line-height:32px;
+  font-weight:700;
+  color:#1a1c20;
   margin:4px 0 16px;
   text-transform:none;
 }
 ::selection {
-  background:var(--mat-sys-primary-container, #d4e3ff);
+  background:var(--mat-sys-primary-container, #e6f2ff);
 }
 .development {
   z-index:1040;
 }
 .iss-banner {
-  margin-top:72px;
+  margin-top:24px;
 }
 .iss-banner__cornice {
   overflow:hidden;
-  border-radius:12px;
-  box-shadow:0 1px 2px #0000004d,0 1px 3px 1px #00000026;
+  border-radius:4px;
+  box-shadow:0 2px 20px rgb(0 0 0 / 10%);
 }
 .iss-banner__cornice img {
   display:block;
@@ -50,85 +52,117 @@ h4 {
   height:auto;
   margin:-4.49% 0 -4.885%;
 }
+// Contenitore della pagina come le card di Bootstrap Italia: bianco, angoli 4px, ombra leggera
 .vista.well,
 .well {
-  background:var(--mat-sys-surface-container-lowest, #fff);
+  background:#fff;
   border:0;
-  border-radius:12px;
-  box-shadow:0 1px 2px #0000004d,0 1px 3px 1px #00000026;
+  border-radius:4px;
+  box-shadow:0 2px 20px rgb(0 0 0 / 10%);
   padding:24px;
   margin-top:20px;
 }
-.footer {
-  padding:16px 0 24px;
-  color:var(--mat-sys-on-surface-variant, #44474e);
+// Piede di Bootstrap Italia (it-footer): logo ISS nel cerchio bianco, distanza dalla pagina
+.vista {
+  margin-bottom:32px;
+}
+.it-footer {
+  .it-brand-wrapper a {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    color:#fff;
+    text-decoration:none;
+  }
+  .piede__logo {
+    width:56px;
+    height:56px;
+    padding:3px;
+    border-radius:50%;
+    background:#fff;
+  }
+  .it-footer-main {
+    padding:24px 0;
+  }
+  .it-footer-small-prints-list {
+    margin:0;
+    padding:12px 0;
+    color:#fff;
+  }
 }
 label {
   font-weight:500;
-  color:var(--mat-sys-on-surface-variant, #44474e);
+  color:var(--mat-sys-on-surface-variant, #5d7083);
 }
 input[type=checkbox],
 input[type=radio] {
-  accent-color:var(--mat-sys-primary, #40608b);
+  accent-color:var(--mat-sys-primary, #0066cc);
   width:16px;
   height:16px;
   vertical-align:middle;
 }
-// Icone Material (<mat-icon>) nel testo, nei link e nelle celle: grandi poco piu' del testo e allineate alla riga.
-// Pulsanti, voci di menu e prefissi dei campi usano le dimensioni proprie di Angular Material (regole piu' specifiche).
-mat-icon.mat-icon {
-  font-size:1.3em;
-  width:1em;
-  height:1em;
-  line-height:1;
-  vertical-align:-0.25em;
-  flex-shrink:0;
+// Icone di Bootstrap Italia (<app-icona>, sprite SVG) nel testo, nei link e nelle celle: grandi poco piu' del testo
+// e allineate alla riga (dimensione predefinita del componente). Nei pulsanti, nelle voci di menu e nei campi hanno
+// dimensioni fisse in px.
+.mat-mdc-menu-item > app-icona,
+.mat-mdc-form-field-icon-prefix > app-icona,
+.mat-mdc-form-field-icon-suffix > app-icona {
+  width:20px;
+  height:20px;
 }
-// Bootstrap mette html { font-size: 62.5% } (1rem = 10px): le misure in rem di Material per le icone nei pulsanti
-// verrebbero troppo piccole, quindi si fissano in px (con 'body' davanti: gli stili dei componenti Material
-// sono inseriti dopo questo foglio e a parita' di specificita' vincerebbero).
-// Pulsante "Elimina" pieno: fondo rosso, testo e icona sempre bianchi, in ogni stato (riposo, mouse, focus).
-// Testo e icona hanno il colore impostato direttamente, cosi' nessuna regola del tema o della pagina lo cambia.
-body .mat-mdc-unelevated-button.pulsante-elimina:not(:disabled) {
-  --mat-button-filled-container-color: var(--mat-sys-error, #ba1a1a);
-  --mat-button-filled-label-text-color: #fff;
-  --mat-button-filled-state-layer-color: #fff;
-  --mdc-filled-button-container-color: var(--mat-sys-error, #ba1a1a);
-  --mdc-filled-button-label-text-color: #fff;
-  background-color: var(--mat-sys-error, #ba1a1a);
-  color: #fff;
-  .mdc-button__label,
-  .mat-icon {
-    color: #fff;
-    opacity: 1;
-    visibility: visible;
-  }
+.mat-mdc-form-field-icon-prefix > app-icona,
+.mat-mdc-form-field-icon-suffix > app-icona {
+  margin:0 8px;
+  color:var(--mat-sys-on-surface-variant, #5d7083);
 }
 
-body {
-  .mat-mdc-button,
-  .mat-mdc-unelevated-button,
-  .mat-mdc-outlined-button,
-  .mat-mdc-raised-button {
-    > .mat-icon {
-      font-size:18px;
-      width:18px;
-      height:18px;
-    }
-  }
-  .mat-mdc-icon-button .mat-icon {
-    font-size:22px;
-    width:22px;
-    height:22px;
-  }
-  .mat-mdc-menu-item .mat-icon {
-    font-size:20px;
+// Pulsanti di Bootstrap Italia. Nelle maschere si usa la misura compatta btn-xs (alta 40px); testo e icona
+// affiancati e centrati.
+.btn {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  > app-icona {
     width:20px;
     height:20px;
   }
-  .mat-mdc-form-field-icon-prefix > .mat-icon,
-  .mat-mdc-form-field-icon-suffix > .mat-icon {
-    font-size:20px;
+}
+.btn-xs > app-icona {
+  width:18px;
+  height:18px;
+}
+// Pulsante con sola icona (era mat-icon-button): tondo, trasparente, icona nel colore primario. Il nome per i
+// lettori di schermo e' nell'aria-label o nel matTooltip del pulsante.
+.btn.btn-icona {
+  flex-shrink:0;
+  width:40px;
+  height:40px;
+  padding:0;
+  border-radius:50%;
+  background:transparent;
+  box-shadow:none;
+  color:#0066cc;
+  > app-icona {
+    width:24px;
+    height:24px;
+  }
+  &:hover:not(:disabled) {
+    background:#e6f2ff;
+    color:#004d99;
+  }
+  &:disabled {
+    color:#5d7083;
+    opacity:0.5;
+  }
+}
+// dentro un campo Material (svuota, cerca, informazioni): piu' piccolo
+.mat-mdc-form-field-icon-prefix > .btn.btn-icona,
+.mat-mdc-form-field-icon-suffix > .btn.btn-icona {
+  width:32px;
+  height:32px;
+  margin:0 4px;
+  > app-icona {
     width:20px;
     height:20px;
   }
@@ -145,10 +179,6 @@ body {
 .scorrimento-orizzontale {
   overflow-x:auto;
 }
-// Accessibilita': il piede usa il grigio del tema (contrasto > 7:1).
-.footer .text-muted {
-  color:var(--mat-sys-on-surface-variant, #44474e);
-}
 // Link "Salta al contenuto": invisibile finche' non riceve il fuoco da tastiera (primo Tab della pagina).
 .salta-contenuto {
   position:fixed;
@@ -158,7 +188,7 @@ body {
   padding:10px 16px;
   border:0;
   border-radius:8px;
-  background:var(--mat-sys-primary, #40608b);
+  background:var(--mat-sys-primary, #0066cc);
   color:var(--mat-sys-on-primary, #fff);
   font-weight:500;
 }
@@ -174,22 +204,17 @@ body {
 .vista:focus {
   outline:none;
 }
-// Fuoco da tastiera ben visibile anche su collegamenti e controlli nativi (i componenti Material usano
-// gli indicatori di fuoco marcati impostati in material-theme.scss).
-a:focus-visible,
+// Fuoco da tastiera ben visibile anche sulle caselle native (collegamenti e pulsanti hanno l'anello di Bootstrap
+// Italia, _compatibilita.scss; i componenti Material gli indicatori marcati di material-theme.scss).
 input[type=checkbox]:focus-visible,
-input[type=radio]:focus-visible,
-.salta-contenuto:focus-visible {
-  outline:3px solid var(--mat-sys-primary, #40608b);
+input[type=radio]:focus-visible {
+  outline:3px solid var(--mat-sys-primary, #0066cc);
   outline-offset:2px;
 }
-// Telefono: il nastro "Development" (solo nel profilo dev) coprirebbe logo e titolo; il piede ha i margini laterali.
+// Telefono: il nastro "Development" (solo nel profilo dev) coprirebbe logo e titolo.
 @media (max-width:599px) {
   .development {
     display:none;
-  }
-  .footer {
-    padding:16px 16px 24px;
   }
 }
 // Telefono: lo zoom e' consentito (WCAG 1.4.4); con il testo dei campi a 16px Safari su iPhone non ingrandisce
@@ -201,4 +226,66 @@ input[type=radio]:focus-visible,
       font-size:16px;
     }
   }
+}
+// Filtri a chip (FAQ, thread di Metrics): chip di Bootstrap Italia usati come pulsanti a due stati (aria-pressed).
+.chip-filtro.chip {
+  height: auto;
+  min-height: 32px;
+  min-width: 0;
+  margin: 0;
+  padding: 2px 14px;
+  gap: 6px;
+  border-radius: 16px;
+  border-color: #0066cc;
+  background: #fff;
+  cursor: pointer;
+}
+.chip-filtro.chip .chip-label {
+  height: auto;
+  transform: none;
+  font-size: 14px;
+  line-height: 20px;
+  color: #0066cc;
+}
+.chip-filtro.chip:hover:not(.chip-disabled) {
+  background: #e6f2ff;
+  border-color: #0066cc;
+}
+.chip-filtro.chip:hover:not(.chip-disabled) .chip-label {
+  color: #004d99;
+}
+.chip-filtro--scelto.chip,
+.chip-filtro--scelto.chip:hover:not(.chip-disabled) {
+  background: #0066cc;
+}
+.chip-filtro--scelto.chip .chip-label,
+.chip-filtro--scelto.chip:hover:not(.chip-disabled) .chip-label,
+.chip-filtro--scelto app-icona {
+  color: #fff;
+}
+.chip-filtro app-icona {
+  width: 18px;
+  height: 18px;
+}
+// Tabelle Material con i separatori di Bootstrap Italia (.table): intestazione con bordo inferiore piu' marcato.
+.mat-mdc-table .mat-mdc-header-cell {
+  border-bottom: 2px solid #5d7083;
+}
+// Finestre Material come la modale di Bootstrap Italia: titolo e testo in Titillium, pulsanti a destra.
+.mat-mdc-dialog-container .mat-mdc-dialog-title {
+  padding-top: 24px;
+}
+.mat-mdc-dialog-actions {
+  gap: 8px;
+}
+
+// Notifica di esito (app-notifica): bordo verde a sinistra, come le notification "success" di Bootstrap Italia
+.notifica-pannello .mdc-snackbar__surface {
+  border-left: 4px solid #008055;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 15%);
+}
+// Voci dei menu a tendina: sottolineate al passaggio del mouse, come i link di Bootstrap Italia
+.mat-mdc-menu-item:hover,
+.mat-mdc-menu-item:focus-visible {
+  text-decoration: underline;
 }

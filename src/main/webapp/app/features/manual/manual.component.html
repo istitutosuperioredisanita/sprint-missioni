@@ -4,11 +4,11 @@
   @if (admin) {
     <div class="manual__upload">
       <input #file type="file" class="manual__file" data-testid="upload" (change)="onFile(file)" />
-      <button mat-flat-button type="button" [disabled]="upload() !== null" (click)="file.click()">
-        <mat-icon>upload</mat-icon> {{ 'manual.carica' | translate }}
+      <button class="btn btn-primary btn-xs" type="button" [disabled]="upload() !== null" (click)="file.click()">
+        <app-icona nome="upload" /> {{ 'manual.carica' | translate }}
       </button>
       @if (upload() !== null) {
-        <mat-progress-bar mode="determinate" [value]="upload()" />
+        <app-barra-avanzamento [valore]="upload()" />
       }
     </div>
   }
@@ -19,7 +19,7 @@
         <th mat-header-cell *matHeaderCellDef>{{ 'manual.form.name' | translate }}</th>
         <td mat-cell *matCellDef="let m">
           <a [href]="downloadUrl(m)" target="_blank" rel="noopener">
-            <mat-icon>download</mat-icon> {{ m.nomeFile }}
+            <app-icona nome="download" /> {{ m.nomeFile }}
           </a>
         </td>
       </ng-container>
@@ -34,9 +34,9 @@
       <ng-container matColumnDef="azioni">
         <th mat-header-cell *matHeaderCellDef></th>
         <td mat-cell *matCellDef="let m" class="manual__buttons">
-          <button mat-icon-button type="button" (click)="confirmDelete(m)"
+          <button class="btn btn-icona" type="button" (click)="confirmDelete(m)"
                   [matTooltip]="'global.button.remove' | translate" [attr.aria-label]="'global.button.remove' | translate">
-            <mat-icon style="color: red">delete</mat-icon>
+            <app-icona style="color: red" nome="delete" />
           </button>
         </td>
       </ng-container>
@@ -50,6 +50,6 @@
   } @else if (failed()) {
     <p class="manual__state manual__state--error">{{ 'manual.errore' | translate }}</p>
   } @else {
-    <div class="manual__state"><mat-spinner diameter="32" /></div>
+    <div class="manual__state"><app-caricamento /></div>
   }
 </section>

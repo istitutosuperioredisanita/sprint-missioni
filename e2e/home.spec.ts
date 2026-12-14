@@ -185,7 +185,7 @@ test('home: i riquadri compaiono tutti insieme, con la barra di avanzamento dura
   await loginAndOpen(page, '/');
   const home = page.locator('app-home');
   await expect(home.getByTestId('home-attesa')).toBeVisible();
-  await expect(home.locator('mat-progress-bar')).toHaveAttribute('mode', 'determinate');
+  await expect(home.locator('app-barra-avanzamento')).toHaveAttribute('data-modo', 'determinate');
   await expect(home.locator('[data-testid^="riquadro-"]')).toHaveCount(0);
   await expect(home.getByTestId('home-attesa')).toHaveCount(0);
   await expect(home.locator('[data-testid^="riquadro-"]').first()).toBeVisible();

@@ -42,7 +42,7 @@ const TRATTAMENTI: Record<string, string> = { R: 'Rimborso Documentato', T: 'Tra
       font-size: 12px;
       line-height: 16px;
       letter-spacing: 0.4px;
-      color: var(--mat-sys-on-surface-variant, #44474e);
+      color: var(--mat-sys-on-surface-variant, #5d7083);
       font-weight: 500;
     }
     dd {
@@ -51,12 +51,6 @@ const TRATTAMENTI: Record<string, string> = { R: 'Rimborso Documentato', T: 'Tra
       line-height: 20px;
       white-space: pre-line;
       overflow-wrap: anywhere;
-    }
-    .sezione--finanziaria {
-      --sezione: var(--mat-sys-tertiary, #8a5100);
-    }
-    .sezione--mandato {
-      --sezione: var(--mat-sys-secondary, #565e71);
     }
   `,
   template: `

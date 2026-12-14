@@ -1,16 +1,15 @@
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormField, form } from '@angular/forms/signals';
-import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 
 import { isApplicationError } from '../../core/http/app-error.interceptor';
 import { SessioneAppService } from '../../core/sessione/sessione-app.service';
 import { UiService } from '../../core/ui/ui.service';
+import { IconaComponent } from '../../shared/icona/icona.component';
 
 /** Operazione di manutenzione: etichetta tradotta, icona e chiamata GET al backend. */
 interface Operazione {
@@ -36,22 +35,23 @@ export const OPERAZIONI: Operazione[] = [
  */
 @Component({
   selector: 'app-config',
-  imports: [MatIconModule, FormField, MatButtonModule, MatFormFieldModule, MatInputModule, TranslatePipe],
+  imports: [IconaComponent, FormField, MatFormFieldModule, MatInputModule, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: '../../shared/elenco/sezione.scss',
   styles: `
     .config__titolo {
-      font-size: 22px;
-      line-height: 28px;
-      font-weight: 400;
+      font-size: 24px;
+      line-height: 32px;
+      font-weight: 700;
+      color: #1a1c20;
       margin: 4px 0 16px;
     }
     .config__esito {
       padding: 12px 16px;
       margin-bottom: 16px;
       border-radius: 8px;
-      background: var(--mat-sys-tertiary-container, #d4f5dc);
-      color: var(--mat-sys-on-tertiary-container, #0b3a1a);
+      background: var(--mat-sys-tertiary-container, #e6f5ee);
+      color: var(--mat-sys-on-tertiary-container, #00573a);
     }
     .config__operazioni {
       display: grid;
@@ -81,8 +81,8 @@ export const OPERAZIONI: Operazione[] = [
         <h3 class="sezione__titolo">Operazioni</h3>
         <div class="sezione__corpo config__operazioni">
           @for (op of operazioni; track op.id) {
-            <button mat-stroked-button type="button" [disabled]="inCorso() === op.id" (click)="esegui(op)" [attr.data-testid]="op.id">
-              <mat-icon>{{ op.icona }}</mat-icon>&nbsp;<span>{{ op.label | translate }}</span>
+            <button class="btn btn-outline-primary btn-xs" type="button" [disabled]="inCorso() === op.id" (click)="esegui(op)" [attr.data-testid]="op.id">
+              <app-icona [nome]="op.icona" />&nbsp;<span>{{ op.label | translate }}</span>
             </button>
           }
         </div>
@@ -95,8 +95,8 @@ export const OPERAZIONI: Operazione[] = [
             <mat-label>{{ 'global.home-message' | translate }}</mat-label>
             <textarea matInput rows="3" [formField]="modulo.messaggio" data-testid="messaggio"></textarea>
           </mat-form-field>
-          <button mat-flat-button type="button" (click)="inviaMessaggio()" data-testid="invia-messaggio">
-            <mat-icon>send</mat-icon>&nbsp;{{ 'config.sendMessage.button' | translate }}
+          <button class="btn btn-primary btn-xs" type="button" (click)="inviaMessaggio()" data-testid="invia-messaggio">
+            <app-icona nome="send" />&nbsp;{{ 'config.sendMessage.button' | translate }}
           </button>
         </div>
       </section>
@@ -118,9 +118,12 @@ export class ConfigComponent {
     this.chiama(op.id, this.http.get(op.url));
   }
 
-  /** Il messaggio va nel corpo della richiesta come testo. */
+  /**
+   * Il messaggio va nel corpo della richiesta come testo. Indirizzo senza barra finale: con Spring Boot 3
+   * 'config/message/' non corrisponde piu' a '/rest/config/message' (404).
+   */
   inviaMessaggio(): void {
-    this.chiama('messaggio', this.http.post('api/rest/config/message/', this.testo().messaggio, { headers: { 'Content-Type': 'application/json' } }));
+    this.chiama('messaggio', this.http.post('api/rest/config/message', this.testo().messaggio, { headers: { 'Content-Type': 'application/json' } }));
   }
 
   private chiama(id: string, obs: Observable<unknown>): void {

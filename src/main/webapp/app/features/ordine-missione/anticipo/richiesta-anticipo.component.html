@@ -29,23 +29,23 @@
   }
 
   <div class="mezzo__piede">
-    <button mat-button type="button" (click)="previousPage()" data-testid="chiudi">
-      <mat-icon>chevron_left</mat-icon> {{ 'global.button.close' | translate }}
+    <button class="btn btn-link btn-xs" type="button" (click)="previousPage()" data-testid="chiudi">
+      <app-icona nome="chevron_left" /> {{ 'global.button.close' | translate }}
     </button>
     <span class="mezzo__spazio"></span>
     @if (modello().id) {
-      <a mat-stroked-button target="_blank" [href]="linkStampa()" data-testid="stampa" [matTooltip]="'ordine-missione-anticipo.button.print' | translate">
-        <mat-icon>print</mat-icon> {{ 'global.button.print' | translate }}
+      <a class="btn btn-outline-primary btn-xs" target="_blank" [href]="linkStampa()" data-testid="stampa" [matTooltip]="'ordine-missione-anticipo.button.print' | translate">
+        <app-icona nome="print" /> {{ 'global.button.print' | translate }}
       </a>
     }
     @if (modello().id && modificabile()) {
-      <button mat-flat-button type="button" class="mezzo__elimina pulsante-elimina" (click)="confirmDelete()" data-testid="elimina">
-        <mat-icon>delete</mat-icon> {{ 'global.button.remove' | translate }}
+      <button type="button" class="btn btn-danger btn-xs mezzo__elimina pulsante-elimina" (click)="confirmDelete()" data-testid="elimina">
+        <app-icona nome="delete" /> {{ 'global.button.remove' | translate }}
       </button>
     }
     @if (modificabile()) {
-      <button mat-flat-button type="button" [disabled]="!valido()" (click)="save()" data-testid="salva">
-        <mat-icon>check</mat-icon> {{ 'global.button.save' | translate }}
+      <button class="btn btn-primary btn-xs" type="button" [disabled]="!valido()" (click)="save()" data-testid="salva">
+        <app-icona nome="check" /> {{ 'global.button.save' | translate }}
       </button>
     }
   </div>

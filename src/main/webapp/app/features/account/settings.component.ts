@@ -1,15 +1,14 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormField, FormRoot, email, form, maxLength, minLength, required } from '@angular/forms/signals';
 import { HttpErrorResponse } from '@angular/common/http';
-import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { primoErrore } from '../../shared/form/errori';
 import { SessioneAppService } from '../../core/sessione/sessione-app.service';
 import { AccountService, DatiAccount, messaggioErrore } from './account.service';
+import { IconaComponent } from '../../shared/icona/icona.component';
 
 /**
  * Dati dell'utente (rotta '#/settings'):
@@ -17,7 +16,7 @@ import { AccountService, DatiAccount, messaggioErrore } from './account.service'
  */
 @Component({
   selector: 'app-settings',
-  imports: [MatIconModule, FormField, FormRoot, MatButtonModule, MatFormFieldModule, MatInputModule, TranslatePipe],
+  imports: [IconaComponent, FormField, FormRoot, MatFormFieldModule, MatInputModule, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/elenco/sezione.scss', './account.scss'],
   template: `
@@ -62,7 +61,7 @@ import { AccountService, DatiAccount, messaggioErrore } from './account.service'
           </div>
           <mat-form-field>
             <mat-label>{{ 'global.form.email' | translate }}</mat-label>
-            <mat-icon matIconPrefix class="icona">mail</mat-icon>
+            <app-icona matIconPrefix class="icona" nome="mail" />
             <input matInput type="email" [formField]="modulo.email" [placeholder]="'global.form.email.placeholder' | translate" data-testid="email" />
             @switch (primoErrore(modulo.email)) {
               @case ('required') {
@@ -80,8 +79,8 @@ import { AccountService, DatiAccount, messaggioErrore } from './account.service'
             }
           </mat-form-field>
           <div class="account__azioni">
-            <button mat-flat-button type="submit" [disabled]="modulo().invalid()" data-testid="salva">
-              <mat-icon class="icona">save</mat-icon>{{ 'settings.form.button' | translate }}
+            <button class="btn btn-primary btn-xs" type="submit" [disabled]="modulo().invalid()" data-testid="salva">
+              <app-icona class="icona" nome="save" />{{ 'settings.form.button' | translate }}
             </button>
           </div>
         </form>

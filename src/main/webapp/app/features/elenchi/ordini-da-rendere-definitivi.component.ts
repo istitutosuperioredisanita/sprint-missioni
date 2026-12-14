@@ -1,19 +1,26 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { FormField, FormRoot, form } from '@angular/forms/signals';
-import { MatButtonModule } from '@angular/material/button';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatIconModule } from '@angular/material/icon';
-import { TranslatePipe } from '@ngx-translate/core';
-import { Observable } from 'rxjs';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+} from "@angular/core";
+import { FormField, FormRoot, form } from "@angular/forms/signals";
+import { MatDatepickerModule } from "@angular/material/datepicker";
+import { MatFormFieldModule } from "@angular/material/form-field";
+import { MatInputModule } from "@angular/material/input";
+import { TranslatePipe } from "@ngx-translate/core";
+import { Observable } from "rxjs";
 
-import { itDateProviders } from '../../core/date/it-date-adapter';
-import { ColonnaMissione, TabellaMissioniComponent } from '../../shared/elenco/tabella-missioni.component';
-import { InfoAccountComponent } from '../../shared/info-account/info-account.component';
-import { UtenteLavoroComponent } from '../../shared/utente-lavoro/utente-lavoro.component';
-import { ElencoBase } from './elenco-base';
-import { dataFiltro, ElenchiService, OrdineMissione } from './elenchi.service';
+import { itDateProviders } from "../../core/date/it-date-adapter";
+import {
+  ColonnaMissione,
+  TabellaMissioniComponent,
+} from "../../shared/elenco/tabella-missioni.component";
+import { InfoAccountComponent } from "../../shared/info-account/info-account.component";
+import { UtenteLavoroComponent } from "../../shared/utente-lavoro/utente-lavoro.component";
+import { ElencoBase } from "./elenco-base";
+import { dataFiltro, ElenchiService, OrdineMissione } from "./elenchi.service";
+import { IconaComponent } from "../../shared/icona/icona.component";
 
 interface FiltriDefinitivi {
   anno: number | null;
@@ -24,7 +31,13 @@ interface FiltriDefinitivi {
 }
 
 function filtriDefinitiviIniziali(): FiltriDefinitivi {
-  return { anno: null, daNumero: null, aNumero: null, daData: null, aData: null };
+  return {
+    anno: null,
+    daNumero: null,
+    aNumero: null,
+    daData: null,
+    aData: null,
+  };
 }
 
 /**
@@ -32,12 +45,11 @@ function filtriDefinitiviIniziali(): FiltriDefinitivi {
  * L'ordine si apre in modalita' 'D' ('#/ordine-missione/{id}/D').
  */
 @Component({
-  selector: 'app-ordini-da-rendere-definitivi',
+  selector: "app-ordini-da-rendere-definitivi",
   imports: [
-    MatIconModule,
+    IconaComponent,
     FormField,
     FormRoot,
-    MatButtonModule,
     MatDatepickerModule,
     MatFormFieldModule,
     MatInputModule,
@@ -48,34 +60,71 @@ function filtriDefinitiviIniziali(): FiltriDefinitivi {
   ],
   providers: [itDateProviders],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './ordini-da-rendere-definitivi.component.html',
-  styleUrls: ['../../shared/elenco/sezione.scss', './elenchi.scss'],
+  templateUrl: "./ordini-da-rendere-definitivi.component.html",
+  styleUrls: ["../../shared/elenco/sezione.scss", "./elenchi.scss"],
 })
-export class OrdiniDaRendereDefinitiviComponent extends ElencoBase<OrdineMissione, FiltriDefinitivi> {
+export class OrdiniDaRendereDefinitiviComponent extends ElencoBase<
+  OrdineMissione,
+  FiltriDefinitivi
+> {
   protected override readonly conExcel = false;
   private readonly service = inject(ElenchiService);
 
   readonly filtri = signal<FiltriDefinitivi>(filtriDefinitiviIniziali());
-  readonly modulo = form(this.filtri, { submission: { action: async () => this.ricerca() } });
+  readonly modulo = form(this.filtri, {
+    submission: { action: async () => this.ricerca() },
+  });
 
   readonly colonne: ColonnaMissione<OrdineMissione>[] = [
-    { id: 'anno', header: 'missione.form.anno', value: (o) => o.anno, align: 'center' },
-    { id: 'numero', header: 'missione.form.numero', value: (o) => o.numero, align: 'right' },
-    { id: 'dataInserimento', header: 'missione.form.data', value: (o) => o.dataInserimento, tipo: 'data', align: 'center' },
-    { id: 'uid', header: 'main.userid', value: (o) => o.uid },
-    { id: 'destinazione', header: 'missione.form.destinazione', value: (o) => o.destinazione },
-    { id: 'oggetto', header: 'missione.form.oggetto', value: (o) => o.oggetto },
-    { id: 'dataInizio', header: 'ordine-missione.form.data-inizio', value: (o) => o.dataInizioMissione, tipo: 'dataOra', align: 'center' },
-    { id: 'dataFine', header: 'ordine-missione.form.data-fine', value: (o) => o.dataFineMissione, tipo: 'dataOra', align: 'center' },
+    {
+      id: "anno",
+      header: "missione.form.anno",
+      value: (o) => o.anno,
+      align: "center",
+    },
+    {
+      id: "numero",
+      header: "missione.form.numero",
+      value: (o) => o.numero,
+      align: "right",
+    },
+    {
+      id: "dataInserimento",
+      header: "missione.form.data",
+      value: (o) => o.dataInserimento,
+      tipo: "data",
+      align: "center",
+    },
+    { id: "uid", header: "main.userid", value: (o) => o.uid },
+    {
+      id: "destinazione",
+      header: "missione.form.destinazione",
+      value: (o) => o.destinazione,
+    },
+    { id: "oggetto", header: "missione.form.oggetto", value: (o) => o.oggetto },
+    {
+      id: "dataInizio",
+      header: "ordine-missione.form.data-inizio",
+      value: (o) => o.dataInizioMissione,
+      tipo: "dataOra",
+      align: "center",
+    },
+    {
+      id: "dataFine",
+      header: "ordine-missione.form.data-fine",
+      value: (o) => o.dataFineMissione,
+      tipo: "dataOra",
+      align: "center",
+    },
   ];
 
   /** La pagina dell'ordine non chiede il ripristino per questa chiave: la ricerca riparte da zero. */
   protected chiaveStato(): string {
-    return 'statoElencoOrdiniDaRendereDefinitivi';
+    return "statoElencoOrdiniDaRendereDefinitivi";
   }
 
   protected rottaElenco(): string {
-    return '/ordini-missione-da-rendere-definitivi';
+    return "/ordini-missione-da-rendere-definitivi";
   }
 
   protected filtriIniziali(): FiltriDefinitivi {

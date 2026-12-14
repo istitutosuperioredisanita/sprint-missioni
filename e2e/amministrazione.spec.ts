@@ -281,7 +281,9 @@ test('amministrazione: metrics, health, configuration, logs e audits con gli end
   await expect(metrics.getByTestId('servizi')).not.toContainText('/actuator/x');
   await metrics.getByTestId('apri-dump').click();
   await expect(metrics.getByTestId('dump')).toContainText('main');
-  await metrics.getByTestId('dump').getByRole('option', { name: /In attesa · 1/ }).click();
+  const inAttesa = metrics.getByTestId('filtro-thread').getByRole('button', { name: /In attesa · 1/ });
+  await inAttesa.click();
+  await expect(inAttesa).toHaveAttribute('aria-pressed', 'true');
   await expect(metrics.getByTestId('dump')).not.toContainText('main');
   await expect(metrics.getByTestId('dump')).toContainText('pool-1');
 
@@ -305,9 +307,12 @@ test('amministrazione: metrics, health, configuration, logs e audits con gli end
   await page.evaluate(() => (location.hash = '#/logs'));
   const logs = page.locator('app-logs');
   await expect(logs.getByTestId('totale')).toContainText('2');
-  await logs.getByTestId('tabella').locator('tr', { hasText: 'org.hibernate' }).getByRole('radio', { name: 'DEBUG' }).click();
+  // radio nativi del gruppo di pulsanti di Bootstrap Italia: si sceglie il livello dalla sua etichetta
+  const hibernate = logs.getByTestId('tabella').locator('tr', { hasText: 'org.hibernate' });
+  await hibernate.locator('label', { hasText: 'DEBUG' }).click();
   await expect.poll(() => livelli).toEqual([{ name: 'org.hibernate', configuredLevel: 'DEBUG' }]);
-  await expect(logs.getByTestId('tabella').locator('tr', { hasText: 'org.hibernate' }).getByRole('radio', { name: 'DEBUG' })).toHaveAttribute('aria-checked', 'true');
+  await expect(hibernate.getByRole('radio', { name: 'DEBUG' })).toBeChecked();
+  await expect(hibernate.getByRole('radiogroup', { name: 'org.hibernate' })).toBeVisible();
 
   // Audits: da un mese fa a domani (eventi oltre 'a' esclusi), nuova ricerca al cambio data
   await page.evaluate(() => (location.hash = '#/audits'));

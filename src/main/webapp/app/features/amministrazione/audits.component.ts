@@ -2,10 +2,10 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } 
 import { FormField, form } from '@angular/forms/signals';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AmministrazioneService, Audit, ordina } from './amministrazione.service';
+import { BarraAvanzamentoComponent } from '../../shared/caricamento/barra-avanzamento.component';
 
 /** Data nel formato yyyy-MM-dd (come $filter('date')(d, "yyyy-MM-dd")). */
 export function isoGiorno(d: Date): string {
@@ -34,7 +34,7 @@ export function domani(oggi: Date): string {
  */
 @Component({
   selector: 'app-audits',
-  imports: [FormField, MatFormFieldModule, MatInputModule, MatProgressBarModule, TranslatePipe],
+  imports: [FormField, MatFormFieldModule, MatInputModule, BarraAvanzamentoComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/elenco/sezione.scss', './amministrazione.scss'],
   template: `
@@ -56,7 +56,7 @@ export function domani(oggi: Date): string {
         </div>
       </section>
       @if (loading()) {
-        <mat-progress-bar mode="indeterminate" />
+        <app-barra-avanzamento />
       }
       <section class="sezione">
         <div class="amm__tabella-box">

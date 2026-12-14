@@ -40,8 +40,8 @@ test('ui: errore, conferma con Annulla e con Conferma (oggetto passato alla call
   await conInjector(page, (i) => i.get('ui').error('Importo non valido<br>riprovare'));
   await expect(dialogo(page)).toContainText('Errore');
   await expect(dialogo(page).getByTestId('testo-messaggio')).toHaveText('Importo non validoriprovare');
-  await expect(dialogo(page).getByTestId('icona-messaggio')).toHaveText('cancel');
-  await expect(dialogo(page).getByTestId('icona-messaggio')).toHaveCSS('font-family', /Material Icons Outlined/);
+  await expect(dialogo(page).getByTestId('icona-messaggio')).toHaveAttribute('data-icona', 'cancel');
+  await expect(dialogo(page).getByTestId('icona-messaggio').locator('use')).toHaveAttribute('href', 'bootstrap-italia/svg/sprites.svg#it-close-circle');
   await expect(dialogo(page).getByTestId('conferma-messaggio')).toHaveCount(0);
   await dialogo(page).getByTestId('chiudi-messaggio').click();
   await expect(dialogo(page)).toHaveCount(0);

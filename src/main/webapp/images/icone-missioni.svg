@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Icone dell'applicazione Missioni nello stile delle icone di Bootstrap Italia (24x24, tratto 1px), per i
+       concetti che lo sprite di Bootstrap Italia non ha. Usate da app-icona con i nomi "mi-...". -->
+  <symbol id="mi-patente" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2.5" y="5.5" width="19" height="13" rx="1.5"/>
+      <circle cx="8" cy="10.5" r="2"/>
+      <path d="M5 15.5c.4-1.5 1.6-2.3 3-2.3s2.6.8 3 2.3"/>
+      <path d="M13.5 9.5h5M13.5 12h5M13.5 14.5h3"/>
+    </g>
+  </symbol>
+  <symbol id="mi-auto" viewBox="0 0 24 24">
+    <g transform="translate(0 -1.5)" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5.2 16.5H3a.5.5 0 0 1-.5-.5v-2.6a1 1 0 0 1 .6-.9l2-.8 2.3-2.8a1 1 0 0 1 .8-.4h6.5a1 1 0 0 1 .7.3l3.1 3 2.6.6a1 1 0 0 1 .9 1V16a.5.5 0 0 1-.5.5h-1.7M8.8 16.5h6.4"/>
+      <path d="M5.5 11.7h12.6M11.5 8.5v3.2"/>
+      <circle cx="7" cy="16.5" r="1.8"/>
+      <circle cx="17" cy="16.5" r="1.8"/>
+    </g>
+  </symbol>
+  <symbol id="mi-percorso" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 2.5a3 3 0 0 0-3 3c0 2.2 3 5 3 5s3-2.8 3-5a3 3 0 0 0-3-3z"/>
+      <circle cx="6" cy="5.5" r="1"/>
+      <path d="M18 2.5a3 3 0 0 0-3 3c0 2.2 3 5 3 5s3-2.8 3-5a3 3 0 0 0-3-3z"/>
+      <circle cx="18" cy="5.5" r="1"/>
+      <path d="M6 12.5v2a4.5 4.5 0 0 0 4.5 4.5h3a4.5 4.5 0 0 0 4.5-4.5v-2" stroke-dasharray="1.5 2"/>
+    </g>
+  </symbol>
+</svg>

@@ -7,12 +7,12 @@
                                 [descrizioneFlusso]="modello().decodeStatoFlusso">
       @if (modello().statoFlusso && modello().statoFlusso !== 'INS' && modello().idSigla) {
         <span class="voce">
-          <mat-icon aria-hidden="true">sync_alt</mat-icon>
+          <app-icona nome="sync_alt" />
           <span class="voce__etichetta">{{ 'rimborso-missione.form.stato-invio-sigla' | translate }}:</span>
           <b>{{ modello().decodeStatoInvioSigla }}</b>
         </span>
         <span class="voce">
-          <mat-icon aria-hidden="true">confirmation_number</mat-icon>
+          <app-icona nome="confirmation_number" />
           <span class="voce__etichetta">{{ 'rimborso-missione.form.id-sigla' | translate }}:</span>
           <b>{{ modello().idSigla }}</b>
         </span>
@@ -20,14 +20,12 @@
     </app-intestazione-documento>
   }
   @if (motivoFlusso()) {
-    <div class="avviso avviso--errore" role="alert" data-testid="motivazione-flusso">
-      <mat-icon aria-hidden="true">report</mat-icon>
+    <div class="alert alert-danger avviso" role="alert" data-testid="motivazione-flusso">
       <span><b>{{ 'missione.form.motivazione-flusso' | translate }}:</b> {{ modello().commentoFlusso }}</span>
     </div>
   }
   @if (modello().statoPagamento) {
-    <div class="avviso avviso--info" role="status" data-testid="stato-pagamento">
-      <mat-icon aria-hidden="true">account_balance_wallet</mat-icon>
+    <div class="alert alert-info avviso" role="status" data-testid="stato-pagamento">
       <span><b>{{ 'rimborso-missione.form.stato-pagamento-sigla' | translate }}</b> {{ modello().statoPagamento }}</span>
     </div>
   }
@@ -127,10 +125,10 @@
           <input matInput type="number" step="0.01" class="al-destra" data-testid="spese-terzi"
                  [formField]="campi.speseTerziImporto" />
         </mat-form-field>
-        <mat-checkbox class="c6" data-testid="spese-terzi-ricevute" [checked]="modello().speseTerziRicevute === 'S'" [disabled]="bloccatoSpese()"
-                      (change)="imposta('speseTerziRicevute', $event.checked ? 'S' : 'N')">
+        <app-spunta class="c6" data-testid="spese-terzi-ricevute" [checked]="modello().speseTerziRicevute === 'S'" [disabled]="bloccatoSpese()"
+                      (cambio)="imposta('speseTerziRicevute', $event.checked ? 'S' : 'N')">
           {{ 'rimborso-missione.form.rimborso-spese-terzi' | translate }}
-        </mat-checkbox>
+        </app-spunta>
       </div>
     </section>
 
@@ -148,7 +146,7 @@
           <app-ricerca-select testid="gae" [etichetta]="'missione.form.gae' | translate" [opzioni]="opzGae()" [valore]="modello().gae" [disabilitato]="bloccatoGae()"
                               (valoreChange)="imposta('gae', $event)" />
           @if (workingRestGae()) {
-            <mat-spinner diameter="18" data-testid="gae-in-corso" />
+            <app-caricamento dimensione="xs" data-testid="gae-in-corso" />
           }
         </div>
         <app-ricerca-select class="c12" testid="voce" [etichetta]="'missione.form.voce' | translate" [opzioni]="opzVoci()" [valore]="modello().voce"
@@ -171,14 +169,14 @@
           <mat-label>{{ 'missione.form.cup' | translate }}</mat-label>
           <input matInput data-testid="cup" [formField]="campi.cup" />
         </mat-form-field>
-        <mat-checkbox class="c3" data-testid="rimborso-zero" [checked]="modello().rimborso0 === 'S'" [disabled]="bloccatoSpese()"
-                      (change)="imposta('rimborso0', $event.checked ? 'S' : 'N')">
+        <app-spunta class="c3" data-testid="rimborso-zero" [checked]="modello().rimborso0 === 'S'" [disabled]="bloccatoSpese()"
+                      (cambio)="imposta('rimborso0', $event.checked ? 'S' : 'N')">
           {{ 'rimborso-missione.form.rimborso-importo-0' | translate }}
-        </mat-checkbox>
-        <mat-checkbox class="c3" data-testid="presidenza" [checked]="modello().presidente === 'S'" [disabled]="bloccatoDatiOrdine()"
-                      (change)="imposta('presidente', $event.checked ? 'S' : 'N')">
+        </app-spunta>
+        <app-spunta class="c3" data-testid="presidenza" [checked]="modello().presidente === 'S'" [disabled]="bloccatoDatiOrdine()"
+                      (cambio)="imposta('presidente', $event.checked ? 'S' : 'N')">
           {{ 'missione.form.presidenza' | translate }}
-        </mat-checkbox>
+        </app-spunta>
         @if (validazione() === 'S') {
           <mat-form-field subscriptSizing="dynamic" class="c12">
             <mat-label>{{ 'ordine-missione.form.note-segreteria' | translate }}</mat-label>
@@ -201,9 +199,9 @@
       <section class="sezione sezione--mandato" data-testid="sezione-mandato">
         <h3 class="sezione__titolo">{{ 'ordine-missione.mandato.titolo-mandato-anticipo' | translate }}</h3>
         <div class="sezione__corpo campi">
-          <mat-checkbox class="c2" data-testid="anticipo-ricevuto" [checked]="modello().anticipoRicevuto === 'S'" disabled>
+          <app-spunta class="c2" data-testid="anticipo-ricevuto" [checked]="modello().anticipoRicevuto === 'S'" disabled>
             {{ 'rimborso-missione.form.anticipo-ricevuto' | translate }}
-          </mat-checkbox>
+          </app-spunta>
           <mat-form-field subscriptSizing="dynamic" class="c3">
             <mat-label>{{ 'rimborso-missione.form.anno-mandato' | translate }}</mat-label>
             <input matInput class="al-centro" data-testid="anno-mandato" disabled [value]="modello().anticipoAnnoMandato ?? ''" />
@@ -226,10 +224,10 @@
       <h3 class="sezione__titolo">{{ 'missione.form.box-add-auth' | translate }}</h3>
       <div class="sezione__corpo campi">
         @if (taxiNonNellOrdine()) {
-          <mat-checkbox class="c3" data-testid="taxi" [checked]="modello().utilizzoTaxi === 'S'" [disabled]="bloccato()"
-                        (change)="imposta('utilizzoTaxi', $event.checked ? 'S' : 'N')">
+          <app-spunta class="c3" data-testid="taxi" [checked]="modello().utilizzoTaxi === 'S'" [disabled]="bloccato()"
+                        (cambio)="imposta('utilizzoTaxi', $event.checked ? 'S' : 'N')">
             {{ 'ordine-missione.form.utilizzo-taxi' | translate }}
-          </mat-checkbox>
+          </app-spunta>
           <mat-form-field subscriptSizing="dynamic" class="c12">
             <mat-label>{{ 'ordine-missione.form.note-utilizzo-taxi-noleggio' | translate }}</mat-label>
             <textarea matInput rows="2" data-testid="note-taxi" [placeholder]="'ordine-missione.form.note-utilizzo-taxi-noleggio.placeholder' | translate" [formField]="campi.noteUtilizzoTaxiNoleggio"></textarea>
@@ -238,7 +236,7 @@
         @if (showEsisteRimborsoMissione()) {
           <div class="c12 azioni">
             @if (modello().rimborso0 !== 'S') {
-              <button mat-stroked-button type="button" data-testid="dettagli-spesa" (click)="goDettagliSpesa()">
+              <button class="btn btn-outline-primary btn-xs" type="button" data-testid="dettagli-spesa" (click)="goDettagliSpesa()">
                 {{ 'rimborso-missione.button.dettagli' | translate }}
               </button>
             }
@@ -279,7 +277,7 @@
           <ul class="rimborso__allegati">
             @for (a of allegatiAnnullamento(); track a.id) {
               <li>
-                <mat-icon>download</mat-icon>
+                <app-icona nome="download" />
                 <a target="_blank" [href]="linkAllegato(a.id)" [matTooltip]="'rimborso-missione-dettagli.form.dettaglio-spese.download-file' | translate">{{ a.nomeFile }}</a>
               </li>
             }
@@ -291,50 +289,50 @@
 
   <!-- ===================== pulsanti: "Chiudi" sempre in basso a sinistra -->
   <div class="ordine__piede">
-    <button mat-stroked-button type="button" class="ordine__chiudi" data-testid="chiudi" (click)="previousPage()">
-      <mat-icon>chevron_left</mat-icon> {{ 'global.button.close' | translate }}
+    <button type="button" class="btn btn-outline-primary btn-xs ordine__chiudi" data-testid="chiudi" (click)="previousPage()">
+      <app-icona nome="chevron_left" /> {{ 'global.button.close' | translate }}
     </button>
     <span class="ordine__spazio"></span>
     @if (accountModel()) {
       @if (mostraConferma()) {
-        <button mat-flat-button type="button" data-testid="conferma" (click)="confirm()" [matTooltip]="'rimborso-missione.button.confirm' | translate">
-          <mat-icon>{{ utenteAbilitatoValidareUo() === 'S' ? 'forward' : utenteAbilitatoValidareUo() === 'N' ? 'task_alt' : '' }}</mat-icon>
+        <button class="btn btn-primary btn-xs" type="button" data-testid="conferma" (click)="confirm()" [matTooltip]="'rimborso-missione.button.confirm' | translate">
+          <app-icona [nome]="utenteAbilitatoValidareUo() === 'S' ? 'forward' : utenteAbilitatoValidareUo() === 'N' ? 'task_alt' : ''" />
           <span>{{ (utenteAbilitatoValidareUo() === 'S' ? 'missione.button.sendToSign' : 'missione.button.sendToValidate') | translate }}</span>
         </button>
       }
       @if (mostraValida()) {
-        <button mat-flat-button type="button" data-testid="valida" (click)="validateRimborsoMissione()" [matTooltip]="'missione.button.sendToSign' | translate">
-          <mat-icon>forward</mat-icon> {{ 'missione.button.sendToSign' | translate }}
+        <button class="btn btn-primary btn-xs" type="button" data-testid="valida" (click)="validateRimborsoMissione()" [matTooltip]="'missione.button.sendToSign' | translate">
+          <app-icona nome="forward" /> {{ 'missione.button.sendToSign' | translate }}
         </button>
-        <button mat-stroked-button type="button" class="ordine__avviso" data-testid="ritorna-mittente" (click)="ritornaMittenteRimborsoMissione()"
+        <button type="button" class="btn btn-outline-primary btn-xs ordine__avviso" data-testid="ritorna-mittente" (click)="ritornaMittenteRimborsoMissione()"
                 [matTooltip]="'missione.button.returnToSender' | translate">
-          <mat-icon>undo</mat-icon> {{ 'missione.button.returnToSender' | translate }}
+          <app-icona nome="undo" /> {{ 'missione.button.returnToSender' | translate }}
         </button>
       }
       @if (mostraCompleta()) {
-        <button mat-flat-button type="button" data-testid="completa" (click)="finalizeRimborsoMissione()" [matTooltip]="'rimborso-missione.button.sendToFinal' | translate"
+        <button class="btn btn-primary btn-xs" type="button" data-testid="completa" (click)="finalizeRimborsoMissione()" [matTooltip]="'rimborso-missione.button.sendToFinal' | translate"
                 [attr.aria-label]="'rimborso-missione.button.sendToFinal' | translate">
-          <mat-icon>lock</mat-icon>
+          <app-icona nome="lock" />
         </button>
       }
       @if (mostraSalva()) {
-        <button mat-flat-button type="button" data-testid="salva" (click)="save()" [matTooltip]="'rimborso-missione.button.savedraft' | translate">
-          <mat-icon>list_alt</mat-icon> {{ 'rimborso-missione.button.savedraft' | translate }}
+        <button class="btn btn-primary btn-xs" type="button" data-testid="salva" (click)="save()" [matTooltip]="'rimborso-missione.button.savedraft' | translate">
+          <app-icona nome="list_alt" /> {{ 'rimborso-missione.button.savedraft' | translate }}
         </button>
       }
       @if (mostraStampa()) {
-        <a mat-stroked-button target="_blank" [href]="linkStampa()" data-testid="stampa" [matTooltip]="'rimborso-missione.button.print' | translate">
-          <mat-icon>print</mat-icon> {{ 'global.button.print' | translate }}
+        <a class="btn btn-outline-primary btn-xs" target="_blank" [href]="linkStampa()" data-testid="stampa" [matTooltip]="'rimborso-missione.button.print' | translate">
+          <app-icona nome="print" /> {{ 'global.button.print' | translate }}
         </a>
       }
       @if (mostraScarica()) {
-        <a mat-stroked-button target="_blank" [href]="linkScarica()" data-testid="scarica" [matTooltip]="'rimborso-missione.button.download' | translate">
-          <mat-icon>file_download</mat-icon> {{ 'global.button.download' | translate }}
+        <a class="btn btn-outline-primary btn-xs" target="_blank" [href]="linkScarica()" data-testid="scarica" [matTooltip]="'rimborso-missione.button.download' | translate">
+          <app-icona nome="file_download" /> {{ 'global.button.download' | translate }}
         </a>
       }
       @if (mostraElimina()) {
-        <button mat-flat-button type="button" class="ordine__elimina pulsante-elimina" data-testid="elimina" (click)="confirmDelete()" [matTooltip]="'global.button.remove' | translate">
-          <mat-icon>delete</mat-icon> {{ 'global.button.remove' | translate }}
+        <button type="button" class="btn btn-danger btn-xs ordine__elimina pulsante-elimina" data-testid="elimina" (click)="confirmDelete()" [matTooltip]="'global.button.remove' | translate">
+          <app-icona nome="delete" /> {{ 'global.button.remove' | translate }}
         </button>
       }
     }

@@ -27,13 +27,13 @@
                 </div>
                 <div class="riga__azioni">
                   @if (!disabilita()) {
-                    <button mat-icon-button type="button" class="azione--salva" (click)="modifyDettaglioSpesa(d)" data-testid="salva"
+                    <button type="button" class="btn btn-icona azione--salva" (click)="modifyDettaglioSpesa(d)" data-testid="salva"
                             [matTooltip]="'global.button.saveEdit' | translate" [attr.aria-label]="'global.button.saveEdit' | translate">
-                      <mat-icon>check</mat-icon>
+                      <app-icona nome="check" />
                     </button>
-                    <button mat-icon-button type="button" class="azione--annulla" (click)="undoDettaglioSpesa(d)" data-testid="annulla"
+                    <button type="button" class="btn btn-icona azione--annulla" (click)="undoDettaglioSpesa(d)" data-testid="annulla"
                             [matTooltip]="'global.button.undo' | translate" [attr.aria-label]="'global.button.undo' | translate">
-                      <mat-icon>close</mat-icon>
+                      <app-icona nome="close" />
                     </button>
                   }
                 </div>
@@ -51,14 +51,14 @@
                 </div>
                 <div class="riga__azioni">
                   @if (!disabilita()) {
-                    <button mat-icon-button type="button" (click)="editDettaglioSpesa(d)" data-testid="modifica"
+                    <button class="btn btn-icona" type="button" (click)="editDettaglioSpesa(d)" data-testid="modifica"
                             [matTooltip]="'global.button.edit' | translate" [attr.aria-label]="'global.button.edit' | translate">
-                      <mat-icon>edit</mat-icon>
+                      <app-icona nome="edit" />
                     </button>
                     @if (validazione === 'N') {
-                      <button mat-icon-button type="button" class="azione--elimina" (click)="confirmDeleteDettaglioSpesa(d)" data-testid="elimina"
+                      <button type="button" class="btn btn-icona azione--elimina" (click)="confirmDeleteDettaglioSpesa(d)" data-testid="elimina"
                               [matTooltip]="'global.button.remove' | translate" [attr.aria-label]="'global.button.remove' | translate">
-                        <mat-icon>delete</mat-icon>
+                        <app-icona nome="delete" />
                       </button>
                     }
                   }
@@ -86,21 +86,21 @@
             </mat-form-field>
           </div>
           <div class="riga__azioni">
-            <button mat-icon-button type="button" class="azione--salva" (click)="insertDettaglioSpesa()" data-testid="salva"
+            <button type="button" class="btn btn-icona azione--salva" (click)="insertDettaglioSpesa()" data-testid="salva"
                     [matTooltip]="'global.button.saveEdit' | translate" [attr.aria-label]="'global.button.saveEdit' | translate">
-              <mat-icon>check</mat-icon>
+              <app-icona nome="check" />
             </button>
-            <button mat-icon-button type="button" class="azione--annulla" (click)="undoAddDettaglioSpesa()" data-testid="annulla"
+            <button type="button" class="btn btn-icona azione--annulla" (click)="undoAddDettaglioSpesa()" data-testid="annulla"
                     [matTooltip]="'global.button.undo' | translate" [attr.aria-label]="'global.button.undo' | translate">
-              <mat-icon>close</mat-icon>
+              <app-icona nome="close" />
             </button>
           </div>
         </div>
       }
 
       @if (!disabilita() && validazione === 'N' && !nuova()) {
-        <button mat-flat-button type="button" (click)="aggiungiDettaglioSpesa()" [disabled]="!ordine()?.id" data-testid="aggiungi">
-          <mat-icon>add</mat-icon> {{ 'ordine-missione-dettagli.form.add-dettaglio-spesa' | translate }}
+        <button class="btn btn-primary btn-xs" type="button" (click)="aggiungiDettaglioSpesa()" [disabled]="!ordine()?.id" data-testid="aggiungi">
+          <app-icona nome="add" /> {{ 'ordine-missione-dettagli.form.add-dettaglio-spesa' | translate }}
         </button>
       }
     </div>
@@ -111,8 +111,8 @@
   </div>
 
   <div class="dettagli__piede">
-    <button mat-stroked-button type="button" (click)="previousPage()" data-testid="chiudi">
-      <mat-icon>chevron_left</mat-icon> {{ 'global.button.close' | translate }}
+    <button class="btn btn-outline-primary btn-xs" type="button" (click)="previousPage()" data-testid="chiudi">
+      <app-icona nome="chevron_left" /> {{ 'global.button.close' | translate }}
     </button>
   </div>
 </section>

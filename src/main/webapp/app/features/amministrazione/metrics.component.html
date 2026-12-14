@@ -1,12 +1,12 @@
 <section class="mat-typography">
   <div class="amm__testa">
     <h2 class="amm__titolo">{{ 'metrics.title' | translate }}</h2>
-    <button mat-flat-button type="button" (click)="refresh()" [disabled]="updatingMetrics()" data-testid="aggiorna">
-      <mat-icon class="icona">refresh</mat-icon>{{ 'metrics.refresh.button' | translate }}
+    <button class="btn btn-primary btn-xs" type="button" (click)="refresh()" [disabled]="updatingMetrics()" data-testid="aggiorna">
+      <app-icona class="icona" nome="refresh" />{{ 'metrics.refresh.button' | translate }}
     </button>
   </div>
   @if (updatingMetrics()) {
-    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'metrics.updating' | translate" />
+    <app-barra-avanzamento [etichetta]="'metrics.updating' | translate" />
   }
 
   <section class="sezione">
@@ -20,7 +20,7 @@
               <span>{{ m.etichetta | translate }}</span>
               <span class="misura__valore">{{ mb(m.usato) }}M / {{ mb(m.massimo) }}M ({{ numero(percentuale(m.usato, m.massimo)) }}%)</span>
             </div>
-            <mat-progress-bar mode="determinate" [value]="percentuale(m.usato, m.massimo)" />
+            <app-barra-avanzamento [valore]="percentuale(m.usato, m.massimo)" />
           </div>
         }
       </div>
@@ -28,8 +28,8 @@
       <div data-testid="thread">
         <h4>
           {{ 'metrics.jvm.threads.title' | translate }} (Total: {{ threads().totale }})
-          <button mat-icon-button type="button" (click)="caricaThreadDump()" [attr.aria-label]="'metrics.jvm.threads.dump.title' | translate" data-testid="apri-dump">
-            <mat-icon class="icona">visibility</mat-icon>
+          <button class="btn btn-icona" type="button" (click)="caricaThreadDump()" [attr.aria-label]="'metrics.jvm.threads.dump.title' | translate" data-testid="apri-dump">
+            <app-icona class="icona" nome="visibility" />
           </button>
         </h4>
         @for (t of threads().righe; track t.etichetta) {
@@ -38,7 +38,7 @@
               <span>{{ t.etichetta | translate }}</span>
               <span class="misura__valore">{{ t.valore }} ({{ numero(percentuale(t.valore, threads().totale)) }}%)</span>
             </div>
-            <mat-progress-bar mode="determinate" [value]="percentuale(t.valore, threads().totale)" />
+            <app-barra-avanzamento [valore]="percentuale(t.valore, threads().totale)" />
           </div>
         }
       </div>
@@ -56,23 +56,27 @@
     <section class="sezione" data-testid="dump">
       <h3 class="sezione__titolo">
         {{ 'metrics.jvm.threads.dump.title' | translate }}
-        <button mat-icon-button type="button" (click)="chiudiThreadDump()" aria-label="Close" style="float: right; margin-top: -8px">
-          <mat-icon class="icona">close</mat-icon>
+        <button class="btn btn-icona" type="button" (click)="chiudiThreadDump()" aria-label="Close" style="float: right; margin-top: -8px">
+          <app-icona class="icona" nome="close" />
         </button>
       </h3>
       <div class="sezione__corpo">
-        <mat-chip-listbox [value]="threadDumpFilter()" (change)="threadDumpFilter.set($event.value ?? null)" aria-label="Stato dei thread">
-          <mat-chip-option [value]="null" [selected]="!threadDumpFilter()">{{ 'metrics.jvm.threads.all' | translate }} · {{ conteggiThread()['ALL'] }}</mat-chip-option>
-          <mat-chip-option value="RUNNABLE">{{ 'metrics.jvm.threads.runnable' | translate }} · {{ conteggiThread()['RUNNABLE'] }}</mat-chip-option>
-          <mat-chip-option value="WAITING">{{ 'metrics.jvm.threads.waiting' | translate }} · {{ conteggiThread()['WAITING'] }}</mat-chip-option>
-          <mat-chip-option value="TIMED_WAITING">{{ 'metrics.jvm.threads.timedwaiting' | translate }} · {{ conteggiThread()['TIMED_WAITING'] }}</mat-chip-option>
-          <mat-chip-option value="BLOCKED">{{ 'metrics.jvm.threads.blocked' | translate }} · {{ conteggiThread()['BLOCKED'] }}</mat-chip-option>
-        </mat-chip-listbox>
+        <div class="thread__filtri" role="group" aria-label="Stato dei thread" data-testid="filtro-thread">
+          @for (f of filtriThread; track f.valore) {
+            <button type="button" class="chip chip-simple chip-filtro" [class.chip-filtro--scelto]="threadDumpFilter() === f.valore"
+                    [attr.aria-pressed]="threadDumpFilter() === f.valore" (click)="threadDumpFilter.set(f.valore)">
+              @if (threadDumpFilter() === f.valore) {
+                <app-icona nome="check" />
+              }
+              <span class="chip-label">{{ f.etichetta | translate }} · {{ conteggiThread()[f.valore ?? 'ALL'] }}</span>
+            </button>
+          }
+        </div>
         @for (t of threadFiltrati(); track $index; let i = $index) {
           <div class="thread">
             <span class="amm__stato" [class]="'amm__stato ' + classeStatoThread(t.threadState)">{{ t.threadState }}</span>
             &nbsp;<strong>{{ t.threadName }}</strong> ({{ 'metrics.jvm.threads.dump.id' | translate }}{{ t.threadId }})
-            <button mat-button type="button" (click)="toggleStack(i)">
+            <button class="btn btn-link btn-xs" type="button" (click)="toggleStack(i)">
               <span>{{ (stackAperti().has(i) ? 'metrics.jvm.threads.dump.hide' : 'metrics.jvm.threads.dump.show') | translate }}</span>
             </button>
             <div class="thread__dettagli">
@@ -115,7 +119,7 @@
                 <td><span>{{ c.etichetta | translate }}</span></td>
                 <td class="barra">
                   <div class="misura__testa"><span>{{ c.v.count }}</span><span class="misura__valore">{{ numero(percentuale(c.v.count, http().totale)) }}%</span></div>
-                  <mat-progress-bar mode="determinate" [value]="percentuale(c.v.count, http().totale)" />
+                  <app-barra-avanzamento [valore]="percentuale(c.v.count, http().totale)" />
                 </td>
                 <td class="num">{{ numero(c.v.mean_rate, 2) }}</td>
               </tr>
@@ -214,7 +218,7 @@
             <tr>
               <td class="barra">
                 <div class="misura__testa"><span></span><span class="misura__valore">{{ numero(percentuale(datasource().attive, datasource().totali)) }}%</span></div>
-                <mat-progress-bar mode="determinate" [value]="percentuale(datasource().attive, datasource().totali)" />
+                <app-barra-avanzamento [valore]="percentuale(datasource().attive, datasource().totali)" />
               </td>
               <td class="num">{{ datasource().uso.count }}</td>
               <td class="num">{{ numero(datasource().uso.mean, 2) }}</td>

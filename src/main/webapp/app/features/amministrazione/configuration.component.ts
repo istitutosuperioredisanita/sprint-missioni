@@ -2,11 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } 
 import { FormField, form } from '@angular/forms/signals';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AmministrazioneService, ConfigurazionePrefisso, contiene, ordina } from './amministrazione.service';
+import { IconaComponent } from '../../shared/icona/icona.component';
+import { BarraAvanzamentoComponent } from '../../shared/caricamento/barra-avanzamento.component';
 
 /**
  * Proprieta' di configurazione dell'applicazione (rotta '#/configuration', solo amministratori).
@@ -15,7 +15,7 @@ import { AmministrazioneService, ConfigurazionePrefisso, contiene, ordina } from
  */
 @Component({
   selector: 'app-configuration',
-  imports: [MatIconModule, FormField, MatFormFieldModule, MatInputModule, MatProgressBarModule, TranslatePipe],
+  imports: [IconaComponent, FormField, MatFormFieldModule, MatInputModule, BarraAvanzamentoComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/elenco/sezione.scss', './amministrazione.scss'],
   template: `
@@ -24,12 +24,12 @@ import { AmministrazioneService, ConfigurazionePrefisso, contiene, ordina } from
         <h2 class="amm__titolo">{{ 'configuration.title' | translate }}</h2>
         <mat-form-field class="amm__filtro" subscriptSizing="dynamic">
           <mat-label>{{ 'configuration.filter' | translate }}</mat-label>
-          <mat-icon matIconPrefix class="icona">search</mat-icon>
+          <app-icona matIconPrefix class="icona" nome="search" />
           <input matInput [formField]="modulo.filter" data-testid="filtro" />
         </mat-form-field>
       </div>
       @if (loading()) {
-        <mat-progress-bar mode="indeterminate" />
+        <app-barra-avanzamento />
       }
       <section class="sezione">
         <div class="amm__tabella-box">
@@ -60,7 +60,7 @@ import { AmministrazioneService, ConfigurazionePrefisso, contiene, ordina } from
     </section>
   `,
   styles: `
-    .amm__chiave { color: var(--mat-sys-on-surface-variant, #44474e); }
+    .amm__chiave { color: var(--mat-sys-on-surface-variant, #5d7083); }
     .amm__valore { font-family: monospace; word-break: break-all; }
   `,
 })

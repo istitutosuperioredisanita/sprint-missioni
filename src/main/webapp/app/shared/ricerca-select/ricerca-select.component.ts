@@ -1,9 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatIconModule } from '@angular/material/icon';
+import { IconaComponent } from '../icona/icona.component';
 
 /** Voce dell'elenco: valore (codice o id) e testo mostrato. */
 export interface OpzioneRicerca<V extends string | number = string | number> {
@@ -24,7 +23,7 @@ function normalizza(testo: string): string {
  */
 @Component({
   selector: 'app-ricerca-select',
-  imports: [MatIconModule, MatAutocompleteModule, MatButtonModule, MatFormFieldModule, MatInputModule],
+  imports: [IconaComponent, MatAutocompleteModule, MatFormFieldModule, MatInputModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-form-field subscriptSizing="dynamic" class="ricerca">
@@ -41,8 +40,8 @@ function normalizza(testo: string): string {
         #campoTesto (input)="scrivi(campoTesto.value)"
       />
       @if (azzerabile() && valore() !== null && valore() !== undefined && valore() !== '' && !disabilitato()) {
-        <button matIconSuffix mat-icon-button type="button" class="ricerca__azzera" aria-label="Svuota" (click)="azzera($event)">
-          <mat-icon>close</mat-icon>
+        <button matIconSuffix type="button" class="btn btn-icona ricerca__azzera" aria-label="Svuota" (click)="azzera($event)">
+          <app-icona nome="close" />
         </button>
       }
       <mat-autocomplete #auto="matAutocomplete" (optionSelected)="scegli($event.option.value)" (closed)="inModifica.set(false)">
@@ -63,9 +62,9 @@ function normalizza(testo: string): string {
       width: 100%;
     }
     .ricerca__azzera {
-      color: var(--mat-sys-on-surface-variant, #44474e);
+      color: var(--mat-sys-on-surface-variant, #5d7083);
     }
-    .ricerca__azzera .mat-icon {
+    .ricerca__azzera app-icona {
       font-size: 18px;
       width: 18px;
       height: 18px;

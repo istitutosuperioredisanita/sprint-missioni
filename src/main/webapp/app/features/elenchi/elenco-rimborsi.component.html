@@ -72,15 +72,15 @@
         }
 
         <div class="filtri__spunte">
-          <mat-checkbox [formField]="modulo.annullati" (change)="onAnnullati($event.checked)">{{ 'elenco-ordini-missione.filter.annullati' | translate }}</mat-checkbox>
+          <app-spunta [formField]="modulo.annullati" (cambio)="onAnnullati($event.checked)">{{ 'elenco-ordini-missione.filter.annullati' | translate }}</app-spunta>
         </div>
 
         <div class="filtri__azioni">
-          <button mat-stroked-button type="button" (click)="azzera()" data-testid="azzera">
+          <button class="btn btn-outline-primary btn-xs" type="button" (click)="azzera()" data-testid="azzera">
             {{ 'elenchi.azzera' | translate }}
           </button>
-          <button mat-flat-button type="submit" data-testid="cerca">
-            <mat-icon>search</mat-icon> {{ 'global.button.search' | translate }}
+          <button class="btn btn-primary btn-xs" type="submit" data-testid="cerca">
+            <app-icona nome="search" /> {{ 'global.button.search' | translate }}
           </button>
         </div>
       </div>

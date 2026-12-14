@@ -1,13 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormField, form } from '@angular/forms/signals';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AmministrazioneService, contiene, LIVELLI_LOG, Logger, ordina } from './amministrazione.service';
+import { IconaComponent } from '../../shared/icona/icona.component';
+import { BarraAvanzamentoComponent } from '../../shared/caricamento/barra-avanzamento.component';
 
 /**
  * Livelli dei logger (rotta '#/logs', solo amministratori).
@@ -15,7 +14,7 @@ import { AmministrazioneService, contiene, LIVELLI_LOG, Logger, ordina } from '.
  */
 @Component({
   selector: 'app-logs',
-  imports: [MatIconModule, FormField, MatButtonToggleModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, TranslatePipe],
+  imports: [IconaComponent, FormField, MatFormFieldModule, MatInputModule, BarraAvanzamentoComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/elenco/sezione.scss', './amministrazione.scss'],
   template: `
@@ -24,13 +23,13 @@ import { AmministrazioneService, contiene, LIVELLI_LOG, Logger, ordina } from '.
         <h2 class="amm__titolo">{{ 'logs.title' | translate }}</h2>
         <mat-form-field class="amm__filtro" subscriptSizing="dynamic">
           <mat-label>{{ 'logs.filter' | translate }}</mat-label>
-          <mat-icon matIconPrefix class="icona">search</mat-icon>
+          <app-icona matIconPrefix class="icona" nome="search" />
           <input matInput [formField]="modulo.filter" data-testid="filtro" />
         </mat-form-field>
       </div>
       <p class="amm__nota" data-testid="totale">{{ 'logs.nbloggers' | translate: { total: loggers().length } }}</p>
       @if (loading()) {
-        <mat-progress-bar mode="indeterminate" />
+        <app-barra-avanzamento />
       }
       <section class="sezione">
         <div class="amm__tabella-box">
@@ -42,16 +41,18 @@ import { AmministrazioneService, contiene, LIVELLI_LOG, Logger, ordina } from '.
               </tr>
             </thead>
             <tbody>
-              @for (logger of righe(); track logger.name) {
+              @for (logger of righe(); track logger.name; let i = $index) {
                 <tr>
                   <td><small>{{ logger.name }}</small></td>
                   <td>
-                    <mat-button-toggle-group hideSingleSelectionIndicator [value]="logger.level" (change)="changeLevel(logger.name, $event.value)"
-                      [attr.aria-label]="logger.name" class="livelli">
+                    <!-- livelli: radio nativi nel gruppo di pulsanti di Bootstrap Italia (.btn-check + label.btn), frecce da tastiera -->
+                    <div class="btn-group livelli" role="radiogroup" [attr.aria-label]="logger.name">
                       @for (l of livelli; track l) {
-                        <mat-button-toggle [value]="l" [class]="'livello livello--' + l">{{ l }}</mat-button-toggle>
+                        <input type="radio" class="btn-check" [name]="'livello-' + i" [id]="'livello-' + i + '-' + l" [value]="l"
+                               [checked]="logger.level === l" (change)="changeLevel(logger.name, l)" />
+                        <label [class]="'btn btn-xs livello livello--' + l" [for]="'livello-' + i + '-' + l">{{ l }}</label>
                       }
-                    </mat-button-toggle-group>
+                    </div>
                   </td>
                 </tr>
               }
@@ -62,12 +63,16 @@ import { AmministrazioneService, contiene, LIVELLI_LOG, Logger, ordina } from '.
     </section>
   `,
   styles: `
-    .livelli { --mat-standard-button-toggle-height: 28px; font-size: 12px; }
-    .livello.mat-button-toggle-checked.livello--TRACE { background: #ffdad6; color: #410002; }
-    .livello.mat-button-toggle-checked.livello--DEBUG { background: #ffe08a; color: #3d2e00; }
-    .livello.mat-button-toggle-checked.livello--INFO { background: #cfe5ff; color: #001d36; }
-    .livello.mat-button-toggle-checked.livello--WARN { background: #c8ecd0; color: #0b3a1a; }
-    .livello.mat-button-toggle-checked.livello--ERROR { background: #012c54; color: #fff; }
+    .livelli { flex-wrap: wrap; }
+    .livello { min-width: 56px; font-size: 12px; border: 1px solid #0066cc; color: #0066cc; background: #fff; }
+    .livello:hover { background: #e6f2ff; color: #004d99; }
+    .btn-check:checked + .livello--TRACE { background: #ffdad6; border-color: #ba1a1a; color: #410002; }
+    .btn-check:checked + .livello--DEBUG { background: #ffe08a; border-color: #6b4d00; color: #3d2e00; }
+    .btn-check:checked + .livello--INFO { background: #cfe5ff; border-color: #0066cc; color: #001d36; }
+    .btn-check:checked + .livello--WARN { background: #c8ecd0; border-color: #008055; color: #0b3a1a; }
+    .btn-check:checked + .livello--ERROR,
+    .btn-check:checked + .livello--OFF { background: #012c54; border-color: #012c54; color: #fff; }
+    .btn-check:focus-visible + .livello { box-shadow: 0 0 0 2px #fff, 0 0 0 5px #000; }
   `,
 })
 export class LogsComponent implements OnInit {

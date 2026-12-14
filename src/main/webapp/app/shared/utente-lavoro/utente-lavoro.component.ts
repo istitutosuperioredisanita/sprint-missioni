@@ -1,12 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormField, form } from '@angular/forms/signals';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { DateService } from '../../core/date/date-utils.service';
@@ -14,6 +11,8 @@ import { AccountUtente, Persona, UnitaOrganizzativa } from '../../core/modelli/m
 import { ProxyService } from '../../core/proxy/proxy.service';
 import { MINIMO_CARATTERI_RICERCA, normalizzaTesto } from '../../core/proxy/testo';
 import { SessioneAppService } from '../../core/sessione/sessione-app.service';
+import { IconaComponent } from '../icona/icona.component';
+import { BarraAvanzamentoComponent } from '../caricamento/barra-avanzamento.component';
 
 /** Attesa dopo l'ultima lettera scritta prima di cercare (ms). */
 const ATTESA_RICERCA_MS = 300;
@@ -43,7 +42,7 @@ export interface SceltaUtenteLavoro {
  */
 @Component({
   selector: 'app-utente-lavoro',
-  imports: [MatIconModule, FormField, MatAutocompleteModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, MatSelectModule, TranslatePipe],
+  imports: [IconaComponent, FormField, MatAutocompleteModule, MatFormFieldModule, MatInputModule, BarraAvanzamentoComponent, MatSelectModule, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (uos().length) {
@@ -63,8 +62,8 @@ export interface SceltaUtenteLavoro {
               <mat-label>{{ 'missione.form.userid-missione' | translate }}</mat-label>
               <input matInput data-testid="persona" [formField]="modulo.filtro" #campoPersona (input)="onTesto(campoPersona.value)" [matAutocomplete]="auto" autocomplete="off" />
               @if (personaFacoltativa() && persona()) {
-                <button matIconSuffix mat-icon-button type="button" (click)="clearPersona()" [attr.aria-label]="'global.button.remove' | translate">
-                  <mat-icon>close</mat-icon>
+                <button class="btn btn-icona" matIconSuffix type="button" (click)="clearPersona()" [attr.aria-label]="'global.button.remove' | translate">
+                  <app-icona nome="close" />
                 </button>
               }
               @if (!persona() && !cercando()) {
@@ -85,7 +84,7 @@ export interface SceltaUtenteLavoro {
             @if (cercando()) {
               <div class="utente-lavoro__caricamento" data-testid="caricamento-persone">
                 <span>{{ 'missione.form.cerca-dipendente-in-corso' | translate }}</span>
-                <mat-progress-bar mode="indeterminate" />
+                <app-barra-avanzamento />
               </div>
             }
           </div>

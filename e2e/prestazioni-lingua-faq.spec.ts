@@ -132,7 +132,7 @@ test('lingua inglese: menu, tabella, paginatore, attributo lang e scelta ricorda
   await expect(menu.getByTestId('menu-lingua')).toContainText('Language');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   const elenco = page.locator('app-elenco-ordini');
-  await expect(elenco.getByRole('heading', { level: 2 })).toHaveText('MISSION ORDERS');
+  await expect(elenco.getByRole('heading', { level: 2 })).toHaveText('Mission orders');
   await elenco.getByTestId('cerca').click();
   await expect(elenco.getByTestId('conteggio')).toHaveText('2 results');
   await expect(elenco.locator('th', { hasText: 'Destination' })).toBeVisible();
@@ -143,12 +143,12 @@ test('lingua inglese: menu, tabella, paginatore, attributo lang e scelta ricorda
   // ricaricando resta l'inglese
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('app-elenco-ordini').getByRole('heading', { level: 2 })).toHaveText('MISSION ORDERS');
+  await expect(page.locator('app-elenco-ordini').getByRole('heading', { level: 2 })).toHaveText('Mission orders');
 
   // e si torna all'italiano
   await menu.getByTestId('menu-lingua').click();
   await pannello.getByRole('menuitem', { name: 'Italiano' }).click();
-  await expect(page.locator('app-elenco-ordini').getByRole('heading', { level: 2 })).toHaveText('ELENCO ORDINI DI MISSIONE');
+  await expect(page.locator('app-elenco-ordini').getByRole('heading', { level: 2 })).toHaveText('Elenco ordini di missione');
   await expect(page.locator('html')).toHaveAttribute('lang', 'it');
 });
 
@@ -174,11 +174,11 @@ test('FAQ: ricerca senza accenti con evidenziazione, categorie, apri e chiudi tu
   await loginAndOpen(page, '/faq');
   const faq = page.locator('app-faq');
   await expect(faq.getByTestId('faq-conteggio')).toHaveText('4 domande');
-  await expect(faq.locator('mat-expansion-panel')).toHaveCount(4);
+  await expect(faq.locator('.accordion-item')).toHaveCount(4);
 
   // ricerca: "perche" trova "Perché", la parola e' evidenziata e la risposta e' gia' aperta
   await faq.getByTestId('faq-cerca').fill('perche inquadramento');
-  await expect(faq.locator('mat-expansion-panel')).toHaveCount(1);
+  await expect(faq.locator('.accordion-item')).toHaveCount(1);
   await expect(faq.getByTestId('faq-conteggio')).toContainText('1 di 4 domande');
   await expect(faq.locator('mark').first()).toHaveText('Perché');
   await expect(faq.getByText('Aspettare il 22 del mese.')).toBeVisible();
@@ -190,20 +190,30 @@ test('FAQ: ricerca senza accenti con evidenziazione, categorie, apri e chiudi tu
   await faq.getByTestId('faq-cerca').fill('parola che non esiste');
   await expect(faq.getByTestId('faq-nessun-risultato')).toBeVisible();
   await faq.getByTestId('faq-nessun-risultato').getByRole('button', { name: 'Mostra tutte' }).click();
-  await expect(faq.locator('mat-expansion-panel')).toHaveCount(4);
+  await expect(faq.locator('.accordion-item')).toHaveCount(4);
 
   // categorie con il numero di domande
   const categorie = faq.getByTestId('faq-categorie');
-  await expect(categorie.getByRole('option')).toHaveText(['Tutte (4)', 'Ordine di Missione (1)', 'Rimborso Missione (2)', "Uso dell'applicazione (1)"]);
-  await categorie.getByRole('option', { name: 'Rimborso Missione (2)' }).click();
-  await expect(faq.locator('mat-expansion-panel')).toHaveCount(2);
-  await categorie.getByRole('option', { name: 'Tutte (4)' }).click();
-  await expect(faq.locator('mat-expansion-panel')).toHaveCount(4);
+  await expect(categorie.getByRole('button')).toHaveText(['Tutte (4)', 'Ordine di Missione (1)', 'Rimborso Missione (2)', "Uso dell'applicazione (1)"]);
+  await categorie.getByRole('button', { name: 'Rimborso Missione (2)' }).click();
+  await expect(categorie.getByRole('button', { name: 'Rimborso Missione (2)' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(faq.locator('.accordion-item')).toHaveCount(2);
+  await categorie.getByRole('button', { name: 'Tutte (4)' }).click();
+  await expect(faq.locator('.accordion-item')).toHaveCount(4);
+
+  // ogni domanda si apre e si chiude dal suo pulsante (aria-expanded)
+  const prima = faq.locator('.accordion-button').first();
+  await expect(prima).toHaveAttribute('aria-expanded', 'false');
+  await prima.click();
+  await expect(prima).toHaveAttribute('aria-expanded', 'true');
+  await expect(faq.locator('.accordion-item.faq__voce--aperta')).toHaveCount(1);
+  await prima.click();
+  await expect(prima).toHaveAttribute('aria-expanded', 'false');
 
   await faq.getByTestId('faq-apri-tutte').click();
-  await expect(faq.locator('mat-expansion-panel.mat-expanded')).toHaveCount(4);
+  await expect(faq.locator('.accordion-item.faq__voce--aperta')).toHaveCount(4);
   await faq.getByTestId('faq-chiudi-tutte').click();
-  await expect(faq.locator('mat-expansion-panel.mat-expanded')).toHaveCount(0);
+  await expect(faq.locator('.accordion-item.faq__voce--aperta')).toHaveCount(0);
 
   await expect(faq.getByRole('link', { name: 'Consulta i manuali' })).toHaveAttribute('href', '#/manual');
 });

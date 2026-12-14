@@ -1,12 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { MatButtonModule } from '@angular/material/button';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AmministrazioneService, FILTRO_HTTP, Metrica, Metriche, numero, POOL, ThreadInfo } from './amministrazione.service';
+import { IconaComponent } from '../../shared/icona/icona.component';
+import { BarraAvanzamentoComponent } from '../../shared/caricamento/barra-avanzamento.component';
 
 
 /** Stati dei thread nell'ordine dei contatori del dump. */
@@ -54,7 +52,7 @@ export function statistiche(metrics: Metriche): {
  */
 @Component({
   selector: 'app-metrics',
-  imports: [MatIconModule, MatButtonModule, MatChipsModule, MatProgressBarModule, TranslatePipe],
+  imports: [IconaComponent, BarraAvanzamentoComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/elenco/sezione.scss', './amministrazione.scss'],
   templateUrl: './metrics.component.html',
@@ -62,12 +60,12 @@ export function statistiche(metrics: Metriche): {
     .griglia { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
     .misura { margin-bottom: 14px; }
     .misura__testa { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
-    .misura__valore { color: var(--mat-sys-on-surface-variant, #44474e); }
+    .misura__valore { color: var(--mat-sys-on-surface-variant, #5d7083); }
     .riga-kv { display: flex; justify-content: space-between; padding: 4px 0; font-size: 13px;
-      border-bottom: 1px solid var(--mat-sys-surface-container-high, #e6e8ee); }
+      border-bottom: 1px solid var(--mat-sys-surface-container-high, #e6e6e6); }
     .barra { min-width: 140px; }
-    .thread { padding: 8px 0; border-bottom: 1px solid var(--mat-sys-surface-container-high, #e6e8ee); font-size: 13px; }
-    .thread__dettagli { color: var(--mat-sys-on-surface-variant, #44474e); font-size: 12px; }
+    .thread { padding: 8px 0; border-bottom: 1px solid var(--mat-sys-surface-container-high, #e6e6e6); font-size: 13px; }
+    .thread__dettagli { color: var(--mat-sys-on-surface-variant, #5d7083); font-size: 12px; }
   `,
 })
 export class MetricsComponent implements OnInit {
@@ -83,6 +81,14 @@ export class MetricsComponent implements OnInit {
 
   readonly threadDump = signal<ThreadInfo[] | null>(null);
   readonly threadDumpFilter = signal<string | null>(null);
+  /** Filtri del dump dei thread (null = tutti), mostrati come chip di Bootstrap Italia a due stati. */
+  readonly filtriThread: readonly { valore: string | null; etichetta: string }[] = [
+    { valore: null, etichetta: 'metrics.jvm.threads.all' },
+    { valore: 'RUNNABLE', etichetta: 'metrics.jvm.threads.runnable' },
+    { valore: 'WAITING', etichetta: 'metrics.jvm.threads.waiting' },
+    { valore: 'TIMED_WAITING', etichetta: 'metrics.jvm.threads.timedwaiting' },
+    { valore: 'BLOCKED', etichetta: 'metrics.jvm.threads.blocked' },
+  ];
   readonly stackAperti = signal<ReadonlySet<number>>(new Set());
   readonly conteggiThread = computed<Record<string, number>>(() => {
     const c: Record<string, number> = { RUNNABLE: 0, WAITING: 0, TIMED_WAITING: 0, BLOCKED: 0 };

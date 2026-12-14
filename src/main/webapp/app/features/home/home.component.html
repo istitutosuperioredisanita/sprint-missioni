@@ -6,7 +6,7 @@
       <h2 class="home__titolo" data-testid="home-utente">{{ 'main.logged.message' | translate: { username: account()?.login } }}</h2>
       @if (dataRelease()) {
         <a class="home__release" href="#/release" data-testid="home-release">
-          <mat-icon>campaign</mat-icon>
+          <app-icona nome="campaign" />
           {{ 'main.release' | translate: { data: dataRelease() } }}
         </a>
       }
@@ -15,7 +15,7 @@
 
   @if (message()) {
     <div class="home__messaggio" role="status" data-testid="home-messaggio">
-      <mat-icon class="home__messaggio-icona">info</mat-icon>
+      <app-icona class="home__messaggio-icona" nome="info" />
       <div [innerHTML]="message()"></div>
     </div>
   }
@@ -39,7 +39,7 @@
   @if (!ricercaFinita()) {
     <div class="home__attesa" data-testid="home-attesa">
       <span>{{ 'main.wait' | translate }} ({{ ricercheFinite() }}/4)</span>
-      <mat-progress-bar mode="determinate" [value]="avanzamento()" [attr.aria-label]="'main.wait' | translate" />
+      <app-barra-avanzamento [valore]="avanzamento()" [etichetta]="'main.wait' | translate" />
     </div>
   }
 
@@ -72,7 +72,7 @@
 
   @if (daFare().length) {
     <h3 class="home__gruppo">
-      <mat-icon>checklist</mat-icon> {{ 'main.home_da_gestire' | translate }}
+      <app-icona nome="checklist" /> {{ 'main.home_da_gestire' | translate }}
     </h3>
     @for (r of daFare(); track r.sezione.id) {
       <ng-container *ngTemplateOutlet="riquadro; context: { $implicit: r }" />
@@ -81,7 +81,7 @@
 
   @if (informativi().length) {
     <h3 class="home__gruppo">
-      <mat-icon>history</mat-icon> {{ 'main.home_aggiornamenti' | translate }}
+      <app-icona nome="history" /> {{ 'main.home_aggiornamenti' | translate }}
     </h3>
     @for (r of informativi(); track r.sezione.id) {
       <ng-container *ngTemplateOutlet="riquadro; context: { $implicit: r }" />

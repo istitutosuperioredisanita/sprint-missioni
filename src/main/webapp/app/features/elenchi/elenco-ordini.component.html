@@ -68,22 +68,22 @@
         }
 
         <div class="filtri__spunte">
-          <mat-checkbox [formField]="modulo.annullati">{{ 'elenco-ordini-missione.filter.annullati' | translate }}</mat-checkbox>
-          <mat-checkbox [formField]="modulo.richiestaAnticipo" (change)="onRichiestaAnticipo($event.checked)">{{ 'elenco-ordini-missione.filter.richiesta-anticipo' | translate }}</mat-checkbox>
+          <app-spunta [formField]="modulo.annullati">{{ 'elenco-ordini-missione.filter.annullati' | translate }}</app-spunta>
+          <app-spunta [formField]="modulo.richiestaAnticipo" (cambio)="onRichiestaAnticipo($event.checked)">{{ 'elenco-ordini-missione.filter.richiesta-anticipo' | translate }}</app-spunta>
           @if (mostraAnticipoEffettuato()) {
-            <mat-checkbox [formField]="modulo.anticipoEffettuato">{{ 'elenco-ordini-missione.filter.anticipo-effettuato' | translate }}</mat-checkbox>
+            <app-spunta [formField]="modulo.anticipoEffettuato">{{ 'elenco-ordini-missione.filter.anticipo-effettuato' | translate }}</app-spunta>
           }
           @if (special() === false) {
-            <mat-checkbox [formField]="modulo.respGruppo">{{ 'ordine-missione.form.responsabile-gruppo' | translate }}</mat-checkbox>
+            <app-spunta [formField]="modulo.respGruppo">{{ 'ordine-missione.form.responsabile-gruppo' | translate }}</app-spunta>
           }
         </div>
 
         <div class="filtri__azioni">
-          <button mat-stroked-button type="button" (click)="azzera()" data-testid="azzera">
+          <button class="btn btn-outline-primary btn-xs" type="button" (click)="azzera()" data-testid="azzera">
             {{ 'elenchi.azzera' | translate }}
           </button>
-          <button mat-flat-button type="submit" data-testid="cerca">
-            <mat-icon>search</mat-icon> {{ 'global.button.search' | translate }}
+          <button class="btn btn-primary btn-xs" type="submit" data-testid="cerca">
+            <app-icona nome="search" /> {{ 'global.button.search' | translate }}
           </button>
         </div>
       </div>

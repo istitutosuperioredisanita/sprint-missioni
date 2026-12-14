@@ -57,6 +57,7 @@ export class UiService {
       horizontalPosition: 'center',
       verticalPosition: 'bottom',
       politeness: 'polite',
+      panelClass: 'notifica-pannello',
     });
   }
 

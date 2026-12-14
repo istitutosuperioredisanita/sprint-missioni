@@ -1,13 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, linkedSignal, OnInit, signal, untracked } from '@angular/core';
 import { disabled, form, FormField, maxLength, min } from '@angular/forms/signals';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatIconModule } from '@angular/material/icon';
 import { IntestazioneDocumentoComponent } from '../../../shared/stato-documento/intestazione-documento.component';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -30,6 +26,9 @@ import { numeroDa } from '../../../shared/form/eventi';
 import { SiglaOrdineService } from './sigla-ordine.service';
 import { CatenaContabile } from './catena-contabile';
 import { MandatoAnticipoOrdine } from './mandato-anticipo';
+import { IconaComponent } from '../../../shared/icona/icona.component';
+import { CaricamentoComponent } from '../../../shared/caricamento/caricamento.component';
+import { SpuntaComponent } from '../../../shared/spunta/spunta.component';
 
 /** Elenchi di scelta di ProxyService (valueTipiMissione, valueLuoghiDiPartenza, ...). */
 const TIPI_MISSIONE = [
@@ -86,13 +85,11 @@ type Mezzo = keyof typeof MEZZI;
  */
 @Component({
   selector: 'app-ordine-missione',
-  imports: [IntestazioneDocumentoComponent, MatIconModule,
-    FormField,
-    MatButtonModule,
-    MatCheckboxModule,
+  imports: [IconaComponent, IntestazioneDocumentoComponent, FormField,
+    SpuntaComponent,
     MatFormFieldModule,
     MatInputModule,
-    MatProgressSpinnerModule,
+    CaricamentoComponent,
     MatSelectModule,
     MatTooltipModule,
     TranslatePipe,

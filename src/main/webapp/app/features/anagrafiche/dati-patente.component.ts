@@ -1,10 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form, maxLength, pattern, required } from '@angular/forms/signals';
-import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { fromServerDate, itDateProviders, toServerDate } from '../../core/date/it-date-adapter';
@@ -14,6 +12,7 @@ import { UiService } from '../../core/ui/ui.service';
 import { primoErrore } from '../../shared/form/errori';
 import { UtenteLavoroComponent } from '../../shared/utente-lavoro/utente-lavoro.component';
 import { AnagraficheService, NUMERO_PATENTE_REGEX } from './anagrafiche.service';
+import { CaricamentoComponent } from '../../shared/caricamento/caricamento.component';
 
 interface ValoriPatente {
   numero: string;
@@ -31,11 +30,10 @@ const VUOTI: ValoriPatente = { numero: '', dataRilascio: null, dataScadenza: nul
   imports: [
     FormField,
     FormRoot,
-    MatButtonModule,
     MatDatepickerModule,
     MatFormFieldModule,
     MatInputModule,
-    MatProgressSpinnerModule,
+    CaricamentoComponent,
     TranslatePipe,
     UtenteLavoroComponent,
   ],

@@ -1,0 +1,28 @@
+// Caratteri di Bootstrap Italia (Titillium Web, Roboto Mono, Lora; licenza SIL OFL) inclusi nella build
+// (la build copia i file woff2 da node_modules/bootstrap-italia/dist/fonts in media/), nessun CDN.
+// Bootstrap Italia li caricherebbe con il suo script (loadFonts): qui sono dichiarati direttamente.
+@use 'sass:list';
+
+$_cartella: '../../../../../node_modules/bootstrap-italia/dist/fonts';
+
+$_fonts: (
+  ('Titillium Web', 'Titillium_Web/titillium-web-v10-latin-ext_latin', 300, normal, '-300'),
+  ('Titillium Web', 'Titillium_Web/titillium-web-v10-latin-ext_latin', 400, normal, '-regular'),
+  ('Titillium Web', 'Titillium_Web/titillium-web-v10-latin-ext_latin', 400, italic, '-italic'),
+  ('Titillium Web', 'Titillium_Web/titillium-web-v10-latin-ext_latin', 600, normal, '-600'),
+  ('Titillium Web', 'Titillium_Web/titillium-web-v10-latin-ext_latin', 700, normal, '-700'),
+  ('Roboto Mono', 'Roboto_Mono/roboto-mono-v13-latin-ext_latin', 400, normal, '-regular'),
+  ('Roboto Mono', 'Roboto_Mono/roboto-mono-v13-latin-ext_latin', 700, normal, '-700'),
+  ('Lora', 'Lora/lora-v20-latin-ext_latin', 400, normal, '-regular'),
+  ('Lora', 'Lora/lora-v20-latin-ext_latin', 700, normal, '-700'),
+);
+
+@each $f in $_fonts {
+  @font-face {
+    font-family: list.nth($f, 1);
+    font-style: list.nth($f, 4);
+    font-weight: list.nth($f, 3);
+    font-display: swap;
+    src: url('#{$_cartella}/#{list.nth($f, 2)}#{list.nth($f, 5)}.woff2') format('woff2');
+  }
+}

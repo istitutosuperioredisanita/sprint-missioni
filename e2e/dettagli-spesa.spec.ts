@@ -91,7 +91,7 @@ test('ordine: elenco, modifica, inserimento ed eliminazione delle spese presunte
   await apri(page, '/ordine-missione/ordine-missione-dettagli/2/N/2026-10-20T08:00:00/2026-10-22T19:00:00');
   const p = page.locator('app-ordine-dettagli');
 
-  await expect(p.getByRole('heading', { level: 2 })).toContainText('ORDINE MISSIONE 7 DEL 15/10/2026 (Bruxelles) - DETTAGLI SPESE PRESUNTE');
+  await expect(p.getByRole('heading', { level: 2 })).toContainText('Ordine missione 7 del 15/10/2026 (Bruxelles) - Dettagli spese presunte');
   await expect(p.locator('app-info-account')).toContainText('Rossi Mario');
   await expect(p.getByTestId('riga')).toHaveCount(2);
   await expect(p.getByTestId('riga').first()).toContainText('ALB');
@@ -215,7 +215,7 @@ test('rimborso: inserimento con data, tipo pasto, indennità km e spunte', async
   });
   await apri(page, RIMBORSO_ROUTE);
   const p = page.locator('app-rimborso-dettagli');
-  await expect(p.getByRole('heading', { level: 2 })).toContainText('RIMBORSO MISSIONE 12 DEL 25/11/2026 (Parigi) - DETTAGLI SPESE');
+  await expect(p.getByRole('heading', { level: 2 })).toContainText('Rimborso missione 12 del 25/11/2026 (Parigi) - Dettagli spese');
   await expect(p.getByTestId('riga')).toContainText('20/11/2026');
   await expect(p.getByTestId('riga')).toContainText('Spesa Anticipata dall\'ente:Sì');
   await expect(p.getByTestId('totale')).toHaveText('100,00 €');

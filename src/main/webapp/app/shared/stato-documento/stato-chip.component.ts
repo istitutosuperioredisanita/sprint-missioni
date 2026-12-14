@@ -1,73 +1,103 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatIconModule } from '@angular/material/icon';
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 
-import { TonoStato } from './stato-documento';
+import { TonoStato } from "./stato-documento";
+import { IconaComponent } from "../icona/icona.component";
 
-/** Chip Material (sola lettura) con icona e colore dello stato di un documento. */
+/**
+ * Chip di Bootstrap Italia (`.chip`, sola lettura) con icona e colore dello stato di un documento.
+ * Il colore dipende dal tono (classe `stato-chip--<tono>` sull'elemento).
+ */
 @Component({
-  selector: 'app-stato-chip',
-  imports: [MatChipsModule, MatIconModule],
+  selector: "app-stato-chip",
+  imports: [IconaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class]': "'stato-chip stato-chip--' + tono()" },
+  host: { "[class]": "'stato-chip stato-chip--' + tono()" },
   template: `
-    <mat-chip disableRipple>
-      <mat-icon matChipAvatar aria-hidden="true">{{ icona() }}</mat-icon>
-      @if (etichetta()) {
-        <span class="cdk-visually-hidden">{{ etichetta() }}: </span>
-      }
-      {{ testo() }}
-    </mat-chip>
+    <span class="chip chip-simple">
+      <app-icona [nome]="icona()" />
+      <span class="chip-label">
+        @if (etichetta()) {
+          <span class="visually-hidden">{{ etichetta() }}: </span>
+        }
+        {{ testo() }}
+      </span>
+    </span>
   `,
   styles: `
     :host {
       display: inline-flex;
       vertical-align: middle;
       max-width: 100%;
-      --mat-chip-container-shape-radius: 8px;
-      --mat-chip-outline-width: 1px;
-      --mat-chip-label-text-size: 13px;
-      --mat-chip-label-text-weight: 500;
+      --stato-sfondo: #e6e9f2;
+      --stato-testo: #1a1c20;
+      --stato-icona: #5d7083;
     }
-    mat-chip {
+    .chip {
+      /* sola lettura: niente hover, altezza e margini di un'etichetta */
+      height: auto;
+      min-height: 28px;
+      min-width: 0;
       max-width: 100%;
+      margin: 0;
+      padding: 2px 12px 2px 8px;
+      gap: 6px;
+      justify-content: flex-start;
+      border-radius: 14px;
+      border-color: transparent;
+      background: var(--stato-sfondo);
+      cursor: default;
+    }
+    .chip:not(:last-child) {
+      margin-right: 0;
+    }
+    .chip:hover:not(.chip-disabled) {
+      background: var(--stato-sfondo);
+      border-color: transparent;
+    }
+    .chip .chip-label,
+    .chip:hover:not(.chip-disabled) .chip-label {
+      height: auto;
+      transform: none;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 20px;
+      color: var(--stato-testo);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    app-icona {
+      flex: none;
+      width: 18px;
+      height: 18px;
+      color: var(--stato-icona);
     }
     :host(.stato-chip--confermato) {
-      --mat-chip-elevated-container-color: var(--mat-sys-secondary-container, #d6e3ff);
-      --mat-chip-label-text-color: var(--mat-sys-on-secondary-container, #0f1c2e);
-      --mat-chip-with-icon-icon-color: var(--mat-sys-on-secondary-container, #0f1c2e);
-      --mat-chip-outline-color: transparent;
+      --stato-sfondo: #e6f2ff;
+      --stato-testo: #003366;
+      --stato-icona: #0066cc;
     }
     :host(.stato-chip--attesa) {
-      --mat-chip-elevated-container-color: #ffeeb8;
-      --mat-chip-label-text-color: #4a3500;
-      --mat-chip-with-icon-icon-color: #6b4d00;
-      --mat-chip-outline-color: transparent;
+      --stato-sfondo: #fff1cc;
+      --stato-testo: #4a3500;
+      --stato-icona: #6b4d00;
     }
     :host(.stato-chip--ok) {
-      --mat-chip-elevated-container-color: #cdeccf;
-      --mat-chip-label-text-color: #0b3d16;
-      --mat-chip-with-icon-icon-color: #1b5e20;
-      --mat-chip-outline-color: transparent;
+      --stato-sfondo: #d9f2e6;
+      --stato-testo: #004d33;
+      --stato-icona: #008055;
     }
     :host(.stato-chip--errore) {
-      --mat-chip-elevated-container-color: var(--mat-sys-error-container, #ffdad6);
-      --mat-chip-label-text-color: var(--mat-sys-on-error-container, #410002);
-      --mat-chip-with-icon-icon-color: var(--mat-sys-error, #ba1a1a);
-      --mat-chip-outline-color: transparent;
-    }
-    :host(.stato-chip--neutro) {
-      --mat-chip-elevated-container-color: var(--mat-sys-surface-container-high, #e7e8ee);
-      --mat-chip-label-text-color: var(--mat-sys-on-surface, #1a1c20);
-      --mat-chip-with-icon-icon-color: var(--mat-sys-on-surface-variant, #44474e);
-      --mat-chip-outline-color: transparent;
+      --stato-sfondo: #ffe5e9;
+      --stato-testo: #6b0014;
+      --stato-icona: #cc334d;
     }
   `,
 })
 export class StatoChipComponent {
-  readonly testo = input<string | null | undefined>('');
-  readonly tono = input<TonoStato>('neutro');
-  readonly icona = input('radio_button_unchecked');
+  readonly testo = input<string | null | undefined>("");
+  readonly tono = input<TonoStato>("neutro");
+  readonly icona = input("radio_button_unchecked");
   /** Etichetta letta solo dai lettori di schermo prima del testo (es. "Stato"). */
   readonly etichetta = input<string | null>(null);
 }

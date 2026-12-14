@@ -1,13 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { disabled, form, FormField, maxLength } from '@angular/forms/signals';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatIconModule } from '@angular/material/icon';
 import { IntestazioneDocumentoComponent } from '../../../shared/stato-documento/intestazione-documento.component';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -29,6 +25,9 @@ import { dataPerServer, Ordine } from '../../ordine-missione/pagina/ordine-missi
 import { SiglaOrdineService } from '../../ordine-missione/pagina/sigla-ordine.service';
 import { CatenaContabile } from '../../ordine-missione/pagina/catena-contabile';
 import { AllegatoAnnullamento, AnticipoOrdine, AzioneRimborso, Rimborso, RimborsoForm, rimborsoForm, RimborsoMissioneService } from './rimborso-missione.service';
+import { IconaComponent } from '../../../shared/icona/icona.component';
+import { CaricamentoComponent } from '../../../shared/caricamento/caricamento.component';
+import { SpuntaComponent } from '../../../shared/spunta/spunta.component';
 
 /** Elenchi di scelta di ProxyService (valueTipiMissione, valueTrattamenti). */
 const TIPI_MISSIONE = [
@@ -64,13 +63,11 @@ const euro = (v: unknown) => (Number(v) || 0).toLocaleString('it-IT', { style: '
  */
 @Component({
   selector: 'app-rimborso-missione',
-  imports: [IntestazioneDocumentoComponent, MatIconModule,
-    FormField,
-    MatButtonModule,
-    MatCheckboxModule,
+  imports: [IconaComponent, IntestazioneDocumentoComponent, FormField,
+    SpuntaComponent,
     MatFormFieldModule,
     MatInputModule,
-    MatProgressSpinnerModule,
+    CaricamentoComponent,
     MatSelectModule,
     MatTooltipModule,
     TranslatePipe,

@@ -1,10 +1,9 @@
 // Stili usati solo dal menu SSO del CNR (create-cnr-sso-menu.js): icone Glyphicons, tooltip e popover di
 // Bootstrap 3. Non entrano nello stile dell'applicazione: la build li produce come sso-cnr.css (angular.json,
 // "styles" con inject: false) e core/auth/menu-sso-cnr.ts li carica solo quando serve il menu SSO.
+// Solo il formato woff: lo leggono tutti i browser supportati (eot, ttf e svg servivano a IE e ai vecchi Safari).
 @font-face {font-family: 'Glyphicons Halflings';
-
-  src: url('../../fonts/glyphicons-halflings-regular.eot');
-  src: url('../../fonts/glyphicons-halflings-regular.eot?#iefix') format('embedded-opentype'), url('../../fonts/glyphicons-halflings-regular.woff') format('woff'), url('../../fonts/glyphicons-halflings-regular.ttf') format('truetype'), url('../../fonts/glyphicons-halflings-regular.svg#glyphicons_halflingsregular') format('svg');}
+  src: url('../../fonts/glyphicons-halflings-regular.woff') format('woff');}
 .glyphicon {
   position: relative;
   top: 1px;

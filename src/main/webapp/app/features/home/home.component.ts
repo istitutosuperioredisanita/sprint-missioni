@@ -4,13 +4,10 @@ import { DocumentoConStato, iconaFlussoTesto, statoRespinto, tonoFlussoTesto } f
 import { StatoElencoService } from '../../core/elenchi/stato-elenco.service';
 import { DataItPipe } from '../../core/date/date-utils.service';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 
@@ -30,6 +27,8 @@ import {
   SezioneHome,
 } from './home-sezioni';
 import { AnnullamentoHome, dataRelease, HomeService } from './home.service';
+import { IconaComponent } from '../../shared/icona/icona.component';
+import { BarraAvanzamentoComponent } from '../../shared/caricamento/barra-avanzamento.component';
 
 /** Riquadro pronto per il template: sezione con le righe gia' filtrate e le colonne visibili. */
 interface RiquadroHome {
@@ -47,12 +46,11 @@ interface RiquadroHome {
  */
 @Component({
   selector: 'app-home',
-  imports: [MatIconModule, StatoChipComponent,
+  imports: [IconaComponent, StatoChipComponent,
     DataItPipe,
     NgTemplateOutlet,
-    MatButtonModule,
     MatFormFieldModule,
-    MatProgressBarModule,
+    BarraAvanzamentoComponent,
     MatSelectModule,
     MatTableModule,
     MatTooltipModule,

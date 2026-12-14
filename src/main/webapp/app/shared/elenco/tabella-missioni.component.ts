@@ -13,17 +13,16 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { MatPaginator, MatPaginatorIntl, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { SessioneAppService } from '../../core/sessione/sessione-app.service';
 import { StatoChipComponent } from '../stato-documento/stato-chip.component';
 import { TonoStato } from '../stato-documento/stato-documento';
+import { IconaComponent } from '../icona/icona.component';
 
 /** Colonna della tabella dei risultati. */
 export interface ColonnaMissione<T> {
@@ -83,7 +82,7 @@ const ROWS_PER_PAGE_KEY = 'rowsPerPage';
  */
 @Component({
   selector: 'app-tabella-missioni',
-  imports: [MatIconModule, DataItPipe, MatButtonModule, StatoChipComponent, MatPaginatorModule, MatSortModule, MatTableModule, MatTooltipModule, TranslatePipe],
+  imports: [IconaComponent, DataItPipe, StatoChipComponent, MatPaginatorModule, MatSortModule, MatTableModule, MatTooltipModule, TranslatePipe],
   providers: [{ provide: MatPaginatorIntl, useClass: PaginatorIntlIt }],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -91,12 +90,12 @@ const ROWS_PER_PAGE_KEY = 'rowsPerPage';
       <div class="tabella__barra">
         <span class="tabella__conteggio" data-testid="conteggio">{{ righe().length }} <span>{{ (righe().length === 1 ? 'elenchi.risultato' : 'elenchi.risultati') | translate }}</span></span>
         <span class="tabella__spazio"></span>
-        <button mat-stroked-button type="button" (click)="stampaPagina()">
-          <mat-icon>print</mat-icon> {{ 'global.button.print' | translate }}
+        <button class="btn btn-outline-primary btn-xs" type="button" (click)="stampaPagina()">
+          <app-icona nome="print" /> {{ 'global.button.print' | translate }}
         </button>
         @if (esportabile()) {
-          <button mat-stroked-button type="button" data-testid="excel" (click)="excel.emit()">
-            <mat-icon>table_view</mat-icon> {{ 'global.button.export-excel' | translate }}
+          <button class="btn btn-outline-primary btn-xs" type="button" data-testid="excel" (click)="excel.emit()">
+            <app-icona nome="table_view" /> {{ 'global.button.export-excel' | translate }}
           </button>
         }
       </div>
@@ -124,9 +123,9 @@ const ROWS_PER_PAGE_KEY = 'rowsPerPage';
             <ng-container matColumnDef="stampa">
               <th mat-header-cell *matHeaderCellDef class="al-center">{{ 'global.button.print' | translate }}</th>
               <td mat-cell *matCellDef="let r" class="al-center" [attr.data-etichetta]="'global.button.print' | translate">
-                <button mat-icon-button type="button" (click)="$event.stopPropagation(); stampa.emit(r)"
+                <button class="btn btn-icona" type="button" (click)="$event.stopPropagation(); stampa.emit(r)"
                         [matTooltip]="'global.button.print' | translate" [attr.aria-label]="'global.button.print' | translate">
-                  <mat-icon>print</mat-icon>
+                  <app-icona nome="print" />
                 </button>
               </td>
             </ng-container>
@@ -148,7 +147,7 @@ const ROWS_PER_PAGE_KEY = 'rowsPerPage';
       padding: 8px 0;
     }
     .tabella__conteggio {
-      color: var(--mat-sys-on-surface-variant, #44474e);
+      color: var(--mat-sys-on-surface-variant, #5d7083);
       font-weight: 500;
     }
     .tabella__spazio {
@@ -156,8 +155,8 @@ const ROWS_PER_PAGE_KEY = 'rowsPerPage';
     }
     .tabella__scroll {
       overflow-x: auto;
-      border: 1px solid var(--mat-sys-outline-variant, #c4c6d0);
-      border-radius: 12px;
+      border: 1px solid var(--mat-sys-outline-variant, #d9dadb);
+      border-radius: 4px;
     }
     .tabella__tabella {
       width: 100%;
@@ -167,7 +166,7 @@ const ROWS_PER_PAGE_KEY = 'rowsPerPage';
     }
     .tabella__riga:hover,
     .tabella__riga:focus-visible {
-      background: color-mix(in srgb, #40608b 8%, transparent);
+      background: #f2f7fc;
       outline: none;
     }
     .al-left {
@@ -220,8 +219,8 @@ const ROWS_PER_PAGE_KEY = 'rowsPerPage';
         height: auto;
         margin-bottom: 12px;
         padding: 8px 0;
-        border: 1px solid var(--mat-sys-outline-variant, #c4c6d0);
-        border-radius: 12px;
+        border: 1px solid var(--mat-sys-outline-variant, #d9dadb);
+        border-radius: 4px;
         background: var(--mat-sys-surface-container-lowest, #fff);
       }
       .tabella__tabella td.mat-mdc-cell {
@@ -236,7 +235,7 @@ const ROWS_PER_PAGE_KEY = 'rowsPerPage';
       }
       .tabella__tabella td.mat-mdc-cell::before {
         content: attr(data-etichetta);
-        color: var(--mat-sys-on-surface-variant, #44474e);
+        color: var(--mat-sys-on-surface-variant, #5d7083);
         font-weight: 500;
       }
       .tabella__tabella td.mat-mdc-cell:empty,

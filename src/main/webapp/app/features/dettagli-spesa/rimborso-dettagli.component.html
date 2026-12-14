@@ -40,12 +40,12 @@
                   </mat-form-field>
                   @if (!b.rimborso) {
                     <div class="c-9 modulo__spunte">
-                      <mat-checkbox [checked]="b.flSpesaAnticipata === 'S'" (change)="spunta(d, 'flSpesaAnticipata', $event.checked)" data-testid="anticipata">
+                      <app-spunta [checked]="b.flSpesaAnticipata === 'S'" (cambio)="spunta(d, 'flSpesaAnticipata', $event.checked)" data-testid="anticipata">
                         {{ 'rimborso-missione-dettagli.form.dettaglio-spese.spesa-anticipata' | translate }}
-                      </mat-checkbox>
-                      <mat-checkbox [checked]="b.flSpesaTracciata === 'S'" (change)="spunta(d, 'flSpesaTracciata', $event.checked)" data-testid="tracciata">
+                      </app-spunta>
+                      <app-spunta [checked]="b.flSpesaTracciata === 'S'" (cambio)="spunta(d, 'flSpesaTracciata', $event.checked)" data-testid="tracciata">
                         {{ 'rimborso-missione-dettagli.form.dettaglio-spese.spesa-tracciata' | translate }}
-                      </mat-checkbox>
+                      </app-spunta>
                     </div>
                   }
                   <mat-form-field class="c-3" [style.grid-column]="b.rimborso ? '10 / span 3' : null" subscriptSizing="dynamic">
@@ -65,13 +65,13 @@
                 </div>
                 <div class="riga__azioni">
                   @if (!disabilita()) {
-                    <button mat-icon-button type="button" class="azione--salva" (click)="modifyDettaglioSpesa(d)" data-testid="salva"
+                    <button type="button" class="btn btn-icona azione--salva" (click)="modifyDettaglioSpesa(d)" data-testid="salva"
                             [matTooltip]="'global.button.saveEdit' | translate" [attr.aria-label]="'global.button.saveEdit' | translate">
-                      <mat-icon>check</mat-icon>
+                      <app-icona nome="check" />
                     </button>
-                    <button mat-icon-button type="button" class="azione--annulla" (click)="undoDettaglioSpesa(d)" data-testid="annulla"
+                    <button type="button" class="btn btn-icona azione--annulla" (click)="undoDettaglioSpesa(d)" data-testid="annulla"
                             [matTooltip]="'global.button.undo' | translate" [attr.aria-label]="'global.button.undo' | translate">
-                      <mat-icon>close</mat-icon>
+                      <app-icona nome="close" />
                     </button>
                   }
                 </div>
@@ -106,18 +106,18 @@
                   }
                 </div>
                 <div class="riga__azioni">
-                  <button mat-stroked-button type="button" (click)="toggleAllegati(d)" data-testid="allegati-riga">
-                    <mat-icon>attach_file</mat-icon> {{ allegatiVisibili(d) ? 'Nascondi allegati' : 'Allegati' }}
+                  <button class="btn btn-outline-primary btn-xs" type="button" (click)="toggleAllegati(d)" data-testid="allegati-riga">
+                    <app-icona nome="attach_file" /> {{ allegatiVisibili(d) ? 'Nascondi allegati' : 'Allegati' }}
                   </button>
                   @if (!disabilita()) {
-                    <button mat-icon-button type="button" (click)="editDettaglioSpesa(d)" data-testid="modifica"
+                    <button class="btn btn-icona" type="button" (click)="editDettaglioSpesa(d)" data-testid="modifica"
                             [matTooltip]="'global.button.edit' | translate" [attr.aria-label]="'global.button.edit' | translate">
-                      <mat-icon>edit</mat-icon>
+                      <app-icona nome="edit" />
                     </button>
                     @if (validazione === 'N') {
-                      <button mat-icon-button type="button" class="azione--elimina" (click)="confirmDeleteDettaglioSpesa(d)" data-testid="elimina"
+                      <button type="button" class="btn btn-icona azione--elimina" (click)="confirmDeleteDettaglioSpesa(d)" data-testid="elimina"
                               [matTooltip]="'global.button.remove' | translate" [attr.aria-label]="'global.button.remove' | translate">
-                        <mat-icon>delete</mat-icon>
+                        <app-icona nome="delete" />
                       </button>
                     }
                   }
@@ -159,12 +159,12 @@
             </mat-form-field>
             @if (!flagNuova().rimborso) {
               <div class="c-9 modulo__spunte">
-                <mat-checkbox [checked]="n.flSpesaAnticipata === 'S'" (change)="spuntaNuova('flSpesaAnticipata', $event.checked)" data-testid="anticipata">
+                <app-spunta [checked]="n.flSpesaAnticipata === 'S'" (cambio)="spuntaNuova('flSpesaAnticipata', $event.checked)" data-testid="anticipata">
                   {{ 'rimborso-missione-dettagli.form.dettaglio-spese.spesa-anticipata' | translate }}
-                </mat-checkbox>
-                <mat-checkbox [checked]="n.flSpesaTracciata === 'S'" (change)="spuntaNuova('flSpesaTracciata', $event.checked)" data-testid="tracciata">
+                </app-spunta>
+                <app-spunta [checked]="n.flSpesaTracciata === 'S'" (cambio)="spuntaNuova('flSpesaTracciata', $event.checked)" data-testid="tracciata">
                   {{ 'rimborso-missione-dettagli.form.dettaglio-spese.spesa-tracciata' | translate }}
-                </mat-checkbox>
+                </app-spunta>
               </div>
             }
             <mat-form-field class="c-3" [style.grid-column]="flagNuova().rimborso ? '10 / span 3' : null" subscriptSizing="dynamic">
@@ -183,21 +183,21 @@
             }
           </div>
           <div class="riga__azioni">
-            <button mat-icon-button type="button" class="azione--salva" (click)="insertDettaglioSpesa()" data-testid="salva"
+            <button type="button" class="btn btn-icona azione--salva" (click)="insertDettaglioSpesa()" data-testid="salva"
                     [matTooltip]="'global.button.saveEdit' | translate" [attr.aria-label]="'global.button.saveEdit' | translate">
-              <mat-icon>check</mat-icon>
+              <app-icona nome="check" />
             </button>
-            <button mat-icon-button type="button" class="azione--annulla" (click)="undoAddDettaglioSpesa()" data-testid="annulla"
+            <button type="button" class="btn btn-icona azione--annulla" (click)="undoAddDettaglioSpesa()" data-testid="annulla"
                     [matTooltip]="'global.button.undo' | translate" [attr.aria-label]="'global.button.undo' | translate">
-              <mat-icon>close</mat-icon>
+              <app-icona nome="close" />
             </button>
           </div>
         </div>
       }
 
       @if (!disabilita() && validazione === 'N' && !nuova()) {
-        <button mat-flat-button type="button" (click)="aggiungiDettaglioSpesa()" [disabled]="!rimborsoMissione()?.id" data-testid="aggiungi">
-          <mat-icon>add</mat-icon> {{ 'rimborso-missione-dettagli.form.add-dettaglio-spesa' | translate }}
+        <button class="btn btn-primary btn-xs" type="button" (click)="aggiungiDettaglioSpesa()" [disabled]="!rimborsoMissione()?.id" data-testid="aggiungi">
+          <app-icona nome="add" /> {{ 'rimborso-missione-dettagli.form.add-dettaglio-spesa' | translate }}
         </button>
       }
     </div>
@@ -209,8 +209,8 @@
   </div>
 
   <div class="dettagli__piede">
-    <button mat-stroked-button type="button" (click)="previousPage()" data-testid="chiudi">
-      <mat-icon>chevron_left</mat-icon> {{ 'global.button.close' | translate }}
+    <button class="btn btn-outline-primary btn-xs" type="button" (click)="previousPage()" data-testid="chiudi">
+      <app-icona nome="chevron_left" /> {{ 'global.button.close' | translate }}
     </button>
   </div>
 </section>

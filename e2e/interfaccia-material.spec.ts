@@ -28,15 +28,20 @@ test('ordine in bozza: chip "Inserito", percorso al primo passo, richiesta taxi 
 
   // richieste aggiuntive: riquadri con icona; il taxi richiesto e' evidenziato, gli altri mezzi disabilitati
   await expect(page.getByTestId('taxi')).toHaveClass(/richiesta--attiva/);
-  await expect(page.getByTestId('taxi').locator('.richiesta__segno')).toHaveText('check_circle');
+  await expect(page.getByTestId('taxi').locator('.richiesta__segno')).toHaveAttribute('data-icona', 'check_circle');
   await expect(page.getByTestId('anticipo')).not.toHaveClass(/richiesta--attiva/);
   await expect(page.getByTestId('auto-propria')).toBeDisabled();
 
-  // titolo di sezione con l'icona Material (pseudo-elemento, ignorato dai lettori di schermo)
+  // titolo di sezione con l'icona di Bootstrap Italia (pseudo-elemento con maschera SVG, ignorato dai lettori di schermo)
   const icona = await page
     .locator('app-ordine-missione .sezione--dati .sezione__titolo')
-    .evaluate((h) => getComputedStyle(h, '::before').content);
-  expect(icona).toContain('flight_takeoff');
+    .evaluate((h) => {
+      const prima = getComputedStyle(h, '::before');
+      return { contenuto: prima.content, maschera: prima.maskImage || prima.getPropertyValue('-webkit-mask-image'), larga: prima.width };
+    });
+  expect(icona.contenuto).toBe('""');
+  expect(icona.maschera).toMatch(/^url\("data:image\/svg\+xml/);
+  expect(icona.larga).toBe('20px');
 
   // desktop: barra dei pulsanti fissa in fondo alla finestra
   await expect(page.locator('app-ordine-missione .ordine__piede')).toHaveCSS('position', 'sticky');
@@ -118,7 +123,7 @@ test('home: "Non inviato" ha sempre lo stesso chip grigio con l\'orologio, qualu
   await expect(chip).toHaveCount(3);
   for (let i = 0; i < 3; i++) {
     await expect(chip.nth(i)).toHaveClass(/stato-chip--neutro/);
-    await expect(chip.nth(i).locator('mat-icon')).toHaveText('schedule');
+    await expect(chip.nth(i).locator('app-icona')).toHaveAttribute('data-icona', 'schedule');
   }
   await expect(chip.nth(0)).toHaveText(/Non Inviato/);
 });
@@ -158,7 +163,7 @@ test('home: stato fisso per riquadro, uguale per ogni tipo di documento (Non inv
     const chip = page.getByTestId(`riquadro-${id}`).locator('td.col-stato app-stato-chip');
     await expect(chip, id).toHaveCount(1);
     await expect(chip, id).toContainText(testo);
-    await expect(chip.locator('mat-icon'), id).toHaveText(icona);
+    await expect(chip.locator('app-icona'), id).toHaveAttribute('data-icona', icona);
     await expect(chip, id).toHaveClass(tono);
   }
 });

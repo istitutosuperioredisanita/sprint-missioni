@@ -9,6 +9,7 @@
     },
     "global": {
         "title": "Missioni",
+        "sottotitolo": "Piattaforma per la gestione delle trasferte",
         "salta-contenuto": "Salta al contenuto",
         "paginator": {
             "di": "di",
@@ -19,6 +20,7 @@
         },
         "home-message": "Messaggio da Mettere in Home",
         "working": "Operazione in corso",
+        "caricamento": "Caricamento in corso",
         "browsehappy": "Stai usando un browser obsoleto. Aggiornalo per migliorare l'esperienza.",
         "menu": {
             "home": "Home",
@@ -54,6 +56,9 @@
                 "elenco-rimborsi-missione": "Elenco Rimborsi Missione"
             },
             "admin": "Amministrazione",
+            "principale": "Menu principale",
+            "apri": "Apri il menu",
+            "chiudi": "Chiudi il menu",
             "language": "Lingua",
             "helpdesk": "HelpDesk"
         },
@@ -235,7 +240,7 @@
         "nessuna": "Nessuna auto propria inserita."
     },
     "ordine-missione-auto-propria": {
-        "title": "UTILIZZO AUTO PROPRIA PER ORDINE DI MISSIONE NUMERO {{numeroOrdineMissione}} DEL {{dataOrdineMissione}} ",
+        "title": "Utilizzo auto propria per ordine di missione numero {{numeroOrdineMissione}} del {{dataOrdineMissione}}",
         "NB-title" : "NB: ",
         "NB-text" : "non è consentito l’uso del mezzo proprio per il personale non dipendente e per il raggiungimento della località di missione estera.",
         "form": {
@@ -257,7 +262,7 @@
         }
     },
     "ordine-missione-anticipo": {
-        "title": "RICHIESTA ANTICIPO PER ORDINE DI MISSIONE NUMERO {{numeroOrdineMissione}} DEL {{dataOrdineMissione}} ",
+        "title": "Richiesta anticipo per ordine di missione numero {{numeroOrdineMissione}} del {{dataOrdineMissione}}",
         "form": {
             "importo": "Importo Richiesta Anticipo*",
             "note": "Note",
@@ -269,7 +274,7 @@
         }
     },
     "ordine-missione-taxi": {
-        "title": "RICHIESTA TAXI PER ORDINE DI MISSIONE NUMERO {{numeroOrdineMissione}} DEL {{dataOrdineMissione}} ",
+        "title": "Richiesta taxi per ordine di missione numero {{numeroOrdineMissione}} del {{dataOrdineMissione}}",
         "NB-title" : "NB: ",
         "NB-text" : "ai fini del rimborso le ricevute rilasciate dai taxi devono indicare obbligatoriamente l’importo, il nominativo del beneficiario, il percorso effettuato, la data e l’orario.",
         "form": {
@@ -292,7 +297,7 @@
     },
 
     "ordine-missione-auto-noleggio": {
-        "title": "RICHIESTA NOLEGGIO AUTO/CAR SHARING PER ORDINE DI MISSIONE NUMERO {{numeroOrdineMissione}} DEL {{dataOrdineMissione}} ",
+        "title": "Richiesta noleggio auto/car sharing per ordine di missione numero {{numeroOrdineMissione}} del {{dataOrdineMissione}}",
         "NB-title" : "NB: ",
         "NB-text" : "non è consentito l’uso del mezzo a noleggio per il personale non dipendente e per il raggiungimento della località di missione estera.",
         "form": {
@@ -374,7 +379,7 @@
         }
     },
     "ordine-missione": {
-        "title": "ORDINE DI MISSIONE",
+        "title": "Ordine di missione",
         "form": {
             "priorita": "Priorità*",
             "obbligo-rientro": "Obbligo di Rientro Giornaliero*",
@@ -464,7 +469,7 @@
         }
     },
     "ordine-missione-dettagli": {
-        "title": "ORDINE MISSIONE  {{numeroOrdineMissione}} DEL {{dataOrdineMissione}}  ({{destinazioneOrdineMissione}})  - DETTAGLI SPESE PRESUNTE",
+        "title": "Ordine missione {{numeroOrdineMissione}} del {{dataOrdineMissione}} ({{destinazioneOrdineMissione}}) - Dettagli spese presunte",
         "form": {
             "box-dettaglio-spese": "Dettaglio Spese Presunte",
             "dettaglio-spese": {
@@ -575,7 +580,7 @@
         }
     },
     "elenco-ordini-missione": {
-        "title": "ELENCO ORDINI DI MISSIONE",
+        "title": "Elenco ordini di missione",
         "no-result": "Non esistono Ordini di Missione per i criteri di selezione indicati",
         "filter": {
             "title": "Criteri di Ricerca",
@@ -601,10 +606,10 @@
         }
     },
     "ordini-missione-da-rendere-definitivi": {
-        "title": "ORDINI DI MISSIONE DA RENDERE DEFINITIVI"
+        "title": "Ordini di missione da rendere definitivi"
     },
     "annullamento-ordine-missione": {
-        "title": "ANNULLAMENTO ORDINE DI MISSIONE APPROVATO",
+        "title": "Annullamento ordine di missione approvato",
         "form": {
             "numero": "Progressivo di Annullamento",
             "motivo-annullamento.placeholder": "Indicare il Motivo di Annullamento dell'ordine di missione approvato",
@@ -618,7 +623,7 @@
         }
     },
     "annullamento-rimborso-missione": {
-        "title": "ANNULLAMENTO RIMBORSO MISSIONE APPROVATO",
+        "title": "Annullamento rimborso missione approvato",
         "form": {
             "numero": "Progressivo di Annullamento",
             "motivo-annullamento.placeholder": "Indicare il Motivo di Annullamento dell'ordine di missione approvato",
@@ -631,7 +636,7 @@
         }
     },
     "rimborso-missione": {
-        "title": "RIMBORSO MISSIONE ",
+        "title": "Rimborso missione",
         "form": {
             "ordine-missione.placeholder": "Selezionare l'Ordine di Missione",
             "data-inizio-obbligatoria": "Data Inizio*",
@@ -677,7 +682,7 @@
         }
     },
     "rimborso-missione-dettagli": {
-        "title": "RIMBORSO MISSIONE  {{numeroRimborsoMissione}} DEL {{dataRimborsoMissione}}  ({{destinazioneRimborsoMissione}})  - DETTAGLI SPESE",
+        "title": "Rimborso missione {{numeroRimborsoMissione}} del {{dataRimborsoMissione}} ({{destinazioneRimborsoMissione}}) - Dettagli spese",
         "form": {
             "box-dettaglio-spese": "Dettaglio Spese",
             "dettaglio-spese": {
@@ -702,7 +707,7 @@
         }
     },
     "elenco-rimborsi-missione": {
-        "title": "ELENCO RIMBORSI MISSIONE",
+        "title": "Elenco rimborsi missione",
         "no-result": "Non esistono Rimborsi di Missione per i criteri di selezione indicati",
         "filter": {
             "title": "Criteri di Ricerca",

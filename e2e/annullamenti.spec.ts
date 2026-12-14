@@ -209,7 +209,12 @@ test('configurazione: le operazioni chiamano il backend e mostrano l\'esito', as
 
   await config.getByTestId('messaggio').fill('Manutenzione sabato mattina');
   await config.getByTestId('invia-messaggio').click();
-  await expect.poll(() => calls.state.bodies.find((b) => b.path.endsWith('/api/rest/config/message/'))?.body).toBe('Manutenzione sabato mattina');
+  // indirizzo senza barra finale (con Spring Boot 3 'config/message/' risponde 404), esito e messaggio in home
+  await expect.poll(() => calls.includes('POST /api/rest/config/message')).toBe(true);
+  await expect(config.getByTestId('esito')).toContainText('Aggiornamento Effettuato!');
+  expect(calls.state.bodies.find((b) => b.method === 'POST' && b.path.endsWith('/api/rest/config/message'))?.body).toBe('Manutenzione sabato mattina');
+  await page.evaluate(() => (location.hash = '#/'));
+  await expect(page.getByTestId('home-messaggio')).toContainText('Manutenzione sabato mattina');
 });
 
 test('"Chiudi" negli annullamenti torna alla schermata subito precedente', async ({ page }) => {

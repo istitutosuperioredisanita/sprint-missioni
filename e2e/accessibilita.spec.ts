@@ -69,7 +69,7 @@ test('tastiera: il primo Tab mostra "Salta al contenuto", Invio porta il fuoco s
   expect(await page.evaluate(() => !!document.activeElement?.closest('main'))).toBe(true);
 });
 
-test('tastiera: indicatore di fuoco marcato sui pulsanti Material', async ({ page }) => {
+test('tastiera: indicatore di fuoco di Bootstrap Italia sui pulsanti, solo da tastiera', async ({ page }) => {
   await mockBackend(page);
   await loginAndOpen(page, '/elenco-ordini-missione');
   const cerca = page.getByTestId('cerca');
@@ -77,16 +77,19 @@ test('tastiera: indicatore di fuoco marcato sui pulsanti Material', async ({ pag
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Tab');
   await expect(cerca).toBeFocused();
-  const bordo = await cerca.evaluate((b) => {
-    const ind = b.querySelector('.mat-focus-indicator') ?? b;
-    return getComputedStyle(ind, '::before').borderTopWidth;
-  });
-  expect(bordo).toBe('3px');
+  // anello bianco (2px) e nero (5px) di Bootstrap Italia
+  await expect(cerca).toHaveCSS('box-shadow', 'rgb(255, 255, 255) 0px 0px 0px 2px, rgb(0, 0, 0) 0px 0px 0px 5px');
+  // con il mouse l'anello non c'e'
+  await page.mouse.click(5, 5);
+  await cerca.click();
+  await expect(cerca).toBeFocused();
+  await expect(cerca).toHaveCSS('box-shadow', 'none');
 });
 
 test('zoom consentito e piede leggibile', async ({ page }) => {
   await mockBackend(page);
   await loginAndOpen(page, '/');
   expect(await page.locator('meta[name=viewport]').getAttribute('content')).toBe('width=device-width, initial-scale=1.0');
-  await expect(page.locator('.footer .text-muted')).not.toHaveCSS('color', 'rgb(153, 153, 153)');
+  // piede di Bootstrap Italia: testo bianco su blu scuro
+  await expect(page.locator('footer.it-footer .it-footer-small-prints-list')).toHaveCSS('color', 'rgb(255, 255, 255)');
 });

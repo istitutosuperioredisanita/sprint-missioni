@@ -1,10 +1,5 @@
 // Regole di stile specifiche dell'applicazione.
 
-body {
-  background: #fafafa;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  color: #333;
-}
 .development {
   position: absolute;
   width: 149px;
@@ -21,20 +16,6 @@ input:-webkit-autofill {
   -webkit-box-shadow: 0 0 0px 1000px white inset !important;
   background-color: #fff !important;
   color: #fff !important;
-}
-@media (max-width: 768px) {
-  .container {
-    padding-right: 0;
-    padding-left: 0;
-  }
-  .well {
-    padding: 0;
-    margin-bottom: 20px;
-    background-color: #FFF;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-  }
 }
 .sso-cnr-menu {
   display: flex;

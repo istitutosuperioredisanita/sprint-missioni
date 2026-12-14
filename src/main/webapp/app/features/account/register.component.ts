@@ -1,16 +1,15 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormField, FormRoot, email, form, maxLength, minLength, pattern, required } from '@angular/forms/signals';
 import { HttpErrorResponse } from '@angular/common/http';
-import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { primoErrore } from '../../shared/form/errori';
 import { AccountService, messaggioErrore } from './account.service';
 import { PasswordStrengthComponent } from './password-strength.component';
+import { IconaComponent } from '../../shared/icona/icona.component';
 
 /**
  * Registrazione di un nuovo utente (rotta '#/register'):
@@ -18,7 +17,7 @@ import { PasswordStrengthComponent } from './password-strength.component';
  */
 @Component({
   selector: 'app-register',
-  imports: [MatIconModule, FormField, FormRoot, MatButtonModule, MatFormFieldModule, MatInputModule, TranslatePipe, PasswordStrengthComponent, RouterLink],
+  imports: [IconaComponent, FormField, FormRoot, MatFormFieldModule, MatInputModule, TranslatePipe, PasswordStrengthComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/elenco/sezione.scss', './account.scss'],
   template: `
@@ -44,7 +43,7 @@ import { PasswordStrengthComponent } from './password-strength.component';
           <form class="account__form" [formRoot]="modulo">
             <mat-form-field>
               <mat-label>{{ 'global.form.username' | translate }}</mat-label>
-              <mat-icon matIconPrefix class="icona">person</mat-icon>
+              <app-icona matIconPrefix class="icona" nome="person" />
               <input matInput [formField]="modulo.login" autocomplete="off" [placeholder]="'global.form.username.placeholder' | translate" data-testid="login" />
               @switch (primoErrore(modulo.login)) {
                 @case ('required') {
@@ -72,7 +71,7 @@ import { PasswordStrengthComponent } from './password-strength.component';
             </div>
             <mat-form-field>
               <mat-label>{{ 'global.form.email' | translate }}</mat-label>
-              <mat-icon matIconPrefix class="icona">mail</mat-icon>
+              <app-icona matIconPrefix class="icona" nome="mail" />
               <input matInput type="email" [formField]="modulo.email" [placeholder]="'global.form.email.placeholder' | translate" data-testid="email" />
               @switch (primoErrore(modulo.email)) {
                 @case ('required') {
@@ -125,8 +124,8 @@ import { PasswordStrengthComponent } from './password-strength.component';
               </mat-form-field>
             </div>
             <div class="account__azioni">
-              <button mat-flat-button type="submit" [disabled]="modulo().invalid()" data-testid="registra">
-                <mat-icon class="icona">add_circle</mat-icon>{{ 'register.form.button' | translate }}
+              <button class="btn btn-primary btn-xs" type="submit" [disabled]="modulo().invalid()" data-testid="registra">
+                <app-icona class="icona" nome="add_circle" />{{ 'register.form.button' | translate }}
               </button>
             </div>
           </form>

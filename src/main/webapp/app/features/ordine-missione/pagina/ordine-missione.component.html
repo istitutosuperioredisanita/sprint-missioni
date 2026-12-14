@@ -7,8 +7,7 @@
                                 [descrizioneFlusso]="modello().decodeStatoFlusso" />
   }
   @if (motivoFlusso()) {
-    <div class="avviso avviso--errore" role="alert" data-testid="motivazione-flusso">
-      <mat-icon aria-hidden="true">report</mat-icon>
+    <div class="alert alert-danger avviso" role="alert" data-testid="motivazione-flusso">
       <span><b>{{ 'missione.form.motivazione-flusso' | translate }}:</b> {{ modello().commentoFlusso }}</span>
     </div>
   }
@@ -24,9 +23,9 @@
   @if (accountModel() && !modello().id) {
     <section class="sezione sezione--ricerca">
       <div class="sezione__corpo ordine__duplica">
-        <mat-checkbox data-testid="duplica" [checked]="duplica() === 'S'" (change)="onChangeDuplica($event.checked ? 'S' : 'N')">
+        <app-spunta data-testid="duplica" [checked]="duplica() === 'S'" (cambio)="onChangeDuplica($event.checked ? 'S' : 'N')">
           {{ 'ordine-missione.form.duplica-ordine' | translate }}
-        </mat-checkbox>
+        </app-spunta>
         @if (duplica() === 'S') {
           <app-ricerca-select class="ordine__duplicabili" testid="ordine-da-duplicare" [etichetta]="'missione.form.ordine-missione.placeholder' | translate"
                               [opzioni]="opzDuplicabili()" [valore]="idOrdineMissioneDaDuplicare()" [disabilitato]="!elencoOrdiniMissione()"
@@ -137,7 +136,7 @@
           <app-ricerca-select testid="gae" [etichetta]="'missione.form.gae' | translate" [opzioni]="opzGae()" [valore]="modello().gae" [disabilitato]="bloccatoGae()"
                               (valoreChange)="imposta('gae', $event)" />
           @if (workingRestGae()) {
-            <mat-spinner diameter="18" data-testid="gae-in-corso" />
+            <app-caricamento dimensione="xs" data-testid="gae-in-corso" />
           }
         </div>
         <app-ricerca-select class="c12" testid="voce" [etichetta]="'missione.form.voce' | translate" [opzioni]="opzVoci()" [valore]="modello().voce"
@@ -169,18 +168,18 @@
           <input matInput type="number" step="0.01" class="al-destra" data-testid="importo-presunto"
                  [formField]="campi.importoPresunto" />
         </mat-form-field>
-        <mat-checkbox class="c3" data-testid="missione-gratuita" [checked]="modello().missioneGratuita === 'S'" [disabled]="bloccato()"
-                      (change)="imposta('missioneGratuita', $event.checked ? 'S' : 'N')">
+        <app-spunta class="c3" data-testid="missione-gratuita" [checked]="modello().missioneGratuita === 'S'" [disabled]="bloccato()"
+                      (cambio)="imposta('missioneGratuita', $event.checked ? 'S' : 'N')">
           {{ 'ordine-missione.form.missione-gratuita' | translate }}
-        </mat-checkbox>
+        </app-spunta>
         <mat-form-field subscriptSizing="dynamic" class="c4">
           <mat-label>{{ 'missione.form.cup' | translate }}</mat-label>
           <input matInput data-testid="cup" [formField]="campi.cup" />
         </mat-form-field>
-        <mat-checkbox class="c2" data-testid="presidenza" [checked]="modello().presidente === 'S'" [disabled]="bloccatoPresidenza()"
-                      (change)="imposta('presidente', $event.checked ? 'S' : 'N'); cambioPresidenza($event.checked ? 'S' : 'N')">
+        <app-spunta class="c2" data-testid="presidenza" [checked]="modello().presidente === 'S'" [disabled]="bloccatoPresidenza()"
+                      (cambio)="imposta('presidente', $event.checked ? 'S' : 'N'); cambioPresidenza($event.checked ? 'S' : 'N')">
           {{ 'missione.form.presidenza' | translate }}
-        </mat-checkbox>
+        </app-spunta>
         <app-ricerca-select class="c12" testid="cds-competenza" [etichetta]="'missione.form.cds-competenza' | translate" [opzioni]="opzCdsCompetenza()"
                             [valore]="modello().cdsCompetenza" [disabilitato]="bloccato()" (valoreChange)="onCdsCompetenza($event)"
                             (selezionato)="reloadCdsCompetenza($event)" />
@@ -192,7 +191,7 @@
         <!-- "Dettagli spese presunte" sta sempre subito sotto la UO di competenza (o sotto il CDS se la UO non c'e') -->
         @if (showEsisteOrdineMissione()) {
           <div class="c12">
-            <button mat-stroked-button type="button" data-testid="dettagli-spesa" (click)="goDettagliSpesaPresunta()">
+            <button class="btn btn-outline-primary btn-xs" type="button" data-testid="dettagli-spesa" (click)="goDettagliSpesaPresunta()">
               {{ 'ordine-missione.button.dettagli-presunti' | translate }}
             </button>
           </div>
@@ -218,10 +217,10 @@
             <app-ricerca-select class="c12" testid="mandato-banca" [etichetta]="'rimborso-missione.form.dati-modalita-pagamento' | translate" [opzioni]="opzBanche()"
                                 [valore]="anticipoMandato()!.pgBanca" [disabilitato]="!mandatoModificabile()" (valoreChange)="onChangeBancaMandato($event)" />
           }
-          <mat-checkbox class="c2" data-testid="mandato-ricevuto" [checked]="anticipoMandato()!.anticipoRicevuto === 'S'" [disabled]="!mandatoModificabile()"
-                        (change)="impostaMandato({ anticipoRicevuto: $event.checked ? 'S' : 'N' })">
+          <app-spunta class="c2" data-testid="mandato-ricevuto" [checked]="anticipoMandato()!.anticipoRicevuto === 'S'" [disabled]="!mandatoModificabile()"
+                        (cambio)="impostaMandato({ anticipoRicevuto: $event.checked ? 'S' : 'N' })">
             {{ 'rimborso-missione.form.anticipo-ricevuto' | translate }}
-          </mat-checkbox>
+          </app-spunta>
           <mat-form-field subscriptSizing="dynamic" class="c3">
             <mat-label>{{ 'rimborso-missione.form.anno-mandato' | translate }}</mat-label>
             <input matInput type="number" class="al-centro" data-testid="mandato-anno"
@@ -236,10 +235,10 @@
           </mat-form-field>
           <div class="c1 cella-azione">
             @if (mandatoModificabile()) {
-              <button mat-icon-button type="button" data-testid="mandato-verifica" (click)="verificaMandatoAnticipo()"
+              <button class="btn btn-icona" type="button" data-testid="mandato-verifica" (click)="verificaMandatoAnticipo()"
                       [disabled]="!anticipoMandato()!.anticipoAnnoMandato || !anticipoMandato()!.anticipoNumeroMandato"
                       [matTooltip]="'rimborso-missione.form.valida-mandato' | translate" [attr.aria-label]="'rimborso-missione.form.valida-mandato' | translate">
-                <mat-icon>search</mat-icon>
+                <app-icona nome="search" />
               </button>
             }
           </div>
@@ -249,8 +248,8 @@
           </mat-form-field>
           @if (mandatoModificabile()) {
             <div class="c12">
-              <button mat-flat-button type="button" data-testid="mandato-salva" (click)="salvaMandato()" [matTooltip]="'ordine-missione.button.mandato-salva' | translate">
-                <mat-icon>save</mat-icon> {{ 'ordine-missione.button.mandato-salva' | translate }}
+              <button class="btn btn-primary btn-xs" type="button" data-testid="mandato-salva" (click)="salvaMandato()" [matTooltip]="'ordine-missione.button.mandato-salva' | translate">
+                <app-icona nome="save" /> {{ 'ordine-missione.button.mandato-salva' | translate }}
               </button>
             </div>
           }
@@ -269,32 +268,32 @@
                                 (valoreChange)="imposta('responsabileGruppo', $event)" />
           }
           <div class="c12 azioni">
-            <button mat-stroked-button class="richiesta" type="button" data-testid="anticipo" (click)="goMezzo('anticipo')"
+            <button class="btn btn-outline-primary btn-xs richiesta" type="button" data-testid="anticipo" (click)="goMezzo('anticipo')"
                     [class.richiesta--attiva]="modello().richiestaAnticipo === 'S'">
-              <mat-icon class="richiesta__icona" aria-hidden="true">payments</mat-icon>
+              <app-icona class="richiesta__icona" nome="payments" />
               <span class="richiesta__testo">{{ (modello().richiestaAnticipo === 'S' ? 'ordine-missione.button.anticipo-si' : 'ordine-missione.button.anticipo-no') | translate }}</span>
-              <mat-icon class="richiesta__segno" aria-hidden="true">{{ modello().richiestaAnticipo === 'S' ? 'check_circle' : 'add_circle_outline' }}</mat-icon>
+              <app-icona class="richiesta__segno" [nome]="modello().richiestaAnticipo === 'S' ? 'check_circle' : 'add_circle_outline'" />
             </button>
-            <button mat-stroked-button class="richiesta" type="button" data-testid="auto-propria" (click)="goMezzo('autoPropria')"
+            <button class="btn btn-outline-primary btn-xs richiesta" type="button" data-testid="auto-propria" (click)="goMezzo('autoPropria')"
                     [disabled]="modello().utilizzoAutoPropria !== 'S' && (modello().utilizzoTaxi === 'S' || modello().utilizzoAutoNoleggio === 'S')"
                     [class.richiesta--attiva]="modello().utilizzoAutoPropria === 'S'">
-              <mat-icon class="richiesta__icona" aria-hidden="true">directions_car</mat-icon>
+              <app-icona class="richiesta__icona" nome="directions_car" />
               <span class="richiesta__testo">{{ (modello().utilizzoAutoPropria === 'S' ? 'ordine-missione.button.auto-propria-si' : 'ordine-missione.button.auto-propria-no') | translate }}</span>
-              <mat-icon class="richiesta__segno" aria-hidden="true">{{ modello().utilizzoAutoPropria === 'S' ? 'check_circle' : 'add_circle_outline' }}</mat-icon>
+              <app-icona class="richiesta__segno" [nome]="modello().utilizzoAutoPropria === 'S' ? 'check_circle' : 'add_circle_outline'" />
             </button>
-            <button mat-stroked-button class="richiesta" type="button" data-testid="taxi" (click)="goMezzo('taxi')"
+            <button class="btn btn-outline-primary btn-xs richiesta" type="button" data-testid="taxi" (click)="goMezzo('taxi')"
                     [disabled]="modello().utilizzoTaxi !== 'S' && (modello().utilizzoAutoNoleggio === 'S' || modello().utilizzoAutoPropria === 'S')"
                     [class.richiesta--attiva]="modello().utilizzoTaxi === 'S'">
-              <mat-icon class="richiesta__icona" aria-hidden="true">local_taxi</mat-icon>
+              <app-icona class="richiesta__icona" nome="local_taxi" />
               <span class="richiesta__testo">{{ (modello().utilizzoTaxi === 'S' ? 'ordine-missione.button.taxi-si' : 'ordine-missione.button.taxi-no') | translate }}</span>
-              <mat-icon class="richiesta__segno" aria-hidden="true">{{ modello().utilizzoTaxi === 'S' ? 'check_circle' : 'add_circle_outline' }}</mat-icon>
+              <app-icona class="richiesta__segno" [nome]="modello().utilizzoTaxi === 'S' ? 'check_circle' : 'add_circle_outline'" />
             </button>
-            <button mat-stroked-button class="richiesta" type="button" data-testid="auto-noleggio" (click)="goMezzo('autoNoleggio')"
+            <button class="btn btn-outline-primary btn-xs richiesta" type="button" data-testid="auto-noleggio" (click)="goMezzo('autoNoleggio')"
                     [disabled]="modello().utilizzoAutoNoleggio !== 'S' && (modello().utilizzoAutoPropria === 'S' || modello().utilizzoTaxi === 'S')"
                     [class.richiesta--attiva]="modello().utilizzoAutoNoleggio === 'S'">
-              <mat-icon class="richiesta__icona" aria-hidden="true">car_rental</mat-icon>
+              <app-icona class="richiesta__icona" nome="car_rental" />
               <span class="richiesta__testo">{{ (modello().utilizzoAutoNoleggio === 'S' ? 'ordine-missione.button.auto-noleggio-si' : 'ordine-missione.button.auto-noleggio-no') | translate }}</span>
-              <mat-icon class="richiesta__segno" aria-hidden="true">{{ modello().utilizzoAutoNoleggio === 'S' ? 'check_circle' : 'add_circle_outline' }}</mat-icon>
+              <app-icona class="richiesta__segno" [nome]="modello().utilizzoAutoNoleggio === 'S' ? 'check_circle' : 'add_circle_outline'" />
             </button>
             <app-cronologia-ordine [idMissione]="modello().id" />
           </div>
@@ -322,60 +321,60 @@
     <!-- ===================== pulsanti -->
     <div class="ordine__piede">
       <!-- "Chiudi" sempre in basso a sinistra, fuori dalle sezioni -->
-      <button mat-stroked-button type="button" class="ordine__chiudi" data-testid="chiudi" (click)="previousPage()">
-        <mat-icon>chevron_left</mat-icon> {{ 'global.button.close' | translate }}
+      <button type="button" class="btn btn-outline-primary btn-xs ordine__chiudi" data-testid="chiudi" (click)="previousPage()">
+        <app-icona nome="chevron_left" /> {{ 'global.button.close' | translate }}
       </button>
       <span class="ordine__spazio"></span>
       @if (mostraConferma()) {
-        <button mat-flat-button type="button" data-testid="conferma" (click)="confirm()" [matTooltip]="'ordine-missione.button.confirm' | translate">
-          <mat-icon>{{ confermaVaAValidazione() ? 'task_alt' : 'forward' }}</mat-icon>
+        <button class="btn btn-primary btn-xs" type="button" data-testid="conferma" (click)="confirm()" [matTooltip]="'ordine-missione.button.confirm' | translate">
+          <app-icona [nome]="confermaVaAValidazione() ? 'task_alt' : 'forward'" />
           <span>{{ (confermaVaAValidazione() ? 'missione.button.sendToValidate' : 'missione.button.sendToSign') | translate }}</span>
         </button>
       }
       @if (mostraInviaResponsabile()) {
-        <button mat-flat-button type="button" data-testid="invia-responsabile" (click)="sendToManagerOrdineMissione()" [matTooltip]="'ordine-missione.button.sendToManager' | translate">
-          <mat-icon>lock</mat-icon> {{ 'ordine-missione.button.sendToManagerShort' | translate }}
+        <button class="btn btn-primary btn-xs" type="button" data-testid="invia-responsabile" (click)="sendToManagerOrdineMissione()" [matTooltip]="'ordine-missione.button.sendToManager' | translate">
+          <app-icona nome="lock" /> {{ 'ordine-missione.button.sendToManagerShort' | translate }}
         </button>
       }
       @if (mostraValida()) {
-        <button mat-flat-button type="button" data-testid="valida" (click)="validateOrdineMissione()" [matTooltip]="'missione.button.sendToSign' | translate">
-          <mat-icon>forward</mat-icon> {{ 'missione.button.sendToSign' | translate }}
+        <button class="btn btn-primary btn-xs" type="button" data-testid="valida" (click)="validateOrdineMissione()" [matTooltip]="'missione.button.sendToSign' | translate">
+          <app-icona nome="forward" /> {{ 'missione.button.sendToSign' | translate }}
         </button>
-        <button mat-stroked-button type="button" class="ordine__avviso" data-testid="ritorna-mittente" (click)="ritornaMittenteOrdineMissione()"
+        <button type="button" class="btn btn-outline-primary btn-xs ordine__avviso" data-testid="ritorna-mittente" (click)="ritornaMittenteOrdineMissione()"
                 [matTooltip]="'missione.button.returnToSender' | translate">
-          <mat-icon>undo</mat-icon> {{ 'missione.button.returnToSender' | translate }}
+          <app-icona nome="undo" /> {{ 'missione.button.returnToSender' | translate }}
         </button>
       }
       @if (mostraCompleta()) {
-        <button mat-flat-button type="button" data-testid="completa" (click)="finalizeOrdineMissione()" [matTooltip]="'ordine-missione.button.sendToFinal' | translate"
+        <button class="btn btn-primary btn-xs" type="button" data-testid="completa" (click)="finalizeOrdineMissione()" [matTooltip]="'ordine-missione.button.sendToFinal' | translate"
                 [attr.aria-label]="'ordine-missione.button.sendToFinal' | translate">
-          <mat-icon>lock</mat-icon>
+          <app-icona nome="lock" />
         </button>
       }
       @if (mostraSalva()) {
-        <button mat-flat-button type="button" data-testid="salva" (click)="save()" [matTooltip]="'ordine-missione.button.savedraft' | translate">
-          <mat-icon>list_alt</mat-icon> {{ 'ordine-missione.button.savedraft' | translate }}
+        <button class="btn btn-primary btn-xs" type="button" data-testid="salva" (click)="save()" [matTooltip]="'ordine-missione.button.savedraft' | translate">
+          <app-icona nome="list_alt" /> {{ 'ordine-missione.button.savedraft' | translate }}
         </button>
       }
       @if (mostraStampa()) {
-        <a mat-stroked-button target="_blank" [href]="linkStampa()" data-testid="stampa" [matTooltip]="'ordine-missione.button.print' | translate">
-          <mat-icon>print</mat-icon> {{ 'global.button.print' | translate }}
+        <a class="btn btn-outline-primary btn-xs" target="_blank" [href]="linkStampa()" data-testid="stampa" [matTooltip]="'ordine-missione.button.print' | translate">
+          <app-icona nome="print" /> {{ 'global.button.print' | translate }}
         </a>
       }
       @if (mostraScarica()) {
-        <a mat-stroked-button target="_blank" [href]="linkScarica()" data-testid="scarica" [matTooltip]="'ordine-missione.button.download' | translate">
-          <mat-icon>file_download</mat-icon> {{ 'global.button.download' | translate }}
+        <a class="btn btn-outline-primary btn-xs" target="_blank" [href]="linkScarica()" data-testid="scarica" [matTooltip]="'ordine-missione.button.download' | translate">
+          <app-icona nome="file_download" /> {{ 'global.button.download' | translate }}
         </a>
       }
       @if (mostraRespingiResponsabile()) {
-        <button mat-stroked-button type="button" class="ordine__avviso" data-testid="respingi-responsabile" (click)="ritornaMittenteOrdineMissione()"
+        <button type="button" class="btn btn-outline-primary btn-xs ordine__avviso" data-testid="respingi-responsabile" (click)="ritornaMittenteOrdineMissione()"
                 [matTooltip]="'missione.button.returnToSender' | translate">
-          <mat-icon>undo</mat-icon> {{ 'missione.button.returnToSender' | translate }}
+          <app-icona nome="undo" /> {{ 'missione.button.returnToSender' | translate }}
         </button>
       }
       @if (mostraElimina()) {
-        <button mat-flat-button type="button" class="ordine__elimina pulsante-elimina" data-testid="elimina" (click)="confirmDelete()" [matTooltip]="'global.button.remove' | translate">
-          <mat-icon>delete</mat-icon> {{ 'global.button.remove' | translate }}
+        <button type="button" class="btn btn-danger btn-xs ordine__elimina pulsante-elimina" data-testid="elimina" (click)="confirmDelete()" [matTooltip]="'global.button.remove' | translate">
+          <app-icona nome="delete" /> {{ 'global.button.remove' | translate }}
         </button>
       }
     </div>

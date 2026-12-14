@@ -1,11 +1,9 @@
 import { DataItPipe } from '../../core/date/date-utils.service';
 import { ChangeDetectionStrategy, Component, computed, ElementRef, signal, viewChild } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
-import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 
@@ -16,6 +14,7 @@ import { UtenteLavoroComponent } from '../../shared/utente-lavoro/utente-lavoro.
 import { AnnullamentoBase, formatoData, uoSpeciale } from './annullamento-base';
 import { Allegato, AnnullamentoRimborso, MandatoAnticipo, RimborsoDaAnnullare } from './annullamenti.service';
 import { StatoAnnullamentoComponent } from './stato-annullamento.component';
+import { IconaComponent } from '../../shared/icona/icona.component';
 
 /** Dimensione massima degli allegati in byte (500 KB). */
 const MAX_ALLEGATO = 500000;
@@ -26,10 +25,8 @@ const MAX_ALLEGATO = 500000;
  */
 @Component({
   selector: 'app-annullamento-rimborso',
-  imports: [MatIconModule, 
-    FormField,
+  imports: [IconaComponent, FormField,
     DataItPipe,
-    MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,

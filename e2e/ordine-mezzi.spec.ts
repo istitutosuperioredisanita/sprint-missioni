@@ -52,7 +52,7 @@ test('taxi: nuova richiesta, salvataggio, spostamenti, allegati e uscita', async
   await apri(page, '/ordine-missione/taxi/2/N');
   const p = page.locator('app-taxi-ordine');
 
-  await expect(p.getByRole('heading', { level: 2 })).toContainText('RICHIESTA TAXI PER ORDINE DI MISSIONE NUMERO 7 DEL 15/10/2026');
+  await expect(p.getByRole('heading', { level: 2 })).toContainText('Richiesta taxi per ordine di missione numero 7 del 15/10/2026');
   await expect(p.locator('app-info-account')).toContainText('Rossi Mario');
   // i campi si abilitano con "Modifica"
   await expect(p.getByTestId('mancanzaAssMezzi').locator('input')).toBeDisabled();
@@ -168,6 +168,9 @@ test('auto propria: patente del dipendente, scelta dell\'auto e salvataggio', as
   const creata = corpo(calls, /ordineMissione\/autoPropria\/create$/);
   expect(creata).toMatchObject({ targa: 'AB123CD', marca: 'Fiat', modello: 'Panda', polizzaAssicurativa: 'POL-1', numeroPatente: 'RM1234567X', entePatente: 'MCTC Roma', utilizzoMotiviIspettivi: 'S' });
   await expect(p.getByTestId('auto')).toContainText('AB123CD');
+  // icone delle schede: patente (tessera con foto) e auto propria, come nel menu Anagrafiche
+  await expect(p.getByTestId('patente').locator('app-icona use')).toHaveAttribute('href', 'images/icone-missioni.svg#mi-patente');
+  await expect(p.getByTestId('auto').locator('app-icona use')).toHaveAttribute('href', 'images/icone-missioni.svg#mi-auto');
   await expect(p.getByTestId('elimina')).toBeVisible();
 
   await p.getByTestId('elimina').click();
@@ -185,7 +188,7 @@ test('auto a noleggio in sola lettura (validazione S): nessuna azione di modific
   });
   await apri(page, '/ordine-missione/autoNoleggio/2/S');
   const p = page.locator('app-auto-noleggio-ordine');
-  await expect(p.getByRole('heading', { level: 2 })).toContainText('NOLEGGIO AUTO');
+  await expect(p.getByRole('heading', { level: 2 })).toContainText('Richiesta noleggio auto');
   await expect(p.getByTestId('esigenzeServizio').locator('input')).toBeChecked();
   await expect(p.getByTestId('note')).toHaveValue('Sede non servita');
   await expect(p.getByTestId('spostamenti')).toContainText('Frascati');
@@ -200,7 +203,7 @@ test('richiesta anticipo: inserimento, allegato, stampa ed eliminazione', async 
   await apri(page, '/ordine-missione/richiesta-anticipo/2/N');
   const p = page.locator('app-richiesta-anticipo');
 
-  await expect(p.getByRole('heading', { level: 2 })).toContainText('RICHIESTA ANTICIPO PER ORDINE DI MISSIONE NUMERO 7 DEL 15/10/2026');
+  await expect(p.getByRole('heading', { level: 2 })).toContainText('Richiesta anticipo per ordine di missione numero 7 del 15/10/2026');
   await expect(p.getByTestId('salva')).toBeDisabled();
   await p.getByTestId('importo').fill('350.50');
   await p.getByTestId('note').fill('Hotel e trasporti');

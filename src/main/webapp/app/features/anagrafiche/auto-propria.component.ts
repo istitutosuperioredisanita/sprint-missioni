@@ -1,19 +1,38 @@
-import { ChangeDetectionStrategy, Component, Injector, WritableSignal, computed, inject, signal } from '@angular/core';
-import { FieldTree, FormField, disabled, form, maxLength, validate } from '@angular/forms/signals';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTableModule } from '@angular/material/table';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatIconModule } from '@angular/material/icon';
-import { TranslatePipe } from '@ngx-translate/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Injector,
+  WritableSignal,
+  computed,
+  inject,
+  signal,
+} from "@angular/core";
+import {
+  FieldTree,
+  FormField,
+  disabled,
+  form,
+  maxLength,
+  validate,
+} from "@angular/forms/signals";
+import { MatFormFieldModule } from "@angular/material/form-field";
+import { MatInputModule } from "@angular/material/input";
+import { MatTableModule } from "@angular/material/table";
+import { MatTooltipModule } from "@angular/material/tooltip";
+import { TranslatePipe } from "@ngx-translate/core";
 
-import { isApplicationError } from '../../core/http/app-error.interceptor';
-import { AccountUtente } from '../../core/modelli/modelli';
-import { UiService } from '../../core/ui/ui.service';
-import { UtenteLavoroComponent } from '../../shared/utente-lavoro/utente-lavoro.component';
-import { AnagraficheService, AutoPropria, normalizzaTarga, targaValida } from './anagrafiche.service';
+import { isApplicationError } from "../../core/http/app-error.interceptor";
+import { AccountUtente } from "../../core/modelli/modelli";
+import { UiService } from "../../core/ui/ui.service";
+import { UtenteLavoroComponent } from "../../shared/utente-lavoro/utente-lavoro.component";
+import {
+  AnagraficheService,
+  AutoPropria,
+  normalizzaTarga,
+  targaValida,
+} from "./anagrafiche.service";
+import { IconaComponent } from "../../shared/icona/icona.component";
+import { CaricamentoComponent } from '../../shared/caricamento/caricamento.component';
 
 /** Campi modificabili in linea. */
 interface ValoriAuto {
@@ -46,29 +65,34 @@ interface Riga {
  * Auto proprie del dipendente (rotta '#/autoPropria'), con modifica in linea.
  */
 @Component({
-  selector: 'app-auto-propria',
+  selector: "app-auto-propria",
   imports: [
-    MatIconModule,
+    IconaComponent,
     FormField,
-    MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
-    MatProgressSpinnerModule,
+    CaricamentoComponent,
     MatTableModule,
     MatTooltipModule,
     TranslatePipe,
     UtenteLavoroComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './auto-propria.component.html',
-  styleUrl: './anagrafiche.scss',
+  templateUrl: "./auto-propria.component.html",
+  styleUrl: "./anagrafiche.scss",
 })
 export class AutoPropriaComponent {
   private readonly service = inject(AnagraficheService);
   private readonly ui = inject(UiService);
   private readonly injector = inject(Injector);
 
-  readonly columns = ['marca', 'modello', 'targa', 'polizzaAssicurativa', 'azioni'];
+  readonly columns = [
+    "marca",
+    "modello",
+    "targa",
+    "polizzaAssicurativa",
+    "azioni",
+  ];
   readonly utente = signal<AccountUtente | null>(null);
   readonly loading = signal(false);
   readonly righe = signal<Riga[]>([]);
@@ -94,7 +118,10 @@ export class AutoPropriaComponent {
     this.service.getDatiPatente(account.login).subscribe({
       next: (patente) => {
         this.patenteInserita.set(!!patente?.id);
-        if (!patente?.id) this.ui.message("Per inserire un'auto propria è prima necessario inserire i dati della patente.");
+        if (!patente?.id)
+          this.ui.message(
+            "Per inserire un'auto propria è prima necessario inserire i dati della patente.",
+          );
       },
       error: () => this.patenteInserita.set(false),
     });
@@ -104,7 +131,10 @@ export class AutoPropriaComponent {
     const account = this.utente();
     if (!account || this.adding()) return;
     const auto: AutoPropria = { uid: account.login };
-    this.righe.update((r) => [...r, { auto, isNew: true, editor: this.creaEditor(auto) }]);
+    this.righe.update((r) => [
+      ...r,
+      { auto, isNew: true, editor: this.creaEditor(auto) },
+    ]);
   }
 
   edit(riga: Riga): void {
@@ -128,18 +158,30 @@ export class AutoPropriaComponent {
   save(riga: Riga): void {
     const account = this.utente();
     if (!account || !riga.editor || !this.canSave(riga)) return;
-    const auto: AutoPropria = { ...riga.auto, ...riga.editor.valori(), uid: account.login };
-    const request = riga.isNew ? this.service.addAutoPropria(auto) : this.service.modifyAutoPropria(auto);
+    const auto: AutoPropria = {
+      ...riga.auto,
+      ...riga.editor.valori(),
+      uid: account.login,
+    };
+    const request = riga.isNew
+      ? this.service.addAutoPropria(auto)
+      : this.service.modifyAutoPropria(auto);
     request.subscribe({
       next: (saved) => {
-        riga.auto = saved && typeof saved === 'object' && Object.keys(saved).length ? saved : auto;
+        riga.auto =
+          saved && typeof saved === "object" && Object.keys(saved).length
+            ? saved
+            : auto;
         riga.editor = undefined;
         riga.isNew = false;
         this.refresh();
-        this.ui.ok_message('Auto propria salvata.');
+        this.ui.ok_message("Auto propria salvata.");
       },
       error: (err) => {
-        if (!isApplicationError(err)) this.ui.error("Errore: le informazioni dell'auto propria non sono state salvate.");
+        if (!isApplicationError(err))
+          this.ui.error(
+            "Errore: le informazioni dell'auto propria non sono state salvate.",
+          );
       },
     });
   }
@@ -147,16 +189,19 @@ export class AutoPropriaComponent {
   confirmDelete(riga: Riga): void {
     const id = riga.auto.id;
     if (id == null) return;
-    this.ui.confirmCRUD(`Confermi l'eliminazione dell'auto ${riga.auto.marca} - ${riga.auto.modello}?`, () =>
-      this.service.deleteAutoPropria(id).subscribe({
-        next: () => {
-          this.righe.update((r) => r.filter((x) => x !== riga));
-          this.ui.ok_message('Auto propria eliminata.');
-        },
-        error: (err) => {
-          if (!isApplicationError(err)) this.ui.error("Errore: l'auto propria non è stata eliminata.");
-        },
-      }),
+    this.ui.confirmCRUD(
+      `Confermi l'eliminazione dell'auto ${riga.auto.marca} - ${riga.auto.modello}?`,
+      () =>
+        this.service.deleteAutoPropria(id).subscribe({
+          next: () => {
+            this.righe.update((r) => r.filter((x) => x !== riga));
+            this.ui.ok_message("Auto propria eliminata.");
+          },
+          error: (err) => {
+            if (!isApplicationError(err))
+              this.ui.error("Errore: l'auto propria non è stata eliminata.");
+          },
+        }),
     );
   }
 
@@ -174,13 +219,17 @@ export class AutoPropriaComponent {
     }
     const targa = normalizzaTarga(testo);
     this.service.getAutoByTarga(targa).subscribe((dati) => {
-      if (riga.editor !== editor || normalizzaTarga(editor.valori().targa) !== targa) return; // nel frattempo e' cambiata
+      if (
+        riga.editor !== editor ||
+        normalizzaTarga(editor.valori().targa) !== targa
+      )
+        return; // nel frattempo e' cambiata
       if (dati.marca) {
         editor.valori.update((v) => ({
           ...v,
-          marca: dati.marca ?? '',
-          modello: dati.modello ?? '',
-          polizzaAssicurativa: dati.polizzaAssicurativa ?? '',
+          marca: dati.marca ?? "",
+          modello: dati.modello ?? "",
+          polizzaAssicurativa: dati.polizzaAssicurativa ?? "",
         }));
         editor.datiDaTarga.set(true);
         if (editor.targaSegnalata !== targa) {
@@ -197,7 +246,12 @@ export class AutoPropriaComponent {
 
   private sbloccaDatiTarga(editor: EditorAuto): void {
     if (editor.datiDaTarga()) {
-      editor.valori.update((v) => ({ ...v, marca: '', modello: '', polizzaAssicurativa: '' }));
+      editor.valori.update((v) => ({
+        ...v,
+        marca: "",
+        modello: "",
+        polizzaAssicurativa: "",
+      }));
       editor.datiDaTarga.set(false);
       editor.targaSegnalata = undefined;
     }
@@ -210,10 +264,10 @@ export class AutoPropriaComponent {
   private creaEditor(auto: AutoPropria): EditorAuto {
     const datiDaTarga = signal(false);
     const valori = signal<ValoriAuto>({
-      marca: auto.marca ?? '',
-      modello: auto.modello ?? '',
-      targa: auto.targa ?? '',
-      polizzaAssicurativa: auto.polizzaAssicurativa ?? '',
+      marca: auto.marca ?? "",
+      modello: auto.modello ?? "",
+      targa: auto.targa ?? "",
+      polizzaAssicurativa: auto.polizzaAssicurativa ?? "",
     });
     const modulo = form(
       valori,
@@ -223,11 +277,15 @@ export class AutoPropriaComponent {
           [campi.modello, 100],
           [campi.polizzaAssicurativa, 100],
         ] as const) {
-          validate(campo, ({ value }) => (value().trim() ? null : { kind: 'required' }));
+          validate(campo, ({ value }) =>
+            value().trim() ? null : { kind: "required" },
+          );
           maxLength(campo, massimo);
           disabled(campo, () => datiDaTarga());
         }
-        validate(campi.targa, ({ value }) => (targaValida(value()) ? null : { kind: 'pattern' }));
+        validate(campi.targa, ({ value }) =>
+          targaValida(value()) ? null : { kind: "pattern" },
+        );
         maxLength(campi.targa, 50);
       },
       { injector: this.injector },

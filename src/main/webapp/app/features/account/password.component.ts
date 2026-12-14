@@ -1,15 +1,14 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form, maxLength, minLength, required } from '@angular/forms/signals';
-import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { primoErrore } from '../../shared/form/errori';
 import { SessioneAppService } from '../../core/sessione/sessione-app.service';
 import { AccountService } from './account.service';
 import { PasswordStrengthComponent } from './password-strength.component';
+import { IconaComponent } from '../../shared/icona/icona.component';
 
 /**
  * Cambio password (rotta '#/password'):
@@ -17,7 +16,7 @@ import { PasswordStrengthComponent } from './password-strength.component';
  */
 @Component({
   selector: 'app-password',
-  imports: [MatIconModule, FormField, FormRoot, MatButtonModule, MatFormFieldModule, MatInputModule, TranslatePipe, PasswordStrengthComponent],
+  imports: [IconaComponent, FormField, FormRoot, MatFormFieldModule, MatInputModule, TranslatePipe, PasswordStrengthComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/elenco/sezione.scss', './account.scss'],
   template: `
@@ -36,7 +35,7 @@ import { PasswordStrengthComponent } from './password-strength.component';
         <form class="account__form" [formRoot]="modulo">
           <mat-form-field>
             <mat-label>{{ 'global.form.newpassword' | translate }}</mat-label>
-            <mat-icon matIconPrefix class="icona">lock</mat-icon>
+            <app-icona matIconPrefix class="icona" nome="lock" />
             <input matInput type="password" [formField]="modulo.password" autocomplete="new-password"
               [placeholder]="'global.form.newpassword.placeholder' | translate" data-testid="password" />
             @switch (primoErrore(modulo.password)) {
@@ -54,7 +53,7 @@ import { PasswordStrengthComponent } from './password-strength.component';
           <app-password-strength [password]="modulo.password().value()" />
           <mat-form-field>
             <mat-label>{{ 'global.form.confirmpassword' | translate }}</mat-label>
-            <mat-icon matIconPrefix class="icona">lock</mat-icon>
+            <app-icona matIconPrefix class="icona" nome="lock" />
             <input matInput type="password" [formField]="modulo.confirmPassword" autocomplete="new-password"
               [placeholder]="'global.form.confirmpassword.placeholder' | translate" data-testid="confirmPassword" />
             @switch (primoErrore(modulo.confirmPassword)) {
@@ -70,8 +69,8 @@ import { PasswordStrengthComponent } from './password-strength.component';
             }
           </mat-form-field>
           <div class="account__azioni">
-            <button mat-flat-button type="submit" [disabled]="modulo().invalid()" data-testid="salva">
-              <mat-icon class="icona">save</mat-icon>{{ 'password.form.button' | translate }}
+            <button class="btn btn-primary btn-xs" type="submit" [disabled]="modulo().invalid()" data-testid="salva">
+              <app-icona class="icona" nome="save" />{{ 'password.form.button' | translate }}
             </button>
           </div>
         </form>

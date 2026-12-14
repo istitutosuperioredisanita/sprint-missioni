@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { COOKIE_TOKEN, loginAndOpen, mockBackend, TEST_FAQ, TEST_TOKEN } from './mock-backend';
 
@@ -48,7 +50,7 @@ test('FAQ: pagina Angular Material dentro ngRoute', async ({ page }) => {
 
   const faq = page.locator('app-faq');
   await expect(faq.getByRole('heading', { name: 'FAQ' })).toBeVisible();
-  await expect(faq.locator('mat-expansion-panel')).toHaveCount(TEST_FAQ.length);
+  await expect(faq.locator('.accordion-item')).toHaveCount(TEST_FAQ.length);
   await faq.getByText(TEST_FAQ[0].anomalia).click();
   await expect(faq.getByText(TEST_FAQ[0].risposta)).toBeVisible();
   expect(errors).toEqual([]);
@@ -106,17 +108,23 @@ test('ordine di missione: senza afferenza valida torna alla home con il messaggi
   expect(errors).toEqual([]);
 });
 
-test('tema ISS: barra blu, banner solo in home, sezioni arrotondate', async ({ page }) => {
+test('intestazione e piede di Bootstrap Italia, banner solo in home, sezioni arrotondate', async ({ page }) => {
   await mockBackend(page);
   await loginAndOpen(page, '/');
-  const navbar = page.locator('app-menu nav.menu');
-  await expect(navbar).toHaveCSS('background-color', 'rgb(1, 44, 84)');
+  // intestazione: fascia slim blu scuro, fascia centrale e barra di navigazione blu #0066CC; voce della pagina corrente
+  await expect(page.locator('app-menu .it-header-slim-wrapper')).toHaveCSS('background-color', 'rgb(0, 89, 179)');
+  await expect(page.locator('app-menu .it-header-center-wrapper')).toHaveCSS('background-color', 'rgb(0, 102, 204)');
+  await expect(page.locator('app-menu .it-header-navbar-wrapper')).toHaveCSS('background-color', 'rgb(0, 102, 204)');
+  await expect(page.locator('app-menu nav .nav-link[aria-current="page"]')).toHaveAttribute('href', '#/');
+  await expect(page.locator('footer.it-footer .it-footer-main')).toBeVisible();
   await expect(page.locator('.iss-banner')).toBeVisible();
 
   await page.evaluate(() => (location.hash = '#/rimborso-missione'));
   await expect(page.locator('.iss-banner')).toBeHidden();
-  // il rimborso ha le sezioni arrotondate come le altre pagine
-  await expect(page.locator('.vista .sezione:visible').first()).toHaveCSS('border-radius', '12px');
+  // il rimborso ha le sezioni a card di Bootstrap Italia come le altre pagine: angoli 4px, titolo su fondo bianco
+  const sezione = page.locator('.vista .sezione:visible').first();
+  await expect(sezione).toHaveCSS('border-radius', '4px');
+  await expect(sezione.locator('.sezione__titolo')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 });
 
 test('nessuno script o libreria non usati viene caricato', async ({ page }) => {
@@ -155,7 +163,7 @@ test('nessuno script o libreria non usati viene caricato', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('icone Material dal font incluso nella build (niente glyphicon o Font Awesome nei componenti)', async ({ page }) => {
+test('icone SVG di Bootstrap Italia e caratteri inclusi nella build (niente font di icone, glyphicon o Font Awesome)', async ({ page }) => {
   const errors = collectErrors(page);
   const font: string[] = [];
   page.on('request', (r) => {
@@ -163,19 +171,45 @@ test('icone Material dal font incluso nella build (niente glyphicon o Font Aweso
   });
   await mockBackend(page);
   await loginAndOpen(page, '/');
-  const icona = page.locator('app-menu mat-icon', { hasText: 'home' }).first();
-  await expect(icona).toHaveCSS('font-family', /Material Icons Outlined/);
-  await expect.poll(() => page.evaluate(() => document.fonts.check('24px "Material Icons Outlined"', 'home'))).toBe(true);
   await page.locator('app-menu').getByTestId('menu-anagrafiche').click();
-  await expect(page.locator('.mat-mdc-menu-panel mat-icon', { hasText: 'directions_car' })).toBeVisible();
-  // nessun componente usa piu' glyphicon o Font Awesome; il font delle icone e' locale, senza CDN
-  expect(await page.locator('.glyphicon, .fa').count()).toBe(0);
+  const icona = page.locator('.mat-mdc-menu-panel app-icona[data-icona="directions_car"]');
+  await expect(icona).toBeVisible();
+  await expect(icona.locator('use')).toHaveAttribute('href', 'images/icone-missioni.svg#mi-auto');
+  await expect(icona).toHaveCSS('width', '20px');
+  // Auto Propria e Dati Patente con le icone dell'applicazione, come le schede dell'autorizzazione all'auto propria
+  await expect(page.locator('.mat-mdc-menu-panel a[href="#/datiPatente"] app-icona use')).toHaveAttribute('href', 'images/icone-missioni.svg#mi-patente');
+  // nessun componente usa piu' mat-icon, glyphicon o Font Awesome
+  expect(await page.locator('mat-icon, .glyphicon, .fa').count()).toBe(0);
+  // solo i caratteri di Bootstrap Italia (Titillium Web, Roboto Mono, Lora), dalla build e senza CDN
   expect(font.length).toBeGreaterThan(0);
-  expect(font.every((f) => /material-icons-outlined-[A-Z0-9]+\.woff2$/.test(f)), font.join()).toBe(true);
+  expect(font.every((f) => /\/media\/(titillium-web|roboto-mono|lora)-[a-z0-9_-]*?-?[A-Z0-9]+\.woff2$/.test(f)), font.join()).toBe(true);
   for (const url of ['styles/bootstrap.css', 'styles/font-awesome.css', 'styles/missioni.css', 'fonts/fontawesome-webfont.woff']) {
     expect((await page.request.get(url)).status(), url).toBe(404);
   }
   expect(errors).toEqual([]);
+});
+
+test('icone di Bootstrap Italia: lo sprite e\' servito dalla build e contiene tutte le icone usate', async ({ page }) => {
+  const sprite = await (await page.request.get('bootstrap-italia/svg/sprites.svg')).text();
+  const nelloSprite = new Set([...sprite.matchAll(/id="(it-[a-z0-9-]+)"/g)].map((m) => m[1]));
+  expect(nelloSprite.size).toBeGreaterThan(100);
+  // tutte le icone della tabella di app-icona (nomi Material -> nomi Bootstrap Italia)
+  const sorgente = readFileSync(join(__dirname, '../src/main/webapp/app/shared/icona/icona.component.ts'), 'utf8');
+  const tabella = [...sorgente.matchAll(/^\s+[a-z_]+: '(it-[a-z0-9-]+)',$/gm)].map((m) => m[1]);
+  expect(tabella.length).toBeGreaterThan(50);
+  expect(tabella.filter((n) => !nelloSprite.has(n))).toEqual([]);
+  // icone dell'applicazione (patente, auto, percorso): nello sprite images/icone-missioni.svg
+  const spriteMissioni = await (await page.request.get('images/icone-missioni.svg')).text();
+  const inMissioni = new Set([...spriteMissioni.matchAll(/id="(mi-[a-z0-9-]+)"/g)].map((m) => m[1]));
+  const tabellaMi = [...sorgente.matchAll(/^\s+[a-z_]+: '(mi-[a-z0-9-]+)',$/gm)].map((m) => m[1]);
+  expect(tabellaMi.length).toBeGreaterThan(0);
+  expect(tabellaMi.filter((n) => !inMissioni.has(n))).toEqual([]);
+  // e quelle mostrate nell'intestazione
+  await mockBackend(page);
+  await loginAndOpen(page, '/');
+  const usate = await page.locator('app-menu use').evaluateAll((u) => u.map((e) => e.getAttribute('href')!.split('#')[1]));
+  expect(usate.length).toBeGreaterThan(0);
+  expect(usate.filter((n) => !nelloSprite.has(n) && !inMissioni.has(n))).toEqual([]);
 });
 
 test('pagina senza residui: lingua it, solo traduzioni it/en, sessione dai servizi Angular', async ({ page }) => {
@@ -230,4 +264,35 @@ test('pagine in file separati, scaricate in background dopo l\'avvio: poi si apr
   }
   expect(pezzi.size).toBe(scaricati);
   expect(errors).toEqual([]);
+});
+
+test('piede sempre in fondo: nelle pagine corte tocca il fondo della finestra, nelle lunghe viene dopo il contenuto', async ({ page }) => {
+  await mockBackend(page);
+  await page.setViewportSize({ width: 1280, height: 1200 });
+  await loginAndOpen(page, '/manual');
+  for (const percorso of ['/manual', '/datiPatente', '/settings', '/error']) {
+    await page.goto(`/#${percorso}`);
+    await expect.poll(() => page.evaluate(() => location.hash)).toBe(`#${percorso}`);
+    await expect(page.locator('main#contenuto')).not.toBeEmpty();
+    const misure = await page.evaluate(() => {
+      const piede = document.querySelector('footer.it-footer')!.getBoundingClientRect();
+      const main = document.querySelector('main#contenuto')!.getBoundingClientRect();
+      return { fondoPiede: Math.round(piede.bottom), finestra: window.innerHeight, fondoMain: Math.round(main.bottom), cimaPiede: Math.round(piede.top) };
+    });
+    // nessuno spazio vuoto sotto il piede, e il piede non copre la pagina
+    expect(misure.fondoPiede, percorso).toBe(misure.finestra);
+    expect(misure.cimaPiede, percorso).toBeGreaterThanOrEqual(misure.fondoMain);
+  }
+
+  // pagina piu' alta della finestra: il piede segue il contenuto, la pagina scorre
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto('/#/elenco-ordini-missione');
+  await expect(page.locator('app-elenco-ordini')).toBeVisible();
+  const lunga = await page.evaluate(() => {
+    const piede = document.querySelector('footer.it-footer')!.getBoundingClientRect();
+    const main = document.querySelector('main#contenuto')!.getBoundingClientRect();
+    return { cimaPiede: piede.top, fondoMain: main.bottom, alto: document.documentElement.scrollHeight, finestra: window.innerHeight };
+  });
+  expect(lunga.alto).toBeGreaterThan(lunga.finestra);
+  expect(lunga.cimaPiede).toBeGreaterThanOrEqual(lunga.fondoMain);
 });

@@ -1,13 +1,12 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, effect, inject, input, signal, untracked } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { isApplicationError } from '../../core/http/app-error.interceptor';
 import { SessioneAppService } from '../../core/sessione/sessione-app.service';
 import { UiService } from '../../core/ui/ui.service';
+import { IconaComponent } from '../icona/icona.component';
 
 export interface AllegatoOrdine {
   id: string;
@@ -25,13 +24,10 @@ const LIMITE = 500000;
  */
 @Component({
   selector: 'app-allegati-ordine',
-  imports: [MatIconModule, MatButtonModule, MatTooltipModule, TranslatePipe],
+  imports: [IconaComponent, MatTooltipModule, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: '../elenco/sezione.scss',
   styles: `
-    .sezione--allegati {
-      --sezione: #a8d5ba;
-    }
     .allegati {
       list-style: none;
       margin: 0 0 12px;
@@ -46,18 +42,18 @@ const LIMITE = 500000;
       gap: 8px;
       padding: 4px 8px;
       border-radius: 8px;
-      background: var(--mat-sys-surface-container-low, #f3f3f6);
+      background: var(--mat-sys-surface-container-low, #f3f7fc);
     }
     .allegati a {
       flex: 1;
       overflow-wrap: anywhere;
     }
     .allegati__elimina {
-      color: var(--mat-sys-error, #ba1a1a);
+      color: var(--mat-sys-error, #cc334d);
     }
     .allegati__vuoto {
       margin: 0 0 12px;
-      color: var(--mat-sys-on-surface-variant, #44474e);
+      color: var(--mat-sys-on-surface-variant, #5d7083);
     }
     .allegati__file {
       display: none;
@@ -80,13 +76,13 @@ const LIMITE = 500000;
           <ul class="allegati">
             @for (a of allegati(); track a.id) {
               <li>
-                <mat-icon>download</mat-icon>
+                <app-icona nome="download" />
                 <a target="_blank" [href]="link(a)" [matTooltip]="'rimborso-missione-dettagli.form.dettaglio-spese.download-file' | translate">{{ a.nomeFile }}</a>
                 @if (eliminabili()) {
-                  <button mat-icon-button type="button" class="allegati__elimina" (click)="elimina(a)" data-testid="elimina-allegato"
+                  <button type="button" class="btn btn-icona allegati__elimina" (click)="elimina(a)" data-testid="elimina-allegato"
                           [matTooltip]="'rimborso-missione-dettagli.form.dettaglio-spese.remove-file' | translate"
                           [attr.aria-label]="'rimborso-missione-dettagli.form.dettaglio-spese.remove-file' | translate">
-                    <mat-icon>delete</mat-icon>
+                    <app-icona nome="delete" />
                   </button>
                 }
               </li>
@@ -97,8 +93,8 @@ const LIMITE = 500000;
         }
         @if (caricabili()) {
           <input #file class="allegati__file" type="file" data-testid="upload" (change)="carica($event)" />
-          <button mat-stroked-button type="button" [disabled]="caricamento()" (click)="file.click()">
-            <mat-icon>add</mat-icon> {{ caricamento() ? 'Caricamento…' : 'Aggiungi Allegato' }}
+          <button class="btn btn-outline-primary btn-xs" type="button" [disabled]="caricamento()" (click)="file.click()">
+            <app-icona nome="add" /> {{ caricamento() ? 'Caricamento…' : 'Aggiungi Allegato' }}
           </button>
         }
       </div>

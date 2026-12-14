@@ -164,7 +164,7 @@ export class MandatoAnticipoOrdine {
       return;
     }
     if (datiMandatoIndicati && !this.verificato()) {
-      ui.error('Verificare l\'esistenza del mandato cliccando sull\'icona <mat-icon>search</mat-icon>');
+      ui.error('Verificare l\'esistenza del mandato cliccando sull\'icona di ricerca (lente)');
       return;
     }
     ui.confirmCRUD(

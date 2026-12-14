@@ -1,18 +1,17 @@
 import { DataItPipe } from '../../core/date/date-utils.service';
 import { HttpClient, HttpEventType } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 
 import { isApplicationError } from '../../core/http/app-error.interceptor';
 import { SessioneAppService } from '../../core/sessione/sessione-app.service';
 import { UiService } from '../../core/ui/ui.service';
+import { IconaComponent } from '../../shared/icona/icona.component';
+import { BarraAvanzamentoComponent } from '../../shared/caricamento/barra-avanzamento.component';
+import { CaricamentoComponent } from '../../shared/caricamento/caricamento.component';
 
 /** Manuale caricato su documentale (CMISFileAttachmentComplete). */
 export interface Manuale {
@@ -30,7 +29,7 @@ const MAX_SIZE = 10 * 1024 * 1024;
  */
 @Component({
   selector: 'app-manual',
-  imports: [MatIconModule, DataItPipe, MatButtonModule, MatProgressBarModule, MatProgressSpinnerModule, MatTableModule, MatTooltipModule, TranslatePipe],
+  imports: [IconaComponent, DataItPipe, BarraAvanzamentoComponent, CaricamentoComponent, MatTableModule, MatTooltipModule, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './manual.component.html',
   styleUrl: './manual.component.scss',

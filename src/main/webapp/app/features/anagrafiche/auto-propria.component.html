@@ -5,8 +5,8 @@
     <h2>{{ 'autoPropria.title' | translate: { lastname: u.lastName, firstname: u.firstName } }}</h2>
 
     <div>
-      <button mat-flat-button type="button" data-testid="aggiungi" [disabled]="adding() || !patenteInserita()" (click)="add()">
-        <mat-icon>add</mat-icon> {{ 'autoPropria.form.addAuto' | translate }}
+      <button class="btn btn-primary btn-xs" type="button" data-testid="aggiungi" [disabled]="adding() || !patenteInserita()" (click)="add()">
+        <app-icona nome="add" /> {{ 'autoPropria.form.addAuto' | translate }}
       </button>
     </div>
     @if (patenteInserita() === false) {
@@ -14,7 +14,7 @@
     }
 
     @if (loading()) {
-      <div class="anagrafica__state"><mat-spinner diameter="32" /></div>
+      <div class="anagrafica__state"><app-caricamento /></div>
     } @else {
       <div class="scorrimento-orizzontale">
         <table mat-table class="anagrafica__table" [dataSource]="righe()">
@@ -81,22 +81,22 @@
             <th mat-header-cell *matHeaderCellDef></th>
             <td mat-cell *matCellDef="let r" class="anagrafica__buttons">
               @if (r.editor; as e) {
-                <button mat-icon-button type="button" data-testid="salva" [disabled]="!canSave(r)" (click)="save(r)"
+                <button class="btn btn-icona" type="button" data-testid="salva" [disabled]="!canSave(r)" (click)="save(r)"
                         [matTooltip]="'global.button.saveEdit' | translate" [attr.aria-label]="'global.button.saveEdit' | translate">
-                  <mat-icon style="color: green">check</mat-icon>
+                  <app-icona style="color: green" nome="check" />
                 </button>
-                <button mat-icon-button type="button" (click)="undo(r)"
+                <button class="btn btn-icona" type="button" (click)="undo(r)"
                         [matTooltip]="'global.button.undo' | translate" [attr.aria-label]="'global.button.undo' | translate">
-                  <mat-icon style="color: orange">close</mat-icon>
+                  <app-icona style="color: orange" nome="close" />
                 </button>
               } @else {
-                <button mat-icon-button type="button" (click)="edit(r)"
+                <button class="btn btn-icona" type="button" (click)="edit(r)"
                         [matTooltip]="'global.button.edit' | translate" [attr.aria-label]="'global.button.edit' | translate">
-                  <mat-icon>edit</mat-icon>
+                  <app-icona nome="edit" />
                 </button>
-                <button mat-icon-button type="button" (click)="confirmDelete(r)"
+                <button class="btn btn-icona" type="button" (click)="confirmDelete(r)"
                         [matTooltip]="'global.button.remove' | translate" [attr.aria-label]="'global.button.remove' | translate">
-                  <mat-icon style="color: red">delete</mat-icon>
+                  <app-icona style="color: red" nome="delete" />
                 </button>
               }
             </td>

@@ -1,11 +1,10 @@
 import { DataItPipe } from '../../../core/date/date-utils.service';
 import { ChangeDetectionStrategy, Component, inject, input, signal, TemplateRef, viewChild } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { OrdineMissioneService, StoriaOrdine } from './ordine-missione.service';
+import { IconaComponent } from '../../../shared/icona/icona.component';
 
 /**
  * Pulsante "Cronologia" con la finestra dei respingimenti dell'ordine
@@ -13,11 +12,11 @@ import { OrdineMissioneService, StoriaOrdine } from './ordine-missione.service';
  */
 @Component({
   selector: 'app-cronologia-ordine',
-  imports: [MatIconModule, DataItPipe, MatButtonModule, MatDialogModule, TranslatePipe],
+  imports: [IconaComponent, DataItPipe, MatDialogModule, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <button mat-button type="button" data-testid="cronologia" (click)="apri()">
-      <mat-icon>schedule</mat-icon> {{ 'missione.form.history-respingi' | translate }}
+    <button class="btn btn-link btn-xs" type="button" data-testid="cronologia" (click)="apri()">
+      <app-icona nome="schedule" /> {{ 'missione.form.history-respingi' | translate }}
     </button>
     <ng-template #finestra>
       <h2 mat-dialog-title>{{ 'missione.form.history-respingi' | translate }}</h2>
@@ -48,7 +47,7 @@ import { OrdineMissioneService, StoriaOrdine } from './ordine-missione.service';
         }
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button mat-dialog-close>{{ 'global.button.close' | translate }}</button>
+        <button class="btn btn-outline-primary btn-xs" type="button" mat-dialog-close>{{ 'global.button.close' | translate }}</button>
       </mat-dialog-actions>
     </ng-template>
   `,
@@ -61,11 +60,11 @@ import { OrdineMissioneService, StoriaOrdine } from './ordine-missione.service';
     .cronologia td {
       padding: 6px 10px;
       text-align: center;
-      border-bottom: 1px solid var(--mat-sys-outline-variant, #c4c6d0);
+      border-bottom: 1px solid var(--mat-sys-outline-variant, #d9dadb);
     }
     .cronologia th {
       font-weight: 500;
-      background: var(--mat-sys-surface-container, #eceef4);
+      background: var(--mat-sys-surface-container, #f5f5f5);
     }
     .vuoto {
       text-align: center;

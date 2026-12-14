@@ -89,7 +89,6 @@ const json = (route: Route, body: unknown, status = 200) =>
 export const TEST_TOKEN = 'test-token';
 /** Nome del cookie HttpOnly con il token (TokenCookie.NOME nel backend). */
 export const COOKIE_TOKEN = 'missioni_token';
-
 /**
  * Simula il backend Spring: login OAuth2 (oauth/token) e dati dell'utente TEST_ACCOUNT,
  * FAQ con TEST_FAQ e una risposta vuota per tutte le altre chiamate api/.
@@ -148,6 +147,9 @@ export async function mockBackend(page: Page, overrides: Partial<MockState> = {}
     if (path.endsWith('/api/rest/ldap/account/token')) return json(route, { uid: TEST_ACCOUNT.uid });
     if (path.endsWith('/api/current-account')) return json(route, state.account);
     const method = route.request().method();
+    // come Spring Boot 3: un indirizzo con la barra finale non corrisponde all'endpoint senza barra (solo il proxy,
+    // ProxyResource, e' mappato anche con la barra: "api/proxy/{app}/")
+    if (path.endsWith('/') && !path.startsWith('/api/proxy/')) return json(route, { status: 404, error: 'Not Found', path }, 404);
     if (method !== 'GET') {
       let body: unknown = null;
       try {
@@ -276,6 +278,10 @@ export async function mockBackend(page: Page, overrides: Partial<MockState> = {}
       return json(route, state.home[fonte] ?? []);
     }
     if (path.endsWith('/api/rest/config/message') && method === 'GET') return route.fulfill({ status: 200, contentType: 'text/plain', body: state.messaggio });
+    if (path.endsWith('/api/rest/config/message') && method === 'POST') {
+      state.messaggio = route.request().postData() ?? '';
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '' });
+    }
     if (path.endsWith('/api/rest/config/faq')) return json(route, TEST_FAQ);
     if (path.endsWith('/api/rest/date/today')) return json(route, new Date().toISOString().slice(0, 10));
     if (route.request().method() === 'GET' && /elenco|list|history|find/i.test(path)) return json(route, []);

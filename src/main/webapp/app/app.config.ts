@@ -1,7 +1,6 @@
 import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
-import { MatIconRegistry } from '@angular/material/icon';
 import { PreloadAllModules, RouteReuseStrategy, provideRouter, withHashLocation, withPreloading, withRouterConfig } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
@@ -34,10 +33,6 @@ export const appConfig: ApplicationConfig = {
       lang: 'it',
     }),
     provideAppInitializer(() => inject(LinguaService).avvia()),
-    // icone Material Icons Outlined (font @material-design-icons/font incluso nella build, nessun CDN)
-    provideAppInitializer(() => {
-      inject(MatIconRegistry).setDefaultFontSetClass('material-icons-outlined');
-    }),
     // Con la densita' ridotta (-3) l'aspetto 'fill' nasconde le etichette: si usa 'outline'.
     { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { appearance: 'outline' } },
   ],

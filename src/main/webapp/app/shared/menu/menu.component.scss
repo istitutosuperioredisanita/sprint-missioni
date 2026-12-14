@@ -1,146 +1,162 @@
-// Barra superiore blu ISS, sempre in alto; stili non incapsulati (ViewEncapsulation.None), classi menu__*.
-$brand: #012c54;
+// Intestazione di Bootstrap Italia: qui solo i ritocchi per l'applicazione (logo, pulsanti della fascia slim,
+// pannelli dei menu a tendina, pulsanti del menu SSO del CNR). Stili non incapsulati (ViewEncapsulation.None):
+// i pannelli dei menu sono nell'overlay, fuori dal componente. Classi menu__*.
+@use 'sass:color';
+
+$primario: #0066cc;
 
 app-menu {
   display: block;
-  position: sticky;
-  top: 0;
-  z-index: 1030;
 }
 
-.menu {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  min-height: 56px;
-  padding: 0 max(16px, calc((100vw - 1170px) / 2));
-  background: $brand;
-  color: #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
-}
-
-.menu__barra {
-  display: flex;
-  align-items: center;
-  min-height: 56px;
-}
-
-.menu__marchio {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #fff;
-  text-decoration: none;
-  &:hover,
-  &:focus {
-    color: #fff;
-    text-decoration: none;
+// Fascia slim: ente a sinistra; lingua, menu SSO ed Esci a destra
+.it-header-slim-wrapper {
+  .it-header-slim-right-zone {
+    gap: 8px;
   }
-}
-.menu__logo {
-  height: 36px;
-  width: 36px;
-  padding: 3px;
-  border-radius: 50%;
-  background: #fff;
-}
-.menu__titolo {
-  font: 500 20px/28px Roboto, 'Helvetica Neue', sans-serif;
-}
-.menu__spazio {
-  flex: 1 1 auto;
+  // pulsante Lingua come link (Bootstrap Italia da' ai pulsanti della fascia slim un fondo scuro)
+  .it-header-slim-wrapper-content .it-header-slim-right-zone button.menu__slim-pulsante {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    box-shadow: none;
+    &:hover {
+      text-decoration: underline;
+    }
+    .icona {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
+  .menu__esci {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
 }
 .menu__sso:empty {
   display: none;
 }
-.menu__hamburger {
-  display: none !important;
-  color: #fff !important;
-}
-
-.menu__voci {
-  flex: 1 1 auto;
-  > ul {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 2px;
-    margin: 0;
-    padding: 0;
+.sso-cnr-menu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  li {
     list-style: none;
   }
-  .mat-mdc-button {
-    --mat-button-text-label-text-color: rgba(255, 255, 255, 0.86);
-    --mat-button-text-state-layer-color: #fff;
-    border-radius: 20px;
-    &:hover,
-    &:focus-visible {
-      color: #fff;
-    }
-    &[aria-expanded='true'] {
-      color: #fff;
-      background: rgba(255, 255, 255, 0.14);
-    }
-    .mat-icon {
-      margin-right: 6px;
-    }
-    .caret {
-      margin-left: 4px;
+  a {
+    color: #fff;
+    font-weight: 600;
+  }
+}
+
+// Fascia centrale: logo ISS nel cerchio bianco
+.it-header-center-wrapper .it-brand-wrapper a {
+  .menu__logo {
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    margin-right: 12px;
+    padding: 4px;
+    border-radius: 50%;
+    background: #fff;
+  }
+  @media (max-width: 991.98px) {
+    .menu__logo {
+      width: 40px;
+      height: 40px;
+      padding: 2px;
     }
   }
 }
 
+// Barra di navigazione
+.it-header-navbar-wrapper .navbar {
+  // sfondo del pannello laterale (un pulsante, per chiuderlo con un clic): senza l'aspetto di un pulsante
+  button.overlay {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    cursor: default;
+  }
+  .custom-navbar-toggler .icona {
+    width: 32px;
+    height: 32px;
+  }
+  .close-menu .icona {
+    width: 32px;
+    height: 32px;
+    color: #fff;
+  }
+  .navbar-nav {
+    .nav-link {
+      gap: 4px;
+    }
+    .dropdown-toggle {
+      &::after {
+        display: none;
+      }
+      .icona {
+        width: 1.25rem;
+        height: 1.25rem;
+        transition: transform 0.3s;
+      }
+      &[aria-expanded='true'] .icona {
+        transform: scaleY(-1);
+      }
+    }
+    // pulsanti aggiunti dal menu SSO del CNR (li.sso-voce > a)
+    > li:not(.nav-item) {
+      display: flex;
+      > a {
+        display: flex;
+        align-items: center;
+        padding: 13px 24px;
+        color: #fff;
+        font-weight: 600;
+      }
+    }
+  }
+  // sotto 992px le voci sono nel pannello laterale bianco: testo blu
+  @media (max-width: 991.98px) {
+    .navbar-nav > li:not(.nav-item) > a {
+      color: $primario;
+    }
+  }
+}
+
+// Pannelli dei menu a tendina (mat-menu): colori, angoli e ombra di Bootstrap Italia arrivano da mat.menu-overrides
+// (material-theme.scss); qui solo le misure del pannello dell'intestazione.
 .mat-mdc-menu-panel.menu__pannello {
+  min-width: 240px;
   max-width: min(440px, calc(100vw - 16px));
 }
 .menu__pannello {
   .mat-mdc-menu-item {
-    min-height: 40px;
+    min-height: 44px;
+    text-decoration: none;
     .mat-mdc-menu-item-text {
       white-space: nowrap;
     }
-    text-decoration: none;
-    .mat-icon {
+    app-icona {
       margin-right: 10px;
-      color: var(--mat-sys-on-surface-variant, #44474e);
     }
     &:hover,
     &:focus {
-      text-decoration: none;
+      text-decoration: underline;
+      color: color.adjust($primario, $lightness: -10%);
     }
   }
   .menu__attiva {
-    font-weight: 600;
-    background: var(--mat-sys-secondary-container, #d7e3f9);
-  }
-}
-
-@media (max-width: 767px) {
-  .menu {
-    padding: 0 8px 0 16px;
-  }
-  .menu__barra {
-    width: 100%;
-  }
-  .menu__hamburger {
-    display: inline-flex !important;
-  }
-  .menu__voci {
-    display: none;
-    flex-basis: 100%;
-    padding-bottom: 8px;
-    border-top: 1px solid rgba(255, 255, 255, 0.15);
-    > ul {
-      flex-direction: column;
-      align-items: stretch;
-    }
-    .mat-mdc-button {
-      justify-content: flex-start;
-      width: 100%;
-    }
-  }
-  .menu__voci--aperto {
-    display: block;
+    background: #e6f2ff;
   }
 }

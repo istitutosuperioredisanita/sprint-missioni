@@ -364,7 +364,9 @@ export class AuthService {
     if (!isFromKeycloak) return;
     caricaMenuSsoCnr().then(
       (sso) => {
-        const targetElement = screen.width < 768 ? '.sso-cnr-menu' : '#navbar-collapse > ul';
+        // sotto 992px (breakpoint lg di Bootstrap Italia) la barra di navigazione e' nel pannello laterale chiuso:
+        // i pulsanti vanno nella fascia slim, sempre visibile
+        const targetElement = screen.width < 992 ? '.sso-cnr-menu' : '#navbar-collapse > ul';
         const account = this.storage.get<{ login: string; firstName: string; lastName: string }>('account')!;
         sso.createAppsMenuAndButton(targetElement, { placement: 'right' });
         sso.createUserMenuAndButton(targetElement, {

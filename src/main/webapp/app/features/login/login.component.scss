@@ -26,13 +26,13 @@
   place-items: center;
   font-size: 24px;
   top: 0;
-  color: var(--mat-sys-on-primary-container, #001c39);
-  background: var(--mat-sys-primary-container, #d4e3ff);
+  color: var(--mat-sys-on-primary-container, #004d99);
+  background: var(--mat-sys-primary-container, #e6f2ff);
 }
 .login__titolo {
   margin: 0;
   font: var(--mat-sys-headline-small, 400 24px/32px Roboto, sans-serif);
-  color: var(--mat-sys-on-surface, #1a1c1f);
+  color: var(--mat-sys-on-surface, #1a1c20);
 }
 .login__errore {
   display: flex;
@@ -40,9 +40,9 @@
   align-items: flex-start;
   padding: 12px 16px;
   margin-bottom: 16px;
-  border-radius: 12px;
-  color: var(--mat-sys-on-error-container, #410002);
-  background: var(--mat-sys-error-container, #ffdad6);
+  border-radius: 4px;
+  color: var(--mat-sys-on-error-container, #8a1f31);
+  background: var(--mat-sys-error-container, #fbe9ec);
 }
 .login__form {
   display: flex;
@@ -50,10 +50,6 @@
   gap: 4px;
 }
 .login__pulsante {
-  height: 44px;
+  min-height: 44px;
   margin-top: 4px;
-  border-radius: 22px;
-  .mat-icon {
-    margin-left: 6px;
-  }
 }

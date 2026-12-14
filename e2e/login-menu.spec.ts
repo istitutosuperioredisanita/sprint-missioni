@@ -126,6 +126,19 @@ test('menu su telefono: le voci si aprono e si chiudono con il pulsante a tre ri
   await page.locator('.mat-mdc-menu-panel a[href="#/elenco-ordini-missione"]').click();
   await expect(page.locator('app-elenco-ordini')).toHaveCount(1);
   await expect(menu.locator('#navbar-collapse')).toBeHidden();
+
+  // pannello laterale di Bootstrap Italia: si chiude anche con Esc e con il pulsante di chiusura
+  await apri.click();
+  await expect(menu.locator('#navbar-collapse')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu.locator('#navbar-collapse')).toBeHidden();
+  await expect(apri).toHaveAttribute('aria-expanded', 'false');
+  await apri.click();
+  await menu.getByRole('button', { name: 'Chiudi il menu' }).click();
+  await expect(menu.locator('#navbar-collapse')).toBeHidden();
+  // la fascia slim resta nello schermo: Lingua e Disconnetti sempre raggiungibili
+  await expect(menu.getByTestId('menu-lingua')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
 test('menu: ordini da rendere definitivi solo per chi e\' abilitato (account.abilitatoRendereDefinitivo)', async ({ page }) => {

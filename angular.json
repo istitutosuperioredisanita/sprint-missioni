@@ -61,6 +61,11 @@
                 "output": "protected"
               },
               {
+                "glob": "sprites.svg",
+                "input": "node_modules/bootstrap-italia/dist/svg",
+                "output": "bootstrap-italia/svg"
+              },
+              {
                 "glob": "**/*",
                 "input": "src/main/webapp/swagger-ui",
                 "output": "swagger-ui"
@@ -74,7 +79,6 @@
             "styles": [
               "src/main/webapp/app/styles/stili-base.scss",
               "src/main/webapp/app/styles/material-theme.scss",
-              "node_modules/@material-design-icons/font/outlined.css",
               "src/main/webapp/app/styles/aspetto.scss",
               {
                 "bundleName": "sso-cnr",
@@ -114,6 +118,11 @@
                 "input": "node_modules/bootstrap/js/collapse.js"
               }
             ],
+            "stylePreprocessorOptions": {
+              "sass": {
+                "silenceDeprecations": ["import", "global-builtin", "color-functions", "slash-div", "if-function"]
+              }
+            },
             "allowedCommonJsDependencies": [
               "exceljs"
             ]
@@ -123,8 +132,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "900kB",
-                  "maximumError": "1MB"
+                  "maximumWarning": "1.1MB",
+                  "maximumError": "1.25MB"
                 },
                 {
                   "type": "anyComponentStyle",

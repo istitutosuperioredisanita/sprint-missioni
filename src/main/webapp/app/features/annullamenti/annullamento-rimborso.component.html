@@ -57,10 +57,10 @@
               <ul class="allegati" data-testid="allegati">
                 @for (a of lista; track a.id) {
                   <li>
-                    <mat-icon>download</mat-icon>
+                    <app-icona nome="download" />
                     <a target="_blank" [href]="linkAllegato(a)">{{ a.nomeFile }}</a>
                     @if (stato() === 'INS' && !disabilitato()) {
-                      <button mat-button type="button" class="azioni__elimina" (click)="eliminaAllegato(a)">
+                      <button type="button" class="btn btn-link btn-xs azioni__elimina" (click)="eliminaAllegato(a)">
                         {{ 'rimborso-missione-dettagli.form.dettaglio-spese.remove-file' | translate }}
                       </button>
                     }
@@ -73,8 +73,8 @@
           }
           @if (!disabilitato()) {
             <input #file class="allegati__file" type="file" data-testid="upload" (change)="caricaAllegato($event)" />
-            <button mat-stroked-button type="button" [disabled]="caricamento()" (click)="scegliFile()">
-              <mat-icon>attach_file</mat-icon> {{ caricamento() ? 'Caricamento…' : 'Aggiungi allegato' }}
+            <button class="btn btn-outline-primary btn-xs" type="button" [disabled]="caricamento()" (click)="scegliFile()">
+              <app-icona nome="attach_file" /> {{ caricamento() ? 'Caricamento…' : 'Aggiungi allegato' }}
             </button>
           }
         </div>
@@ -82,24 +82,24 @@
     }
 
     <div class="azioni">
-      <button mat-stroked-button type="button" (click)="chiudiPagina()" data-testid="chiudi">{{ 'global.button.close' | translate }}</button>
+      <button class="btn btn-outline-primary btn-xs" type="button" (click)="chiudiPagina()" data-testid="chiudi">{{ 'global.button.close' | translate }}</button>
       <span class="azioni__spazio"></span>
       @if (esiste()) {
-        <a mat-stroked-button target="_blank" [href]="linkStampa(annullamento()?.idRimborsoMissione, 'printRimborsoMissione')" data-testid="stampa">
-          <mat-icon>print</mat-icon> {{ 'global.button.print' | translate }}
+        <a class="btn btn-outline-primary btn-xs" target="_blank" [href]="linkStampa(annullamento()?.idRimborsoMissione, 'printRimborsoMissione')" data-testid="stampa">
+          <app-icona nome="print" /> {{ 'global.button.print' | translate }}
         </a>
-        <button mat-stroked-button type="button" class="azioni__elimina" (click)="elimina()" data-testid="elimina">
-          <mat-icon>delete</mat-icon> {{ 'global.button.remove' | translate }}
+        <button type="button" class="btn btn-outline-danger btn-xs azioni__elimina" (click)="elimina()" data-testid="elimina">
+          <app-icona nome="delete" /> {{ 'global.button.remove' | translate }}
         </button>
       }
       @if (puoSalvare()) {
-        <button mat-stroked-button type="button" (click)="salva()" data-testid="salva">
-          <mat-icon>list_alt</mat-icon> {{ 'annullamento-rimborso-missione.button.savedraft' | translate }}
+        <button class="btn btn-outline-primary btn-xs" type="button" (click)="salva()" data-testid="salva">
+          <app-icona nome="list_alt" /> {{ 'annullamento-rimborso-missione.button.savedraft' | translate }}
         </button>
       }
       @if (puoConfermare()) {
-        <button mat-flat-button type="button" (click)="conferma()" data-testid="conferma">
-          <mat-icon>check</mat-icon> {{ 'annullamento-rimborso-missione.button.confirm' | translate }}
+        <button class="btn btn-primary btn-xs" type="button" (click)="conferma()" data-testid="conferma">
+          <app-icona nome="check" /> {{ 'annullamento-rimborso-missione.button.confirm' | translate }}
         </button>
       }
     </div>

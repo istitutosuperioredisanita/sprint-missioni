@@ -5,7 +5,7 @@
     <h2>{{ 'datiPatente.title' | translate: { lastname: u.lastName, firstname: u.firstName } }}</h2>
 
     @if (loading()) {
-      <div class="anagrafica__state"><mat-spinner diameter="32" /></div>
+      <div class="anagrafica__state"><app-caricamento /></div>
     } @else {
       <form class="anagrafica__form" [formRoot]="modulo">
         <mat-form-field subscriptSizing="dynamic">
@@ -54,9 +54,9 @@
         </mat-form-field>
 
         <div class="anagrafica__actions">
-          <button mat-flat-button type="submit" [disabled]="saving()">{{ 'datiPatente.form.button' | translate }}</button>
+          <button class="btn btn-primary btn-xs" type="submit" [disabled]="saving()">{{ 'datiPatente.form.button' | translate }}</button>
           @if (id()) {
-            <button mat-stroked-button type="button" class="anagrafica__danger" [disabled]="saving()" (click)="confirmDelete()">
+            <button type="button" class="btn btn-outline-danger btn-xs anagrafica__danger" [disabled]="saving()" (click)="confirmDelete()">
               {{ 'global.button.remove' | translate }}
             </button>
           }

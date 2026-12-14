@@ -1,11 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslatePipe } from '@ngx-translate/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { MatIconModule } from '@angular/material/icon';
 
 import { AmministrazioneService, HealthCheck, StatoServizio } from './amministrazione.service';
+import { IconaComponent } from '../../shared/icona/icona.component';
+import { BarraAvanzamentoComponent } from '../../shared/caricamento/barra-avanzamento.component';
 
 /**
  * Controllo dello stato dei servizi (rotta '#/health', solo amministratori).
@@ -14,19 +13,19 @@ import { AmministrazioneService, HealthCheck, StatoServizio } from './amministra
  */
 @Component({
   selector: 'app-health',
-  imports: [MatIconModule, MatButtonModule, MatProgressBarModule, TranslatePipe],
+  imports: [IconaComponent, BarraAvanzamentoComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/elenco/sezione.scss', './amministrazione.scss'],
   template: `
     <section class="mat-typography">
       <div class="amm__testa">
         <h2 class="amm__titolo">{{ 'health.title' | translate }}</h2>
-        <button mat-flat-button type="button" (click)="refresh()" [disabled]="updatingHealth()" data-testid="aggiorna">
-          <mat-icon class="icona">refresh</mat-icon>{{ 'health.refresh.button' | translate }}
+        <button class="btn btn-primary btn-xs" type="button" (click)="refresh()" [disabled]="updatingHealth()" data-testid="aggiorna">
+          <app-icona class="icona" nome="refresh" />{{ 'health.refresh.button' | translate }}
         </button>
       </div>
       @if (updatingHealth()) {
-        <mat-progress-bar mode="indeterminate" />
+        <app-barra-avanzamento />
       }
       <section class="sezione">
         <div class="amm__tabella-box">
@@ -49,8 +48,8 @@ import { AmministrazioneService, HealthCheck, StatoServizio } from './amministra
                   </td>
                   <td>
                     @if (s.stato.error) {
-                      <button mat-icon-button type="button" (click)="apriErrore(s.nome)" [attr.aria-label]="'health.stacktrace' | translate">
-                        <mat-icon>{{ aperto() === s.nome ? 'visibility_off' : 'visibility' }}</mat-icon>
+                      <button class="btn btn-icona" type="button" (click)="apriErrore(s.nome)" [attr.aria-label]="'health.stacktrace' | translate">
+                        <app-icona [nome]="aperto() === s.nome ? 'visibility_off' : 'visibility'" />
                       </button>
                       @if (aperto() === s.nome) {
                         <pre class="amm__pre">{{ s.stato.error }}</pre>
