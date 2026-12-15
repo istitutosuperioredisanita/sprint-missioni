@@ -15,7 +15,7 @@ import { IconaComponent } from '../../shared/icona/icona.component';
   imports: [IconaComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="error-page mat-typography">
+    <section class="error-page">
       @if (account; as a) {
         <div class="error-page__card">
           <div class="error-page__corpo">

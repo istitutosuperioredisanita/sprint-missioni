@@ -1,11 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form, maxLength, pattern, required } from '@angular/forms/signals';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { fromServerDate, itDateProviders, toServerDate } from '../../core/date/it-date-adapter';
+import { fromServerDate, toServerDate } from '../../core/date/date-server';
 import { isApplicationError } from '../../core/http/app-error.interceptor';
 import { AccountUtente } from '../../core/modelli/modelli';
 import { UiService } from '../../core/ui/ui.service';
@@ -13,6 +10,7 @@ import { primoErrore } from '../../shared/form/errori';
 import { UtenteLavoroComponent } from '../../shared/utente-lavoro/utente-lavoro.component';
 import { AnagraficheService, NUMERO_PATENTE_REGEX } from './anagrafiche.service';
 import { CaricamentoComponent } from '../../shared/caricamento/caricamento.component';
+import { CAMPI } from '../../shared/campo';
 
 interface ValoriPatente {
   numero: string;
@@ -30,14 +28,11 @@ const VUOTI: ValoriPatente = { numero: '', dataRilascio: null, dataScadenza: nul
   imports: [
     FormField,
     FormRoot,
-    MatDatepickerModule,
-    MatFormFieldModule,
-    MatInputModule,
+    ...CAMPI,
     CaricamentoComponent,
     TranslatePipe,
     UtenteLavoroComponent,
   ],
-  providers: [itDateProviders],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dati-patente.component.html',
   styleUrl: './anagrafiche.scss',

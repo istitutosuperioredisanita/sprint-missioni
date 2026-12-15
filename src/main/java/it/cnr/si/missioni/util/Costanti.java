@@ -77,7 +77,6 @@ public class Costanti {
     public final static String NOME_CACHE_ID_SEDE = "cacheIdSede";
     public final static String NOME_CACHE_DATI_ACCOUNT = "cacheAccount";
     public final static String NOME_CACHE_DATI_UO = "cacheDatiUo";
-    public final static String NOME_CACHE_DATI_UTENTI_PRESIDENTE_SPECIALI = "cacheDatiUtentiPresidenteSpeciali";
     public final static String NOME_CACHE_FAQ = "cacheFaq";
     public final static String NOME_CACHE_USER_SPECIAL = "cacheUserSpecial";
     public final static String NOME_CACHE_SERVICES_SIGLA = "cacheServicesSigla";

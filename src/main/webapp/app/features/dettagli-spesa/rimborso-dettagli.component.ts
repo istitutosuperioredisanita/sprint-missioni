@@ -2,14 +2,9 @@ import { SelectTipoSpesaComponent } from '../../shared/select-ricerca/select-tip
 import { tornaIndietro } from '../../core/elenchi/stato-elenco.service';
 import { ChangeDetectionStrategy, Component, computed, inject, Injector, OnInit, signal } from '@angular/core';
 import { disabled, FormField, maxLength } from '@angular/forms/signals';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { TooltipDirective } from '../../shared/tooltip/tooltip.directive';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { itDateProviders } from '../../core/date/it-date-adapter';
 import { AccountUtente, RimborsoKm, TipoPasto, TipoSpesa } from '../../core/modelli/modelli';
 import { ProxyService } from '../../core/proxy/proxy.service';
 import { SessioneAppService } from '../../core/sessione/sessione-app.service';
@@ -32,6 +27,7 @@ import {
 } from './dettagli-spesa.service';
 import { IconaComponent } from '../../shared/icona/icona.component';
 import { SpuntaComponent } from '../../shared/spunta/spunta.component';
+import { CAMPI } from '../../shared/campo';
 
 /**
  * Rimborso non modificabile: come per l'ordine, i dettagli di spesa si aggiungono, modificano ed eliminano solo con
@@ -80,16 +76,12 @@ function perServer(d: DettaglioSpesa): DettaglioSpesa {
   selector: 'app-rimborso-dettagli',
   imports: [IconaComponent, SelectTipoSpesaComponent, FormField,
     SpuntaComponent,
-    MatDatepickerModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-    MatTooltipModule,
+    ...CAMPI,
+    TooltipDirective,
     TranslatePipe,
     InfoAccountComponent,
     AllegatiOrdineComponent,
   ],
-  providers: [itDateProviders],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/elenco/sezione.scss', './dettagli-spesa.scss'],
   templateUrl: './rimborso-dettagli.component.html',

@@ -20,8 +20,8 @@
   gap: 8px;
   margin-top: 8px;
 }
-mat-hint.anagrafica__danger {
-  color: var(--mat-sys-error, #cc334d);
+.anagrafica__danger[campoAiuto] {
+  color: var(--tema-error, #cc334d);
 }
 .anagrafica__state {
   display: flex;
@@ -29,16 +29,17 @@ mat-hint.anagrafica__danger {
   padding: 24px 0;
 }
 .anagrafica__note {
-  color: var(--mat-sys-on-surface-variant, #5d7083);
+  color: var(--tema-on-surface-variant, #5d7083);
   margin: 0;
 }
 .anagrafica__table {
+  margin-bottom: 0;
+  font-size: 1rem;
+}
+.anagrafica__table app-campo {
   width: 100%;
 }
-.anagrafica__table mat-form-field {
-  width: 100%;
-}
-.anagrafica__table td.mat-mdc-cell {
+.anagrafica__table td {
   vertical-align: top;
   padding-top: 4px;
   padding-bottom: 4px;

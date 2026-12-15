@@ -1,8 +1,9 @@
 // Bootstrap Italia 2 (design system AgID / Designers Italia, licenza BSD-3-Clause), dai sorgenti SCSS del pacchetto
 // npm "bootstrap-italia". Si importano solo le parti usate dall'applicazione (base, intestazione, piede, pulsanti,
-// avvisi, chip, accordion, barre di avanzamento, caselle di spunta): il foglio completo pesa ~600 KB. Moduli, varianti
+// avvisi, chip, accordion, tabelle, paginazione, barre di avanzamento, menu, finestre, notifiche, tooltip, campi): il foglio completo pesa ~600 KB. Moduli, varianti
 // di colore e classi di utilita' non usati sono esclusi (circa 150 KB compilati in meno).
-// Lo script di Bootstrap Italia non serve: menu, finestre e campi sono componenti Angular.
+// Lo script di Bootstrap Italia non serve: menu (dropdown), finestre (modal), notifiche, tooltip, suggerimenti
+// (autocomplete) e campi sono componenti Angular con la marcatura di Bootstrap Italia e il comportamento di Angular CDK.
 // Colore primario: quello predefinito di Bootstrap Italia (#0066CC, hsb(210, 100, 80)).
 
 @import 'bootstrap-italia/src/scss/base/mixins/banner';
@@ -66,8 +67,14 @@ $utilities: map-get-multiple(
 
 // Componenti
 @import 'bootstrap-italia/src/scss/components/type';
-// components/tables, breadcrumb, linklist e badge non si importano: le tabelle sono mat-table o hanno stili propri,
-// e briciole di pane, elenchi di link e badge non si usano.
+// Tabelle (.table) e paginazione (.pagination): elenchi, home, manuali, anagrafiche, amministrazione.
+// Le varianti di colore delle tabelle (.table-primary...) non si usano: la mappa e' vuota.
+$_table-variants-tutte: $table-variants;
+$table-variants: ();
+@import 'bootstrap-italia/src/scss/components/tables';
+$table-variants: $_table-variants-tutte;
+@import 'bootstrap-italia/src/scss/components/pagination';
+// breadcrumb e badge non si importano: briciole di pane e badge non si usano.
 // Griglia: solo .row e .col-12 (intestazione); la griglia completa (col-*, offset, order, g-* per ogni punto di
 // rottura) pesa circa 15 KB.
 .row {
@@ -89,6 +96,37 @@ $theme-colors: map-get-multiple($theme-colors, ('primary', 'danger'));
 $theme-colors: $_theme-colors-tutti;
 @import 'bootstrap-italia/src/scss/components/font';
 @import 'bootstrap-italia/src/scss/components/dropdown';
+// voci dei menu a tendina (.link-list dentro .dropdown-menu)
+@import 'bootstrap-italia/src/scss/components/linklist';
+// finestre (app-finestra), notifiche di esito (app-notifica) e tooltip ([appTooltip])
+@import 'bootstrap-italia/src/scss/components/modal';
+// Le finestre stanno nel pannello del dialog di Angular CDK, non dentro .modal (che serve allo script di Bootstrap
+// Italia): le variabili della modale si danno anche al pannello.
+.finestra-pannello {
+  --#{$prefix}modal-zindex: #{$zindex-modal};
+  --#{$prefix}modal-width: #{$modal-md};
+  --#{$prefix}modal-padding: #{$modal-inner-padding};
+  --#{$prefix}modal-margin: #{$modal-dialog-margin};
+  --#{$prefix}modal-color: #{$modal-content-color};
+  --#{$prefix}modal-bg: #{$modal-content-bg};
+  --#{$prefix}modal-border-color: #{$modal-content-border-color};
+  --#{$prefix}modal-border-width: #{$modal-content-border-width};
+  --#{$prefix}modal-border-radius: #{$modal-content-border-radius};
+  --#{$prefix}modal-box-shadow: #{$modal-content-box-shadow-xs};
+  --#{$prefix}modal-inner-border-radius: #{$modal-content-inner-border-radius};
+  --#{$prefix}modal-header-padding-x: #{$modal-header-padding-x};
+  --#{$prefix}modal-header-padding-y: #{$modal-header-padding-y};
+  --#{$prefix}modal-header-padding: #{$modal-header-padding}; // Todo in v6: Split this padding into x and y
+  --#{$prefix}modal-header-border-color: #{$modal-header-border-color};
+  --#{$prefix}modal-header-border-width: #{$modal-header-border-width};
+  --#{$prefix}modal-title-line-height: #{$modal-title-line-height};
+  --#{$prefix}modal-footer-gap: #{$modal-footer-margin-between};
+  --#{$prefix}modal-footer-bg: #{$modal-footer-bg};
+  --#{$prefix}modal-footer-border-color: #{$modal-footer-border-color};
+  --#{$prefix}modal-footer-border-width: #{$modal-footer-border-width};
+}
+@import 'bootstrap-italia/src/scss/components/notifications';
+@import 'bootstrap-italia/src/scss/components/tooltip';
 @import 'bootstrap-italia/src/scss/components/skiplinks';
 // components/card non si importa (circa 28 KB): l'unica scheda, nella pagina di errore, ha i propri stili.
 @import 'bootstrap-italia/src/scss/components/accordion';
@@ -97,13 +135,16 @@ $theme-colors: $_theme-colors-tutti;
 @import 'bootstrap-italia/src/scss/components/chips';
 @import 'bootstrap-italia/src/scss/components/print';
 
-// Moduli (campi nativi: caselle di spunta, etichette, testi di aiuto). Niente validazione: gli errori dei campi
-// sono quelli di Angular Material (mat-error).
+// Moduli: campi (app-campo, input e textarea .form-control), select nativa (.form-select), date (input type="date"),
+// caselle di spunta, etichette, testi di aiuto, campi non validi (.is-invalid) ed elenco dei suggerimenti.
 @import 'bootstrap-italia/src/scss/forms/forms';
 @import 'bootstrap-italia/src/scss/forms/labels';
 @import 'bootstrap-italia/src/scss/forms/form-text';
 @import 'bootstrap-italia/src/scss/forms/form-control';
 @import 'bootstrap-italia/src/scss/forms/form-check';
+@import 'bootstrap-italia/src/scss/forms/form-select';
+@import 'bootstrap-italia/src/scss/forms/validation';
+@import 'bootstrap-italia/src/scss/forms/autocomplete';
 
 // Piede
 @import 'bootstrap-italia/src/scss/components/footer';

@@ -1,4 +1,4 @@
-<section class="annullamento mat-typography">
+<section class="annullamento">
   <h2 class="annullamento__titolo">{{ 'annullamento-rimborso-missione.title' | translate }}</h2>
 
   @if (esiste()) {
@@ -17,16 +17,15 @@
       <div class="sezione__corpo">
         @if (elenco(); as rimborsi) {
           @if (rimborsi.length) {
-            <mat-form-field class="annullamento__campo">
-              <mat-label>{{ 'missione.form.rimborso-missione.placeholder' | translate }}</mat-label>
-              <mat-select data-testid="rimborso" [value]="missione()?.id ?? null" (valueChange)="selezionaMissione($event)">
+            <app-campo class="annullamento__campo" [etichetta]="'missione.form.rimborso-missione.placeholder' | translate">
+              <select appCampo data-testid="rimborso" [appScelta]="missione()?.id ?? null" (sceltaChange)="selezionaMissione($event)">
                 @for (r of rimborsi; track r.id) {
-                  <mat-option [value]="r.id">
+                  <option [appOpzione]="r.id">
                     {{ r.anno }}/{{ r.numero }} — {{ r.destinazione }} — {{ r.dataInizioMissione | dataIt: 'dd/MM/yyyy' }} — {{ r.oggetto }}
-                  </mat-option>
+                  </option>
                 }
-              </mat-select>
-            </mat-form-field>
+              </select>
+            </app-campo>
           } @else {
             <p class="annullamento__vuoto" data-testid="nessun-rimborso">Non ci sono rimborsi di missione annullabili per il dipendente.</p>
           }
@@ -41,10 +40,9 @@
     <section class="sezione sezione--motivo">
       <h3 class="sezione__titolo">{{ 'annullamento-ordine-missione.form.motivo-annullamento' | translate }}</h3>
       <div class="sezione__corpo">
-        <mat-form-field class="annullamento__campo">
-          <mat-label>{{ 'annullamento-ordine-missione.form.motivo-annullamento' | translate }}</mat-label>
-          <textarea matInput rows="3" [formField]="modulo.motivo" data-testid="motivo"></textarea>
-        </mat-form-field>
+        <app-campo class="annullamento__campo" [etichetta]="'annullamento-ordine-missione.form.motivo-annullamento' | translate">
+          <textarea appCampo rows="3" [formField]="modulo.motivo" data-testid="motivo"></textarea>
+        </app-campo>
       </div>
     </section>
 

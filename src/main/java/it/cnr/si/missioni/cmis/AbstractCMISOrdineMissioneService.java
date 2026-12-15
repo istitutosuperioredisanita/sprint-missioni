@@ -123,8 +123,6 @@ public abstract class AbstractCMISOrdineMissioneService implements CMISOrdineMis
     @Autowired
     protected UoService uoService;
 
-    @Autowired
-    protected UtentiPresidenteSpecialiService utentiPresidenteSpecialeService;
 
     @Autowired
     @Lazy

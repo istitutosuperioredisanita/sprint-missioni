@@ -4,7 +4,7 @@ import { loginAndOpen, mockBackend } from './mock-backend';
 import { backendOrdine, ORDINE_INS } from './ordine-mock';
 
 /**
- * Componenti Material dell'interfaccia: intestazione del documento (chip di stato e percorso),
+ * Componenti dell'interfaccia: intestazione del documento (chip di stato e percorso),
  * icone delle sezioni, riquadri delle richieste aggiuntive, barra dei pulsanti fissa, chip negli elenchi e in home.
  */
 
@@ -79,7 +79,7 @@ test('elenco ordini: stato come chip colorato nella tabella', async ({ page }) =
   await loginAndOpen(page, '/elenco-ordini-missione');
   const elenco = page.locator('app-elenco-ordini');
   await elenco.getByTestId('cerca').click();
-  const chip = elenco.locator('td.mat-column-stato app-stato-chip');
+  const chip = elenco.locator('td.col-stato app-stato-chip');
   await expect(chip).toHaveCount(2);
   await expect(chip.nth(0)).toHaveText(/Inserito/);
   await expect(chip.nth(0)).toHaveClass(/stato-chip--neutro/);

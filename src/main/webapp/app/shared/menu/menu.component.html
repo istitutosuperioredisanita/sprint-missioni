@@ -2,8 +2,8 @@
   Intestazione di Bootstrap Italia (https://italia.github.io/bootstrap-italia/docs/menu-di-navigazione/header/):
   fascia slim (ente, lingua, menu SSO del CNR, esci), fascia centrale (logo e titolo) e barra di navigazione.
   Su schermi sotto 992px la barra diventa il pannello laterale di Bootstrap Italia, aperto dal pulsante a tre righe.
-  I menu a tendina sono pannelli mat-menu (tastiera e ruoli ARIA di Angular Material) con l'aspetto delle liste di
-  link di Bootstrap Italia. Lo script di Bootstrap Italia non serve: apertura e chiusura sono nel componente.
+  I menu a tendina sono le dropdown di Bootstrap Italia (.dropdown-menu con .link-list); tastiera, fuoco e ruoli ARIA
+  sono del CDK Menu di Angular (cdkMenuTriggerFor, cdkMenu, cdkMenuItem), che non ha stili propri. Lo script di Bootstrap Italia non serve: apertura e chiusura sono nel componente.
 -->
 <header class="it-header-wrapper">
   <div class="it-header-slim-wrapper">
@@ -16,7 +16,7 @@
               <!-- su schermi piccoli il menu SSO del CNR aggiunge qui i suoi pulsanti (AuthService) -->
               <div class="sso-cnr-menu menu__sso"></div>
               <button type="button" class="menu__slim-pulsante" data-testid="menu-lingua"
-                      [matMenuTriggerFor]="lingueMenu">
+                      [cdkMenuTriggerFor]="lingueMenu" [cdkMenuPosition]="posizioneDestra">
                 <span>{{ 'global.menu.language' | translate }}</span>
                 <app-icona nome="it-expand" classi="icon-white" />
               </button>
@@ -91,7 +91,7 @@
                     }
                     @if (mostraAnagrafiche()) {
                       <li class="nav-item dropdown">
-                        <button type="button" class="nav-link dropdown-toggle" data-testid="menu-anagrafiche" [matMenuTriggerFor]="anagrafiche">
+                        <button type="button" class="nav-link dropdown-toggle" data-testid="menu-anagrafiche" [cdkMenuTriggerFor]="anagrafiche" [cdkMenuPosition]="posizioneSinistra">
                           <span>{{ 'global.menu.entities.main' | translate }}</span>
                           <app-icona nome="it-expand" />
                         </button>
@@ -99,7 +99,7 @@
                     }
                     @if (autorizzato()) {
                       <li class="nav-item dropdown">
-                        <button type="button" class="nav-link dropdown-toggle" data-testid="menu-gestione" [matMenuTriggerFor]="gestione">
+                        <button type="button" class="nav-link dropdown-toggle" data-testid="menu-gestione" [cdkMenuTriggerFor]="gestione" [cdkMenuPosition]="posizioneSinistra">
                           <span>{{ 'global.menu.account.main' | translate }}</span>
                           <app-icona nome="it-expand" />
                         </button>
@@ -107,7 +107,7 @@
                     }
                     @if (mostraAdmin()) {
                       <li class="nav-item dropdown">
-                        <button type="button" class="nav-link dropdown-toggle" data-testid="menu-admin" [matMenuTriggerFor]="amministrazione">
+                        <button type="button" class="nav-link dropdown-toggle" data-testid="menu-admin" [cdkMenuTriggerFor]="amministrazione" [cdkMenuPosition]="posizioneSinistra">
                           <span>{{ 'global.menu.admin' | translate }}</span>
                           <app-icona nome="it-expand" />
                         </button>
@@ -124,47 +124,71 @@
   </div>
 </header>
 
-<mat-menu #anagrafiche="matMenu" class="menu__pannello" (closed)="$event === 'click' && chiudi()">
-  <a mat-menu-item href="#/autoPropria"><app-icona matMenuItemIcon nome="directions_car" /> {{ 'global.menu.entities.autoPropria' | translate }}</a>
-  <a mat-menu-item href="#/datiPatente"><app-icona matMenuItemIcon nome="badge" /> {{ 'global.menu.entities.datiPatente' | translate }}</a>
-</mat-menu>
+<ng-template #anagrafiche>
+  <div cdkMenu class="dropdown-menu show menu__pannello" (closed)="chiudi()">
+    <div class="link-list-wrapper" role="none">
+      <ul class="link-list" role="none">
+        <li role="none"><a cdkMenuItem class="dropdown-item list-item" href="#/autoPropria"><app-icona nome="directions_car" /><span>{{ 'global.menu.entities.autoPropria' | translate }}</span></a></li>
+        <li role="none"><a cdkMenuItem class="dropdown-item list-item" href="#/datiPatente"><app-icona nome="badge" /><span>{{ 'global.menu.entities.datiPatente' | translate }}</span></a></li>
+      </ul>
+    </div>
+  </div>
+</ng-template>
 
-<mat-menu #gestione="matMenu" class="menu__pannello" (closed)="$event === 'click' && chiudi()">
-  @if (autenticato() && admin()) {
-    <a mat-menu-item href="#/config"><app-icona matMenuItemIcon nome="refresh" /> {{ 'global.menu.account.config' | translate }}</a>
-    <a mat-menu-item href="#/settings"><app-icona matMenuItemIcon nome="build" /> {{ 'global.menu.account.settings' | translate }}</a>
-    <a mat-menu-item href="#/password"><app-icona matMenuItemIcon nome="lock" /> {{ 'global.menu.account.password' | translate }}</a>
-    <a mat-menu-item href="#/register"><app-icona matMenuItemIcon nome="add_circle" /> {{ 'global.menu.account.register' | translate }}</a>
-  }
-  @if (!autenticato()) {
-    <a mat-menu-item href="#/login"><app-icona matMenuItemIcon nome="login" /> {{ 'global.menu.account.login' | translate }}</a>
-  } @else {
-    <a mat-menu-item href="#/ordine-missione"><app-icona matMenuItemIcon nome="edit_note" /> {{ 'global.menu.account.ordine-missione' | translate }}</a>
-    <a mat-menu-item href="#/elenco-ordini-missione"><app-icona matMenuItemIcon nome="list_alt" /> {{ 'global.menu.account.elenco-ordini-missione' | translate }}</a>
-    @if (definitivo()) {
-      <a mat-menu-item href="#/ordini-missione-da-rendere-definitivi"><app-icona matMenuItemIcon nome="check" /> {{ 'global.menu.account.elenco-ordini-missione-per-definitivo' | translate }}</a>
-    }
-    <a mat-menu-item href="#/rimborso-missione"><app-icona matMenuItemIcon nome="euro" /> {{ 'global.menu.account.rimborso-missione' | translate }}</a>
-    <a mat-menu-item href="#/elenco-rimborsi-missione"><app-icona matMenuItemIcon nome="list_alt" /> {{ 'global.menu.account.elenco-rimborsi-missione' | translate }}</a>
-    <a mat-menu-item href="#/annullamento-ordine-missione"><app-icona matMenuItemIcon nome="block" /> {{ 'global.menu.account.annullamento-ordine-approvato' | translate }}</a>
-    <a mat-menu-item href="#/annullamento-rimborso-missione"><app-icona matMenuItemIcon nome="close" /> {{ 'global.menu.account.annullamento-rimborso-approvato' | translate }}</a>
-  }
-</mat-menu>
+<ng-template #gestione>
+  <div cdkMenu class="dropdown-menu show menu__pannello" (closed)="chiudi()">
+    <div class="link-list-wrapper" role="none">
+      <ul class="link-list" role="none">
+        @if (autenticato() && admin()) {
+          <li role="none"><a cdkMenuItem class="dropdown-item list-item" href="#/config"><app-icona nome="refresh" /><span>{{ 'global.menu.account.config' | translate }}</span></a></li>
+          <li role="none"><a cdkMenuItem class="dropdown-item list-item" href="#/settings"><app-icona nome="build" /><span>{{ 'global.menu.account.settings' | translate }}</span></a></li>
+          <li role="none"><a cdkMenuItem class="dropdown-item list-item" href="#/password"><app-icona nome="lock" /><span>{{ 'global.menu.account.password' | translate }}</span></a></li>
+          <li role="none"><a cdkMenuItem class="dropdown-item list-item" href="#/register"><app-icona nome="add_circle" /><span>{{ 'global.menu.account.register' | translate }}</span></a></li>
+        }
+        @if (!autenticato()) {
+          <li role="none"><a cdkMenuItem class="dropdown-item list-item" href="#/login"><app-icona nome="login" /><span>{{ 'global.menu.account.login' | translate }}</span></a></li>
+        } @else {
+          <li role="none"><a cdkMenuItem class="dropdown-item list-item" href="#/ordine-missione"><app-icona nome="edit_note" /><span>{{ 'global.menu.account.ordine-missione' | translate }}</span></a></li>
+          <li role="none"><a cdkMenuItem class="dropdown-item list-item" href="#/elenco-ordini-missione"><app-icona nome="list_alt" /><span>{{ 'global.menu.account.elenco-ordini-missione' | translate }}</span></a></li>
+          @if (definitivo()) {
+            <li role="none"><a cdkMenuItem class="dropdown-item list-item" href="#/ordini-missione-da-rendere-definitivi"><app-icona nome="check" /><span>{{ 'global.menu.account.elenco-ordini-missione-per-definitivo' | translate }}</span></a></li>
+          }
+          <li role="none"><a cdkMenuItem class="dropdown-item list-item" href="#/rimborso-missione"><app-icona nome="euro" /><span>{{ 'global.menu.account.rimborso-missione' | translate }}</span></a></li>
+          <li role="none"><a cdkMenuItem class="dropdown-item list-item" href="#/elenco-rimborsi-missione"><app-icona nome="list_alt" /><span>{{ 'global.menu.account.elenco-rimborsi-missione' | translate }}</span></a></li>
+          <li role="none"><a cdkMenuItem class="dropdown-item list-item" href="#/annullamento-ordine-missione"><app-icona nome="block" /><span>{{ 'global.menu.account.annullamento-ordine-approvato' | translate }}</span></a></li>
+          <li role="none"><a cdkMenuItem class="dropdown-item list-item" href="#/annullamento-rimborso-missione"><app-icona nome="close" /><span>{{ 'global.menu.account.annullamento-rimborso-approvato' | translate }}</span></a></li>
+        }
+      </ul>
+    </div>
+  </div>
+</ng-template>
 
-<mat-menu #amministrazione="matMenu" class="menu__pannello" (closed)="$event === 'click' && chiudi()">
-  <a mat-menu-item href="#/metrics"><app-icona matMenuItemIcon nome="dashboard" /> {{ 'global.menu.account.metrics' | translate }}</a>
-  <a mat-menu-item href="#/health"><app-icona matMenuItemIcon nome="monitor_heart" /> {{ 'global.menu.account.health' | translate }}</a>
-  <a mat-menu-item href="#/configuration"><app-icona matMenuItemIcon nome="list_alt" /> {{ 'global.menu.account.configuration' | translate }}</a>
-  <a mat-menu-item href="#/audits"><app-icona matMenuItemIcon nome="notifications" /> {{ 'global.menu.account.audits' | translate }}</a>
-  <a mat-menu-item href="#/logs"><app-icona matMenuItemIcon nome="checklist" /> {{ 'global.menu.account.logs' | translate }}</a>
-  <a mat-menu-item href="swagger-ui/index.html" target="_blank" rel="noopener"><app-icona matMenuItemIcon nome="menu_book" /> {{ 'global.menu.account.apidocs' | translate }}</a>
-</mat-menu>
+<ng-template #amministrazione>
+  <div cdkMenu class="dropdown-menu show menu__pannello" (closed)="chiudi()">
+    <div class="link-list-wrapper" role="none">
+      <ul class="link-list" role="none">
+        <li role="none"><a cdkMenuItem class="dropdown-item list-item" href="#/metrics"><app-icona nome="dashboard" /><span>{{ 'global.menu.account.metrics' | translate }}</span></a></li>
+        <li role="none"><a cdkMenuItem class="dropdown-item list-item" href="#/health"><app-icona nome="monitor_heart" /><span>{{ 'global.menu.account.health' | translate }}</span></a></li>
+        <li role="none"><a cdkMenuItem class="dropdown-item list-item" href="#/configuration"><app-icona nome="list_alt" /><span>{{ 'global.menu.account.configuration' | translate }}</span></a></li>
+        <li role="none"><a cdkMenuItem class="dropdown-item list-item" href="#/audits"><app-icona nome="notifications" /><span>{{ 'global.menu.account.audits' | translate }}</span></a></li>
+        <li role="none"><a cdkMenuItem class="dropdown-item list-item" href="#/logs"><app-icona nome="checklist" /><span>{{ 'global.menu.account.logs' | translate }}</span></a></li>
+        <li role="none"><a cdkMenuItem class="dropdown-item list-item" href="swagger-ui/index.html" target="_blank" rel="noopener"><app-icona nome="menu_book" /><span>{{ 'global.menu.account.apidocs' | translate }}</span></a></li>
+      </ul>
+    </div>
+  </div>
+</ng-template>
 
-<mat-menu #lingueMenu="matMenu" class="menu__pannello" xPosition="before" (closed)="$event === 'click' && chiudi()">
-  @for (l of lingue(); track l.chiave) {
-    <button mat-menu-item type="button" [class.menu__attiva]="l.chiave === lingua()" [attr.aria-current]="l.chiave === lingua() ? 'true' : null"
-            (click)="cambiaLingua(l.chiave)">
-      {{ l.nome }}
-    </button>
-  }
-</mat-menu>
+<ng-template #lingueMenu>
+  <div cdkMenu class="dropdown-menu show menu__pannello" (closed)="chiudi()">
+    <div class="link-list-wrapper" role="none">
+      <ul class="link-list" role="none">
+        @for (l of lingue(); track l.chiave) {
+          <li role="none"><button cdkMenuItem type="button" class="dropdown-item list-item" [class.menu__attiva]="l.chiave === lingua()" [attr.aria-current]="l.chiave === lingua() ? 'true' : null"
+                  (click)="cambiaLingua(l.chiave)">
+            <span>{{ l.nome }}</span>
+          </button></li>
+        }
+      </ul>
+    </div>
+  </div>
+</ng-template>

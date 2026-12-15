@@ -1,6 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 
-import { chiudiNotifica, loginAndOpen, mockBackend, TEST_ORDINE, TEST_RIMBORSO } from './mock-backend';
+import { chiudiNotifica, loginAndOpen, mockBackend, TEST_ORDINE, TEST_RIMBORSO, scegli, suggerimenti } from './mock-backend';
 
 /** Dettagli delle spese presunte dell'ordine e delle spese del rimborso. */
 
@@ -14,19 +14,19 @@ function collectErrors(page: Page) {
   return errors;
 }
 
-const modal = (page: Page) => page.locator('mat-dialog-container').last();
+const modal = (page: Page) => page.locator('cdk-dialog-container').last();
 
 async function confermaModale(page: Page, testo: RegExp | string) {
   await expect(modal(page)).toContainText(testo);
   await modal(page).getByRole('button', { name: 'Conferma' }).click();
   // l'esito positivo dell'operazione e' una notifica, non un'altra finestra
-  await expect(page.locator('mat-dialog-container')).toHaveCount(0);
+  await expect(page.locator('cdk-dialog-container')).toHaveCount(0);
 }
 
 async function chiudiModale(page: Page, testo: RegExp | string) {
   await expect(modal(page)).toContainText(testo);
   await modal(page).getByTestId('chiudi-messaggio').click();
-  await expect(page.locator('mat-dialog-container')).toHaveCount(0);
+  await expect(page.locator('cdk-dialog-container')).toHaveCount(0);
 }
 
 const corpo = (calls: { state: { bodies: { method: string; path: string; body: unknown }[] } }, metodo: string, re: RegExp) =>
@@ -100,10 +100,9 @@ test('ordine: elenco, modifica, inserimento ed eliminazione delle spese presunte
   // modifica: tipi di spesa per nazione e trattamento, il tipo scelto aggiorna i dati della spesa
   await p.getByTestId('riga').nth(1).getByTestId('modifica').click();
   const r = p.getByTestId('riga-modifica');
-  await expect(r.getByTestId('tipo-spesa')).toContainText('Treno');
+  await expect(r.getByTestId('tipo-spesa')).toHaveValue('Treno');
   expect(await proxyCalls(page)).toContainEqual(['tipiSpesa', undefined, undefined, 1, 'R']);
-  await r.getByTestId('tipo-spesa').click();
-  await page.getByRole('option', { name: 'Albergo' }).click();
+  await scegli(r.getByTestId('tipo-spesa'), 'Albergo');
   await r.getByTestId('importo').fill('90');
   await expect(p.getByTestId('totale')).toHaveText('210,00 €');
   await r.getByTestId('salva').click();
@@ -115,25 +114,25 @@ test('ordine: elenco, modifica, inserimento ed eliminazione delle spese presunte
   // inserimento: data odierna, euro, cambio 1 e l'ordine collegato
   await p.getByTestId('aggiungi').click();
   const n = p.getByTestId('nuova-riga');
-  // tendina con la ricerca in cima: filtra senza badare a maiuscole e accenti
-  await n.getByTestId('tipo-spesa').click();
-  const cerca = page.getByTestId('tipo-spesa-cerca');
+  // campo con suggerimenti: scrivendo l'elenco si restringe, senza badare a maiuscole e accenti
+  const cerca = n.getByTestId('tipo-spesa');
+  await cerca.click();
   await expect(cerca).toBeFocused();
   await cerca.pressSequentially('INDENNITA');
-  await expect(page.getByRole('option')).toHaveCount(1);
-  await expect(page.getByRole('option')).toHaveText('Indennità chilometrica');
+  await expect(suggerimenti(page)).toHaveCount(1);
+  await expect(suggerimenti(page)).toHaveText('Indennità chilometrica');
   await cerca.fill('parola che non esiste');
-  await expect(page.getByRole('option')).toHaveCount(0);
+  await expect(suggerimenti(page)).toHaveCount(0);
   await expect(page.locator('.tipo-spesa__vuoto')).toHaveText('Nessun risultato');
   await cerca.fill('tre');
-  await page.getByRole('option', { name: 'Treno' }).click();
-  await expect(n.getByTestId('tipo-spesa')).toContainText('Treno');
+  await suggerimenti(page).filter({ hasText: 'Treno' }).click();
+  await expect(n.getByTestId('tipo-spesa')).toHaveValue('Treno');
   // riaprendo, la ricerca e' vuota e ci sono tutti i tipi (prima il pannello deve essere chiuso: riaprirlo durante
   // l'animazione di chiusura rendeva il test instabile)
   await expect(page.getByRole('listbox')).toHaveCount(0);
   await n.getByTestId('tipo-spesa').click();
-  await expect(page.getByTestId('tipo-spesa-cerca')).toHaveValue('');
-  await expect(page.getByRole('option')).toHaveCount(4);
+  await expect(n.getByTestId('tipo-spesa')).toHaveValue('Treno');
+  await expect(suggerimenti(page)).toHaveCount(4);
   await page.keyboard.press('Escape');
   await n.getByTestId('ds-spesa').fill('Navetta aeroporto');
   await n.getByTestId('importo').fill('25');
@@ -224,22 +223,19 @@ test('rimborso: inserimento con data, tipo pasto, indennità km e spunte', async
   await p.getByTestId('aggiungi').click();
   const n = p.getByTestId('nuova-riga');
   // il tipo di spesa si sceglie dopo la data (tipi validi alla data)
-  await expect(n.getByTestId('tipo-spesa')).toHaveAttribute('aria-disabled', 'true');
-  await n.getByTestId('data').fill('21/11/2026');
+  await expect(n.getByTestId('tipo-spesa')).toBeDisabled();
+  await n.getByTestId('data').fill('2026-11-21');
   await n.getByTestId('data').blur();
-  await expect(n.getByTestId('tipo-spesa')).toHaveAttribute('aria-disabled', 'false');
+  await expect(n.getByTestId('tipo-spesa')).toBeEnabled();
   expect(await proxyCalls(page)).toContainEqual(['tipiSpesa', 52, '21/11/2026', 1, 'R']);
 
   // pasto: compare il tipo di pasto con il limite di spesa
-  await n.getByTestId('tipo-spesa').click();
-  await page.getByRole('option', { name: 'Pasto' }).click();
-  await n.getByTestId('tipo-pasto').click();
-  await page.getByRole('option', { name: /CENA\s+-\s+Limite di Spesa: €\s+44.26/ }).click();
+  await scegli(n.getByTestId('tipo-spesa'), 'Pasto');
+  await scegli(n.getByTestId('tipo-pasto'), /CENA\s+-\s+Limite di Spesa: €\s+44.26/);
   expect(await proxyCalls(page)).toContainEqual(['tipiPasto', 52, '21/11/2026', 1]);
 
   // indennita' km: importo calcolato dai km, spunte nascoste e tipo pasto azzerato
-  await n.getByTestId('tipo-spesa').click();
-  await page.getByRole('option', { name: 'Indennità chilometrica' }).click();
+  await scegli(n.getByTestId('tipo-spesa'), 'Indennità chilometrica');
   await expect(n.getByTestId('tipo-pasto')).toHaveCount(0);
   await expect(n.getByTestId('anticipata')).toHaveCount(0);
   await expect(n.getByTestId('importo')).toBeDisabled();

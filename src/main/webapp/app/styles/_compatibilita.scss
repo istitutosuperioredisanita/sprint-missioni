@@ -1,20 +1,4 @@
-// Convivenza fra Bootstrap Italia e Angular Material.
-// Bootstrap Italia da' uno stile anche agli elementi senza classe (input di testo, textarea, dt/dd); dentro i
-// campi Material quelle regole spostano il testo e allungano i campi: qui si annullano, solo dove servono.
-
-// Campi Material: niente padding ne' bordo inferiore di Bootstrap Italia sull'input (il bordo e' quello del campo).
-.mat-mdc-form-field {
-  input.mat-mdc-input-element,
-  textarea.mat-mdc-input-element {
-    padding: 0;
-    border: 0;
-    box-shadow: none;
-    background: transparent;
-  }
-  textarea.mat-mdc-input-element {
-    font-size: inherit;
-  }
-}
+// Regole di raccordo fra Bootstrap Italia e l'applicazione.
 
 // Elenchi "etichetta: valore" (dati anagrafici, riepiloghi): stessa interlinea compatta di prima.
 dt,
@@ -34,15 +18,9 @@ dd {
   border-left: 4px solid transparent;
 }
 
-// Pannelli di Angular Material (menu a tendina, finestre, calendari) sopra il pannello laterale del menu di
-// Bootstrap Italia su telefono (z-index 1055, quello delle finestre modali).
-.cdk-overlay-container {
-  z-index: 1060;
-}
-
 // Indicatore di fuoco di Bootstrap Italia (anello bianco e nero, visibile su fondo chiaro e su fondo blu) solo
-// navigando con la tastiera (:focus-visible). I componenti Material hanno il loro indicatore (material-theme.scss).
-:is(a, button, summary, [tabindex]:not([tabindex='-1'])):focus-visible:not(.mat-focus-indicator, .mat-mdc-button-base) {
+// navigando con la tastiera (:focus-visible).
+:is(a, button, summary, [tabindex]:not([tabindex='-1'])):focus-visible {
   box-shadow:
     0 0 0 2px #fff,
     0 0 0 5px #000;

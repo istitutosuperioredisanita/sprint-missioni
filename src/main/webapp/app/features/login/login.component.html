@@ -14,16 +14,14 @@
       }
 
       <form class="login__form" autocomplete="off" [formRoot]="modulo">
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'login.form.userid.placeholder' | translate }}</mat-label>
-          <input matInput id="username" autocomplete="username" autofocus
+        <app-campo [etichetta]="'login.form.userid.placeholder' | translate">
+          <input appCampo id="username" autocomplete="username" autofocus
                  [formField]="modulo.username" />
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'login.form.password.placeholder' | translate }}</mat-label>
-          <input matInput type="password" id="password" autocomplete="current-password"
+        </app-campo>
+        <app-campo [etichetta]="'login.form.password.placeholder' | translate">
+          <input appCampo type="password" id="password" autocomplete="current-password"
                  [formField]="modulo.password" />
-        </mat-form-field>
+        </app-campo>
         <button type="submit" class="btn btn-primary btn-xs login__pulsante" [disabled]="!completo()">
           {{ 'login.form.button' | translate }} <app-icona nome="login" />
         </button>

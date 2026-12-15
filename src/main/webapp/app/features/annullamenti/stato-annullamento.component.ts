@@ -25,8 +25,8 @@ import { IconaComponent } from '../../shared/icona/icona.component';
       padding: 10px 14px;
       margin: -4px 0 16px;
       border-radius: 4px;
-      background: var(--mat-sys-error-container, #fbe9ec);
-      color: var(--mat-sys-on-error-container, #8a1f31);
+      background: var(--tema-error-container, #fbe9ec);
+      color: var(--tema-on-error-container, #8a1f31);
     }
   `,
   template: `

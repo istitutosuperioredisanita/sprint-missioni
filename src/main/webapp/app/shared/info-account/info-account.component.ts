@@ -49,7 +49,7 @@ import { AccountUtente } from '../../core/modelli/modelli';
       margin: 0;
     }
     dt {
-      color: var(--mat-sys-on-surface-variant, #5d7083);
+      color: var(--tema-on-surface-variant, #5d7083);
       font-weight: 500;
     }
     dd {

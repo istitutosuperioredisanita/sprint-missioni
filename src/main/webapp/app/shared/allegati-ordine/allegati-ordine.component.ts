@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, effect, inject, input, signal, untracked } from '@angular/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { TooltipDirective } from '../tooltip/tooltip.directive';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { isApplicationError } from '../../core/http/app-error.interceptor';
@@ -24,7 +24,7 @@ const LIMITE = 500000;
  */
 @Component({
   selector: 'app-allegati-ordine',
-  imports: [IconaComponent, MatTooltipModule, TranslatePipe],
+  imports: [IconaComponent, TooltipDirective, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: '../elenco/sezione.scss',
   styles: `
@@ -42,18 +42,18 @@ const LIMITE = 500000;
       gap: 8px;
       padding: 4px 8px;
       border-radius: 8px;
-      background: var(--mat-sys-surface-container-low, #f3f7fc);
+      background: var(--tema-surface-container-low, #f3f7fc);
     }
     .allegati a {
       flex: 1;
       overflow-wrap: anywhere;
     }
     .allegati__elimina {
-      color: var(--mat-sys-error, #cc334d);
+      color: var(--tema-error, #cc334d);
     }
     .allegati__vuoto {
       margin: 0 0 12px;
-      color: var(--mat-sys-on-surface-variant, #5d7083);
+      color: var(--tema-on-surface-variant, #5d7083);
     }
     .allegati__file {
       display: none;
@@ -77,10 +77,10 @@ const LIMITE = 500000;
             @for (a of allegati(); track a.id) {
               <li>
                 <app-icona nome="download" />
-                <a target="_blank" [href]="link(a)" [matTooltip]="'rimborso-missione-dettagli.form.dettaglio-spese.download-file' | translate">{{ a.nomeFile }}</a>
+                <a target="_blank" [href]="link(a)" [appTooltip]="'rimborso-missione-dettagli.form.dettaglio-spese.download-file' | translate">{{ a.nomeFile }}</a>
                 @if (eliminabili()) {
                   <button type="button" class="btn btn-icona allegati__elimina" (click)="elimina(a)" data-testid="elimina-allegato"
-                          [matTooltip]="'rimborso-missione-dettagli.form.dettaglio-spese.remove-file' | translate"
+                          [appTooltip]="'rimborso-missione-dettagli.form.dettaglio-spese.remove-file' | translate"
                           [attr.aria-label]="'rimborso-missione-dettagli.form.dettaglio-spese.remove-file' | translate">
                     <app-icona nome="delete" />
                   </button>

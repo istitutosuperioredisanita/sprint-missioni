@@ -1,23 +1,23 @@
 // Pagina principale: benvenuto, riepilogo dei flussi e riquadri colorati per tipo di documento
-// (classi color-tipo-*).
+// (classi tipo--*), con i colori di Bootstrap Italia: primario, successo, pericolo e avviso.
 :host {
   display: block;
 }
 .tipo--ordine {
-  --tipo: #9ad6c7;
-  --tipo-forte: #2e7d6b;
+  --tipo: #0066cc;
+  --tipo-forte: #004d99;
 }
 .tipo--rimborso {
-  --tipo: #c8b3e6;
-  --tipo-forte: #6a4c9c;
+  --tipo: #008055;
+  --tipo-forte: #00573a;
 }
 .tipo--annullamento-ordine {
-  --tipo: #eab8c9;
-  --tipo-forte: #a3436a;
+  --tipo: #cc334d;
+  --tipo-forte: #8a1f31;
 }
 .tipo--annullamento-rimborso {
-  --tipo: #d0da8b;
-  --tipo-forte: #6b7a1f;
+  --tipo: #995c00;
+  --tipo-forte: #663d00;
 }
 
 .home__benvenuto {
@@ -27,10 +27,10 @@
   padding: 20px 24px;
   margin-bottom: 16px;
   border-radius: 16px;
-  color: var(--mat-sys-on-primary-container, #004d99);
-  background: linear-gradient(120deg, color-mix(in srgb, var(--mat-sys-primary, #0066cc) 18%, white) 0%,
-    color-mix(in srgb, var(--mat-sys-tertiary, #008055) 10%, white) 100%);
-  border: 1px solid var(--mat-sys-outline-variant, #d9dadb);
+  color: var(--tema-on-primary-container, #004d99);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--tema-primary, #0066cc) 18%, white) 0%,
+    color-mix(in srgb, var(--tema-tertiary, #008055) 10%, white) 100%);
+  border: 1px solid var(--tema-outline-variant, #d9dadb);
 }
 .home__avatar {
   flex: none;
@@ -42,8 +42,8 @@
   font-size: 24px;
   font-weight: 500;
   text-transform: uppercase;
-  color: var(--mat-sys-on-primary, #fff);
-  background: var(--mat-sys-primary, #0066cc);
+  color: var(--tema-on-primary, #fff);
+  background: var(--tema-primary, #0066cc);
 }
 .home__titolo {
   margin: 0 0 4px;
@@ -60,8 +60,8 @@
   font-size: 13px;
   font-weight: 500;
   text-decoration: none;
-  color: var(--mat-sys-on-tertiary-container, #00573a);
-  background: color-mix(in srgb, var(--mat-sys-tertiary, #008055) 16%, white);
+  color: var(--tema-on-tertiary-container, #00573a);
+  background: color-mix(in srgb, var(--tema-tertiary, #008055) 16%, white);
 }
 .home__release:hover {
   text-decoration: underline;
@@ -74,8 +74,8 @@
   padding: 12px 16px;
   margin-bottom: 16px;
   border-radius: 4px;
-  background: var(--mat-sys-secondary-container, #f3f7fc);
-  color: var(--mat-sys-on-secondary-container, #17334f);
+  background: var(--tema-secondary-container, #f3f7fc);
+  color: var(--tema-on-secondary-container, #17334f);
   font-size: 15px;
 }
 .home__messaggio-icona {
@@ -97,8 +97,8 @@
   padding: 16px;
   margin-bottom: 16px;
   border-radius: 4px;
-  background: var(--mat-sys-surface-container-low, #f3f7fc);
-  color: var(--mat-sys-on-surface-variant, #5d7083);
+  background: var(--tema-surface-container-low, #f3f7fc);
+  color: var(--tema-on-surface-variant, #5d7083);
   font-weight: 500;
 }
 
@@ -110,8 +110,8 @@
   border-radius: 16px;
   font-size: 20px;
   text-align: center;
-  color: var(--mat-sys-on-surface-variant, #5d7083);
-  background: var(--mat-sys-surface-container, #f5f5f5);
+  color: var(--tema-on-surface-variant, #5d7083);
+  background: var(--tema-surface-container, #f5f5f5);
 }
 
 .home__riepilogo {
@@ -122,8 +122,8 @@
   padding: 16px;
   margin-bottom: 8px;
   border-radius: 16px;
-  background: var(--mat-sys-surface-container-lowest, #fff);
-  border: 1px solid var(--mat-sys-outline-variant, #d9dadb);
+  background: var(--tema-surface-container-lowest, #fff);
+  border: 1px solid var(--tema-outline-variant, #d9dadb);
 }
 .home__totale {
   display: flex;
@@ -134,13 +134,13 @@
   font-size: 36px;
   line-height: 40px;
   font-weight: 500;
-  color: var(--mat-sys-primary, #0066cc);
+  color: var(--tema-primary, #0066cc);
 }
 .home__totale-testo {
   max-width: 140px;
   font-size: 13px;
   line-height: 16px;
-  color: var(--mat-sys-on-surface-variant, #5d7083);
+  color: var(--tema-on-surface-variant, #5d7083);
 }
 .home__chips {
   display: flex;
@@ -154,9 +154,9 @@
   gap: 8px;
   padding: 4px 12px 4px 4px;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--tipo) 80%, black 5%);
-  background: color-mix(in srgb, var(--tipo) 30%, white);
-  color: #2b2b2b;
+  border: 1px solid color-mix(in srgb, var(--tipo) 40%, white);
+  background: color-mix(in srgb, var(--tipo) 10%, white);
+  color: #1a1c20;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
@@ -164,7 +164,7 @@
 }
 .home__chip:hover,
 .home__chip:focus-visible {
-  background: color-mix(in srgb, var(--tipo) 55%, white);
+  background: color-mix(in srgb, var(--tipo) 20%, white);
   box-shadow: 0 1px 3px rgb(0 0 0 / 20%);
   outline: none;
 }
@@ -189,15 +189,15 @@
   margin: 24px 0 12px;
   font-size: 18px;
   font-weight: 500;
-  color: var(--mat-sys-on-surface, #1a1c20);
+  color: var(--tema-on-surface, #1a1c20);
 }
 
 .riquadro {
   margin-bottom: 16px;
   border-radius: 4px;
   overflow: hidden;
-  background: var(--mat-sys-surface-container-lowest, #fff);
-  border: 1px solid var(--mat-sys-outline-variant, #d9dadb);
+  background: var(--tema-surface-container-lowest, #fff);
+  border: 1px solid var(--tema-outline-variant, #d9dadb);
   scroll-margin-top: 72px;
 }
 .riquadro__titolo {
@@ -209,8 +209,8 @@
   padding: 10px 16px 10px 22px;
   font-size: 15px;
   line-height: 22px;
-  font-weight: 500;
-  background: color-mix(in srgb, var(--tipo) 45%, white);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--tipo) 12%, white);
   box-shadow: inset 6px 0 0 var(--tipo-forte);
 }
 .riquadro__conteggio {
@@ -226,24 +226,28 @@
   overflow-x: auto;
 }
 .riquadro__tabella {
-  width: 100%;
+  margin-bottom: 0;
+  font-size: 1rem;
 }
 .riquadro__tabella th {
-  background: color-mix(in srgb, var(--tipo) 15%, white);
-  font-weight: 500;
+  background: color-mix(in srgb, var(--tipo) 8%, white);
+  font-weight: 600;
 }
 .riquadro__riga {
   cursor: pointer;
 }
-.riquadro__riga:hover,
+.riquadro__riga:hover > td,
+.riquadro__riga:focus-visible > td {
+  --bs-table-bg: color-mix(in srgb, var(--tipo) 10%, white);
+}
 .riquadro__riga:focus-visible {
-  background: color-mix(in srgb, var(--tipo) 22%, white);
-  outline: none;
+  outline: 2px solid #0066cc;
+  outline-offset: -2px;
 }
 .riquadro__vuoto {
   margin: 0;
   padding: 16px;
-  color: var(--mat-sys-on-surface-variant, #5d7083);
+  color: var(--tema-on-surface-variant, #5d7083);
 }
 .col-oggetto,
 .col-commento {

@@ -1,11 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormField, form } from '@angular/forms/signals';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AmministrazioneService, Audit, ordina } from './amministrazione.service';
 import { BarraAvanzamentoComponent } from '../../shared/caricamento/barra-avanzamento.component';
+import { CAMPI } from '../../shared/campo';
 
 /** Data nel formato yyyy-MM-dd (come $filter('date')(d, "yyyy-MM-dd")). */
 export function isoGiorno(d: Date): string {
@@ -34,25 +33,23 @@ export function domani(oggi: Date): string {
  */
 @Component({
   selector: 'app-audits',
-  imports: [FormField, MatFormFieldModule, MatInputModule, BarraAvanzamentoComponent, TranslatePipe],
+  imports: [FormField, ...CAMPI, BarraAvanzamentoComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/elenco/sezione.scss', './amministrazione.scss'],
   template: `
-    <section class="mat-typography">
+    <section>
       <div class="amm__testa">
         <h2 class="amm__titolo">{{ 'audits.title' | translate }}</h2>
       </div>
       <section class="sezione sezione--ricerca">
         <h3 class="sezione__titolo">{{ 'audits.filter.title' | translate }}</h3>
         <div class="sezione__corpo amm__strumenti">
-          <mat-form-field subscriptSizing="dynamic">
-            <mat-label>{{ 'audits.filter.from' | translate }}</mat-label>
-            <input matInput type="date" [formField]="periodo.da" (change)="onChangeDate()" data-testid="da" />
-          </mat-form-field>
-          <mat-form-field subscriptSizing="dynamic">
-            <mat-label>{{ 'audits.filter.to' | translate }}</mat-label>
-            <input matInput type="date" [formField]="periodo.a" (change)="onChangeDate()" data-testid="a" />
-          </mat-form-field>
+          <app-campo [etichetta]="'audits.filter.from' | translate">
+            <input appCampo type="date" [formField]="periodo.da" (change)="onChangeDate()" data-testid="da" />
+          </app-campo>
+          <app-campo [etichetta]="'audits.filter.to' | translate">
+            <input appCampo type="date" [formField]="periodo.a" (change)="onChangeDate()" data-testid="a" />
+          </app-campo>
         </div>
       </section>
       @if (loading()) {
@@ -60,7 +57,7 @@ export function domani(oggi: Date): string {
       }
       <section class="sezione">
         <div class="amm__tabella-box">
-          <table class="amm__tabella" data-testid="tabella">
+          <table class="table amm__tabella" data-testid="tabella">
             <thead>
               <tr>
                 <th class="ordinabile" (click)="ordinaPer('timestamp')">{{ 'audits.table.header.date' | translate }} {{ freccia('timestamp') }}</th>

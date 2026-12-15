@@ -29,28 +29,27 @@
 }
 .amm__nota {
   margin: 0 0 12px;
-  color: var(--mat-sys-on-surface-variant, #5d7083);
+  color: var(--tema-on-surface-variant, #5d7083);
 }
 .amm__errore {
   padding: 12px 16px;
   margin-bottom: 16px;
   border-radius: 8px;
-  background: var(--mat-sys-error-container, #fbe9ec);
-  color: var(--mat-sys-on-error-container, #8a1f31);
+  background: var(--tema-error-container, #fbe9ec);
+  color: var(--tema-on-error-container, #8a1f31);
 }
 .amm__tabella-box {
   overflow-x: auto;
 }
 .amm__tabella {
-  width: 100%;
-  border-collapse: collapse;
+  margin-bottom: 0;
   font-size: 13px;
   th {
     text-align: left;
-    font-weight: 500;
+    font-weight: 600;
     padding: 8px 12px;
-    color: var(--mat-sys-on-surface-variant, #5d7083);
-    border-bottom: 1px solid var(--mat-sys-outline-variant, #d9dadb);
+    color: var(--tema-on-surface-variant, #5d7083);
+    border-bottom: 1px solid var(--tema-outline-variant, #d9dadb);
     white-space: nowrap;
   }
   th.ordinabile {
@@ -58,16 +57,16 @@
     user-select: none;
   }
   th.ordinabile:hover {
-    color: var(--mat-sys-primary, #0066cc);
+    color: var(--tema-primary, #0066cc);
   }
   td {
     padding: 6px 12px;
-    border-bottom: 1px solid var(--mat-sys-surface-container-high, #e6e6e6);
+    border-bottom: 1px solid #d9dadb;
     vertical-align: top;
     word-break: break-word;
   }
   tbody tr:hover {
-    background: var(--mat-sys-surface-container-low, #f3f7fc);
+    background: var(--tema-surface-container-low, #f3f7fc);
   }
   td.num,
   th.num {
@@ -82,24 +81,24 @@
   font-size: 12px;
   font-weight: 500;
   line-height: 20px;
-  background: #e1e2e8;
-  color: #1a1c1e;
+  background: #ebeced;
+  color: #1a1c20;
 }
 .amm__stato--ok {
-  background: #c8ecd0;
-  color: #0b3a1a;
+  background: #e6f5ee;
+  color: #00573a;
 }
 .amm__stato--info {
-  background: #cfe5ff;
-  color: #001d36;
+  background: #e6f2ff;
+  color: #004d99;
 }
 .amm__stato--warn {
-  background: #ffe08a;
-  color: #3d2e00;
+  background: #fff4e5;
+  color: #663d00;
 }
 .amm__stato--ko {
-  background: #ffdad6;
-  color: #410002;
+  background: #fbe9ec;
+  color: #8a1f31;
 }
 .amm__pre {
   margin: 8px 0 0;
@@ -107,17 +106,17 @@
   max-height: 320px;
   overflow: auto;
   font-size: 12px;
-  background: var(--mat-sys-surface-container, #f5f5f5);
+  background: #f3f7fc;
   border-radius: 8px;
   white-space: pre-wrap;
 }
-// icone glyphicon nei pulsanti e nei campi
+// icone (app-icona) nei pulsanti e nei campi
 .icona {
   margin-right: 6px;
 }
 [matIconPrefix].icona {
   margin: 0 8px 0 12px;
-  color: var(--mat-sys-on-surface-variant, #5d7083);
+  color: var(--tema-on-surface-variant, #5d7083);
 }
 // Filtri del dump dei thread (Metrics): chip-filtro in riga
 .thread__filtri {

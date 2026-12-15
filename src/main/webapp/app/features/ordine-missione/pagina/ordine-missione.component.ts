@@ -1,9 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, linkedSignal, OnInit, signal, untracked } from '@angular/core';
 import { disabled, form, FormField, maxLength, min } from '@angular/forms/signals';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { TooltipDirective } from '../../../shared/tooltip/tooltip.directive';
 import { IntestazioneDocumentoComponent } from '../../../shared/stato-documento/intestazione-documento.component';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -29,6 +26,7 @@ import { MandatoAnticipoOrdine } from './mandato-anticipo';
 import { IconaComponent } from '../../../shared/icona/icona.component';
 import { CaricamentoComponent } from '../../../shared/caricamento/caricamento.component';
 import { SpuntaComponent } from '../../../shared/spunta/spunta.component';
+import { CAMPI } from '../../../shared/campo';
 
 /** Elenchi di scelta di ProxyService (valueTipiMissione, valueLuoghiDiPartenza, ...). */
 const TIPI_MISSIONE = [
@@ -87,11 +85,9 @@ type Mezzo = keyof typeof MEZZI;
   selector: 'app-ordine-missione',
   imports: [IconaComponent, IntestazioneDocumentoComponent, FormField,
     SpuntaComponent,
-    MatFormFieldModule,
-    MatInputModule,
+    ...CAMPI,
     CaricamentoComponent,
-    MatSelectModule,
-    MatTooltipModule,
+    TooltipDirective,
     TranslatePipe,
     AllegatiOrdineComponent,
     CronologiaOrdineComponent,

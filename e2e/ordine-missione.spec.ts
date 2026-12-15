@@ -1,6 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 
-import { chiudiNotifica, loginAndOpen } from './mock-backend';
+import { chiudiNotifica, loginAndOpen, scegli, suggerimenti } from './mock-backend';
 import { ACCOUNT, backendOrdine, json, ORDINE_INS } from './ordine-mock';
 
 /** Pagina dell'ordine di missione (app-ordine-missione). */
@@ -15,7 +15,7 @@ function collectErrors(page: Page) {
   return errors;
 }
 
-const modal = (page: Page) => page.locator('mat-dialog-container').last();
+const modal = (page: Page) => page.locator('cdk-dialog-container').last();
 
 async function confermaModale(page: Page, testo: RegExp | string) {
   await expect(modal(page)).toContainText(testo);
@@ -25,7 +25,7 @@ async function confermaModale(page: Page, testo: RegExp | string) {
 async function chiudiModale(page: Page, testo: RegExp | string) {
   await expect(modal(page)).toContainText(testo);
   await modal(page).getByTestId('chiudi-messaggio').click();
-  await expect(page.locator('mat-dialog-container')).toHaveCount(0);
+  await expect(page.locator('cdk-dialog-container')).toHaveCount(0);
 }
 
 const hash = (page: Page) => page.evaluate(() => location.hash);
@@ -56,31 +56,30 @@ test('nuovo ordine: dati del richiedente, ricerche SIGLA a cascata, CUP della GA
   });
 
   // missione estera: trattamento "Rimborso Documentato" e nazione
-  await page.getByTestId('tipo-missione').click();
-  await page.getByRole('option', { name: 'Estera' }).click();
+  await scegli(page.getByTestId('tipo-missione'), 'Estera');
   await expect(page.getByTestId('trattamento')).toContainText('Rimborso Documentato');
   await page.getByTestId('nazione').click();
   await page.getByTestId('nazione').fill('bel');
-  await page.getByRole('option', { name: 'Belgio' }).click();
+  await suggerimenti(page).filter({ hasText: 'Belgio' }).click();
   await page.getByTestId('destinazione').fill('Bruxelles');
   await page.getByTestId('oggetto').fill('Riunione progetto europeo');
 
   // date su giorni diversi: compare "obbligo di rientro"
   await expect(page.getByTestId('obbligo-rientro')).toHaveCount(0);
-  await page.getByTestId('data-inizio').fill('10/12/2026');
+  await page.getByTestId('data-inizio').fill('2026-12-10');
   await page.getByTestId('data-inizio').blur();
   await page.getByTestId('ora-inizio').fill('08:30');
   await page.getByTestId('ora-inizio').blur();
-  await page.getByTestId('data-fine').fill('12/12/2026');
+  await page.getByTestId('data-fine').fill('2026-12-12');
   await page.getByTestId('data-fine').blur();
   await expect(page.getByTestId('ora-fine')).toHaveValue('00:00');
   await page.getByTestId('ora-fine').fill('18:15');
   await page.getByTestId('ora-fine').blur();
   await expect(page.getByTestId('obbligo-rientro')).toBeVisible();
   // la fine non puo' precedere l'inizio
-  await page.getByTestId('data-inizio').fill('20/12/2026');
+  await page.getByTestId('data-inizio').fill('2026-12-20');
   await page.getByTestId('data-inizio').blur();
-  await expect(page.getByTestId('data-inizio')).toHaveValue('10/12/2026');
+  await expect(page.getByTestId('data-inizio')).toHaveValue('2026-12-10');
 
   const vociPrima = await page.evaluate(() => history.length);
   await page.getByTestId('salva').click();
@@ -114,7 +113,7 @@ test('ordine in bozza: dati caricati, impegno, cronologia, mezzi, modifica e inv
   await expect(page.getByTestId('destinazione')).toHaveValue('Milano');
   await expect(page.getByTestId('priorita')).toContainText('Importante');
   await expect(page.getByTestId('voce')).toHaveValue('13.010 Missioni');
-  await expect(page.getByTestId('data-inizio')).toHaveValue('20/11/2026');
+  await expect(page.getByTestId('data-inizio')).toHaveValue('2026-11-20');
   await expect(page.getByTestId('ora-fine')).toHaveValue('19:00');
   // stesso giorno: nessun obbligo di rientro
   await expect(page.getByTestId('obbligo-rientro')).toHaveCount(0);
@@ -231,8 +230,7 @@ test('ordine firmato definitivo: sola lettura, stampa, scarica e mandato dell an
 
   const mandato = page.getByTestId('sezione-mandato');
   await expect(mandato).toBeVisible();
-  await page.getByTestId('mandato-modpag').click();
-  await page.getByRole('option', { name: 'Bonifico' }).click();
+  await scegli(page.getByTestId('mandato-modpag'), 'Bonifico');
   // una sola banca: proposta in automatico
   await expect(page.getByTestId('mandato-banca')).toHaveValue(/IT60X0542811101000000123456/);
   await page.getByTestId('mandato-ricevuto').locator('input').check();
@@ -270,8 +268,7 @@ test('competenza: la UO compare solo dopo il CDS, "Dettagli spese presunte" sta 
   expect(await seguePrima('cds-competenza')).toBe(true);
 
   // scelto il CDS compare la UO (una sola UO possibile: viene scelta da sola) e i dettagli scendono sotto di lei
-  await cds.click();
-  await page.getByRole('option', { name: '000 Sede centrale' }).click();
+  await scegli(cds, '000 Sede centrale');
   await expect(uo).toBeVisible();
   await expect(uo).toHaveValue('000.123 Reparto epidemiologia');
   expect(await seguePrima('uo-competenza')).toBe(true);

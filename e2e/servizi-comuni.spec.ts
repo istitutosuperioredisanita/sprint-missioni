@@ -26,7 +26,7 @@ function conInjector<T>(page: Page, fn: (injector: any, arg: any) => T, arg?: un
   );
 }
 
-const dialogo = (page: Page) => page.locator('mat-dialog-container');
+const dialogo = (page: Page) => page.locator('cdk-dialog-container');
 
 test.beforeEach(async ({ page }) => {
   await page.route('https://apps.cnr.it/**', (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));

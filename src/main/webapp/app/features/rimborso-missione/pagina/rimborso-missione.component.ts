@@ -1,9 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { disabled, form, FormField, maxLength } from '@angular/forms/signals';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { TooltipDirective } from '../../../shared/tooltip/tooltip.directive';
 import { IntestazioneDocumentoComponent } from '../../../shared/stato-documento/intestazione-documento.component';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -28,6 +25,7 @@ import { AllegatoAnnullamento, AnticipoOrdine, AzioneRimborso, Rimborso, Rimbors
 import { IconaComponent } from '../../../shared/icona/icona.component';
 import { CaricamentoComponent } from '../../../shared/caricamento/caricamento.component';
 import { SpuntaComponent } from '../../../shared/spunta/spunta.component';
+import { CAMPI } from '../../../shared/campo';
 
 /** Elenchi di scelta di ProxyService (valueTipiMissione, valueTrattamenti). */
 const TIPI_MISSIONE = [
@@ -65,11 +63,9 @@ const euro = (v: unknown) => (Number(v) || 0).toLocaleString('it-IT', { style: '
   selector: 'app-rimborso-missione',
   imports: [IconaComponent, IntestazioneDocumentoComponent, FormField,
     SpuntaComponent,
-    MatFormFieldModule,
-    MatInputModule,
+    ...CAMPI,
     CaricamentoComponent,
-    MatSelectModule,
-    MatTooltipModule,
+    TooltipDirective,
     TranslatePipe,
     AllegatiOrdineComponent,
     CronologiaOrdineComponent,
@@ -196,7 +192,8 @@ export class RimborsoMissioneComponent implements OnInit {
     return m.stato === 'DEF' || !this.disabilitaRimborsoMissione() || m.statoFlusso === 'INV' || !this.validazione();
   });
   protected readonly bloccatoCdr = computed(() => this.bloccatoVoce() || !this.modello().uoSpesa);
-  protected readonly bloccatoGae = computed(() => this.elencoGae().length === 0 || !this.modello().cdrSpesa || !this.disabilitaRimborsoMissione());
+  /** GAE: bloccata come CdR e voce (rimborso definitivo, inviato alla firma, non in modifica) o senza GAE da scegliere. */
+  protected readonly bloccatoGae = computed(() => this.elencoGae().length === 0 || !this.modello().cdrSpesa || this.bloccatoVoce());
   protected readonly bloccatoOrdine = computed(() => !this.modalitaPagamentos() || !this.inquadramento() || !this.elencoOrdiniMissione());
   protected readonly taxiNonNellOrdine = computed(() => this.modello().ordineMissione?.utilizzoTaxi === 'N');
   protected readonly intestazione = computed(() => {

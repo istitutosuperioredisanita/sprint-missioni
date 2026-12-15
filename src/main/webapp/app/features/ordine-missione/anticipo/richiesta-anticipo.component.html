@@ -9,15 +9,13 @@
     <h3 class="sezione__titolo">{{ 'ordine-missione-anticipo.form.box-dati' | translate }}</h3>
     <div class="sezione__corpo">
       <div class="anticipo__campi">
-        <mat-form-field subscriptSizing="dynamic">
-          <mat-label>{{ 'ordine-missione-anticipo.form.importo' | translate }}</mat-label>
-          <span matTextPrefix>€&nbsp;</span>
-          <input matInput type="number" step="0.01" class="al-destra" data-testid="importo" [formField]="modulo.importo" />
-        </mat-form-field>
-        <mat-form-field class="anticipo__note" subscriptSizing="dynamic">
-          <mat-label>{{ 'ordine-missione-anticipo.form.note' | translate }}</mat-label>
-          <textarea matInput rows="3" data-testid="note" [placeholder]="'ordine-missione-anticipo.form.note.placeholder' | translate" [formField]="modulo.note"></textarea>
-        </mat-form-field>
+        <app-campo [etichetta]="'ordine-missione-anticipo.form.importo' | translate">
+          <span campoPrima>€&nbsp;</span>
+          <input appCampo type="number" step="0.01" class="al-destra" data-testid="importo" [formField]="modulo.importo" />
+        </app-campo>
+        <app-campo class="anticipo__note" [etichetta]="'ordine-missione-anticipo.form.note' | translate">
+          <textarea appCampo rows="3" data-testid="note" [placeholder]="'ordine-missione-anticipo.form.note.placeholder' | translate" [formField]="modulo.note"></textarea>
+        </app-campo>
       </div>
     </div>
   </section>
@@ -34,7 +32,7 @@
     </button>
     <span class="mezzo__spazio"></span>
     @if (modello().id) {
-      <a class="btn btn-outline-primary btn-xs" target="_blank" [href]="linkStampa()" data-testid="stampa" [matTooltip]="'ordine-missione-anticipo.button.print' | translate">
+      <a class="btn btn-outline-primary btn-xs" target="_blank" [href]="linkStampa()" data-testid="stampa" [appTooltip]="'ordine-missione-anticipo.button.print' | translate">
         <app-icona nome="print" /> {{ 'global.button.print' | translate }}
       </a>
     }

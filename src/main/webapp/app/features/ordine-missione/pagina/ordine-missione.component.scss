@@ -78,8 +78,8 @@
   justify-content: flex-start;
   text-align: left;
   font-weight: 400;
-  color: var(--mat-sys-on-surface, #1a1c20);
-  box-shadow: inset 0 0 0 1px var(--mat-sys-outline-variant, #d9dadb);
+  color: var(--tema-on-surface, #1a1c20);
+  box-shadow: inset 0 0 0 1px var(--tema-outline-variant, #d9dadb);
   &:hover:not(:disabled) {
     color: #0066cc;
     background: #f2f7fc;
@@ -87,11 +87,11 @@
   }
 }
 .richiesta__icona {
-  color: var(--mat-sys-primary, #0066cc);
+  color: var(--tema-primary, #0066cc);
 }
 .richiesta__segno {
   margin-left: 4px;
-  color: var(--mat-sys-outline, #5d7083);
+  color: var(--tema-outline, #5d7083);
 }
 .richiesta--attiva,
 .richiesta--attiva:hover:not(:disabled) {
@@ -101,7 +101,7 @@
   font-weight: 600;
 }
 .richiesta--attiva .richiesta__segno {
-  color: var(--mat-sys-primary, #0066cc);
+  color: var(--tema-primary, #0066cc);
 }
 .totale {
   margin: 0;

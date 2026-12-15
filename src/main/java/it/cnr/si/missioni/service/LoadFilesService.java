@@ -86,23 +86,6 @@ public class LoadFilesService {
     public void evictUsersSpecialForUo() {
     }
 
-    @CacheEvict(value = Costanti.NOME_CACHE_DATI_UTENTI_PRESIDENTE_SPECIALI, allEntries = true)
-    public void evictDatiUtentiPresidenteSpeciali() {
-    }
-
-    @Cacheable(value = Costanti.NOME_CACHE_DATI_UTENTI_PRESIDENTE_SPECIALI)
-    public UtentiPresidenteSpeciali loadDatiUtentiPresidenteSpeciali() {
-        InputStream is = getUtentiPresidenteSpeciali();
-        if (is == null) {
-            throw new AwesomeException(CodiciErrore.ERRGEN, "File dati delle uo non trovato.");
-        }
-        try {
-            return new ObjectMapper().readValue(is, UtentiPresidenteSpeciali.class);
-        } catch (Exception e) {
-            throw new AwesomeException(CodiciErrore.ERRGEN, "Errore in fase di lettura del file JSON degli utenti presidente speciali." + Utility.getMessageException(e));
-        }
-    }
-
     /** Dati delle UO, letti dalla tabella DATI_UO (prima erano il file datiUo.json). */
     @Cacheable(value = Costanti.NOME_CACHE_DATI_UO)
     public DatiUo loadDatiUo() {
@@ -177,11 +160,6 @@ public class LoadFilesService {
         }
         return this.getClass().getResourceAsStream("/it/cnr/missioni/sourceData/" + fileName);
     }
-    private InputStream getUtentiPresidenteSpeciali() {
-        String fileName = getFileNameFromUtentiPresidenteSpeciali();
-        return recuperoFile(fileName);
-    }
-
     protected InputStream recuperoFile(String fileName) {
         return getInputStream(fileName);
     }
@@ -193,10 +171,6 @@ public class LoadFilesService {
 
     private String getFileNameFromFaq() {
         return "faq.json";
-    }
-
-    private String getFileNameFromUtentiPresidenteSpeciali() {
-        return "utentiPresidenteSpeciali.json";
     }
 
     private String getFileNameFromRestServices() {

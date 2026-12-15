@@ -1,4 +1,4 @@
-<section class="annullamento mat-typography">
+<section class="annullamento">
   <h2 class="annullamento__titolo">{{ 'annullamento-ordine-missione.title' | translate }}</h2>
 
   @if (esiste()) {
@@ -17,16 +17,15 @@
       <div class="sezione__corpo">
         @if (elenco(); as ordini) {
           @if (ordini.length) {
-            <mat-form-field class="annullamento__campo">
-              <mat-label>{{ 'missione.form.ordine-missione.placeholder' | translate }}</mat-label>
-              <mat-select data-testid="ordine" [value]="missione()?.id ?? null" (valueChange)="selezionaMissione($event)">
+            <app-campo class="annullamento__campo" [etichetta]="'missione.form.ordine-missione.placeholder' | translate">
+              <select appCampo data-testid="ordine" [appScelta]="missione()?.id ?? null" (sceltaChange)="selezionaMissione($event)">
                 @for (o of ordini; track o.id) {
-                  <mat-option [value]="o.id">
+                  <option [appOpzione]="o.id">
                     {{ o.anno }}/{{ o.numero }} — {{ o.destinazione }} — {{ o.dataInizioMissione | dataIt: 'dd/MM/yyyy' }} — {{ o.oggetto }}
-                  </mat-option>
+                  </option>
                 }
-              </mat-select>
-            </mat-form-field>
+              </select>
+            </app-campo>
           } @else {
             <p class="annullamento__vuoto" data-testid="nessun-ordine">Non ci sono ordini di missione annullabili per il dipendente.</p>
           }
@@ -41,10 +40,9 @@
     <section class="sezione sezione--motivo">
       <h3 class="sezione__titolo">{{ 'annullamento-ordine-missione.form.motivo-annullamento' | translate }}</h3>
       <div class="sezione__corpo">
-        <mat-form-field class="annullamento__campo">
-          <mat-label>{{ 'annullamento-ordine-missione.form.motivo-annullamento' | translate }}</mat-label>
-          <textarea matInput rows="3" [formField]="modulo.motivo" data-testid="motivo"></textarea>
-        </mat-form-field>
+        <app-campo class="annullamento__campo" [etichetta]="'annullamento-ordine-missione.form.motivo-annullamento' | translate">
+          <textarea appCampo rows="3" [formField]="modulo.motivo" data-testid="motivo"></textarea>
+        </app-campo>
         <app-spunta [formField]="modulo.consentiRimborso" data-testid="consenti-rimborso">
           {{ 'annullamento-ordine-missione.form.consenti-rimborso' | translate }}
         </app-spunta>

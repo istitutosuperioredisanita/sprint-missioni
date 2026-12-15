@@ -1,4 +1,4 @@
-<section class="mat-typography">
+<section>
   <div class="amm__testa">
     <h2 class="amm__titolo">{{ 'metrics.title' | translate }}</h2>
     <button class="btn btn-primary btn-xs" type="button" (click)="refresh()" [disabled]="updatingMetrics()" data-testid="aggiorna">
@@ -56,7 +56,7 @@
     <section class="sezione" data-testid="dump">
       <h3 class="sezione__titolo">
         {{ 'metrics.jvm.threads.dump.title' | translate }}
-        <button class="btn btn-icona" type="button" (click)="chiudiThreadDump()" aria-label="Close" style="float: right; margin-top: -8px">
+        <button class="btn btn-icona thread__chiudi" type="button" (click)="chiudiThreadDump()" aria-label="Close">
           <app-icona class="icona" nome="close" />
         </button>
       </h3>
@@ -105,7 +105,7 @@
         {{ 'metrics.jvm.http.total' | translate }} <strong>{{ numero(http().totale) }}</strong>
       </p>
       <div class="amm__tabella-box">
-        <table class="amm__tabella">
+        <table class="table amm__tabella">
           <thead>
             <tr>
               <th>{{ 'metrics.jvm.http.table.code' | translate }}</th>
@@ -133,7 +133,7 @@
   <section class="sezione" data-testid="servizi">
     <h3 class="sezione__titolo">{{ 'metrics.servicesstats.title' | translate }}</h3>
     <div class="amm__tabella-box">
-      <table class="amm__tabella">
+      <table class="table amm__tabella">
         <thead>
           <tr>
             <th>{{ 'metrics.servicesstats.table.name' | translate }}</th>
@@ -170,7 +170,7 @@
     <section class="sezione" data-testid="cache">
       <h3 class="sezione__titolo">{{ 'metrics.ehcache.title' | translate }}</h3>
       <div class="amm__tabella-box">
-        <table class="amm__tabella">
+        <table class="table amm__tabella">
           <thead>
             <tr>
               <th>{{ 'metrics.ehcache.cachename' | translate }}</th>
@@ -200,7 +200,7 @@
     <section class="sezione" data-testid="datasource">
       <h3 class="sezione__titolo">{{ 'metrics.datasource.title' | translate }}</h3>
       <div class="amm__tabella-box">
-        <table class="amm__tabella">
+        <table class="table amm__tabella">
           <thead>
             <tr>
               <th>{{ 'metrics.datasource.name' | translate }} ({{ datasource().attive }} / {{ datasource().totali }})</th>

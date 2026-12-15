@@ -2,9 +2,7 @@ import { tornaIndietro } from '../../../core/elenchi/stato-elenco.service';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormField, disabled, form, min, required } from '@angular/forms/signals';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { TooltipDirective } from '../../../shared/tooltip/tooltip.directive';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 
@@ -16,6 +14,7 @@ import { InfoAccountComponent } from '../../../shared/info-account/info-account.
 import { formatoData } from '../../annullamenti/annullamento-base';
 import { MezziService, OrdineCollegato } from '../mezzi/mezzi.service';
 import { IconaComponent } from '../../../shared/icona/icona.component';
+import { CAMPI } from '../../../shared/campo';
 
 interface Anticipo {
   id?: number;
@@ -30,7 +29,7 @@ interface Anticipo {
  */
 @Component({
   selector: 'app-richiesta-anticipo',
-  imports: [IconaComponent, FormField, MatFormFieldModule, MatInputModule, MatTooltipModule, TranslatePipe, AllegatiOrdineComponent, InfoAccountComponent],
+  imports: [IconaComponent, FormField, ...CAMPI, TooltipDirective, TranslatePipe, AllegatiOrdineComponent, InfoAccountComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './richiesta-anticipo.component.html',
   styleUrls: ['../../../shared/elenco/sezione.scss', '../mezzi/mezzo-ordine.scss'],

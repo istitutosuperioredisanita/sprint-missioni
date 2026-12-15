@@ -78,7 +78,7 @@
             ],
             "styles": [
               "src/main/webapp/app/styles/stili-base.scss",
-              "src/main/webapp/app/styles/material-theme.scss",
+              "src/main/webapp/app/styles/tema.scss",
               "src/main/webapp/app/styles/aspetto.scss",
               {
                 "bundleName": "sso-cnr",

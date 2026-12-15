@@ -16,6 +16,7 @@ const INNER_HTML_AMMESSO: Record<string, string> = {
   'app/features/home/home.component.html': 'messaggio della home impostato dagli amministratori',
   'app/core/ui/messaggio-dialog.component.ts': 'messaggi di errore che possono arrivare dal server',
   'app/core/ui/notifica.component.ts': 'messaggi di esito che possono arrivare dal server',
+  'app/core/ui/finestra.component.ts': 'titolo dei messaggi di errore, che puo\' arrivare dal server',
 };
 
 function chiaviConHtml(file: string): string[] {

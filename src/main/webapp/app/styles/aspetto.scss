@@ -1,25 +1,24 @@
-// Aspetto Material 3 (palette ISS) degli elementi comuni della pagina: corpo, collegamenti, titoli, banner,
-// contenitore della pagina (.vista), piede, etichette e caselle di spunta. Usa le variabili --mat-sys-* del tema
-// (material-theme.scss): se cambia la palette in _theme-colors.scss cambia anche qui.
+// Aspetto degli elementi comuni della pagina: corpo, collegamenti, titoli, banner, contenitore della pagina (.vista),
+// piede, etichette e caselle di spunta. Usa le variabili --tema-* (colori di Bootstrap Italia, tema.scss).
 
 body {
-  background:var(--mat-sys-surface, #fff);
-  color:var(--mat-sys-on-surface, #1a1c20);
+  background:var(--tema-surface, #fff);
+  color:var(--tema-on-surface, #1a1c20);
   font-size:14px;
   -webkit-font-smoothing:antialiased;
 }
 a {
-  color:var(--mat-sys-primary, #0066cc);
+  color:var(--tema-primary, #0066cc);
 }
 a:hover,
 a:focus {
-  color:var(--mat-sys-on-primary-container, #004d99);
+  color:var(--tema-on-primary-container, #004d99);
 }
 h1,
 h2,
 h3,
 h4 {
-  color:var(--mat-sys-on-surface, #1a1c20);
+  color:var(--tema-on-surface, #1a1c20);
   letter-spacing:0;
 }
 // Titoli delle pagine come i titoli di Bootstrap Italia: Titillium in grassetto, 24px
@@ -33,7 +32,7 @@ h4 {
   text-transform:none;
 }
 ::selection {
-  background:var(--mat-sys-primary-container, #e6f2ff);
+  background:var(--tema-primary-container, #e6f2ff);
 }
 .development {
   z-index:1040;
@@ -92,11 +91,11 @@ h4 {
 }
 label {
   font-weight:500;
-  color:var(--mat-sys-on-surface-variant, #5d7083);
+  color:var(--tema-on-surface-variant, #5d7083);
 }
 input[type=checkbox],
 input[type=radio] {
-  accent-color:var(--mat-sys-primary, #0066cc);
+  accent-color:var(--tema-primary, #0066cc);
   width:16px;
   height:16px;
   vertical-align:middle;
@@ -104,16 +103,9 @@ input[type=radio] {
 // Icone di Bootstrap Italia (<app-icona>, sprite SVG) nel testo, nei link e nelle celle: grandi poco piu' del testo
 // e allineate alla riga (dimensione predefinita del componente). Nei pulsanti, nelle voci di menu e nei campi hanno
 // dimensioni fisse in px.
-.mat-mdc-menu-item > app-icona,
-.mat-mdc-form-field-icon-prefix > app-icona,
-.mat-mdc-form-field-icon-suffix > app-icona {
+.dropdown-menu .list-item > app-icona {
   width:20px;
   height:20px;
-}
-.mat-mdc-form-field-icon-prefix > app-icona,
-.mat-mdc-form-field-icon-suffix > app-icona {
-  margin:0 8px;
-  color:var(--mat-sys-on-surface-variant, #5d7083);
 }
 
 // Pulsanti di Bootstrap Italia. Nelle maschere si usa la misura compatta btn-xs (alta 40px); testo e icona
@@ -133,7 +125,7 @@ input[type=radio] {
   height:18px;
 }
 // Pulsante con sola icona (era mat-icon-button): tondo, trasparente, icona nel colore primario. Il nome per i
-// lettori di schermo e' nell'aria-label o nel matTooltip del pulsante.
+// lettori di schermo e' nell'aria-label o nell'appTooltip del pulsante.
 .btn.btn-icona {
   flex-shrink:0;
   width:40px;
@@ -156,25 +148,6 @@ input[type=radio] {
     opacity:0.5;
   }
 }
-// dentro un campo Material (svuota, cerca, informazioni): piu' piccolo
-.mat-mdc-form-field-icon-prefix > .btn.btn-icona,
-.mat-mdc-form-field-icon-suffix > .btn.btn-icona {
-  width:32px;
-  height:32px;
-  margin:0 4px;
-  > app-icona {
-    width:20px;
-    height:20px;
-  }
-}
-// Telefono: l'etichetta di un campo con icona a destra (calendario, svuota) non passa sotto l'icona.
-@media (max-width:599px) {
-  .mat-mdc-form-field-has-icon-suffix .mat-mdc-floating-label:not(.mdc-floating-label--float-above) {
-    max-width:calc(100% - 40px);
-    overflow:hidden;
-    text-overflow:ellipsis;
-  }
-}
 // Tabelle larghe: su schermi stretti scorrono in orizzontale dentro la sezione invece di uscire dalla pagina.
 .scorrimento-orizzontale {
   overflow-x:auto;
@@ -188,8 +161,8 @@ input[type=radio] {
   padding:10px 16px;
   border:0;
   border-radius:8px;
-  background:var(--mat-sys-primary, #0066cc);
-  color:var(--mat-sys-on-primary, #fff);
+  background:var(--tema-primary, #0066cc);
+  color:var(--tema-on-primary, #fff);
   font-weight:500;
 }
 // nascosto alla vista ma non ai lettori di schermo (tecnica "visually hidden")
@@ -205,10 +178,10 @@ input[type=radio] {
   outline:none;
 }
 // Fuoco da tastiera ben visibile anche sulle caselle native (collegamenti e pulsanti hanno l'anello di Bootstrap
-// Italia, _compatibilita.scss; i componenti Material gli indicatori marcati di material-theme.scss).
+// Italia, _compatibilita.scss).
 input[type=checkbox]:focus-visible,
 input[type=radio]:focus-visible {
-  outline:3px solid var(--mat-sys-primary, #0066cc);
+  outline:3px solid var(--tema-primary, #0066cc);
   outline-offset:2px;
 }
 // Telefono: il nastro "Development" (solo nel profilo dev) coprirebbe logo e titolo.
@@ -221,8 +194,8 @@ input[type=radio]:focus-visible {
 // la pagina da solo quando si tocca un campo.
 @media (max-width:599px) {
   body {
-    .mat-mdc-input-element,
-    .mat-mdc-select {
+    .form-control,
+    .form-select {
       font-size:16px;
     }
   }
@@ -267,25 +240,75 @@ input[type=radio]:focus-visible {
   width: 18px;
   height: 18px;
 }
-// Tabelle Material con i separatori di Bootstrap Italia (.table): intestazione con bordo inferiore piu' marcato.
-.mat-mdc-table .mat-mdc-header-cell {
+// Tabelle di Bootstrap Italia (.table): intestazione semibold 14px con bordo inferiore piu' marcato.
+.table > thead > tr > th {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1a1c20;
   border-bottom: 2px solid #5d7083;
+  vertical-align: bottom;
 }
-// Finestre Material come la modale di Bootstrap Italia: titolo e testo in Titillium, pulsanti a destra.
-.mat-mdc-dialog-container .mat-mdc-dialog-title {
-  padding-top: 24px;
+.table > tbody > tr:last-child > td {
+  border-bottom-width: 0;
 }
-.mat-mdc-dialog-actions {
-  gap: 8px;
+// Colori delle icone d'azione (salva, annulla, elimina): successo, avviso e pericolo di Bootstrap Italia.
+.icona--successo {
+  color: #008055;
 }
-
-// Notifica di esito (app-notifica): bordo verde a sinistra, come le notification "success" di Bootstrap Italia
-.notifica-pannello .mdc-snackbar__surface {
-  border-left: 4px solid #008055;
+.icona--avviso {
+  color: #995c00;
+}
+.icona--pericolo {
+  color: #cc334d;
+}
+// Notifica di esito (app-notifica): ombra come i pannelli sovrapposti di Bootstrap Italia
+.notifica .notification {
   box-shadow: 0 6px 24px rgb(0 0 0 / 15%);
 }
 // Voci dei menu a tendina: sottolineate al passaggio del mouse, come i link di Bootstrap Italia
-.mat-mdc-menu-item:hover,
-.mat-mdc-menu-item:focus-visible {
+.dropdown-menu .list-item:hover,
+.dropdown-menu .list-item:focus-visible {
   text-decoration: underline;
+}
+// Stampa: solo il contenuto della pagina, senza menu, banner, piede e avvisi
+@media print {
+  .skiplinks,
+  .development,
+  app-menu,
+  .iss-banner,
+  .it-footer,
+  app-bar-working,
+  app-notifica {
+    display: none !important;
+  }
+  // in un contenitore flex Chrome non ripete l'intestazione della tabella su ogni foglio
+  app-root {
+    display: block !important;
+  }
+  .container.pagina__corpo {
+    max-width: none;
+    padding: 0;
+  }
+  main.vista {
+    box-shadow: none;
+    border: 0;
+    padding: 0;
+  }
+  // gli elenchi (tabella con molte colonne) si stampano in orizzontale
+  main.vista:has(app-tabella-missioni) {
+    page: elenco;
+  }
+}
+// margine zero: il browser non stampa intestazione e piede (indirizzo della pagina, data, numero di pagina);
+// lo spazio dal bordo lo da' il riquadro della pagina, ripetuto su ogni foglio
+@page elenco {
+  size: A4 landscape;
+  margin: 0;
+}
+@media print {
+  main.vista:has(app-tabella-missioni) {
+    padding: 10mm;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
 }

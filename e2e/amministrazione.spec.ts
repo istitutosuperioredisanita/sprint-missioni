@@ -32,7 +32,7 @@ test('menu: Anagrafiche mostra Auto Propria e Dati Patente, Gestione e Administr
   await loginAndOpen(page, '/');
   const nav = page.locator('app-menu nav');
   // i menu Material si aprono in un pannello sopra la pagina (overlay)
-  const pannello = page.locator('.mat-mdc-menu-panel');
+  const pannello = page.locator('.menu__pannello');
 
   await nav.getByText('Anagrafiche', { exact: false }).first().click();
   const anagrafiche = pannello.locator('a[href="#/autoPropria"], a[href="#/datiPatente"]');

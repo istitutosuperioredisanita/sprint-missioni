@@ -1,8 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormField, form } from '@angular/forms/signals';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 
@@ -10,6 +8,7 @@ import { isApplicationError } from '../../core/http/app-error.interceptor';
 import { SessioneAppService } from '../../core/sessione/sessione-app.service';
 import { UiService } from '../../core/ui/ui.service';
 import { IconaComponent } from '../../shared/icona/icona.component';
+import { CAMPI } from '../../shared/campo';
 
 /** Operazione di manutenzione: etichetta tradotta, icona e chiamata GET al backend. */
 interface Operazione {
@@ -35,7 +34,7 @@ export const OPERAZIONI: Operazione[] = [
  */
 @Component({
   selector: 'app-config',
-  imports: [IconaComponent, FormField, MatFormFieldModule, MatInputModule, TranslatePipe],
+  imports: [IconaComponent, FormField, ...CAMPI, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: '../../shared/elenco/sezione.scss',
   styles: `
@@ -50,8 +49,8 @@ export const OPERAZIONI: Operazione[] = [
       padding: 12px 16px;
       margin-bottom: 16px;
       border-radius: 8px;
-      background: var(--mat-sys-tertiary-container, #e6f5ee);
-      color: var(--mat-sys-on-tertiary-container, #00573a);
+      background: var(--tema-tertiary-container, #e6f5ee);
+      color: var(--tema-on-tertiary-container, #00573a);
     }
     .config__operazioni {
       display: grid;
@@ -71,7 +70,7 @@ export const OPERAZIONI: Operazione[] = [
     }
   `,
   template: `
-    <section class="mat-typography">
+    <section>
       <h2 class="config__titolo">{{ 'config.title' | translate }}</h2>
       @if (esito()) {
         <p class="config__esito" role="status" data-testid="esito">{{ 'global.messages.success_refresh' | translate }}</p>
@@ -91,10 +90,9 @@ export const OPERAZIONI: Operazione[] = [
       <section class="sezione">
         <h3 class="sezione__titolo">{{ 'global.home-message' | translate }}</h3>
         <div class="sezione__corpo">
-          <mat-form-field class="config__messaggio">
-            <mat-label>{{ 'global.home-message' | translate }}</mat-label>
-            <textarea matInput rows="3" [formField]="modulo.messaggio" data-testid="messaggio"></textarea>
-          </mat-form-field>
+          <app-campo class="config__messaggio" [etichetta]="'global.home-message' | translate">
+            <textarea appCampo rows="3" [formField]="modulo.messaggio" data-testid="messaggio"></textarea>
+          </app-campo>
           <button class="btn btn-primary btn-xs" type="button" (click)="inviaMessaggio()" data-testid="invia-messaggio">
             <app-icona nome="send" />&nbsp;{{ 'config.sendMessage.button' | translate }}
           </button>

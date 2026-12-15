@@ -12,8 +12,8 @@
   padding: 16px;
   text-align: center;
   border-radius: 8px;
-  background: var(--mat-sys-surface-container-low, #f3f7fc);
-  color: var(--mat-sys-on-surface-variant, #5d7083);
+  background: var(--tema-surface-container-low, #f3f7fc);
+  color: var(--tema-on-surface-variant, #5d7083);
 }
 
 // filtri su griglia: i campi corti stanno su una riga, gli intervalli di date si allargano
@@ -23,7 +23,7 @@
   gap: 4px 12px;
   align-items: start;
 }
-.filtri mat-form-field {
+.filtri app-campo {
   width: 100%;
 }
 .filtri__corto {
@@ -34,6 +34,9 @@
 }
 .filtri__intervallo {
   grid-column: span 6;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
 }
 .filtri__spunte {
   grid-column: 1 / -1;

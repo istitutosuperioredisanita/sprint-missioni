@@ -4,28 +4,43 @@ import { firstValueFrom } from 'rxjs';
 
 import type { Alignment, Border, CellValue, Fill } from 'exceljs';
 
+import type { TonoStato } from '../../shared/stato-documento/stato-documento';
 import { limitaConcorrenza } from '../http/limita-concorrenza';
 
 /** Modulo ExcelJS caricato con l'import dinamico. */
 type ModuloExcelJS = typeof import('exceljs');
 
-/** Colonna del foglio: intestazione, valore per riga, larghezza massima, solo data, allineamento. */
+/**
+ * Colonna del foglio: intestazione, valore per riga, larghezza massima, solo data, allineamento
+ * e, per le colonne di stato, il tono (cella colorata come il chip dello stato nell'elenco).
+ */
 export interface ColonnaExcel<T> {
   header: string;
   value: (row: T) => unknown;
   maxWidth?: number;
   dateOnly?: boolean;
   align?: 'left' | 'center' | 'right';
+  tono?: (row: T) => TonoStato;
 }
 
-const COLORE_INTESTAZIONE = 'FF1F4E79'; // blu scuro
-const COLORE_RIGA_ALTERNA = 'FFF2F6FA'; // azzurro molto chiaro
-const COLORE_BORDO = 'FFD0D7DE'; // grigio chiaro
-const COLORE_SOTTOTITOLO = 'FF595959'; // grigio scuro
+// colori di Bootstrap Italia, gli stessi dell'applicazione
+const COLORE_PRIMARIO = 'FF0066CC'; // blu primario
+const COLORE_TITOLO = 'FF003366'; // blu scuro
+const COLORE_RIGA_ALTERNA = 'FFF5F9FD'; // azzurro molto chiaro
+const COLORE_BORDO = 'FFD9DADB'; // grigio chiaro
+const COLORE_SOTTOTITOLO = 'FF5D7083'; // grigio dei testi secondari
+const COLORE_TESTO = 'FF1A1A1A';
+// sfondo e testo dei chip di stato (stato-chip.component)
+const COLORI_TONO: Record<TonoStato, { sfondo: string; testo: string }> = {
+  confermato: { sfondo: 'FFE6F2FF', testo: 'FF003366' },
+  attesa: { sfondo: 'FFFFF1CC', testo: 'FF4A3500' },
+  ok: { sfondo: 'FFD9F2E6', testo: 'FF004D33' },
+  errore: { sfondo: 'FFFFE5E9', testo: 'FF6B0014' },
+  neutro: { sfondo: 'FFEBEEF0', testo: 'FF33475B' },
+};
 // spazio per la freccia del filtro
 const MARGINE_FILTRO = 3;
 const LARGHEZZA_MASSIMA = 50;
-const ALTEZZA_RIGA_TESTO = 15;
 
 // ExcelJS scrive in UTC
 function toExcelDate(d: Date): Date {
@@ -75,7 +90,8 @@ function righeTesto(value: unknown, larghezza: number): number {
   if (typeof value !== 'string' || !value) {
     return 1;
   }
-  const caratteriPerRiga = Math.max(1, (larghezza - 2) / 1.1);
+  // la larghezza di colonna e' in caratteri: meno il margine, tanti caratteri stanno su una riga
+  const caratteriPerRiga = Math.max(1, larghezza - 2);
   return value.split('\n').reduce((totale, riga) => totale + Math.max(1, Math.ceil(riga.length / caratteriPerRiga)), 0);
 }
 
@@ -213,6 +229,7 @@ export class ExcelExportService {
         workbook.creator = 'Missioni';
         workbook.created = new Date();
         workbook.title = options.title || safeSheet;
+        const carattere = { name: 'Calibri', size: 10, color: { argb: COLORE_TESTO } };
 
         const righeTitolo = (options.title ? 1 : 0) + (options.subtitle ? 1 : 0);
         const rigaIntestazione = righeTitolo > 0 ? righeTitolo + 2 : 1;
@@ -245,6 +262,9 @@ export class ExcelExportService {
             if (value instanceof Date) {
               return isNaN(value.getTime()) ? null : value;
             }
+            if (typeof value === 'string') {
+              value = value.trim();
+            }
             return value === undefined || value === '' ? null : value;
           }),
         );
@@ -264,27 +284,31 @@ export class ExcelExportService {
         if (options.title) {
           const rigaTitolo = sheet.getRow(1);
           rigaTitolo.getCell(1).value = options.title;
-          rigaTitolo.getCell(1).font = { bold: true, size: 14, color: { argb: COLORE_INTESTAZIONE } };
-          rigaTitolo.height = 22;
+          rigaTitolo.getCell(1).font = { name: 'Calibri', bold: true, size: 16, color: { argb: COLORE_TITOLO } };
+          rigaTitolo.getCell(1).alignment = { vertical: 'middle' };
+          rigaTitolo.height = 26;
           sheet.mergeCells(1, 1, 1, numeroColonne);
         }
         if (options.subtitle) {
           const n = options.title ? 2 : 1;
           sheet.getRow(n).getCell(1).value = options.subtitle;
-          sheet.getRow(n).getCell(1).font = { italic: true, size: 10, color: { argb: COLORE_SOTTOTITOLO } };
+          sheet.getRow(n).getCell(1).font = { name: 'Calibri', size: 10, color: { argb: COLORE_SOTTOTITOLO } };
           sheet.mergeCells(n, 1, n, numeroColonne);
         }
 
         const bordo: Partial<Border> = { style: 'thin', color: { argb: COLORE_BORDO } };
+        const bordoIntestazione: Partial<Border> = { style: 'thin', color: { argb: COLORE_PRIMARIO } };
         const intestazione = sheet.getRow(rigaIntestazione);
-        intestazione.height = 30;
+        // due righe solo se almeno un'intestazione va a capo
+        const suDueRighe = colonne.some((col) => intestazioneSuDueRighe(pulisciIntestazione(col.header)).includes('\n'));
+        intestazione.height = suDueRighe ? 30 : 20;
         colonne.forEach((col, i) => {
           const cell = intestazione.getCell(i + 1);
           cell.value = intestazioneSuDueRighe(pulisciIntestazione(col.header));
-          cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORE_INTESTAZIONE } };
+          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORE_PRIMARIO } };
           cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
-          cell.border = { top: bordo, left: bordo, bottom: bordo, right: bordo };
+          cell.border = { top: bordoIntestazione, left: bordoIntestazione, bottom: bordoIntestazione, right: bordoIntestazione };
         });
 
         // stili condivisi fra le celle (prima un oggetto nuovo per ogni cella): stesso foglio, meno lavoro e memoria
@@ -292,10 +316,18 @@ export class ExcelExportService {
         const rigaAlterna: Fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORE_RIGA_ALTERNA } };
         const allineamenti: Partial<Record<Alignment['horizontal'], Partial<Alignment>>> = {};
         const allinea = (orizzontale: Alignment['horizontal']): Partial<Alignment> =>
-          (allineamenti[orizzontale] ??= { vertical: 'top', horizontal: orizzontale, wrapText: true });
+          (allineamenti[orizzontale] ??= { vertical: 'middle', horizontal: orizzontale, wrapText: true, ...(orizzontale === 'left' ? { indent: 1 } : {}) });
+        // celle di stato: sfondo e testo del chip, uno stile per tono
+        const stiliTono: Partial<Record<TonoStato, { fill: Fill; font: typeof carattere & { bold: boolean } }>> = {};
+        const stileTono = (tono: TonoStato) =>
+          (stiliTono[tono] ??= {
+            fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORI_TONO[tono].sfondo } },
+            font: { ...carattere, bold: true, color: { argb: COLORI_TONO[tono].testo } },
+          });
 
         valori.forEach((riga, indice) => {
           const excelRow = sheet.getRow(rigaIntestazione + 1 + indice);
+          const riga0 = rows[indice];
           let righeMassime = 1;
           colonne.forEach((col, i) => {
             let value = riga[i];
@@ -312,12 +344,26 @@ export class ExcelExportService {
             const allineamento = col.align || (isData || col.dateOnly || typeof value === 'number' ? 'center' : 'left');
             cell.alignment = allinea(allineamento);
             cell.border = bordi;
-            if (indice % 2 === 1) {
+            cell.font = carattere;
+            let tono: TonoStato | null = null;
+            if (col.tono && value !== null) {
+              try {
+                tono = col.tono(riga0);
+              } catch {
+                tono = null;
+              }
+            }
+            if (tono) {
+              const stile = stileTono(tono);
+              cell.fill = stile.fill;
+              cell.font = stile.font;
+            } else if (indice % 2 === 1) {
               cell.fill = rigaAlterna;
             }
           });
-          if (righeMassime > 1) {
-            excelRow.height = righeMassime * ALTEZZA_RIGA_TESTO + 2;
+          // le righe che vanno a capo restano senza altezza: Excel e LibreOffice le adattano al testo
+          if (righeMassime === 1) {
+            excelRow.height = 18;
           }
         });
 

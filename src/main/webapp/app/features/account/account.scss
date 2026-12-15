@@ -17,7 +17,7 @@
   display: flex;
   flex-direction: column;
   padding: 20px 20px 8px;
-  mat-form-field {
+  app-campo {
     width: 100%;
   }
 }
@@ -40,21 +40,21 @@
   border-radius: 8px;
 }
 .account__esito--ok {
-  background: var(--mat-sys-tertiary-container, #e6f5ee);
-  color: var(--mat-sys-on-tertiary-container, #00573a);
+  background: var(--tema-tertiary-container, #e6f5ee);
+  color: var(--tema-on-tertiary-container, #00573a);
 }
 .account__esito--ko {
-  background: var(--mat-sys-error-container, #fbe9ec);
-  color: var(--mat-sys-on-error-container, #8a1f31);
+  background: var(--tema-error-container, #fbe9ec);
+  color: var(--tema-on-error-container, #8a1f31);
 }
 .account__esito--info {
-  background: var(--mat-sys-surface-container, #f5f5f5);
-  color: var(--mat-sys-on-surface-variant, #5d7083);
+  background: var(--tema-surface-container, #f5f5f5);
+  color: var(--tema-on-surface-variant, #5d7083);
 }
 .icona {
   margin-right: 6px;
 }
 [matIconPrefix].icona {
   margin: 0 8px 0 12px;
-  color: var(--mat-sys-on-surface-variant, #5d7083);
+  color: var(--tema-on-surface-variant, #5d7083);
 }

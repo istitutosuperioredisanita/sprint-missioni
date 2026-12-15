@@ -1,6 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 
-import { loginAndOpen, mockBackend } from './mock-backend';
+import { loginAndOpen, mockBackend, suggerimenti } from './mock-backend';
 
 /** Scelta del dipendente piu' veloce (cache e chiamate in parallelo) e pagina che resta aperta con F5. */
 
@@ -114,20 +114,20 @@ test('ricerca del dipendente: campo subito disponibile, cerca dalla prima letter
 
   // gia' con una lettera si cerca: cognomi o nomi che iniziano con "b"
   await campo.fill('b');
-  await expect(page.getByRole('option')).toHaveText(['Bianchi Anna (123)']);
+  await expect(suggerimenti(page)).toHaveText(['Bianchi Anna (123)']);
   expect(richieste.filter((r) => r.q !== undefined).map((r) => r.q)).toEqual(['b']);
   await campo.fill('');
-  await expect(page.getByRole('option')).toHaveCount(0);
+  await expect(suggerimenti(page)).toHaveCount(0);
 
   // scrivendo di seguito parte una sola ricerca, con il testo finale
   await campo.fill('');
   await campo.pressSequentially('verdi', { delay: 60 });
-  await expect(page.getByRole('option')).toHaveText(['Verdi Luca (456)']);
+  await expect(suggerimenti(page)).toHaveText(['Verdi Luca (456)']);
   expect(richieste.filter((r) => r.q !== undefined).map((r) => r.q)).toEqual(['b', 'verdi']);
 
   // maiuscole e parole in qualsiasi ordine
   await campo.fill('BIANCHI anna');
-  await expect(page.getByRole('option')).toHaveText(['Bianchi Anna (123)']);
+  await expect(suggerimenti(page)).toHaveText(['Bianchi Anna (123)']);
 
   // nessun risultato
   await campo.fill('zzz');
@@ -135,7 +135,7 @@ test('ricerca del dipendente: campo subito disponibile, cerca dalla prima letter
 
   // scelta del dipendente
   await campo.fill('bianchi');
-  await page.getByRole('option', { name: 'Bianchi Anna (123)' }).click();
+  await suggerimenti(page).filter({ hasText: 'Bianchi Anna (123)' }).click();
   await expect(campo).toHaveValue('Bianchi Anna (123)');
   await expect(form.getByTestId('suggerimento-persona')).toHaveCount(0);
 
@@ -176,7 +176,7 @@ test('ordine di missione (Angular): il campo c\'e\' subito, la ricerca mostra l\
   await expect(pagina.getByTestId('caricamento-persone')).toHaveCount(0);
   await pagina.getByTestId('persona').fill('esterna');
   await expect(pagina.getByTestId('caricamento-persone')).toBeVisible();
-  await expect(page.getByRole('option')).toHaveText(['Esterna Paola'], { timeout: 15000 });
+  await expect(suggerimenti(page)).toHaveText(['Esterna Paola'], { timeout: 15000 });
   await expect(pagina.getByTestId('caricamento-persone')).toHaveCount(0);
 });
 
@@ -191,6 +191,6 @@ test('rimborso di missione (Angular): il campo c\'e\' subito, la ricerca mostra 
   await expect(pagina.getByTestId('ordine-da-rimborsare')).toHaveCount(0);
   await pagina.getByTestId('persona').fill('esterna');
   await expect(pagina.getByTestId('caricamento-persone')).toBeVisible();
-  await expect(page.getByRole('option')).toHaveText(['Esterna Paola'], { timeout: 15000 });
+  await expect(suggerimenti(page)).toHaveText(['Esterna Paola'], { timeout: 15000 });
   await expect(pagina.getByTestId('caricamento-persone')).toHaveCount(0);
 });

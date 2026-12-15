@@ -91,7 +91,7 @@ test('menu: voci da utente e lingua corrente evidenziata', async ({ page }) => {
   // utente senza ruolo di amministratore: niente Administration e niente voci di amministrazione in Gestione
   await expect(menu.getByTestId('menu-admin')).toHaveCount(0);
   await menu.getByTestId('menu-gestione').click();
-  const pannello = page.locator('.mat-mdc-menu-panel');
+  const pannello = page.locator('.menu__pannello');
   await expect(pannello.locator('a[href="#/rimborso-missione"]')).toBeVisible();
   await expect(pannello.locator('a[href="#/settings"]')).toHaveCount(0);
   await pannello.locator('a[href="#/faq"], a[href="#/elenco-rimborsi-missione"]').click();
@@ -123,7 +123,7 @@ test('menu su telefono: le voci si aprono e si chiudono con il pulsante a tre ri
 
   await apri.click();
   await menu.getByTestId('menu-gestione').click();
-  await page.locator('.mat-mdc-menu-panel a[href="#/elenco-ordini-missione"]').click();
+  await page.locator('.menu__pannello a[href="#/elenco-ordini-missione"]').click();
   await expect(page.locator('app-elenco-ordini')).toHaveCount(1);
   await expect(menu.locator('#navbar-collapse')).toBeHidden();
 
@@ -145,7 +145,7 @@ test('menu: ordini da rendere definitivi solo per chi e\' abilitato (account.abi
   await mockBackend(page);
   await loginAndOpen(page, '/');
   const menu = page.locator('app-menu');
-  const pannello = page.locator('.mat-mdc-menu-panel');
+  const pannello = page.locator('.menu__pannello');
   await menu.getByTestId('menu-gestione').click();
   await expect(pannello.locator('a[href="#/elenco-ordini-missione"]')).toBeVisible();
   await expect(pannello.locator('a[href="#/ordini-missione-da-rendere-definitivi"]')).toHaveCount(0);

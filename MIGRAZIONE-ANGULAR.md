@@ -1,8 +1,10 @@
 # Migrazione del frontend da AngularJS ad Angular
 
 ## In breve
-- Il frontend è un'applicazione **Angular 22** con **Angular Material** (densità -3) e lo stile di
-  **Bootstrap Italia 2** (design system AgID: colori `#0066CC`, carattere Titillium Web).
+- Il frontend è un'applicazione **Angular 22** con l'interfaccia di **Bootstrap Italia 2** (design system AgID:
+  colori `#0066CC`, carattere Titillium Web). **Angular Material non c'è più**: menu, finestre, notifiche, tooltip,
+  campi, select, suggerimenti e date sono marcatura di Bootstrap Italia con il comportamento di Angular CDK
+  (overlay, dialog, menu). Vedi [Bootstrap Italia](#bootstrap-italia).
   **AngularJS non c'è più**: niente `angular`, `ngRoute`, `ngStorage`, `angular-translate`, `@angular/upgrade`.
 - **Senza zone.js** (change detection *zoneless*, il default di Angular 22): lo stato delle pagine è in signal.
   Vedi [Angular 22 senza zone.js](#angular-22-senza-zonejs).
@@ -10,13 +12,13 @@
   Le poche correzioni di comportamenti errati sono elencate più sotto.
 - Indirizzi invariati (`#/percorso`, con gli stessi parametri facoltativi), token in un cookie HttpOnly (vedi
   [docs/SICUREZZA.md](docs/SICUREZZA.md): dopo l'aggiornamento serve un nuovo accesso, una volta), stessa sessione in `sessionStorage` (chiavi `ngStorage-*`), stesso cookie della lingua: chi aggiorna non perde la sessione.
-- Interfaccia Material: intestazione dei documenti con chip di stato e percorso, icone delle sezioni, richieste
-  aggiuntive a riquadri, barra dei pulsanti fissa, stato come chip negli elenchi, notifiche (snackbar) per gli esiti
-  positivi. Vedi [Interfaccia Material](#interfaccia-material).
+- Interfaccia: intestazione dei documenti con chip di stato e percorso, icone delle sezioni, richieste
+  aggiuntive a riquadri, barra dei pulsanti fissa, stato come chip negli elenchi, notifiche per gli esiti
+  positivi. Vedi [Interfaccia](#interfaccia).
 - Interfaccia in **italiano e inglese** (menu "Lingua"); elenchi, export Excel e scelta del dipendente più veloci;
   pagina FAQ con ricerca e categorie.
-- 161 test end-to-end Playwright con backend simulato (`e2e/`, compreso il controllo di accessibilità axe-core) e
-  139 test unitari Vitest (`app/**/*.spec.ts`); lint con ESLint + angular-eslint senza errori.
+- 168 test end-to-end Playwright con backend simulato (`e2e/`, compreso il controllo di accessibilità axe-core) e
+  159 test unitari Vitest (`app/**/*.spec.ts`); lint con ESLint + angular-eslint senza errori.
 - **Stato: completa e pronta per il merge in `master`**, dopo le prove con il backend vero elencate in
   [Prima del merge](#prima-del-merge-prove-con-il-backend-vero).
 
@@ -45,8 +47,8 @@ Avviando `MissioniApplication` (anche da IntelliJ) dopo un `npm ci && npm run bu
 | `$rootScope` | `StatoAppService` (signals) |
 | `$sessionStorage` (ngStorage) | `SessionStorageService`, stesso formato (`ngStorage-<nome>`) |
 | angular-translate, tmhDynamicLocale | ngx-translate + `LinguaService` (cookie `NG_TRANSLATE_LANG_KEY`) |
-| ui-select, selectize, datepicker Bootstrap, blueimp, ng-currency, moment, lodash | componenti Material (`shared/ricerca-select`, `shared/intervallo-date-ora`, `shared/allegati-ordine`, …) |
-| modali Bootstrap/jQuery del servizio `ui` | `UiService` con finestre `MatDialog` |
+| ui-select, selectize, datepicker Bootstrap, blueimp, ng-currency, moment, lodash | componenti Angular con Bootstrap Italia (`shared/campo`, `shared/ricerca-select`, `shared/intervallo-date-ora`, `shared/allegati-ordine`, …) |
+| modali Bootstrap/jQuery del servizio `ui` | `UiService` con finestre `app-finestra` (modale di Bootstrap Italia, `Dialog` di Angular CDK) |
 | `styles/bootstrap.css`, `font-awesome.css`, `main.css`, `missioni.css` caricati da `index.html` | `app/styles/`: solo le regole che si applicano davvero alle pagine, in un unico foglio della build |
 | icone glyphicon e Font Awesome | icone SVG di Bootstrap Italia (`<app-icona>`, sprite incluso nella build) |
 | `i18n/` con 14 lingue (solo `it` attiva in `LANGUAGES`) | `i18n/it.json` e `i18n/en.json` (base per una traduzione) |
@@ -58,19 +60,23 @@ Stili (`app/styles/`, in quest'ordine in `angular.json`):
 - `stili-base.scss`: base dell'applicazione, in quest'ordine:
   - `_font-italia.scss`: Titillium Web, Roboto Mono e Lora dal pacchetto `bootstrap-italia` (woff2 nella build, niente CDN);
   - `_bootstrap-italia.scss`: Bootstrap Italia 2.18 dai sorgenti SCSS, solo le parti usate (base, griglia, utilità di
-    layout, intestazione, piede, pulsanti, schede, avvisi, chip, badge, tabelle, moduli). Il foglio completo pesa
-    ~600 KB; così lo stile della build è ~260 KB (~29 KB compressi). Lo script di Bootstrap Italia non si usa;
-  - `_compatibilita.scss`: annulla dentro i campi Material le regole di Bootstrap Italia sugli `input` senza classe;
+    layout, intestazione, piede, pulsanti, avvisi, chip, tabelle, paginazione, dropdown e liste di link, modale,
+    notification, tooltip, moduli, validazione, autocomplete). Il foglio completo pesa ~600 KB. Lo script di
+    Bootstrap Italia non si usa;
+  - `_compatibilita.scss`: interlinea di `dt`/`dd`, triangolino dei menu e anello di fuoco solo da tastiera;
   - `_missioni.scss`: le regole rimaste di `main.css`/`missioni.css`.
 - `sso-cnr.scss`: glyphicon, tooltip e popover di Bootstrap 3, usati solo dal menu SSO del CNR. Non entra nello
   stile dell'applicazione: la build lo produce come `sso-cnr.css` (`"inject": false`).
-- `material-theme.scss` e `_theme-colors.scss`: tema Material con i colori di Bootstrap Italia (primario `#0066CC`,
-  terziario `#008055`, neutro `#5D7083`), carattere Titillium Web, angoli a 4px, densità -3.
-- `aspetto.scss`: aspetto Material di corpo, titoli, banner, contenitore della pagina, piede, etichette e dimensioni
+- `tema.scss` (al posto del tema Material): variabili `--tema-*` con i colori di Bootstrap Italia (primario
+  `#0066CC`, testo `#1a1c20` e `#5d7083`, bordi `#d9dadb`, successo `#008055`, errore `#cc334d`), stili dei pannelli
+  sovrapposti di Angular CDK (`cdk.overlay()`), sfondo e pannello delle finestre, elenco dei suggerimenti, controlli
+  dei campi (riga inferiore `#5d7083`, blu al fuoco, rossa se non valido).
+- `aspetto.scss`: aspetto di corpo, titoli, banner, contenitore della pagina, piede, etichette e dimensioni
   delle icone (in px, come prima).
 
 Icone: tutte `<app-icona nome="…" />`, con lo sprite SVG di Bootstrap Italia (vedi [Bootstrap Italia](#bootstrap-italia)).
-Glyphicon, Font Awesome e il font Material Icons non sono più usati e sono stati tolti dalla build.
+Glyphicon, Font Awesome e il font Material Icons non sono più usati e sono stati tolti dalla build (anche i pacchetti
+`@angular/material` e `@material-design-icons/font`).
 
 Nessuno script globale all'avvio. jQuery e cinque plugin di Bootstrap 3 (`transition`, `tooltip`, `popover`,
 `dropdown`, `collapse`) servono solo allo script SSO del CNR (`create-cnr-sso-menu.js` apre i suoi menu con i
@@ -113,7 +119,7 @@ src/main/webapp/
     core/debug/              window.missioni.get('<servizio>') per console e test
     features/                pagine
     shared/                  componenti condivisi (menu, utente-lavoro, elenco, allegati, …)
-    styles/                  stili-base (Bootstrap Italia ridotto), tema Material, aspetto
+    styles/                  stili-base (Bootstrap Italia ridotto), tema, aspetto
 e2e/                         test Playwright e backend simulato
 ```
 
@@ -160,16 +166,17 @@ Chiamavano gli URL di Spring Boot 1/JHipster (`metrics/metrics`, `dump`, `health
 L'applicazione usa `provideZonelessChangeDetection()` (`app/app.config.ts`): niente polyfill `zone.js` in
 `angular.json` e niente dipendenza in `package.json`. Bundle iniziale da ~242 a ~230 KB compressi.
 - L'interfaccia si aggiorna quando cambia un **signal** letto dal template, quando scatta un evento del template o
-  quando Angular Material aggiorna i propri componenti. Lo stato delle pagine è già in signal, quindi non serve altro.
+  quando un pannello di Angular CDK (menu, finestra, suggerimenti) si apre o si chiude. Lo stato delle pagine è già in signal, quindi non serve altro.
 - Le chiamate asincrone (HTTP, promesse del proxy, eventi del servizio di autenticazione) aggiornano i signal
   direttamente: **non esiste più `NgZone.run`**, non va reintrodotto. Una callback che modifica una proprietà non
   signal letta dal template non aggiorna la pagina: la proprietà deve essere un `signal`.
 - Gli `effect` e i `computed` sostituiscono le sottoscrizioni che servivano a ricalcolare valori derivati.
 
 ## Bootstrap Italia
-Lo stile delle pagine segue il design system della PA (Bootstrap Italia 2, AgID/Designers Italia). Angular Material
-resta per i controlli complessi, con i colori e il carattere di Bootstrap Italia (vedi [Stili](#cosa-è-cambiato-nel-progetto)).
-Lo script di Bootstrap Italia non si usa: aperture, chiusure e menu sono nei componenti Angular.
+Lo stile delle pagine segue il design system della PA (Bootstrap Italia 2, AgID/Designers Italia), per tutti i
+componenti: Angular Material non si usa più. Lo script di Bootstrap Italia non si usa: aperture, chiusure,
+posizionamento e tastiera di menu, finestre, tooltip ed elenchi di suggerimenti sono di Angular CDK (`@angular/cdk`:
+`Overlay`, `Dialog`, `CdkMenu`), con la marcatura e le classi di Bootstrap Italia (vedi [Stili](#cosa-è-cambiato-nel-progetto)).
 - **Intestazione** (`shared/menu`): markup `it-header-wrapper` in tre fasce.
   - Fascia slim: "Istituto Superiore di Sanità" (link a www.iss.it, da 768px in su), menu Lingua, pulsanti del menu SSO
     del CNR sotto 992px (`.sso-cnr-menu`) e "Disconnetti" (`menu-esci`, solo con l'accesso locale).
@@ -177,13 +184,14 @@ Lo script di Bootstrap Italia non si usa: aperture, chiusure e menu sono nei com
     della scheda e piede) è a 192px, nitido sugli schermi ad alta densità; è ricavato dal logo del banner
     `images/missioniISS.png`, nel blu del logo di prima (`#23408f`).
   - Barra di navigazione: Home, Manuali, FAQ e i menu Anagrafiche, Gestione e Amministrazione. La voce della pagina
-    corrente ha `aria-current="page"`. I menu a tendina sono pannelli `mat-menu` (tastiera e ruoli ARIA di Material)
-    con l'aspetto delle liste di link di Bootstrap Italia.
+    corrente ha `aria-current="page"`. I menu a tendina sono le dropdown di Bootstrap Italia
+    (`.dropdown-menu` con `.link-list`) aperte da `CdkMenu` di Angular CDK (frecce, Esc, ruoli `menu`/`menuitem`).
   - Sotto 992px (breakpoint `lg`) la barra è il pannello laterale di Bootstrap Italia: si apre con il pulsante a tre
     righe (`menu-apri`) e si chiude scegliendo una voce, con Esc, con il pulsante di chiusura o toccando lo sfondo.
-    I pannelli di Material sono sopra il pannello laterale (`.cdk-overlay-container`, z-index 1060).
+    I pannelli sovrapposti (menu, finestre, tooltip) sono sopra il pannello laterale (`.cdk-overlay-container`,
+    z-index 1060).
   - Il menu SSO del CNR aggiunge i suoi pulsanti a `#navbar-collapse > ul` (la lista della barra) da 992px in su,
-    altrimenti a `.sso-cnr-menu` (prima la soglia era 768px, quella della barra Material).
+    altrimenti a `.sso-cnr-menu` (prima la soglia era 768px, quella della vecchia barra).
 - **Piede**: `it-footer` con logo, titolo e la riga del copyright. Resta sempre in fondo alla finestra anche nelle
   pagine con poco contenuto (manuali, dati patente, impostazioni): `app-root` è una colonna flessibile alta almeno
   quanto la finestra (`min-height: 100dvh`) e il corpo della pagina (`.pagina__corpo`) occupa lo spazio libero. Nelle
@@ -192,14 +200,12 @@ Lo script di Bootstrap Italia non si usa: aperture, chiusure e menu sono nei com
   `#/percorso` un link a `#contenuto` cambierebbe pagina.
 - **Indicatore di fuoco**: l'anello bianco e nero di Bootstrap Italia su collegamenti e pulsanti, solo da tastiera
   (`:focus-visible`, `_compatibilita.scss`). Il file `utilities/focus` di Bootstrap Italia non si importa: mette
-  l'anello su ogni `:focus`, anche dopo un clic, e lo toglie per il mouse solo con il suo script. I componenti
-  Material tengono il loro indicatore di 3px.
+  l'anello su ogni `:focus`, anche dopo un clic, e lo toglie per il mouse solo con il suo script.
 - **Icone**: `app-icona` (`shared/icona`) mostra le icone dello sprite SVG di Bootstrap Italia
   (`bootstrap-italia/svg/sprites.svg`, copiato dalla build). Accetta i nomi `it-*` di Bootstrap Italia o i nomi
   Material usati finora, convertiti con la tabella `ICONE_BOOTSTRAP_ITALIA` (un nome che non è nella tabella mostra
   `it-info-circle`). L'icona è decorativa (`aria-hidden`): il testo o l'`aria-label` stanno sul pulsante.
   `<mat-icon>`, `MatIconModule`, `MatIconRegistry` e il font Material Icons non si usano più.
-  Nei menu Material l'icona ha l'attributo `matMenuItemIcon`.
 - **Pulsanti**: classi `btn` di Bootstrap Italia al posto dei pulsanti Material (`MatButtonModule` non si usa più).
   | Prima | Ora |
   |---|---|
@@ -234,27 +240,42 @@ Lo script di Bootstrap Italia non si usa: aperture, chiusure e menu sono nei com
 - **Livelli dei log** (pagina Logs): gruppo di pulsanti di Bootstrap Italia con radio nativi (`.btn-group`,
   `input.btn-check` + `label.btn`) al posto di `mat-button-toggle-group`: ruolo radio e frecce da tastiera del browser,
   un colore per livello. `mat-chip` e `mat-button-toggle` non si usano più.
-- **Finestre di dialogo** (messaggi, impegno, cronologia): restano `MatDialog`, con l'aspetto della modale di Bootstrap
-  Italia tramite `mat.dialog-overrides` (angoli 4px, titolo Titillium 24px semibold, testo 16px). La X di chiusura è
-  `btn btn-icona`, "Annulla" e "Chiudi" sono `btn btn-outline-primary btn-xs`.
-- **Tabelle** (`mat-table` con paginatore): `mat.table-overrides` e `mat.paginator-overrides` con i colori del testo di
-  Bootstrap Italia; intestazione semibold 14px con bordo inferiore di 2px (`aspetto.scss`) e riga al passaggio del mouse
-  in azzurro chiaro (`#f2f7fc`).
-- **Menu a tendina** (`mat-menu` di tutte le pagine): `mat.menu-overrides` con l'aspetto delle dropdown di Bootstrap
-  Italia (pannello bianco, angoli 4px, voci blu semibold 16px, sottolineate al passaggio del mouse).
-- **Notifica di esito** (`app-notifica`): `mat.snack-bar-overrides` e classe `notifica-pannello`, come le notification
-  "success" di Bootstrap Italia: riquadro bianco con bordo sinistro e icona verdi (`#008055`), "Chiudi" blu.
-- **Tooltip** (`matTooltip`): `mat.tooltip-overrides`, fondo blu scuro `#17324d`, testo bianco 14px, angoli 4px.
+- **Finestre di dialogo** (messaggi, impegno, cronologia): `app-finestra` (`core/ui/finestra.component.ts`), la modale
+  di Bootstrap Italia (`.modal-dialog`, `.modal-content`, `.modal-header`, `.modal-body`, `.modal-footer`) aperta con
+  il `Dialog` di Angular CDK al posto di `MatDialog`: sfondo scuro, fuoco nella finestra e restituito alla chiusura, Esc,
+  `role="dialog"` con `aria-labelledby` sul titolo. Le opzioni comuni sono in `DEFAULT_DIALOG_CONFIG` (`app.config.ts`).
+  Nei test e2e la finestra è `cdk-dialog-container`. La X di chiusura è `btn btn-icona`, "Annulla" e "Chiudi" sono
+  `btn btn-outline-primary btn-xs`.
+- **Tabelle**: tutte `<table class="table">` di Bootstrap Italia (`MatTableModule`, `MatPaginator` e `MatSort` non si
+  usano più). Intestazione semibold 14px con bordo inferiore di 2px (`aspetto.scss`), riga al passaggio del mouse in
+  azzurro chiaro (`#f2f7fc`). Negli elenchi (`app-tabella-missioni`) l'ordinamento è un pulsante nell'intestazione
+  (`aria-sort`, crescente → decrescente → ordine del server) e la paginazione è la `.pagination` di Bootstrap Italia
+  (prima, precedente, fino a 5 numeri di pagina, successiva, ultima) con la `.form-select` delle righe per pagina e
+  l'intervallo "1 – 10 di 25". Si disegnano solo le righe della pagina; righe per pagina e pagina da ripristinare come
+  prima. Home, manuali, auto propria, cronologia, spostamenti e pagine di amministrazione usano la stessa `.table`.
+- **Colori**: solo quelli di Bootstrap Italia (primario `#0066CC`, successo `#008055`, avviso `#995C00`, pericolo
+  `#CC334D`, testo `#1a1c20` e `#5d7083`, bordi `#d9dadb`). I riquadri della home per tipo di documento usano primario
+  (ordini), successo (rimborsi), pericolo (annullamento ordini) e avviso (annullamento rimborsi); i livelli dei log e gli
+  stati delle pagine di amministrazione le tinte chiare degli stessi colori. Le icone d'azione colorate usano le classi
+  `icona--successo`, `icona--avviso` e `icona--pericolo` (`aspetto.scss`) al posto degli stili inline.
+- **Menu a tendina** (barra di navigazione): dropdown di Bootstrap Italia (`.dropdown-menu.menu__pannello`,
+  `.link-list`, voci `.dropdown-item.list-item` blu, sottolineate al passaggio del mouse) con `CdkMenu`.
+- **Notifica di esito** (`app-notifica`, `NotificheService`): la notification "success" di Bootstrap Italia
+  (`.notification.with-icon.success.dismissable`): riquadro bianco con bordo sinistro e icona verdi (`#008055`), "Chiudi".
+  Sta in un contenitore `aria-live` sempre presente, così i lettori di schermo annunciano il testo.
+- **Tooltip** (`[appTooltip]`, `shared/tooltip`, al posto di `matTooltip`): il tooltip di Bootstrap Italia (`.tooltip`,
+  `.tooltip-inner`) in un pannello di Angular CDK, sopra l'elemento o sotto se manca spazio; compare al passaggio del
+  mouse e al fuoco da tastiera (ritardo con `appTooltipRitardo`), sparisce con Esc; testo collegato con `aria-describedby`.
 - **Caselle di spunta** (`app-spunta`): bordo `#5d7083` se non scelte, blu pieno con spunta bianca se scelte. In sola
   lettura la voce scelta resta piena in grigio scuro (`#5d7083`), le altre hanno bordo e testo attenuati.
-- **Peso del CSS** (`_bootstrap-italia.scss`): esclusi i moduli non usati (card, tabelle, briciole di pane, elenchi di
+- **Peso del CSS** (`_bootstrap-italia.scss`): esclusi i moduli non usati (card, varianti di colore delle tabelle, briciole di pane, elenchi di
   link, badge), la griglia completa (restano `.row` e `.col-12`), le varianti dei pulsanti per colori diversi da primario
   e pericolo e le classi di utilita' diverse da `d-*`. Il foglio `styles` passa da 289 a 168 KB (da 31 a 24 KB
   compresso), senza differenze nelle schermate. Per usare una classe esclusa va aggiunta lì (commenti nel file).
 - **Colori delle sezioni**: la striscia del titolo (`--sezione`) ha un colore per tipo di sezione, definito una sola
   volta in `styles/_icone-sezioni.scss` insieme all'icona, uguale in tutte le pagine. Nei componenti i colori di riserva
-  di `var(--mat-sys-*, ...)` sono quelli di Bootstrap Italia impostati in `material-theme.scss`.
-- **Colori di sistema** (`mat.theme-overrides`): i token `--mat-sys-*` usati da Material e dai riquadri delle pagine
+  di `var(--tema-*, ...)` sono quelli di Bootstrap Italia impostati in `tema.scss`.
+- **Colori di sistema** (`tema.scss`): le variabili `--tema-*` (prima `--mat-sys-*`) usate dai riquadri delle pagine
   hanno i valori dei token di Bootstrap Italia 2.18 (testo `#1a1c20`, testo attenuato `#5d7083`, bordi `#d9dadb`, fondi
   azzurri `#f3f7fc` e neutri `#f5f5f5`, verde `#008055` per gli esiti, rosso `#cc334d` per gli errori). La nota dei
   mezzi di trasporto usa l'arancio dei warning (`#fff4e5` / `#663d00`). La pagina di errore usa una card di Bootstrap
@@ -267,14 +288,27 @@ Lo script di Bootstrap Italia non si usa: aperture, chiusure e menu sono nei com
   `#d9dadb`; titolo 18px semibold su fondo bianco, icona blu e una striscia di 4px a sinistra del colore della sezione.
   Contenitore della pagina (`.well`), banner e gli altri riquadri (intestazione del documento, tabelle, schede dei mezzi
   e delle spese, messaggi della home) hanno gli angoli di 4px; il contenitore ha l'ombra leggera delle card.
-- **Campi, select, autocomplete e calendari**: restano Material (`appearance: 'outline'`) con i colori dei form di
-  Bootstrap Italia (`mat.form-field-overrides`, `select-`, `autocomplete-`, `option-` e `datepicker-overrides`): bordo
-  `#5d7083`, blu `#0066cc` e 2px al fuoco, rosso `#cc334d` per gli errori, testo `#1a1c20`. Nei campi disabilitati il
-  testo resta leggibile (`#5d7083`). Voce scelta di select e autocomplete in azzurro chiaro con testo blu; nel
-  calendario giorno scelto in blu e oggi con il bordo blu.
+- **Campi** (`shared/campo`, `CAMPI` da importare nei componenti), al posto di `mat-form-field`, `matInput`,
+  `mat-select`, `mat-autocomplete` e `mat-datepicker`:
+  | Prima | Ora |
+  |---|---|
+  | `<mat-form-field>` + `<mat-label>` | `<app-campo [etichetta]="…">` (`.form-group` con l'etichetta sempre sopra il campo) |
+  | `<input matInput>`, `<textarea matInput>` | `<input appCampo>`, `<textarea appCampo>` (`.form-control`) |
+  | `<mat-error>` / `<mat-hint>` | `<span campoErrore>` / `<span campoAiuto>` |
+  | `matIconPrefix` / `matIconSuffix` | `campoPrima` / `campoDopo` (icone, pulsanti "svuota", "€") |
+  | `<mat-select>` + `<mat-option>` | `<select appCampo [appScelta]="valore" (sceltaChange)="…">` + `<option [appOpzione]="v">` (select nativa `.form-select`; valori di qualsiasi tipo; con `[formField]` su testi basta `[value]`) |
+  | `mat-autocomplete` | `<input appCampo [appSuggerimentiPer]="elenco">` + `<app-suggerimenti #elenco>` con `<li [appSuggerimento]="v">`: elenco `.autocomplete-list` di Bootstrap Italia, ruoli combobox/listbox/option, frecce, Invio, Esc |
+  | `matDatepicker`, `mat-date-range-input` | `<app-data>`: `input type="date"` nativo con il calendario del browser; valore `Date` (mezzanotte locale) o `null`, `[formField]` o `[(value)]`, `min`/`max` |
 
-## Interfaccia Material
-Componenti Angular Material al posto del markup semplice delle pagine. Cambia solo la presentazione: stesse regole,
+  Con `[campo]="modulo.x"` i messaggi `campoErrore` entrano nella pagina solo quando il campo non è valido ed è stato
+  toccato (come `mat-error`), con la riga rossa (`.is-invalid`), `aria-invalid` e `aria-describedby` sugli errori;
+  senza, si mostrano quando ci sono. Aspetto (`tema.scss`): riga inferiore `#5d7083`, blu `#0066cc` di 2px al fuoco,
+  rossa `#cc334d` se non valido; nei campi disabilitati fondo grigio chiaro e testo `#5d7083`. Gli avvisi della
+  ricerca del dipendente ("nessun dipendente trovato", "altri dipendenti") e della tipologia di spesa ("nessun
+  risultato") sono testi di aiuto sotto il campo, non voci dell'elenco.
+
+## Interfaccia
+Componenti dell'interfaccia al posto del markup semplice delle pagine. Cambia solo la presentazione: stesse regole,
 stessi campi, stessi pulsanti e stessi `data-testid`.
 - **Intestazione del documento** (`app-intestazione-documento`, ordine, rimborso e annullamenti di ordini e rimborsi): numero e data con icona, stato e
   stato del flusso di firma come chip colorati (grigio inserito o non inviato, blu confermato, giallo in firma, verde approvato, rosso respinto o
@@ -299,13 +333,18 @@ stessi campi, stessi pulsanti e stessi `data-testid`.
   `alert-info` per il pagamento (l'icona la disegna Bootstrap Italia).
 - **Barra dei pulsanti fissa** in fondo alla finestra su desktop (ordine, rimborso, mezzi di trasporto): mixin
   `fissa-in-basso` di `styles/_barra-azioni.scss`. Su telefono resta quella a due colonne.
-- **Notifiche per gli esiti positivi**: `UiService.ok()` e `ok_message()` aprono una snackbar Material
-  (`NotificaComponent`: icona, testo, "Chiudi", chiusura da sola dopo 6 secondi). Non blocca la pagina e resta anche se
+- **Notifiche per gli esiti positivi**: `UiService.ok()` e `ok_message()` mostrano la notification di Bootstrap Italia
+  (`NotificaComponent` e `NotificheService`: icona, testo, "Chiudi", chiusura da sola dopo 6 secondi). Non blocca la pagina e resta anche se
   la pagina cambia. Errori, avvisi e conferme restano finestre di dialogo. Nei test e2e l'esito positivo si controlla
   con `chiudiNotifica` (`e2e/mock-backend.ts`).
 
 **Cambio di comportamento da approvare:** i messaggi di successo ("salvato in bozza con successo", ecc.) non aprono più
 una finestra da chiudere.
+
+**Cambio di comportamento da approvare:** le date si scelgono con il campo data del browser (`input type="date"`),
+non più con il calendario di Material. Il campo mostra la data nel formato della lingua del browser (gg/mm/aaaa in
+italiano) e si compila giorno, mese e anno con la tastiera o con il calendario del browser; non si scrive più il testo
+libero (`5.3.26`, `05-03-2026`). I valori inviati al server non cambiano.
 
 ## Signal forms
 I moduli usano i **signal forms** di Angular 22 (`@angular/forms/signals`) al posto di `ngModel`, `FormsModule`,
@@ -320,8 +359,10 @@ protected readonly modulo = form(this.valori, (campi) => {          // le regole
 ```
 ```html
 <form [formRoot]="modulo">                                           <!-- niente ricaricamento, novalidate -->
-  <input matInput [formField]="modulo.numero" />
-  @switch (primoErrore(modulo.numero)) { @case ('required') { <mat-error>…</mat-error> } }
+  <app-campo [etichetta]="…" [campo]="modulo.numero">
+    <input appCampo [formField]="modulo.numero" />
+    @switch (primoErrore(modulo.numero)) { @case ('required') { <span campoErrore>…</span> } }
+  </app-campo>
   <button class="btn btn-primary btn-xs" type="submit" [disabled]="modulo().invalid()">…</button>
 </form>
 ```
@@ -347,7 +388,7 @@ protected readonly modulo = form(this.valori, (campi) => {          // le regole
 - **Elenchi.** `ElencoBase` riceve dalla pagina `filtri` (il modello), `modulo` e `filtriIniziali()`: "Azzera"
   riporta i filtri ai valori di partenza; tornando con "Chiudi" i filtri salvati rientrano nel modello. I filtri
   che dipendono da un altro (stati che si escludono, "anticipo effettuato") si aggiornano negli eventi
-  `(selectionChange)` e `(change)` dei componenti Material, che arrivano dopo l'aggiornamento del modello.
+  `(sceltaChange)` delle select e `(cambio)` delle caselle di spunta, che arrivano dopo l'aggiornamento del modello.
 
 - **Ordine e rimborso.** Il form lavora direttamente sul modello della pagina (`form(this.modello, schema)`), che ha
   un tipo dedicato: `OrdineForm` e `RimborsoForm` (nei rispettivi `*.service.ts`). `ordineForm()` e
@@ -461,8 +502,8 @@ Tutte le pagine usano i signal forms: nel progetto non ci sono più `ngModel`, `
 - Accessibilità (WCAG 2.1 AA, controllata con axe-core su login, home, elenchi, ordine, rimborso, dettagli, mezzi):
   lo zoom sul telefono è di nuovo consentito (`viewport` senza `maximum-scale`/`user-scalable=no`; i campi sono a 16px
   sul telefono, così Safari non ingrandisce la pagina al tocco); link "Salta al contenuto" al primo Tab, che porta il
-  fuoco sulla pagina (`<main id="contenuto">`); indicatori di fuoco marcati di Material (bordo di 3px nel colore
-  primario) e contorno sui collegamenti, visibili solo da tastiera; piede con contrasto adeguato (prima `#999`, 2,8:1);
+  fuoco sulla pagina (`<main id="contenuto">`); anello di fuoco di Bootstrap Italia su collegamenti e
+  pulsanti e riga blu di 2px sui campi, visibili solo da tastiera; piede con contrasto adeguato (prima `#999`, 2,8:1);
   il nastro "Development" è nascosto ai lettori di schermo.
 - Telefono, pagine di lavoro (ordine, rimborso, dettagli spese, taxi, auto propria, noleggio): pulsanti del piede a
   tutta larghezza su due colonne e alti 44px, "Chiudi" da solo sulla prima riga; le richieste aggiuntive dell'ordine
@@ -473,12 +514,12 @@ Tutte le pagine usano i signal forms: nel progetto non ci sono più `ngModel`, `
   le informazioni anagrafiche sono in una colonna con etichette allineate, le etichette dei campi con icona non passano
   sotto l'icona, le tabelle larghe (auto propria, spostamenti) scorrono dentro la sezione. Sul desktop cambia solo il
   colore del piede (contrasto).
-- Icone Material (Outlined) al posto di glyphicon e Font Awesome in menu, pulsanti, campi, elenchi e messaggi.
-- Tutte le pagine in Material: intestazione di Bootstrap Italia con menu `mat-menu` (su telefono pannello laterale), finestre dei messaggi
-  Material, campi outlined, tabelle con ordinamento e paginatore, banner intero in home e sopra il login.
+- Icone SVG di Bootstrap Italia al posto di glyphicon e Font Awesome in menu, pulsanti, campi, elenchi e messaggi.
+- Tutte le pagine con Bootstrap Italia: intestazione con menu a tendina (su telefono pannello laterale), finestre dei
+  messaggi (modale), campi, select e date native, tabelle con ordinamento e paginazione, banner intero in home e sopra il login.
 - Ordine: "Chiudi" sempre in basso a sinistra; CUP, note, presidenza e spese presunte in sola lettura fuori dallo stato
   *Inserito*; dettagli spese presunte solo consultabili fuori da *Inserito*; pulsanti dei mezzi incompatibili disabilitati davvero.
-- Elenchi: "Azzera filtri", intervalli di date con un solo calendario; i filtri si ripristinano tornando con "Chiudi".
+- Elenchi: "Azzera filtri", intervalli di date con due campi data affiancati; i filtri si ripristinano tornando con "Chiudi".
 - Dipendenti della UO più veloci: persone e direttore in parallelo, cache dei controlli SIGLA per codice fiscale ed
   elenco per UO (10 minuti); il campo compare a elenco completo; ricerca per parole in qualsiasi ordine, senza accenti.
 - Correzioni di errori della vecchia vista: home ("Rimborsi approvati" e "Da rendere definitivi" leggevano elenchi
@@ -556,7 +597,7 @@ nessun endpoint cambia, quindi frontend e backend si possono rilasciare insieme 
 Con il login con password serve un nuovo accesso dopo l'aggiornamento (il token passa in un cookie HttpOnly); sessione e cookie della lingua hanno lo stesso formato.
 
 ## Come si aggiunge una pagina
-1. Componente standalone in `app/features/<area>/` (Material, `TranslatePipe`, `<app-icona>` per le icone, pulsanti `btn`); i moduli con
+1. Componente standalone in `app/features/<area>/` (`CAMPI` per i campi, `TranslatePipe`, `<app-icona>` per le icone, pulsanti `btn`); i moduli con
    i signal forms (vedi "Signal forms").
 2. Una riga in `app/app.routes.ts`: `rotta('/percorso/:id?', () => import('./features/area/pagina.component').then((m) => m.PaginaComponent), [USER_ROLES.user])`
    (la pagina diventa un file separato, scaricato in background dopo l'avvio).

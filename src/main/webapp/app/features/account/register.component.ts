@@ -1,8 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormField, FormRoot, email, form, maxLength, minLength, pattern, required } from '@angular/forms/signals';
 import { HttpErrorResponse } from '@angular/common/http';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
@@ -10,6 +8,7 @@ import { primoErrore } from '../../shared/form/errori';
 import { AccountService, messaggioErrore } from './account.service';
 import { PasswordStrengthComponent } from './password-strength.component';
 import { IconaComponent } from '../../shared/icona/icona.component';
+import { CAMPI } from '../../shared/campo';
 
 /**
  * Registrazione di un nuovo utente (rotta '#/register'):
@@ -17,11 +16,11 @@ import { IconaComponent } from '../../shared/icona/icona.component';
  */
 @Component({
   selector: 'app-register',
-  imports: [IconaComponent, FormField, FormRoot, MatFormFieldModule, MatInputModule, TranslatePipe, PasswordStrengthComponent, RouterLink],
+  imports: [IconaComponent, FormField, FormRoot, ...CAMPI, TranslatePipe, PasswordStrengthComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/elenco/sezione.scss', './account.scss'],
   template: `
-    <section class="account mat-typography">
+    <section class="account">
       <h2 class="account__titolo">{{ 'register.title' | translate }}</h2>
       @if (success()) {
         <p class="account__esito account__esito--ok" role="status" data-testid="esito-ok">{{ 'register.messages.success' | translate }}</p>
@@ -41,87 +40,81 @@ import { IconaComponent } from '../../shared/icona/icona.component';
       @if (!success()) {
         <section class="sezione sezione--anagrafica">
           <form class="account__form" [formRoot]="modulo">
-            <mat-form-field>
-              <mat-label>{{ 'global.form.username' | translate }}</mat-label>
-              <app-icona matIconPrefix class="icona" nome="person" />
-              <input matInput [formField]="modulo.login" autocomplete="off" [placeholder]="'global.form.username.placeholder' | translate" data-testid="login" />
+            <app-campo [etichetta]="'global.form.username' | translate" [campo]="modulo.login">
+              <app-icona campoPrima class="icona" nome="person" />
+              <input appCampo [formField]="modulo.login" autocomplete="off" [placeholder]="'global.form.username.placeholder' | translate" data-testid="login" />
               @switch (primoErrore(modulo.login)) {
                 @case ('required') {
-                  <mat-error>{{ 'register.messages.validate.login.required' | translate }}</mat-error>
+                  <span campoErrore>{{ 'register.messages.validate.login.required' | translate }}</span>
                 }
                 @case ('pattern') {
-                  <mat-error>{{ 'register.messages.validate.login.pattern' | translate }}</mat-error>
+                  <span campoErrore>{{ 'register.messages.validate.login.pattern' | translate }}</span>
                 }
                 @case ('maxLength') {
-                  <mat-error>{{ 'register.messages.validate.login.maxlength' | translate }}</mat-error>
+                  <span campoErrore>{{ 'register.messages.validate.login.maxlength' | translate }}</span>
                 }
               }
-            </mat-form-field>
+            </app-campo>
             <div class="account__riga">
-              <mat-form-field>
-                <mat-label>{{ 'global.form.firstName' | translate }}</mat-label>
-                <input matInput [formField]="modulo.firstName" [placeholder]="'global.form.firstName.placeholder' | translate" data-testid="firstName" />
-                <mat-error>{{ 'register.messages.validate.firstName.required' | translate }}</mat-error>
-              </mat-form-field>
-              <mat-form-field>
-                <mat-label>{{ 'global.form.lastName' | translate }}</mat-label>
-                <input matInput [formField]="modulo.lastName" [placeholder]="'global.form.lastName.placeholder' | translate" data-testid="lastName" />
-                <mat-error>{{ 'register.messages.validate.lastName.required' | translate }}</mat-error>
-              </mat-form-field>
+              <app-campo [etichetta]="'global.form.firstName' | translate" [campo]="modulo.firstName">
+                <input appCampo [formField]="modulo.firstName" [placeholder]="'global.form.firstName.placeholder' | translate" data-testid="firstName" />
+                <span campoErrore>{{ 'register.messages.validate.firstName.required' | translate }}</span>
+              </app-campo>
+              <app-campo [etichetta]="'global.form.lastName' | translate" [campo]="modulo.lastName">
+                <input appCampo [formField]="modulo.lastName" [placeholder]="'global.form.lastName.placeholder' | translate" data-testid="lastName" />
+                <span campoErrore>{{ 'register.messages.validate.lastName.required' | translate }}</span>
+              </app-campo>
             </div>
-            <mat-form-field>
-              <mat-label>{{ 'global.form.email' | translate }}</mat-label>
-              <app-icona matIconPrefix class="icona" nome="mail" />
-              <input matInput type="email" [formField]="modulo.email" [placeholder]="'global.form.email.placeholder' | translate" data-testid="email" />
+            <app-campo [etichetta]="'global.form.email' | translate" [campo]="modulo.email">
+              <app-icona campoPrima class="icona" nome="mail" />
+              <input appCampo type="email" [formField]="modulo.email" [placeholder]="'global.form.email.placeholder' | translate" data-testid="email" />
               @switch (primoErrore(modulo.email)) {
                 @case ('required') {
-                  <mat-error>{{ 'global.messages.validate.email.required' | translate }}</mat-error>
+                  <span campoErrore>{{ 'global.messages.validate.email.required' | translate }}</span>
                 }
                 @case ('email') {
-                  <mat-error>{{ 'global.messages.validate.email.invalid' | translate }}</mat-error>
+                  <span campoErrore>{{ 'global.messages.validate.email.invalid' | translate }}</span>
                 }
                 @case ('minLength') {
-                  <mat-error>{{ 'global.messages.validate.email.minlength' | translate }}</mat-error>
+                  <span campoErrore>{{ 'global.messages.validate.email.minlength' | translate }}</span>
                 }
                 @case ('maxLength') {
-                  <mat-error>{{ 'global.messages.validate.email.maxlength' | translate }}</mat-error>
+                  <span campoErrore>{{ 'global.messages.validate.email.maxlength' | translate }}</span>
                 }
               }
-            </mat-form-field>
+            </app-campo>
             <div class="account__riga">
               <div>
-                <mat-form-field>
-                  <mat-label>{{ 'global.form.newpassword' | translate }}</mat-label>
-                  <input matInput type="password" [formField]="modulo.password" autocomplete="new-password" [placeholder]="'global.form.newpassword.placeholder' | translate" data-testid="password" />
+                <app-campo [etichetta]="'global.form.newpassword' | translate" [campo]="modulo.password">
+                  <input appCampo type="password" [formField]="modulo.password" autocomplete="new-password" [placeholder]="'global.form.newpassword.placeholder' | translate" data-testid="password" />
                   @switch (primoErrore(modulo.password)) {
                     @case ('required') {
-                      <mat-error>{{ 'global.messages.validate.newpassword.required' | translate }}</mat-error>
+                      <span campoErrore>{{ 'global.messages.validate.newpassword.required' | translate }}</span>
                     }
                     @case ('minLength') {
-                      <mat-error>{{ 'global.messages.validate.newpassword.minlength' | translate }}</mat-error>
+                      <span campoErrore>{{ 'global.messages.validate.newpassword.minlength' | translate }}</span>
                     }
                     @case ('maxLength') {
-                      <mat-error>{{ 'global.messages.validate.newpassword.maxlength' | translate }}</mat-error>
+                      <span campoErrore>{{ 'global.messages.validate.newpassword.maxlength' | translate }}</span>
                     }
                   }
-                </mat-form-field>
+                </app-campo>
                 <app-password-strength [password]="modulo.password().value()" />
               </div>
-              <mat-form-field>
-                <mat-label>{{ 'global.form.confirmpassword' | translate }}</mat-label>
-                <input matInput type="password" [formField]="modulo.confirmPassword" autocomplete="new-password" [placeholder]="'global.form.confirmpassword.placeholder' | translate" data-testid="confirmPassword" />
+              <app-campo [etichetta]="'global.form.confirmpassword' | translate" [campo]="modulo.confirmPassword">
+                <input appCampo type="password" [formField]="modulo.confirmPassword" autocomplete="new-password" [placeholder]="'global.form.confirmpassword.placeholder' | translate" data-testid="confirmPassword" />
                 @switch (primoErrore(modulo.confirmPassword)) {
                   @case ('required') {
-                    <mat-error>{{ 'global.messages.validate.confirmpassword.required' | translate }}</mat-error>
+                    <span campoErrore>{{ 'global.messages.validate.confirmpassword.required' | translate }}</span>
                   }
                   @case ('minLength') {
-                    <mat-error>{{ 'global.messages.validate.confirmpassword.minlength' | translate }}</mat-error>
+                    <span campoErrore>{{ 'global.messages.validate.confirmpassword.minlength' | translate }}</span>
                   }
                   @case ('maxLength') {
-                    <mat-error>{{ 'global.messages.validate.confirmpassword.maxlength' | translate }}</mat-error>
+                    <span campoErrore>{{ 'global.messages.validate.confirmpassword.maxlength' | translate }}</span>
                   }
                 }
-              </mat-form-field>
+              </app-campo>
             </div>
             <div class="account__azioni">
               <button class="btn btn-primary btn-xs" type="submit" [disabled]="modulo().invalid()" data-testid="registra">

@@ -73,7 +73,7 @@ test('home: nei riquadri da confermare un documento respinto mostra lo stato del
     },
   });
   await loginAndOpen(page, '/');
-  const righe = page.locator('tr.mat-mdc-row');
+  const righe = page.locator('tr.riquadro__riga');
   const respinta = righe.filter({ hasText: '70' }).filter({ hasText: 'test3' }).first();
   await expect(respinta).toContainText('Respinto da Uo Spesa');
   await expect(respinta.locator('app-stato-chip.stato-chip--errore')).toHaveCount(1);

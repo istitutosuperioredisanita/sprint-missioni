@@ -1,6 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 
-import { loginAndOpen, mockBackend, TEST_ORDINI, TEST_RIMBORSI } from './mock-backend';
+import { loginAndOpen, mockBackend, TEST_ORDINI, TEST_RIMBORSI, scegli } from './mock-backend';
 
 /** Elenchi: ordini, rimborsi, ordini da rendere definitivi. */
 
@@ -28,8 +28,8 @@ test('elenco ordini: filtri in gg/mm/aaaa, risultati ordinati e paginati, apertu
   const elenco = page.locator('app-elenco-ordini');
   await expect(elenco.getByRole('heading', { name: 'Informazioni anagrafiche' })).toBeVisible();
   await elenco.getByTestId('anno').fill('2026');
-  await elenco.getByTestId('daData').fill('01/10/2026');
-  await elenco.getByTestId('aData').fill('30/11/2026');
+  await elenco.getByTestId('daData').fill('2026-10-01');
+  await elenco.getByTestId('aData').fill('2026-11-30');
   await elenco.getByTestId('cerca').click();
 
   await expect(elenco.getByTestId('conteggio')).toHaveText('2 risultati');
@@ -41,7 +41,7 @@ test('elenco ordini: filtri in gg/mm/aaaa, risultati ordinati e paginati, apertu
   expect(url.searchParams.has('cup')).toBe(false);
   expect(url.searchParams.has('user')).toBe(false);
 
-  const righe = elenco.locator('tr.mat-mdc-row');
+  const righe = elenco.locator('tr.tabella__riga');
   await expect(righe).toHaveCount(2);
   await expect(righe.first()).toContainText('Milano');
   await expect(righe.first()).toContainText('20/11/2026 08:00');
@@ -59,7 +59,7 @@ test('elenco ordini: tornando con "Chiudi" filtri e ricerca vengono ripristinati
   const elenco = page.locator('app-elenco-ordini');
   await elenco.getByTestId('anno').fill('2025');
   await elenco.getByTestId('cerca').click();
-  await elenco.locator('tr.mat-mdc-row').first().locator('td').nth(1).click();
+  await elenco.locator('tr.tabella__riga').first().locator('td').nth(1).click();
   await expect.poll(() => page.evaluate(() => location.hash)).toContain('#/ordine-missione/');
 
   // "Chiudi" della pagina dell'ordine chiede il ripristino dei filtri e torna all'elenco
@@ -81,8 +81,7 @@ test('elenco ordini: filtro "Stati" usa l\'elenco dedicato, nessun risultato mos
   await loginAndOpen(page, '/elenco-ordini-missione');
   const elenco = page.locator('app-elenco-ordini');
 
-  await elenco.getByTestId('statoFlusso').click();
-  await page.getByRole('option', { name: 'Da approvare' }).click();
+  await scegli(elenco.getByTestId('statoFlusso'), 'Da approvare');
   await elenco.getByTestId('cerca').click();
   await expect(elenco.getByText('Non esistono Ordini di Missione')).toBeVisible();
   expect(calls).toContain('GET /api/rest/ordiniMissione/listDaApprovare');
@@ -96,7 +95,7 @@ test('elenco ordini: stampa PDF ed esportazione Excel', async ({ page }) => {
   await elenco.getByTestId('cerca').click();
 
   const pdf = page.waitForEvent('download');
-  await elenco.locator('tr.mat-mdc-row').first().getByRole('button').click();
+  await elenco.locator('tr.tabella__riga').first().getByRole('button').click();
   expect((await pdf).suggestedFilename()).toBe('stampa.pdf');
   const stampa = lastUrl(calls.state.urls, /printOrdineMissione$/)!;
   expect(stampa.searchParams.get('idMissione')).toBe(String(TEST_ORDINI[0].id));
@@ -120,7 +119,7 @@ test('elenco rimborsi: ricerca con i filtri dell\'ordine collegato e apertura de
   await expect(elenco.getByTestId('conteggio')).toHaveText('1 risultato');
   expect(lastUrl(calls.state.urls, /rimborsoMissione\/list$/)!.searchParams.get('annoOrdine')).toBe('2026');
 
-  await elenco.locator('tr.mat-mdc-row').first().locator('td').nth(1).click();
+  await elenco.locator('tr.tabella__riga').first().locator('td').nth(1).click();
   await expect.poll(() => page.evaluate(() => location.hash)).toBe(`#/rimborso-missione/${TEST_RIMBORSI[0].id}`);
   expect(errors.filter((e) => !/rimborso-missione/.test(e))).toEqual([]);
 });
@@ -137,7 +136,7 @@ test('ordini da rendere definitivi: apre l\'ordine in modalita\' D, senza stampa
   await expect(elenco.getByTestId('excel')).toHaveCount(0);
   await expect(elenco.locator('th', { hasText: 'Utente' })).toHaveCount(1);
 
-  await elenco.locator('tr.mat-mdc-row').first().locator('td').nth(1).click();
+  await elenco.locator('tr.tabella__riga').first().locator('td').nth(1).click();
   await expect.poll(() => page.evaluate(() => location.hash)).toBe(`#/ordine-missione/${TEST_ORDINI[0].id}/D`);
   expect(errors.filter((e) => !/ordine-missione/.test(e))).toEqual([]);
 });
@@ -149,7 +148,7 @@ test('ordini da rendere definitivi: "Chiudi" riporta a quell\'elenco con i filtr
   await elenco.getByTestId('anno').fill('2025');
   await elenco.getByTestId('cerca').click();
   await expect(elenco.getByTestId('conteggio')).toHaveText('2 risultati');
-  await elenco.locator('tr.mat-mdc-row').first().locator('td').nth(1).click();
+  await elenco.locator('tr.tabella__riga').first().locator('td').nth(1).click();
   await expect.poll(() => page.evaluate(() => location.hash)).toBe(`#/ordine-missione/${TEST_ORDINI[0].id}/D`);
 
   await page.locator('app-ordine-missione').getByTestId('chiudi').click();
@@ -165,7 +164,7 @@ test('"Chiudi" torna all\'elenco anche dopo altri spostamenti nel documento', as
   const elenco = page.locator('app-elenco-ordini');
   await elenco.getByTestId('anno').fill('2025');
   await elenco.getByTestId('cerca').click();
-  await elenco.locator('tr.mat-mdc-row').first().locator('td').nth(1).click();
+  await elenco.locator('tr.tabella__riga').first().locator('td').nth(1).click();
   const documento = await page.evaluate(() => location.hash);
   expect(documento).toContain('#/ordine-missione/');
   // ci si sposta in altre pagine e si torna al documento: la cronologia del browser e' piu' lunga
@@ -183,17 +182,14 @@ test('elenco ordini: i filtri di stato si escludono, "anticipo effettuato" segue
   const calls = await mockBackend(page);
   await loginAndOpen(page, '/elenco-ordini-missione');
   const elenco = page.locator('app-elenco-ordini');
-  const scegli = async (testid: string, voce: string) => {
-    await elenco.getByTestId(testid).click();
-    await page.getByRole('option', { name: voce, exact: true }).click();
-    await expect(page.getByRole('listbox')).toHaveCount(0);
-  };
+  const scegliStato = (testid: string, voce: string) => scegli(elenco.getByTestId(testid), voce);
 
   // "Stati" su un valore diverso da Tutti azzera il filtro sui rimborsi, e viceversa (che nasconde "Stati")
-  await scegli('statoOrdine', 'Tutti');
-  await scegli('statoFlusso', 'Da confermare');
-  await expect(elenco.getByTestId('statoOrdine')).not.toContainText('Tutti');
-  await scegli('statoOrdine', 'Da Rimborsare');
+  await scegliStato('statoOrdine', 'Tutti');
+  await scegliStato('statoFlusso', 'Da confermare');
+  // nessuno stato scelto: la select resta vuota
+  await expect(elenco.getByTestId('statoOrdine')).toHaveJSProperty('selectedIndex', -1);
+  await scegliStato('statoOrdine', 'Da Rimborsare');
   await expect(elenco.getByTestId('statoFlusso')).toHaveCount(0);
   await elenco.getByTestId('cerca').click();
   let url = lastUrl(calls.state.urls, /ordiniMissione\//)!;
@@ -226,8 +222,7 @@ test('elenco rimborsi: con gli annullati il filtro "Stati" sparisce e torna su "
   await mockBackend(page);
   await loginAndOpen(page, '/elenco-rimborsi-missione');
   const elenco = page.locator('app-elenco-rimborsi');
-  await elenco.getByTestId('statoFlusso').click();
-  await page.getByRole('option', { name: 'Da approvare' }).click();
+  await scegli(elenco.getByTestId('statoFlusso'), 'Da approvare');
   const annullati = elenco.getByRole('checkbox', { name: /annullat/i });
   await annullati.check();
   await expect(elenco.getByTestId('statoFlusso')).toHaveCount(0);

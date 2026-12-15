@@ -1,9 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 
-import { itDateProviders } from '../../core/date/it-date-adapter';
+import { CAMPI } from '../campo';
 
 type Estremo = 'inizio' | 'fine';
 
@@ -22,39 +19,28 @@ function comeData(valore: Date | string | null | undefined): Date | null {
  */
 @Component({
   selector: 'app-intervallo-date-ora',
-  imports: [MatDatepickerModule, MatFormFieldModule, MatInputModule],
-  providers: itDateProviders,
+  imports: [...CAMPI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @for (r of [ripristino()]; track r) {
       <div class="intervallo">
         <div class="intervallo__estremo">
-          <mat-form-field subscriptSizing="dynamic" class="intervallo__data">
-            <mat-label>{{ etichettaInizio() }}</mat-label>
-            <input matInput [matDatepicker]="pi" data-testid="data-inizio" [value]="inizio()" [max]="fine()" [disabled]="disabilitato()"
-                   (dateChange)="cambiaData('inizio', $event.value)" />
-            <mat-datepicker-toggle matIconSuffix [for]="pi" [disabled]="disabilitato()" />
-            <mat-datepicker #pi />
-          </mat-form-field>
-          <mat-form-field subscriptSizing="dynamic" class="intervallo__ora">
-            <mat-label>Ora</mat-label>
-            <input matInput type="text" inputmode="numeric" maxlength="5" placeholder="hh:mm" class="intervallo__testo-ora" data-testid="ora-inizio" [value]="ora(inizio())" [disabled]="disabilitato() || !inizio()"
+          <app-campo class="intervallo__data" [etichetta]="etichettaInizio()">
+            <app-data testid="data-inizio" [value]="inizio()" [max]="fine()" [disabled]="disabilitato()" (valueChange)="cambiaData('inizio', $event)" />
+          </app-campo>
+          <app-campo class="intervallo__ora" etichetta="Ora">
+            <input appCampo type="text" inputmode="numeric" maxlength="5" placeholder="hh:mm" class="intervallo__testo-ora" data-testid="ora-inizio" [value]="ora(inizio())" [disabled]="disabilitato() || !inizio()"
                    #oraInizio (change)="cambiaOra('inizio', oraInizio.value)" />
-          </mat-form-field>
+          </app-campo>
         </div>
         <div class="intervallo__estremo">
-          <mat-form-field subscriptSizing="dynamic" class="intervallo__data">
-            <mat-label>{{ etichettaFine() }}</mat-label>
-            <input matInput [matDatepicker]="pf" data-testid="data-fine" [value]="fine()" [min]="inizio()" [disabled]="disabilitato()"
-                   (dateChange)="cambiaData('fine', $event.value)" />
-            <mat-datepicker-toggle matIconSuffix [for]="pf" [disabled]="disabilitato()" />
-            <mat-datepicker #pf />
-          </mat-form-field>
-          <mat-form-field subscriptSizing="dynamic" class="intervallo__ora">
-            <mat-label>Ora</mat-label>
-            <input matInput type="text" inputmode="numeric" maxlength="5" placeholder="hh:mm" class="intervallo__testo-ora" data-testid="ora-fine" [value]="ora(fine())" [disabled]="disabilitato() || !fine()"
+          <app-campo class="intervallo__data" [etichetta]="etichettaFine()">
+            <app-data testid="data-fine" [value]="fine()" [min]="inizio()" [disabled]="disabilitato()" (valueChange)="cambiaData('fine', $event)" />
+          </app-campo>
+          <app-campo class="intervallo__ora" etichetta="Ora">
+            <input appCampo type="text" inputmode="numeric" maxlength="5" placeholder="hh:mm" class="intervallo__testo-ora" data-testid="ora-fine" [value]="ora(fine())" [disabled]="disabilitato() || !fine()"
                    #oraFine (change)="cambiaOra('fine', oraFine.value)" />
-          </mat-form-field>
+          </app-campo>
         </div>
       </div>
     }
@@ -71,6 +57,7 @@ function comeData(valore: Date | string | null | undefined): Date | null {
     .intervallo__estremo {
       display: flex;
       gap: 8px;
+      align-items: flex-start;
     }
     .intervallo__data {
       flex: 1 1 auto;

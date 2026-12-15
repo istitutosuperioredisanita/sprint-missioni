@@ -6,10 +6,6 @@ import {
   signal,
 } from "@angular/core";
 import { FormField, FormRoot, form } from "@angular/forms/signals";
-import { MatDatepickerModule } from "@angular/material/datepicker";
-import { MatFormFieldModule } from "@angular/material/form-field";
-import { MatInputModule } from "@angular/material/input";
-import { MatSelectModule } from "@angular/material/select";
 import { TranslatePipe, TranslateService } from "@ngx-translate/core";
 import { DatePipe } from "@angular/common";
 import { Observable } from "rxjs";
@@ -18,7 +14,6 @@ import {
   statoRespinto,
 } from "../../shared/stato-documento/stato-documento";
 
-import { itDateProviders } from "../../core/date/it-date-adapter";
 import { ColonnaExcel } from "../../core/excel/excel-export.service";
 import {
   ColonnaMissione,
@@ -37,6 +32,7 @@ import {
 } from "./elenchi.service";
 import { IconaComponent } from "../../shared/icona/icona.component";
 import { SpuntaComponent } from '../../shared/spunta/spunta.component';
+import { CAMPI } from '../../shared/campo';
 
 interface FiltriOrdini {
   anno: number | null;
@@ -84,16 +80,13 @@ function filtriOrdiniIniziali(): FiltriOrdini {
     FormField,
     FormRoot,
     SpuntaComponent,
-    MatDatepickerModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
+    ...CAMPI,
     TranslatePipe,
     InfoAccountComponent,
     TabellaMissioniComponent,
     UtenteLavoroComponent,
   ],
-  providers: [itDateProviders, DatePipe],
+  providers: [DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: "./elenco-ordini.component.html",
   styleUrls: ["../../shared/elenco/sezione.scss", "./elenchi.scss"],
@@ -331,6 +324,7 @@ export class ElencoOrdiniComponent extends ElencoBase<
             header: t("missione.form.stato"),
             value: (o) => this.descrizioneStato(o),
             align: "center",
+            tono: (o) => aspettoStatoDocumento(o).tono,
           },
           {
             header: t("missione.form.destinazione"),

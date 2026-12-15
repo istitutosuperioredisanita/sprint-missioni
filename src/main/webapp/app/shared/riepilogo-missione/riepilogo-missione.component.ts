@@ -42,7 +42,7 @@ const TRATTAMENTI: Record<string, string> = { R: 'Rimborso Documentato', T: 'Tra
       font-size: 12px;
       line-height: 16px;
       letter-spacing: 0.4px;
-      color: var(--mat-sys-on-surface-variant, #5d7083);
+      color: var(--tema-on-surface-variant, #5d7083);
       font-weight: 500;
     }
     dd {

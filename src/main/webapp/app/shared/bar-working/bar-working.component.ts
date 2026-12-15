@@ -29,14 +29,14 @@ import { BarraAvanzamentoComponent } from '../caricamento/barra-avanzamento.comp
       width: min(420px, calc(100vw - 32px));
       padding: 12px 16px 14px;
       border-radius: 8px;
-      background: var(--mat-sys-surface-container-high, #e6e6e6);
-      color: var(--mat-sys-on-surface, #1a1c20);
+      background: var(--tema-surface-container-high, #e6e6e6);
+      color: var(--tema-on-surface, #1a1c20);
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
       display: grid;
       gap: 8px;
     }
     .bar-working__label {
-      font: var(--mat-sys-body-medium, 14px/20px Roboto, sans-serif);
+      font: var(--tema-body-medium, 14px/20px Titillium Web, sans-serif);
     }
   `,
 })

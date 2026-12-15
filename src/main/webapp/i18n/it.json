@@ -16,7 +16,10 @@
             "successiva": "Pagina successiva",
             "precedente": "Pagina precedente",
             "prima": "Prima pagina",
-            "ultima": "Ultima pagina"
+            "ultima": "Ultima pagina",
+            "navigazione": "Paginazione",
+            "pagina": "Pagina",
+            "ordina": "Ordina per"
         },
         "home-message": "Messaggio da Mettere in Home",
         "working": "Operazione in corso",
@@ -80,6 +83,7 @@
             "items-per-page": "Elementi per pagina:"
         },
         "button": {
+            "azioni": "Azioni",
             "search": "Ricerca",
             "edit": "Modifica",
             "remove": "Elimina",
@@ -498,6 +502,8 @@
             "stato-flusso.FPF": "Prima Firma Effettuata",
             "stato-flusso.INS": "Non Inviato",
             "stato-flusso.ANN": "Annullato",
+            "stato-flusso.ANA": "Annullato dopo l'approvazione",
+            "stato-flusso.ANC": "Annullato con rimborso consentito",
             "stato-flusso.APP": "Approvato",
             "stato-flusso.RUS": "Respinto in Firma",
             "stato-flusso.RUO": "Respinto in Firma",

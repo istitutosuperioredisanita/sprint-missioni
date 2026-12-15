@@ -1,9 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, ElementRef, input, output, signal, viewChild } from '@angular/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { TipoSpesa } from '../../core/modelli/modelli';
+import { CAMPI } from '../campo';
 import { IconaComponent } from '../icona/icona.component';
 
 /** Minuscolo e senza accenti, per cercare "pasto" in "Pasto" o "citta" in "Città". */
@@ -24,67 +23,35 @@ export function filtraTipiSpesa(tipi: TipoSpesa[], ricerca: string, scelto?: str
 }
 
 /**
- * Tendina "Tipologia spesa" con il campo di ricerca in cima.
- * Usata nei dettagli di spesa dell'ordine e del rimborso.
+ * Campo "Tipologia spesa" con ricerca, come l'autocomplete di Bootstrap Italia: mostra il tipo scelto; scrivendo
+ * l'elenco si restringe ai tipi che contengono tutte le parole. Usato nei dettagli di spesa dell'ordine e del rimborso.
  */
 @Component({
   selector: 'app-select-tipo-spesa',
-  imports: [IconaComponent, MatFormFieldModule, MatSelectModule, TranslatePipe],
+  imports: [IconaComponent, ...CAMPI, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <mat-form-field class="tipo-spesa" subscriptSizing="dynamic">
-      <mat-label><span>{{ etichetta() | translate }}</span></mat-label>
-      <mat-select [value]="valore()" (selectionChange)="cambio.emit($event.value)" [disabled]="disabilitato()"
-                  (openedChange)="aperta($event)" panelClass="tipo-spesa__pannello" data-testid="tipo-spesa">
-        <div class="tipo-spesa__ricerca">
-          <app-icona nome="search" />
-          <input #campo type="text" data-testid="tipo-spesa-cerca" autocomplete="off" (keydown)="tasto($event)"
-                 [value]="ricerca()" (input)="ricerca.set(campo.value)"
-                 [attr.aria-label]="'global.form.cerca' | translate" [placeholder]="'global.form.cerca' | translate" />
-        </div>
+    <app-campo class="tipo-spesa" [etichetta]="etichetta() | translate">
+      <app-icona campoPrima class="tipo-spesa__icona" nome="search" />
+      <input #campo appCampo type="text" data-testid="tipo-spesa" [disabled]="disabilitato()"
+             [value]="inRicerca() ? ricerca() : descrizioneScelta()" [placeholder]="'global.form.cerca' | translate"
+             [appSuggerimentiPer]="elenco" (focus)="inizia(campo)" (input)="cerca(campo.value)" />
+      @if (inRicerca() && !filtrati().length) {
+        <span campoAiuto class="tipo-spesa__vuoto" aria-live="polite">{{ 'global.form.nessun-risultato' | translate }}</span>
+      }
+      <app-suggerimenti #elenco [etichetta]="etichetta() | translate" (scelto)="scegli($event)" (chiuso)="chiuso()">
         @for (t of filtrati(); track t.cd_ti_spesa) {
-          <mat-option [value]="t.cd_ti_spesa">{{ t.ds_ti_spesa }}</mat-option>
-        } @empty {
-          <p class="tipo-spesa__vuoto">{{ 'global.form.nessun-risultato' | translate }}</p>
+          <li [appSuggerimento]="t.cd_ti_spesa">{{ t.ds_ti_spesa }}</li>
         }
-      </mat-select>
-    </mat-form-field>
+      </app-suggerimenti>
+    </app-campo>
   `,
   styles: `
     :host {
       display: block;
     }
-    .tipo-spesa {
-      width: 100%;
-    }
-    .tipo-spesa__ricerca {
-      position: sticky;
-      top: 0;
-      z-index: 1;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 16px;
-      border-bottom: 1px solid var(--mat-sys-outline-variant, #d9dadb);
-      background: var(--mat-sys-surface-container, #f5f5f5);
-      app-icona {
-        color: var(--mat-sys-on-surface-variant, #5d7083);
-      }
-      input {
-        flex: 1;
-        min-width: 0;
-        border: 0;
-        outline: 0;
-        background: transparent;
-        font: inherit;
-        font-size: 16px;
-        color: inherit;
-      }
-    }
-    .tipo-spesa__vuoto {
-      margin: 0;
-      padding: 12px 16px;
-      color: var(--mat-sys-on-surface-variant, #5d7083);
+    .tipo-spesa__icona {
+      color: #5d7083;
     }
   `,
 })
@@ -96,21 +63,30 @@ export class SelectTipoSpesaComponent {
   readonly cambio = output<string>();
 
   readonly ricerca = signal('');
-  readonly filtrati = computed(() => filtraTipiSpesa(this.tipi(), this.ricerca(), this.valore()));
+  /** Si sta scrivendo una ricerca: il campo mostra il testo scritto invece del tipo scelto. */
+  readonly inRicerca = signal(false);
+  readonly filtrati = computed(() => filtraTipiSpesa(this.tipi(), this.inRicerca() ? this.ricerca() : '', this.valore()));
+  readonly descrizioneScelta = computed(() => this.tipi().find((t) => t.cd_ti_spesa === this.valore())?.ds_ti_spesa ?? '');
 
-  private readonly campo = viewChild<ElementRef<HTMLInputElement>>('campo');
-
-  /** All'apertura il cursore va nel campo di ricerca; alla chiusura la ricerca si azzera. */
-  aperta(aperto: boolean): void {
-    if (aperto) setTimeout(() => this.campo()?.nativeElement.focus());
-    else this.ricerca.set('');
+  /** Al fuoco si seleziona il testo: si scrive subito la ricerca. */
+  inizia(campo: HTMLInputElement): void {
+    campo.select();
   }
 
-  /**
-   * I tasti scritti nella ricerca non devono arrivare alla tendina (spazio e lettere sceglierebbero un'opzione);
-   * frecce, Invio, Tab ed Esc continuano a muoversi tra le opzioni e a chiudere.
-   */
-  tasto(e: KeyboardEvent): void {
-    if (!['ArrowDown', 'ArrowUp', 'Enter', 'Escape', 'Tab'].includes(e.key)) e.stopPropagation();
+  cerca(testo: string): void {
+    this.ricerca.set(testo);
+    this.inRicerca.set(true);
+  }
+
+  scegli(scelto: unknown): void {
+    const codice = String(scelto);
+    this.chiuso();
+    this.cambio.emit(codice);
+  }
+
+  /** Chiuso l'elenco la ricerca si azzera e il campo torna a mostrare il tipo scelto. */
+  chiuso(): void {
+    this.ricerca.set('');
+    this.inRicerca.set(false);
   }
 }

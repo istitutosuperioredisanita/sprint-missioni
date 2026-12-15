@@ -1,6 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 
-import { chiudiNotifica, loginAndOpen } from './mock-backend';
+import { chiudiNotifica, loginAndOpen, scegli } from './mock-backend';
 import { ACCOUNT, backendOrdine, json, ORDINE_INS } from './ordine-mock';
 
 /** Pagina del rimborso di missione (app-rimborso-missione). */
@@ -15,7 +15,7 @@ function collectErrors(page: Page) {
   return errors;
 }
 
-const modal = (page: Page) => page.locator('mat-dialog-container').last();
+const modal = (page: Page) => page.locator('cdk-dialog-container').last();
 
 async function confermaModale(page: Page, testo: RegExp | string) {
   await expect(modal(page)).toContainText(testo);
@@ -25,7 +25,7 @@ async function confermaModale(page: Page, testo: RegExp | string) {
 async function chiudiModale(page: Page, testo: RegExp | string) {
   await expect(modal(page)).toContainText(testo);
   await modal(page).getByTestId('chiudi-messaggio').click();
-  await expect(page.locator('mat-dialog-container')).toHaveCount(0);
+  await expect(page.locator('cdk-dialog-container')).toHaveCount(0);
 }
 
 const hash = (page: Page) => page.evaluate(() => location.hash);
@@ -89,18 +89,16 @@ test('nuovo rimborso: scelta dell ordine, dati copiati, pagamento e salvataggio 
 
   const ordine = page.getByTestId('ordine-da-rimborsare');
   await expect(ordine).toBeEnabled();
-  await ordine.click();
-  await page.getByRole('option', { name: /2026 \/ 7 - Dal 20\/11\/2026/ }).click();
+  await scegli(ordine, /2026 \/ 7 - Dal 20\/11\/2026/);
 
   await expect(page.getByTestId('destinazione')).toHaveValue('Milano');
   await expect(page.getByTestId('destinazione')).toBeDisabled();
   await expect(page.getByTestId('cup')).toHaveValue('CUP-ORD');
-  await expect(page.getByTestId('data-inizio')).toHaveValue('20/11/2026');
+  await expect(page.getByTestId('data-inizio')).toHaveValue('2026-11-20');
   // taxi non richiesto nell'ordine: si puo' indicare nel rimborso
   await expect(page.getByTestId('taxi').locator('input')).toBeEnabled();
 
-  await page.getByTestId('modpag').click();
-  await page.getByRole('option', { name: 'Bonifico' }).click();
+  await scegli(page.getByTestId('modpag'), 'Bonifico');
   // una sola banca: proposta in automatico
   await expect(page.getByTestId('banca')).toHaveValue(/IT60X0542811101000000123456/);
   await page.getByTestId('altri-anticipi').fill('20');
@@ -125,8 +123,7 @@ test('nuovo rimborso: scelta dell ordine, dati copiati, pagamento e salvataggio 
 test('ordine con anticipo: senza mandato definitivo il rimborso non si inserisce, con mandato i dati di pagamento sono quelli dell ordine', async ({ page }) => {
   await backendRimborso(page, { anticipo: { id: 77, statoMandato: 'BOZ' } });
   await loginAndOpen(page, '/rimborso-missione');
-  await page.getByTestId('ordine-da-rimborsare').click();
-  await page.getByRole('option', { name: /2026 \/ 7/ }).click();
+  await scegli(page.getByTestId('ordine-da-rimborsare'), /2026 \/ 7/);
   await chiudiModale(page, "il rimborso potrà essere inserito solo dopo che il validatore avrà salvato i dati del mandato sull'ordine");
   await expect(page.getByTestId('sezione-mandato')).toHaveCount(0);
   await expect(page.getByTestId('destinazione')).toHaveValue('');
@@ -138,8 +135,7 @@ test('ordine con anticipo: senza mandato definitivo il rimborso non si inserisce
       anticipoAnnoMandato: 2026, anticipoNumeroMandato: 12, anticipoImporto: 300,
     }),
   );
-  await page.getByTestId('ordine-da-rimborsare').click();
-  await page.getByRole('option', { name: /2026 \/ 7/ }).click();
+  await scegli(page.getByTestId('ordine-da-rimborsare'), /2026 \/ 7/);
   const mandato = page.getByTestId('sezione-mandato');
   await expect(mandato).toBeVisible();
   await expect(page.getByTestId('numero-mandato')).toHaveValue('12');
@@ -222,6 +218,8 @@ test('rimborso definitivo: sola lettura, stato del pagamento, stampa e scarica',
   await expect(page.getByTestId('salva')).toHaveCount(0);
   await expect(page.getByTestId('modpag')).toBeDisabled();
   await expect(page.getByTestId('altri-anticipi')).toBeDisabled();
+  // dati contabili in sola lettura, GAE compresa
+  for (const campo of ['uo-spesa', 'cdr-spesa', 'gae', 'voce']) await expect(page.getByTestId(campo)).toBeDisabled();
   await expect(page.getByTestId('stampa')).toHaveAttribute('href', /printRimborsoMissione\?idMissione=31$/);
   await expect(page.getByTestId('scarica')).toHaveAttribute('href', /zipDocumentiRimborsoMissione\?idMissione=31$/);
   // rimborso chiuso: i dettagli si aprono in sola consultazione
@@ -229,11 +227,32 @@ test('rimborso definitivo: sola lettura, stato del pagamento, stampa e scarica',
   await expect.poll(() => hash(page)).toMatch(/^#\/rimborso-missione\/rimborso-missione-dettagli\/31\/D\//);
 });
 
+test('rimborso definitivo aperto dal validatore: la GAE non si cambia', async ({ page }) => {
+  const validatore = { ...ACCOUNT, uoForUsersSpecial: [{ codice_uo: '000123', ordine_da_validare: 'S' }] };
+  await backendRimborso(page, { rimborso: { ...RIMBORSO_INS, stato: 'DEF', statoFlusso: 'APP', decodeStato: 'Definitivo' }, account: validatore });
+  await loginAndOpen(page, '/rimborso-missione/31/S');
+  await expect(page.getByTestId('gae')).toHaveValue(/GAE01/);
+  await expect(page.getByTestId('gae')).toBeDisabled();
+  await expect(page.getByTestId('voce')).toBeDisabled();
+});
+
+test('rimborso annullato dopo l\'approvazione: un solo stato, nessuna chiave di traduzione a vista', async ({ page }) => {
+  await backendRimborso(page, {
+    rimborso: { ...RIMBORSO_INS, stato: 'ANA', statoFlusso: 'ANA', decodeStato: "Annullato dopo l'approvazione" },
+  });
+  await loginAndOpen(page, '/rimborso-missione/31');
+  const intestazione = page.getByTestId('stato-rimborso');
+  await expect(intestazione.getByTestId('chip-stato')).toHaveText(/Annullato dopo l'approvazione/);
+  await expect(intestazione.getByTestId('chip-flusso')).toHaveCount(0);
+  await expect(intestazione).not.toContainText('missione.form');
+  await expect(page.getByTestId('gae')).toBeDisabled();
+});
+
 test('rimborso con trattamento alternativo: date di frontiera proposte da quelle della missione', async ({ page }) => {
   await backendRimborso(page, { rimborso: { ...RIMBORSO_INS, tipoMissione: 'E', trattamento: 'T', nazione: 1, dataInizioEstero: null, dataFineEstero: null } });
   await loginAndOpen(page, '/rimborso-missione/31');
   const frontiera = page.getByTestId('date-frontiera');
-  await expect(frontiera.getByTestId('data-inizio')).toHaveValue('20/11/2026');
+  await expect(frontiera.getByTestId('data-inizio')).toHaveValue('2026-11-20');
   await expect(frontiera.getByTestId('ora-fine')).toHaveValue('19:00');
   await expect(page.getByTestId('trattamento')).toContainText('Trattamento Alternativo');
 });

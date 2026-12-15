@@ -8,6 +8,7 @@ import { USER_ROLES } from './core/costanti/costanti';
 import { SessioneService } from './core/sessione/sessione.service';
 import { StatoAppService } from './core/sessione/stato-app.service';
 import { BarWorkingComponent } from './shared/bar-working/bar-working.component';
+import { NotificaComponent } from './core/ui/notifica.component';
 import { MenuComponent } from './shared/menu/menu.component';
 
 /**
@@ -16,7 +17,7 @@ import { MenuComponent } from './shared/menu/menu.component';
  */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, MenuComponent, BarWorkingComponent, TranslatePipe],
+  imports: [RouterOutlet, MenuComponent, BarWorkingComponent, NotificaComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <!-- skiplink di Bootstrap Italia: un pulsante, perche' con gli indirizzi #/percorso un link #contenuto cambierebbe pagina -->
@@ -64,6 +65,7 @@ import { MenuComponent } from './shared/menu/menu.component';
       </div>
     </footer>
     <app-bar-working [salvataggio]="salvataggio()" />
+    <app-notifica />
   `,
   styles: `
     /* pagina a colonna alta almeno quanto la finestra: il corpo si allunga e il piede resta in fondo */

@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormField, form } from '@angular/forms/signals';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AmministrazioneService, ConfigurazionePrefisso, contiene, ordina } from './amministrazione.service';
 import { IconaComponent } from '../../shared/icona/icona.component';
 import { BarraAvanzamentoComponent } from '../../shared/caricamento/barra-avanzamento.component';
+import { CAMPI } from '../../shared/campo';
 
 /**
  * Proprieta' di configurazione dell'applicazione (rotta '#/configuration', solo amministratori).
@@ -15,25 +14,24 @@ import { BarraAvanzamentoComponent } from '../../shared/caricamento/barra-avanza
  */
 @Component({
   selector: 'app-configuration',
-  imports: [IconaComponent, FormField, MatFormFieldModule, MatInputModule, BarraAvanzamentoComponent, TranslatePipe],
+  imports: [IconaComponent, FormField, ...CAMPI, BarraAvanzamentoComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/elenco/sezione.scss', './amministrazione.scss'],
   template: `
-    <section class="mat-typography">
+    <section>
       <div class="amm__testa">
         <h2 class="amm__titolo">{{ 'configuration.title' | translate }}</h2>
-        <mat-form-field class="amm__filtro" subscriptSizing="dynamic">
-          <mat-label>{{ 'configuration.filter' | translate }}</mat-label>
-          <app-icona matIconPrefix class="icona" nome="search" />
-          <input matInput [formField]="modulo.filter" data-testid="filtro" />
-        </mat-form-field>
+        <app-campo class="amm__filtro" [etichetta]="'configuration.filter' | translate">
+          <app-icona campoPrima class="icona" nome="search" />
+          <input appCampo [formField]="modulo.filter" data-testid="filtro" />
+        </app-campo>
       </div>
       @if (loading()) {
         <app-barra-avanzamento />
       }
       <section class="sezione">
         <div class="amm__tabella-box">
-          <table class="amm__tabella" data-testid="tabella">
+          <table class="table amm__tabella" data-testid="tabella">
             <thead>
               <tr>
                 <th class="ordinabile" (click)="reverse.set(!reverse())">
@@ -60,7 +58,7 @@ import { BarraAvanzamentoComponent } from '../../shared/caricamento/barra-avanza
     </section>
   `,
   styles: `
-    .amm__chiave { color: var(--mat-sys-on-surface-variant, #5d7083); }
+    .amm__chiave { color: var(--tema-on-surface-variant, #5d7083); }
     .amm__valore { font-family: monospace; word-break: break-all; }
   `,
 })

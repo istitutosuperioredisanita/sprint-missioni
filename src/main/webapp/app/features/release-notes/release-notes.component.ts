@@ -24,7 +24,7 @@ type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; ht
   imports: [CaricamentoComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="release mat-typography">
+    <section class="release">
       @switch (state().status) {
         @case ('loading') {
           <div class="release__state"><app-caricamento /></div>
@@ -53,7 +53,7 @@ type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; ht
       padding: 24px 0;
     }
     .release__state--error {
-      color: var(--mat-sys-error, #cc334d);
+      color: var(--tema-error, #cc334d);
     }
   `,
 })

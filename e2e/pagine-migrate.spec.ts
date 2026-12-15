@@ -1,6 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 
-import { chiudiNotifica, loginAndOpen, mockBackend, TEST_ACCOUNT, TEST_AUTO, TEST_MANUALI } from './mock-backend';
+import { chiudiNotifica, loginAndOpen, mockBackend, TEST_ACCOUNT, TEST_AUTO, TEST_MANUALI, suggerimenti, scegli } from './mock-backend';
 
 /** Pagine: manuali, note di rilascio, anagrafiche, errore. */
 
@@ -15,12 +15,12 @@ function collectErrors(page: Page) {
 }
 
 /** Finestra dei messaggi e delle conferme (UiService, Angular Material). */
-const modal = (page: Page) => page.locator('mat-dialog-container').last();
+const modal = (page: Page) => page.locator('cdk-dialog-container').last();
 
 async function closeModal(page: Page, text: RegExp | string) {
   await expect(modal(page)).toContainText(text);
   await modal(page).getByTestId('chiudi-messaggio').click();
-  await expect(page.locator('mat-dialog-container')).toHaveCount(0);
+  await expect(page.locator('cdk-dialog-container')).toHaveCount(0);
 }
 
 test.beforeEach(async ({ page }) => {
@@ -86,8 +86,8 @@ test('dati patente: validazione, salvataggio con date senza fuso ed eliminazione
   await expect(form.getByText(/non è in un formato valido/)).toBeVisible();
 
   await form.locator('[data-testid="numero"]').fill('mi1234567a');
-  await form.locator('[data-testid="dataRilascio"]').fill('05/03/2015');
-  await form.locator('[data-testid="dataScadenza"]').fill('5/3/2035');
+  await form.locator('[data-testid="dataRilascio"]').fill('2015-03-05');
+  await form.locator('[data-testid="dataScadenza"]').fill('2035-03-05');
   await form.locator('[data-testid="ente"]').fill('Motorizzazione di Roma');
   await form.getByRole('button', { name: 'Salva' }).click();
   await chiudiNotifica(page, 'Dati patente salvati.');
@@ -113,8 +113,8 @@ test('dati patente: le date salvate vengono mostrate in gg/mm/aaaa', async ({ pa
   await loginAndOpen(page, '/datiPatente');
   const form = page.locator('app-dati-patente');
   await expect(form.locator('[data-testid="numero"]')).toHaveValue('RM1234567B');
-  await expect(form.locator('[data-testid="dataRilascio"]')).toHaveValue('01/02/2014');
-  await expect(form.locator('[data-testid="dataScadenza"]')).toHaveValue('01/02/2034');
+  await expect(form.locator('[data-testid="dataRilascio"]')).toHaveValue('2014-02-01');
+  await expect(form.locator('[data-testid="dataScadenza"]')).toHaveValue('2034-02-01');
 });
 
 test('auto propria: senza patente non si possono aggiungere auto', async ({ page }) => {
@@ -139,7 +139,7 @@ test('auto propria: inserimento, targa gia\' registrata, modifica annullata ed e
 
   // nuova auto: targa non valida, poi una targa gia' registrata che blocca marca/modello/polizza
   await auto.locator('[data-testid="aggiungi"]').click();
-  const nuova = auto.locator('tr.mat-mdc-row').last();
+  const nuova = auto.locator('tr.anagrafica__riga').last();
   await nuova.getByLabel('Targa').fill('AB12');
   await expect(nuova.getByText(/targa/i).last()).toBeVisible();
   await expect(nuova.locator('[data-testid="salva"]')).toBeDisabled();
@@ -153,7 +153,7 @@ test('auto propria: inserimento, targa gia\' registrata, modifica annullata ed e
   await expect(auto.getByRole('cell', { name: 'Corsa' })).toBeVisible();
 
   // modifica annullata: i valori tornano quelli di prima
-  const panda = auto.locator('tr.mat-mdc-row').first(); // Fiat Panda: in modifica il testo e' nei campi
+  const panda = auto.locator('tr.anagrafica__riga').first(); // Fiat Panda: in modifica il testo e' nei campi
   await panda.getByRole('button', { name: 'Modifica' }).click();
   await panda.getByLabel('Modello').fill('Tipo');
   await panda.getByRole('button', { name: 'Annulla' }).click();
@@ -215,12 +215,11 @@ test('anagrafiche: l\'utente abilitato per altre UO sceglie UO e dipendente', as
   const form = page.locator('app-dati-patente');
   // prima della scelta del dipendente il modulo non c'e'
   await expect(form.getByRole('heading')).toHaveCount(0);
-  await form.locator('[data-testid="uo"]').click();
-  await expect(page.getByRole('option')).toHaveCount(2);
-  await page.getByRole('option', { name: /Ufficio due/ }).click();
+  await expect(form.locator('[data-testid="uo"] option:not([disabled])')).toHaveCount(2);
+  await scegli(form.locator('[data-testid="uo"]'), /Ufficio due/);
   await form.locator('[data-testid="persona"]').fill('bian');
-  await expect(page.getByRole('option')).toHaveCount(1);
-  await page.getByRole('option', { name: 'Bianchi Anna (123)' }).click();
+  await expect(suggerimenti(page)).toHaveCount(1);
+  await suggerimenti(page).filter({ hasText: 'Bianchi Anna (123)' }).click();
   await expect(form.getByRole('heading', { name: /Dati Patente di Bianchi Anna/ })).toBeVisible();
   await expect(form.locator('[data-testid="numero"]')).toHaveValue('TO7654321C');
   expect(errors).toEqual([]);

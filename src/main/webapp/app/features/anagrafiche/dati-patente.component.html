@@ -1,4 +1,4 @@
-<section class="anagrafica mat-typography">
+<section class="anagrafica">
   <app-utente-lavoro (utente)="selectUtente($event)" />
 
   @if (utente(); as u) {
@@ -8,50 +8,42 @@
       <div class="anagrafica__state"><app-caricamento /></div>
     } @else {
       <form class="anagrafica__form" [formRoot]="modulo">
-        <mat-form-field subscriptSizing="dynamic">
-          <mat-label>{{ 'datiPatente.form.numero' | translate }}</mat-label>
-          <input matInput [formField]="modulo.numero" autocomplete="off" data-testid="numero" />
-          <mat-hint>{{ 'datiPatente.messages.validate.numero.formatHint' | translate }}</mat-hint>
+        <app-campo [etichetta]="'datiPatente.form.numero' | translate" [campo]="modulo.numero">
+          <input appCampo [formField]="modulo.numero" autocomplete="off" data-testid="numero" />
+          <span campoAiuto>{{ 'datiPatente.messages.validate.numero.formatHint' | translate }}</span>
           @switch (primoErrore(modulo.numero)) {
             @case ('required') {
-              <mat-error>{{ 'datiPatente.messages.validate.numero.required' | translate }}</mat-error>
+              <span campoErrore>{{ 'datiPatente.messages.validate.numero.required' | translate }}</span>
             }
             @case ('pattern') {
-              <mat-error>{{ 'datiPatente.messages.validate.numero.pattern' | translate }}</mat-error>
+              <span campoErrore>{{ 'datiPatente.messages.validate.numero.pattern' | translate }}</span>
             }
             @case ('maxLength') {
-              <mat-error>{{ 'datiPatente.messages.validate.numero.maxlength' | translate }}</mat-error>
+              <span campoErrore>{{ 'datiPatente.messages.validate.numero.maxlength' | translate }}</span>
             }
           }
-        </mat-form-field>
+        </app-campo>
 
         <div class="anagrafica__row">
-          <mat-form-field>
-            <mat-label>{{ 'datiPatente.form.dataRilascio' | translate }}</mat-label>
-            <input matInput [matDatepicker]="pickerRilascio" [formField]="modulo.dataRilascio" placeholder="gg/mm/aaaa" data-testid="dataRilascio" />
-            <mat-datepicker-toggle matIconSuffix [for]="pickerRilascio" />
-            <mat-datepicker #pickerRilascio />
-            <mat-error>{{ 'datiPatente.messages.validate.dataRilascio.required' | translate }}</mat-error>
-          </mat-form-field>
+          <app-campo [etichetta]="'datiPatente.form.dataRilascio' | translate" [campo]="modulo.dataRilascio">
+            <app-data [formField]="modulo.dataRilascio" testid="dataRilascio" />
+            <span campoErrore>{{ 'datiPatente.messages.validate.dataRilascio.required' | translate }}</span>
+          </app-campo>
 
-          <mat-form-field>
-            <mat-label>{{ 'datiPatente.form.dataScadenza' | translate }}</mat-label>
-            <input matInput [matDatepicker]="pickerScadenza" [formField]="modulo.dataScadenza" placeholder="gg/mm/aaaa" data-testid="dataScadenza" />
-            <mat-datepicker-toggle matIconSuffix [for]="pickerScadenza" />
-            <mat-datepicker #pickerScadenza />
-            <mat-error>{{ 'datiPatente.messages.validate.dataScadenza.required' | translate }}</mat-error>
-          </mat-form-field>
+          <app-campo [etichetta]="'datiPatente.form.dataScadenza' | translate" [campo]="modulo.dataScadenza">
+            <app-data [formField]="modulo.dataScadenza" testid="dataScadenza" />
+            <span campoErrore>{{ 'datiPatente.messages.validate.dataScadenza.required' | translate }}</span>
+          </app-campo>
         </div>
 
-        <mat-form-field>
-          <mat-label>{{ 'datiPatente.form.ente' | translate }}</mat-label>
-          <input matInput [formField]="modulo.ente" data-testid="ente" />
+        <app-campo [etichetta]="'datiPatente.form.ente' | translate" [campo]="modulo.ente">
+          <input appCampo [formField]="modulo.ente" data-testid="ente" />
           @if (primoErrore(modulo.ente) === 'maxLength') {
-            <mat-error>{{ 'global.messages.validate.ente.maxlength' | translate }}</mat-error>
+            <span campoErrore>{{ 'global.messages.validate.ente.maxlength' | translate }}</span>
           } @else {
-            <mat-error>{{ 'datiPatente.messages.validate.ente.required' | translate }}</mat-error>
+            <span campoErrore>{{ 'datiPatente.messages.validate.ente.required' | translate }}</span>
           }
-        </mat-form-field>
+        </app-campo>
 
         <div class="anagrafica__actions">
           <button class="btn btn-primary btn-xs" type="submit" [disabled]="saving()">{{ 'datiPatente.form.button' | translate }}</button>

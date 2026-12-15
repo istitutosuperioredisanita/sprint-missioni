@@ -1,4 +1,4 @@
-<section class="faq mat-typography">
+<section class="faq">
   <header class="faq__testata">
     <app-icona class="faq__icona" nome="quiz" />
     <div>
@@ -16,17 +16,16 @@
     <p class="faq__state">{{ 'faq.nessuna' | translate }}</p>
   } @else {
     <div class="faq__strumenti">
-      <mat-form-field class="faq__ricerca" subscriptSizing="dynamic">
-        <app-icona matPrefix nome="search" />
-        <mat-label>{{ 'faq.cerca' | translate }}</mat-label>
-        <input matInput type="search" data-testid="faq-cerca" #campoRicerca [value]="ricerca()" (input)="ricerca.set(campoRicerca.value)"
+      <app-campo class="faq__ricerca" [etichetta]="'faq.cerca' | translate">
+        <app-icona campoPrima nome="search" />
+        <input appCampo type="search" data-testid="faq-cerca" #campoRicerca [value]="ricerca()" (input)="ricerca.set(campoRicerca.value)"
                [placeholder]="'faq.cerca-esempio' | translate" autocomplete="off" />
         @if (ricerca()) {
-          <button class="btn btn-icona" matSuffix type="button" (click)="ricerca.set('')" [attr.aria-label]="'faq.cancella-ricerca' | translate">
+          <button class="btn btn-icona" campoDopo type="button" (click)="ricerca.set('')" [attr.aria-label]="'faq.cancella-ricerca' | translate">
             <app-icona nome="close" />
           </button>
         }
-      </mat-form-field>
+      </app-campo>
       <div class="faq__azioni">
         <button class="btn btn-outline-primary btn-xs" type="button" data-testid="faq-apri-tutte" (click)="apriTutte()">
           <app-icona nome="unfold_more" /> {{ 'faq.apri-tutte' | translate }}

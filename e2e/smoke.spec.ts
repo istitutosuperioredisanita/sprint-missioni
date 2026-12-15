@@ -172,14 +172,14 @@ test('icone SVG di Bootstrap Italia e caratteri inclusi nella build (niente font
   await mockBackend(page);
   await loginAndOpen(page, '/');
   await page.locator('app-menu').getByTestId('menu-anagrafiche').click();
-  const icona = page.locator('.mat-mdc-menu-panel app-icona[data-icona="directions_car"]');
+  const icona = page.locator('.menu__pannello app-icona[data-icona="directions_car"]');
   await expect(icona).toBeVisible();
   await expect(icona.locator('use')).toHaveAttribute('href', 'images/icone-missioni.svg#mi-auto');
   await expect(icona).toHaveCSS('width', '20px');
   // Auto Propria e Dati Patente con le icone dell'applicazione, come le schede dell'autorizzazione all'auto propria
-  await expect(page.locator('.mat-mdc-menu-panel a[href="#/datiPatente"] app-icona use')).toHaveAttribute('href', 'images/icone-missioni.svg#mi-patente');
-  // nessun componente usa piu' mat-icon, glyphicon o Font Awesome
-  expect(await page.locator('mat-icon, .glyphicon, .fa').count()).toBe(0);
+  await expect(page.locator('.menu__pannello a[href="#/datiPatente"] app-icona use')).toHaveAttribute('href', 'images/icone-missioni.svg#mi-patente');
+  // nessun componente usa piu' Angular Material (mat-*, mdc-*), glyphicon o Font Awesome
+  expect(await page.locator('[class*="mat-"], [class*="mdc-"], mat-icon, .glyphicon, .fa').count()).toBe(0);
   // solo i caratteri di Bootstrap Italia (Titillium Web, Roboto Mono, Lora), dalla build e senza CDN
   expect(font.length).toBeGreaterThan(0);
   expect(font.every((f) => /\/media\/(titillium-web|roboto-mono|lora)-[a-z0-9_-]*?-?[A-Z0-9]+\.woff2$/.test(f)), font.join()).toBe(true);

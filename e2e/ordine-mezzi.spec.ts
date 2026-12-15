@@ -1,6 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 
-import { chiudiNotifica, loginAndOpen, mockBackend, TEST_ORDINE } from './mock-backend';
+import { chiudiNotifica, loginAndOpen, mockBackend, TEST_ORDINE, scegli } from './mock-backend';
 
 /** Sottopagine dell'ordine di missione: taxi, auto a noleggio, auto propria, anticipo. */
 
@@ -14,7 +14,7 @@ function collectErrors(page: Page) {
   return errors;
 }
 
-const modal = (page: Page) => page.locator('mat-dialog-container').last();
+const modal = (page: Page) => page.locator('cdk-dialog-container').last();
 
 async function confermaModale(page: Page, testo: RegExp | string) {
   await expect(modal(page)).toContainText(testo);
@@ -24,7 +24,7 @@ async function confermaModale(page: Page, testo: RegExp | string) {
 async function chiudiModale(page: Page, testo: RegExp | string) {
   await expect(modal(page)).toContainText(testo);
   await modal(page).getByTestId('chiudi-messaggio').click();
-  await expect(page.locator('mat-dialog-container')).toHaveCount(0);
+  await expect(page.locator('cdk-dialog-container')).toHaveCount(0);
 }
 
 const hash = (page: Page) => page.evaluate(() => location.hash);
@@ -161,8 +161,7 @@ test('auto propria: patente del dipendente, scelta dell\'auto e salvataggio', as
 
   await p.getByTestId('modifica').click();
   await p.getByTestId('utilizzoMotiviIspettivi').locator('label').click();
-  await p.getByTestId('scelta-auto').click();
-  await page.getByRole('option', { name: /AB123CD - Fiat Panda/ }).click();
+  await scegli(p.getByTestId('scelta-auto'), /AB123CD - Fiat Panda/);
   await p.getByTestId('salva').click();
 
   const creata = corpo(calls, /ordineMissione\/autoPropria\/create$/);

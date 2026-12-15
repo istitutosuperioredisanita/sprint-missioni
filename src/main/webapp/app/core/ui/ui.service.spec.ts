@@ -1,22 +1,21 @@
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { Dialog } from '@angular/cdk/dialog';
 
 import { DatiMessaggio } from './messaggio-dialog.component';
-import { DatiNotifica } from './notifica.component';
+import { NotificheService } from './notifiche.service';
 import { DURATA_NOTIFICA, UiService } from './ui.service';
 
 describe('UiService (stessi metodi del servizio ui di prima)', () => {
   let ui: UiService;
   const aperte: { data: DatiMessaggio; closeOnNavigation: boolean }[] = [];
-  const notifiche: { data: DatiNotifica; duration: number }[] = [];
+  const notifiche: { testo: string }[] = [];
   beforeEach(() => {
     aperte.length = 0;
     notifiche.length = 0;
     TestBed.configureTestingModule({
       providers: [
-        { provide: MatDialog, useValue: { open: (_: unknown, config: { data: DatiMessaggio; closeOnNavigation: boolean }) => aperte.push(config) } },
-        { provide: MatSnackBar, useValue: { openFromComponent: (_: unknown, config: { data: DatiNotifica; duration: number }) => notifiche.push(config) } },
+        { provide: Dialog, useValue: { open: (_: unknown, config: { data: DatiMessaggio; closeOnNavigation: boolean }) => aperte.push(config) } },
+        { provide: NotificheService, useValue: { mostra: (testo: string) => notifiche.push({ testo }) } },
       ],
     });
     ui = TestBed.inject(UiService);
@@ -37,10 +36,7 @@ describe('UiService (stessi metodi del servizio ui di prima)', () => {
     ui.ok();
     ui.ok_message('fatto');
     expect(aperte).toEqual([]);
-    expect(notifiche.map((n) => [n.data.testo, n.duration])).toEqual([
-      ['Operazione Effettuata', DURATA_NOTIFICA],
-      ['fatto', DURATA_NOTIFICA],
-    ]);
+    expect(notifiche.map((n) => n.testo)).toEqual(['Operazione Effettuata', 'fatto']);
     expect(DURATA_NOTIFICA).toBe(6000);
   });
 

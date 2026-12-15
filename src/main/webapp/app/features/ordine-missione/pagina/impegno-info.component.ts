@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal, TemplateRef, viewChild } from '@angular/core';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { Dialog } from '@angular/cdk/dialog';
+
+import { FinestraComponent } from '../../../core/ui/finestra.component';
+import { TooltipDirective } from '../../../shared/tooltip/tooltip.directive';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { UiService } from '../../../core/ui/ui.service';
@@ -13,35 +15,36 @@ import { IconaComponent } from '../../../shared/icona/icona.component';
  */
 @Component({
   selector: 'app-impegno-info',
-  imports: [IconaComponent, MatDialogModule, MatTooltipModule, TranslatePipe],
+  imports: [IconaComponent, FinestraComponent, TooltipDirective, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button class="btn btn-icona" type="button" data-testid="info-impegno" [disabled]="!annoImpegno() || !numero()" (click)="verifica()"
-            [matTooltip]="'missione.form.info-disponibilita' | translate" [attr.aria-label]="'missione.form.info-disponibilita' | translate">
+            [appTooltip]="'missione.form.info-disponibilita' | translate" [attr.aria-label]="'missione.form.info-disponibilita' | translate">
       <app-icona nome="info" />
     </button>
     <ng-template #finestra>
-      <h2 mat-dialog-title>{{ 'missione.form.info-disponibilita' | translate }}</h2>
-      <mat-dialog-content data-testid="finestra-impegno">
-        <p>
-          <strong>{{ 'modal-dettagli-impegno.anno' | translate }}</strong>: {{ annoImpegno() }}
-          &nbsp; <strong>{{ 'modal-dettagli-impegno.numero' | translate }}</strong>: {{ numero() }}
-        </p>
-        <p><strong>{{ 'modal-dettagli-impegno.descrizione' | translate }}</strong>: {{ descrizione() }}</p>
-        @if (gae()) {
-          <p><strong>{{ 'modal-dettagli-impegno.gae' | translate }}</strong>: {{ gae() }}</p>
-        }
-        <p><strong>{{ 'modal-dettagli-impegno.disponibilita' | translate }}</strong>: {{ disponibilita() }}</p>
-        @if (statoImpegno()) {
+      <app-finestra #f [titolo]="'missione.form.info-disponibilita' | translate">
+        <div data-testid="finestra-impegno">
           <p>
-            <strong>{{ 'modal-dettagli-impegno.stato' | translate }}</strong>:
-            <span class="stato">{{ statoImpegno()!.toLowerCase() }}</span>
+            <strong>{{ 'modal-dettagli-impegno.anno' | translate }}</strong>: {{ annoImpegno() }}
+            &nbsp; <strong>{{ 'modal-dettagli-impegno.numero' | translate }}</strong>: {{ numero() }}
           </p>
-        }
-      </mat-dialog-content>
-      <mat-dialog-actions align="end">
-        <button class="btn btn-outline-primary btn-xs" type="button" mat-dialog-close>{{ 'global.button.close' | translate }}</button>
-      </mat-dialog-actions>
+          <p><strong>{{ 'modal-dettagli-impegno.descrizione' | translate }}</strong>: {{ descrizione() }}</p>
+          @if (gae()) {
+            <p><strong>{{ 'modal-dettagli-impegno.gae' | translate }}</strong>: {{ gae() }}</p>
+          }
+          <p><strong>{{ 'modal-dettagli-impegno.disponibilita' | translate }}</strong>: {{ disponibilita() }}</p>
+          @if (statoImpegno()) {
+            <p>
+              <strong>{{ 'modal-dettagli-impegno.stato' | translate }}</strong>:
+              <span class="stato">{{ statoImpegno()!.toLowerCase() }}</span>
+            </p>
+          }
+        </div>
+        <div finestra-azioni>
+          <button class="btn btn-outline-primary btn-xs" type="button" (click)="f.chiudi()">{{ 'global.button.close' | translate }}</button>
+        </div>
+      </app-finestra>
     </ng-template>
   `,
   styles: `
@@ -52,7 +55,7 @@ import { IconaComponent } from '../../../shared/icona/icona.component';
 })
 export class ImpegnoInfoComponent {
   private readonly sigla = inject(SiglaOrdineService);
-  private readonly dialog = inject(MatDialog);
+  private readonly dialog = inject(Dialog);
   private readonly ui = inject(UiService);
 
   readonly fondi = input<string | undefined>();
@@ -94,7 +97,7 @@ export class ImpegnoInfoComponent {
             ? (i.imScadenzaComp as number) - (i.imAssociatoDocAmmComp as number)
             : (i.imScadenzaRes as number) - (i.imAssociatoDocAmmRes as number);
         this.disponibilita.set(d.toString().replace('.', ','));
-        this.dialog.open(this.finestra(), { width: '480px' });
+        this.dialog.open(this.finestra(), { width: 'min(480px, calc(100vw - 32px))', panelClass: 'finestra-pannello' });
       });
     }
   }

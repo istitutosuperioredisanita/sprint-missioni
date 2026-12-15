@@ -23,8 +23,17 @@ class DatiUoRepositoryAggiornamentoTest {
     void aggiornaSoloLeUoIndicateELasciaGliAltriCampi() throws Exception {
         Connection c = DriverManager.getConnection(URL);
         var db = DatabaseFactory.getInstance().findCorrectDatabaseImplementation(new JdbcConnection(c));
-        try (Liquibase lb = new Liquibase("config/liquibase/changelog/20261211000000_dati_uo_utenti_speciali.xml", new DirectoryResourceAccessor(new File("src/main/resources")), db)) {
+        try (Liquibase lb = new Liquibase("config/liquibase/changelog/00000000000000_initial_schema_missioni.xml", new DirectoryResourceAccessor(new File("src/main/resources")), db)) {
+            // i changeSet 00000000000000 e 00000000000002 sono dello schema Oracle: qui si saltano
+            lb.markNextChangeSetRan("");
+            lb.markNextChangeSetRan("");
             lb.update("");
+        }
+        // il changelog carica i dati ISS dai CSV: il test parte da tabelle vuote
+        try (var st = c.createStatement()) {
+            st.execute("DELETE FROM UTENTE_SPECIALE_UO");
+            st.execute("DELETE FROM UTENTE_SPECIALE");
+            st.execute("DELETE FROM DATI_UO");
         }
         JdbcTemplate jdbc = new JdbcTemplate(new DriverManagerDataSource(URL));
         jdbc.update("INSERT INTO DATI_UO (CODICE_UO, UID_DIRETTORE, FIRMA_SPESA, ORDINE_DA_VALIDARE) VALUES ('000001', 'a@iss.it', 'N', 'S')");

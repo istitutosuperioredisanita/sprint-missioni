@@ -7,9 +7,9 @@
     z-index: 2;
     margin-inline: -12px;
     padding: 12px;
-    border-top: 1px solid var(--mat-sys-outline-variant, #d9dadb);
+    border-top: 1px solid var(--tema-outline-variant, #d9dadb);
     border-radius: 4px 12px 0 0;
-    background: color-mix(in srgb, var(--mat-sys-surface-container-lowest, #fff) 92%, transparent);
+    background: color-mix(in srgb, var(--tema-surface-container-lowest, #fff) 92%, transparent);
     backdrop-filter: blur(6px);
     box-shadow: 0 -4px 12px rgb(0 0 0 / 6%);
   }

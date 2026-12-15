@@ -11,14 +11,14 @@
   width: 40px;
   height: 40px;
   font-size: 40px;
-  color: var(--mat-sys-primary, #0066cc);
+  color: var(--tema-primary, #0066cc);
 }
 .faq__title {
   margin: 0;
 }
 .faq__sottotitolo {
   margin: 0;
-  color: var(--mat-sys-on-surface-variant, #5d7083);
+  color: var(--tema-on-surface-variant, #5d7083);
 }
 .faq__strumenti {
   display: flex;
@@ -46,7 +46,7 @@
   gap: 8px;
   min-height: 36px;
   margin: 0;
-  color: var(--mat-sys-on-surface-variant, #5d7083);
+  color: var(--tema-on-surface-variant, #5d7083);
 }
 .faq__group {
   display: flex;
@@ -60,8 +60,8 @@
   min-width: 22px;
   padding: 0 8px;
   border-radius: 11px;
-  background: var(--mat-sys-secondary-container, #f3f7fc);
-  color: var(--mat-sys-on-secondary-container, #17334f);
+  background: var(--tema-secondary-container, #f3f7fc);
+  color: var(--tema-on-secondary-container, #17334f);
   font-size: 12px;
   line-height: 22px;
   text-align: center;
@@ -72,7 +72,7 @@
 .faq__label {
   margin: 0;
   font-size: 12px;
-  color: var(--mat-sys-on-surface-variant, #5d7083);
+  color: var(--tema-on-surface-variant, #5d7083);
 }
 .faq__answer {
   margin: 4px 0 0;
@@ -100,7 +100,7 @@ mark {
 .faq__fonte {
   margin: 2px 0 0;
   font-size: 13px;
-  color: var(--mat-sys-on-surface-variant, #5d7083);
+  color: var(--tema-on-surface-variant, #5d7083);
 }
 .faq__riferimento {
   display: inline-flex;
@@ -109,8 +109,8 @@ mark {
   margin-top: 12px;
   padding: 2px 10px;
   border-radius: 4px;
-  background: var(--mat-sys-secondary-container, #f3f7fc);
-  color: var(--mat-sys-on-secondary-container, #17334f);
+  background: var(--tema-secondary-container, #f3f7fc);
+  color: var(--tema-on-secondary-container, #17334f);
   font-size: 13px;
   text-decoration: none;
   app-icona {
@@ -129,14 +129,14 @@ mark {
   padding: 24px 0;
 }
 .faq__state--error {
-  color: var(--mat-sys-error, #cc334d);
+  color: var(--tema-error, #cc334d);
 }
 .faq__vuoto {
   display: grid;
   justify-items: center;
   gap: 4px;
   padding: 24px 0;
-  color: var(--mat-sys-on-surface-variant, #5d7083);
+  color: var(--tema-on-surface-variant, #5d7083);
   p {
     margin: 0;
   }
@@ -154,7 +154,7 @@ mark {
   margin-top: 8px;
   padding: 12px 16px;
   border-radius: 4px;
-  background: var(--mat-sys-surface-container, #f5f5f5);
+  background: var(--tema-surface-container, #f5f5f5);
 }
 /* Telefono: pulsanti a tutta larghezza, testata piu' compatta */
 @media (max-width: 599px) {

@@ -1,4 +1,4 @@
-<section class="manual mat-typography">
+<section class="manual">
   <h2>{{ 'manual.title' | translate }}</h2>
 
   @if (admin) {
@@ -14,38 +14,42 @@
   }
 
   @if (manuali(); as list) {
-    <table mat-table class="manual__table" [dataSource]="list">
-      <ng-container matColumnDef="nomeFile">
-        <th mat-header-cell *matHeaderCellDef>{{ 'manual.form.name' | translate }}</th>
-        <td mat-cell *matCellDef="let m">
-          <a [href]="downloadUrl(m)" target="_blank" rel="noopener">
-            <app-icona nome="download" /> {{ m.nomeFile }}
-          </a>
-        </td>
-      </ng-container>
-      <ng-container matColumnDef="version">
-        <th mat-header-cell *matHeaderCellDef>{{ 'manual.form.version' | translate }}</th>
-        <td mat-cell *matCellDef="let m">{{ m.version }}</td>
-      </ng-container>
-      <ng-container matColumnDef="date">
-        <th mat-header-cell *matHeaderCellDef>{{ 'manual.form.date' | translate }}</th>
-        <td mat-cell *matCellDef="let m">{{ m.date | dataIt: 'dd/MM/yyyy' }}</td>
-      </ng-container>
-      <ng-container matColumnDef="azioni">
-        <th mat-header-cell *matHeaderCellDef></th>
-        <td mat-cell *matCellDef="let m" class="manual__buttons">
-          <button class="btn btn-icona" type="button" (click)="confirmDelete(m)"
-                  [matTooltip]="'global.button.remove' | translate" [attr.aria-label]="'global.button.remove' | translate">
-            <app-icona style="color: red" nome="delete" />
-          </button>
-        </td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="columns"></tr>
-      <tr mat-row *matRowDef="let row; columns: columns"></tr>
-      <tr class="mat-mdc-row" *matNoDataRow>
-        <td class="mat-mdc-cell" [attr.colspan]="columns.length">{{ 'manual.nessuno' | translate }}</td>
-      </tr>
+    <table class="table manual__table">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'manual.form.name' | translate }}</th>
+          <th scope="col">{{ 'manual.form.version' | translate }}</th>
+          <th scope="col">{{ 'manual.form.date' | translate }}</th>
+          @if (admin) {
+            <th scope="col"><span class="visually-hidden">{{ 'global.button.azioni' | translate }}</span></th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (m of list; track m.nomeFile) {
+          <tr>
+            <td>
+              <a [href]="downloadUrl(m)" target="_blank" rel="noopener">
+                <app-icona nome="download" /> {{ m.nomeFile }}
+              </a>
+            </td>
+            <td>{{ m.version }}</td>
+            <td>{{ m.date | dataIt: 'dd/MM/yyyy' }}</td>
+            @if (admin) {
+              <td class="manual__buttons">
+                <button class="btn btn-icona" type="button" (click)="confirmDelete(m)"
+                        [appTooltip]="'global.button.remove' | translate" [attr.aria-label]="'global.button.remove' | translate">
+                  <app-icona class="icona--pericolo" nome="delete" />
+                </button>
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr>
+            <td [attr.colspan]="columns.length">{{ 'manual.nessuno' | translate }}</td>
+          </tr>
+        }
+      </tbody>
     </table>
   } @else if (failed()) {
     <p class="manual__state manual__state--error">{{ 'manual.errore' | translate }}</p>

@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form, required } from '@angular/forms/signals';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { SessioneAppService } from '../../core/sessione/sessione-app.service';
 import { IconaComponent } from '../../shared/icona/icona.component';
+import { CAMPI } from '../../shared/campo';
 
 /**
  * Pagina di accesso (rotta /login):
@@ -18,7 +17,7 @@ import { IconaComponent } from '../../shared/icona/icona.component';
  */
 @Component({
   selector: 'app-login',
-  imports: [IconaComponent, FormField, FormRoot, MatFormFieldModule, MatInputModule, TranslatePipe],
+  imports: [IconaComponent, FormField, FormRoot, ...CAMPI, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',

@@ -1,6 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 
-import { chiudiNotifica, loginAndOpen, mockBackend, TEST_ACCOUNT, TEST_ORDINI, TEST_RIMBORSI } from './mock-backend';
+import { chiudiNotifica, loginAndOpen, mockBackend, TEST_ACCOUNT, TEST_ORDINI, TEST_RIMBORSI, scegli } from './mock-backend';
 
 /** Annullamento di ordini e rimborsi e pagina di configurazione. */
 
@@ -14,7 +14,7 @@ function collectErrors(page: Page) {
   return errors;
 }
 
-const modal = (page: Page) => page.locator('mat-dialog-container').last();
+const modal = (page: Page) => page.locator('cdk-dialog-container').last();
 
 async function confermaModale(page: Page, testo: RegExp | string) {
   await expect(modal(page)).toContainText(testo);
@@ -24,7 +24,7 @@ async function confermaModale(page: Page, testo: RegExp | string) {
 async function chiudiModale(page: Page, testo: RegExp | string) {
   await expect(modal(page)).toContainText(testo);
   await modal(page).getByTestId('chiudi-messaggio').click();
-  await expect(page.locator('mat-dialog-container')).toHaveCount(0);
+  await expect(page.locator('cdk-dialog-container')).toHaveCount(0);
 }
 
 const hash = (page: Page) => page.evaluate(() => location.hash);
@@ -69,8 +69,7 @@ test('annullamento ordine: scelta dell\'ordine, riepilogo, bozza e invio alla va
   const pagina = page.locator('app-annullamento-ordine');
 
   await expect(pagina.getByRole('heading', { name: 'Informazioni anagrafiche' })).toBeVisible();
-  await pagina.getByTestId('ordine').click();
-  await page.getByRole('option', { name: /2026\/7 — Bruxelles/ }).click();
+  await scegli(pagina.getByTestId('ordine'), /2026\/7 — Bruxelles/);
 
   // dati in sola lettura: missione, dati finanziari, mandato dell'anticipo
   await expect(pagina.getByTestId('riepilogo-dati')).toContainText('Estera');
@@ -166,8 +165,7 @@ test('annullamento rimborso: bozza con i dati di pagamento e allegati', async ({
   await loginAndOpen(page, '/annullamento-rimborso-missione');
   const pagina = page.locator('app-annullamento-rimborso');
 
-  await pagina.getByTestId('rimborso').click();
-  await page.getByRole('option', { name: /2026\/4 — Bruxelles/ }).click();
+  await scegli(pagina.getByTestId('rimborso'), /2026\/4 — Bruxelles/);
   await expect(pagina.getByTestId('riepilogo-mandato')).toContainText('IT60X0542811101000000123456');
   await pagina.getByTestId('motivo').fill('Rimborso duplicato');
   await pagina.getByTestId('salva').click();
@@ -222,16 +220,14 @@ test('"Chiudi" negli annullamenti torna alla schermata subito precedente', async
   await loginAndOpen(page, '/elenco-ordini-missione');
   await page.evaluate(() => (location.hash = '#/annullamento-ordine-missione'));
   const ordine = page.locator('app-annullamento-ordine');
-  await ordine.getByTestId('ordine').click();
-  await page.getByRole('option', { name: /2026\/7 — Bruxelles/ }).click();
+  await scegli(ordine.getByTestId('ordine'), /2026\/7 — Bruxelles/);
   await ordine.getByTestId('chiudi').click();
   await expect.poll(() => page.evaluate(() => location.hash)).toBe('#/elenco-ordini-missione');
 
   await page.evaluate(() => (location.hash = '#/faq'));
   await page.evaluate(() => (location.hash = '#/annullamento-rimborso-missione'));
   const rimborso = page.locator('app-annullamento-rimborso');
-  await rimborso.getByTestId('rimborso').click();
-  await page.getByRole('option', { name: /2026\/4 — Bruxelles/ }).click();
+  await scegli(rimborso.getByTestId('rimborso'), /2026\/4 — Bruxelles/);
   await rimborso.getByTestId('chiudi').click();
   await expect.poll(() => page.evaluate(() => location.hash)).toBe('#/faq');
 });

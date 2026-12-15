@@ -1,23 +1,21 @@
 import { Injectable, inject } from '@angular/core';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { Dialog, DialogRef } from '@angular/cdk/dialog';
 
-import { DatiNotifica, NotificaComponent } from './notifica.component';
 import { DatiMessaggio, MessaggioDialogComponent, TipoMessaggio } from './messaggio-dialog.component';
+import { NotificheService } from './notifiche.service';
 
-/** Durata della notifica di esito positivo, in millisecondi. */
-export const DURATA_NOTIFICA = 6000;
+export { DURATA_NOTIFICA } from './notifiche.service';
 
 /**
- * Messaggi e conferme dell'applicazione, con pulsanti Conferma / Annulla in una finestra Angular Material. Gli esiti positivi (ok, ok_message) sono invece una notifica (snackbar) che non
+ * Messaggi e conferme dell'applicazione, con pulsanti Conferma / Annulla nella modale di Bootstrap Italia. Gli esiti positivi (ok, ok_message) sono invece una notifica che non
  * blocca la pagina; errori, avvisi e conferme restano finestre.
  */
 @Injectable({ providedIn: 'root' })
 export class UiService {
-  private readonly dialog = inject(MatDialog);
-  private readonly snackBar = inject(MatSnackBar);
+  private readonly dialog = inject(Dialog);
+  private readonly notifiche = inject(NotificheService);
 
-  modal(titolo: string, contenuto: string, callback?: (...args: unknown[]) => void, objectToCRUD?: unknown, tipo: TipoMessaggio = 'messaggio'): MatDialogRef<MessaggioDialogComponent> {
+  modal(titolo: string, contenuto: string, callback?: (...args: unknown[]) => void, objectToCRUD?: unknown, tipo: TipoMessaggio = 'messaggio'): DialogRef<unknown, MessaggioDialogComponent> {
     const dati: DatiMessaggio = { tipo, titolo, contenuto: contenuto ?? '' };
     if (callback) {
       // l'oggetto passa alla callback solo se valorizzato
@@ -29,7 +27,7 @@ export class UiService {
       autoFocus: 'dialog',
       // il messaggio resta visibile anche se la pagina cambia (es. salva e torna alla home)
       closeOnNavigation: false,
-      panelClass: 'app-messaggio',
+      panelClass: ['finestra-pannello', 'app-messaggio'],
     });
   }
 
@@ -50,15 +48,7 @@ export class UiService {
    * visibile anche se la pagina cambia (es. salva e torna alla home).
    */
   private notifica(testo: string): void {
-    const dati: DatiNotifica = { testo: testo ?? '' };
-    this.snackBar.openFromComponent(NotificaComponent, {
-      data: dati,
-      duration: DURATA_NOTIFICA,
-      horizontalPosition: 'center',
-      verticalPosition: 'bottom',
-      politeness: 'polite',
-      panelClass: 'notifica-pannello',
-    });
+    this.notifiche.mostra(testo ?? '');
   }
 
   error(message: string): void {

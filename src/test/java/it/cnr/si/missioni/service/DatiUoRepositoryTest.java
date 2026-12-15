@@ -22,15 +22,24 @@ class DatiUoRepositoryTest {
         Connection c = DriverManager.getConnection("jdbc:h2:mem:t;MODE=Oracle;DB_CLOSE_DELAY=-1");
         var db = DatabaseFactory.getInstance().findCorrectDatabaseImplementation(new JdbcConnection(c));
         File dir = new File("src/main/resources");
-        try (Liquibase lb = new Liquibase("config/liquibase/changelog/20261211000000_dati_uo_utenti_speciali.xml", new DirectoryResourceAccessor(dir), db)) {
+        try (Liquibase lb = new Liquibase("config/liquibase/changelog/00000000000000_initial_schema_missioni.xml", new DirectoryResourceAccessor(dir), db)) {
+            // i changeSet 00000000000000 e 00000000000002 sono dello schema Oracle: qui si saltano
+            lb.markNextChangeSetRan("");
+            lb.markNextChangeSetRan("");
             lb.update("");
+        }
+        // il changelog carica i dati ISS dai CSV: il test parte da tabelle vuote
+        try (var st = c.createStatement()) {
+            st.execute("DELETE FROM UTENTE_SPECIALE_UO");
+            st.execute("DELETE FROM UTENTE_SPECIALE");
+            st.execute("DELETE FROM DATI_UO");
         }
         DatiUoRepository repo = new DatiUoRepository(new JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource("jdbc:h2:mem:t;MODE=Oracle;DB_CLOSE_DELAY=-1")));
         ObjectMapper om = new ObjectMapper();
         DatiUo atteso = om.readValue(new File("src/test/resources/dati/datiUo.json"), DatiUo.class);
         DataUsersSpecial attesoUtenti = om.readValue(new File("src/test/resources/dati/usersSpecialForUo.json"), DataUsersSpecial.class);
 
-        // il changelog crea le tabelle vuote: nessun dato inserito
+        // tabelle svuotate dal test: nessun dato inserito
         assertTrue(repo.leggiDatiUo().getUo().isEmpty());
         assertTrue(repo.leggiUtentiSpeciali().getUsersSpecials().isEmpty());
 

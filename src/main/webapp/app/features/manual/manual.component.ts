@@ -1,8 +1,7 @@
 import { DataItPipe } from '../../core/date/date-utils.service';
 import { HttpClient, HttpEventType } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { MatTableModule } from '@angular/material/table';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { TooltipDirective } from '../../shared/tooltip/tooltip.directive';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 
@@ -29,7 +28,7 @@ const MAX_SIZE = 10 * 1024 * 1024;
  */
 @Component({
   selector: 'app-manual',
-  imports: [IconaComponent, DataItPipe, BarraAvanzamentoComponent, CaricamentoComponent, MatTableModule, MatTooltipModule, TranslatePipe],
+  imports: [IconaComponent, DataItPipe, BarraAvanzamentoComponent, CaricamentoComponent, TooltipDirective, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './manual.component.html',
   styleUrl: './manual.component.scss',

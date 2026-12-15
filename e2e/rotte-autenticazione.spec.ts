@@ -90,7 +90,7 @@ test('lingua: scelta salvata nel cookie NG_TRANSLATE_LANG_KEY e letta all\'avvio
   await loginAndOpen(page, '/');
   const menu = page.locator('app-menu');
   await menu.getByTestId('menu-lingua').click();
-  await page.locator('.mat-mdc-menu-panel').getByRole('menuitem', { name: 'Italiano' }).click();
+  await page.locator('.menu__pannello').getByRole('menuitem', { name: 'Italiano' }).click();
   await expect.poll(async () => (await context.cookies()).find((c) => c.name === 'NG_TRANSLATE_LANG_KEY')?.value).toBe('it');
 
   // un valore non disponibile nel cookie: si usa l'italiano

@@ -23,15 +23,14 @@
   <!-- UO su cui lavora l'utente che opera per conto di altre UO -->
   @if (uoForUsersSpecial().length) {
     <div class="home__uo">
-      <mat-form-field subscriptSizing="dynamic" class="home__uo-campo">
-        <mat-label>{{ 'missione.form.uo-work' | translate }}</mat-label>
-        <mat-select [value]="uoWorkForSpecialUser()" (valueChange)="selectUo($event)" data-testid="home-uo"
-                    [placeholder]="'missione.form.uo-userid-missione' | translate">
+      <app-campo class="home__uo-campo" [etichetta]="'missione.form.uo-work' | translate">
+        <select appCampo [appScelta]="uoWorkForSpecialUser()" (sceltaChange)="selectUo($event)" data-testid="home-uo">
+          <option [appOpzione]="null" disabled>{{ 'missione.form.uo-userid-missione' | translate }}</option>
           @for (u of uoForUsersSpecial(); track u.cd_unita_organizzativa) {
-            <mat-option [value]="u.cd_unita_organizzativa">{{ u.cd_unita_organizzativa }} {{ u.ds_unita_organizzativa }}</mat-option>
+            <option [appOpzione]="u.cd_unita_organizzativa">{{ u.cd_unita_organizzativa }} {{ u.ds_unita_organizzativa }}</option>
           }
-        </mat-select>
-      </mat-form-field>
+        </select>
+      </app-campo>
     </div>
   }
 
@@ -97,35 +96,43 @@
     </h3>
     @if (r.righe.length) {
       <div class="riquadro__scroll">
-        <table mat-table [dataSource]="r.righe" class="riquadro__tabella">
-          @for (c of r.colonne; track c.id) {
-            <ng-container [matColumnDef]="c.id">
-              <th mat-header-cell *matHeaderCellDef [class]="'al-' + (c.align ?? 'left')"><span>{{ c.header | translate }}</span></th>
-              <td mat-cell *matCellDef="let row" [class]="'al-' + (c.align ?? 'left') + ' col-' + c.id">
-                @switch (c.tipo) {
-                  @case ('data') { {{ c.value(row) | dataIt: 'dd/MM/yyyy' }} }
-                  @case ('dataOra') { {{ c.value(row) | dataIt: 'dd/MM/yyyy HH:mm' }} }
-                  @case ('statoLavoro') {
-                    @if (statoRespinto(row); as respinto) {
-                      <app-stato-chip [testo]="respinto | translate" tono="errore" icona="report" />
-                    } @else {
-                      <app-stato-chip [testo]="c.statoLavoro!.testo | translate" [tono]="c.statoLavoro!.tono" [icona]="c.statoLavoro!.icona" />
+        <table class="table riquadro__tabella">
+          <thead>
+            <tr>
+              @for (c of r.colonne; track c.id) {
+                <th scope="col" [class]="'al-' + (c.align ?? 'left')"><span>{{ c.header | translate }}</span></th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of r.righe; track $index) {
+              <tr class="riquadro__riga" tabindex="0"
+                  [appTooltip]="'main.home_apri' | translate" appTooltipRitardo="600"
+                  (click)="apri(r, row)" (keydown.enter)="apri(r, row)">
+                @for (c of r.colonne; track c.id) {
+                  <td [class]="'al-' + (c.align ?? 'left') + ' col-' + c.id">
+                    @switch (c.tipo) {
+                      @case ('data') { {{ c.value(row) | dataIt: 'dd/MM/yyyy' }} }
+                      @case ('dataOra') { {{ c.value(row) | dataIt: 'dd/MM/yyyy HH:mm' }} }
+                      @case ('statoLavoro') {
+                        @if (statoRespinto(row); as respinto) {
+                          <app-stato-chip [testo]="respinto | translate" tono="errore" icona="report" />
+                        } @else {
+                          <app-stato-chip [testo]="c.statoLavoro!.testo | translate" [tono]="c.statoLavoro!.tono" [icona]="c.statoLavoro!.icona" />
+                        }
+                      }
+                      @case ('statoFlusso') {
+                        @if (comeTesto(c.value(row)); as testo) {
+                          <app-stato-chip [testo]="testo" [tono]="tonoFlussoTesto(testo)" [icona]="iconaFlussoTesto(testo)" />
+                        }
+                      }
+                      @default { {{ c.value(row) }} }
                     }
-                  }
-                  @case ('statoFlusso') {
-                    @if (comeTesto(c.value(row)); as testo) {
-                      <app-stato-chip [testo]="testo" [tono]="tonoFlussoTesto(testo)" [icona]="iconaFlussoTesto(testo)" />
-                    }
-                  }
-                  @default { {{ c.value(row) }} }
+                  </td>
                 }
-              </td>
-            </ng-container>
-          }
-          <tr mat-header-row *matHeaderRowDef="r.idColonne"></tr>
-          <tr mat-row *matRowDef="let row; columns: r.idColonne" class="riquadro__riga" tabindex="0"
-              [matTooltip]="'main.home_apri' | translate" matTooltipShowDelay="600"
-              (click)="apri(r, row)" (keydown.enter)="apri(r, row)"></tr>
+              </tr>
+            }
+          </tbody>
         </table>
       </div>
     } @else {

@@ -1,0 +1,177 @@
+// Tema dell'applicazione: colori, carattere e pannelli sovrapposti, tutto da Bootstrap Italia (design system AgID).
+// Sostituisce il tema di Angular Material, non piu' usato: menu, finestre, notifiche, tooltip, campi e calendari
+// sono marcatura di Bootstrap Italia con il comportamento di Angular CDK (overlay, dialog, menu).
+@use '@angular/cdk' as cdk;
+
+// Contenitore dei pannelli sovrapposti di Angular CDK (finestre, menu, tooltip, suggerimenti) e testo nascosto ai
+// soli lettori di schermo (cdk-visually-hidden).
+@include cdk.overlay();
+@include cdk.a11y-visually-hidden();
+
+// Colori di Bootstrap Italia 2.18 come variabili, usate dai riquadri delle pagine (var(--tema-*)).
+html {
+  color-scheme: light;
+  --tema-primary: #0066cc;
+  --tema-on-primary: #ffffff;
+  // azzurro chiaro (primary-a1): il testo #0066CC sopra resta leggibile (5:1)
+  --tema-primary-container: #e6f2ff;
+  --tema-on-primary-container: #004d99;
+  // testo base, testo attenuato (slate-44), bordi (slate-85), fondi azzurri (blue-97) e neutri (gray-96/90)
+  --tema-on-surface: #1a1c20;
+  --tema-on-surface-variant: #5d7083;
+  --tema-outline: #5d7083;
+  --tema-outline-variant: #d9dadb;
+  --tema-surface: #ffffff;
+  --tema-surface-container-lowest: #ffffff;
+  --tema-surface-container-low: #f3f7fc;
+  --tema-surface-container: #f5f5f5;
+  --tema-surface-container-high: #e6e6e6;
+  --tema-secondary-container: #f3f7fc;
+  --tema-on-secondary-container: #17334f;
+  // verde "success": esiti positivi, novita' di versione
+  --tema-tertiary: #008055;
+  --tema-tertiary-container: #e6f5ee;
+  --tema-on-tertiary-container: #00573a;
+  --tema-error: #cc334d;
+  --tema-error-container: #fbe9ec;
+  --tema-on-error-container: #8a1f31;
+  // caratteri: corpo 15px e titolo 24px in Titillium Web
+  --tema-body-medium: 400 15px / 22px 'Titillium Web', Geneva, Tahoma, sans-serif;
+  --tema-headline-small: 400 24px / 32px 'Titillium Web', Geneva, Tahoma, sans-serif;
+}
+
+// Pannelli sovrapposti sopra il pannello laterale del menu di Bootstrap Italia su telefono (z-index 1055).
+.cdk-overlay-container {
+  z-index: 1060;
+}
+
+// Finestre (app-finestra dentro il dialog di CDK): sfondo scuro e pannello della modale di Bootstrap Italia.
+.finestra-sfondo {
+  background: rgb(23 50 77 / 60%);
+}
+.finestra-pannello {
+  max-height: calc(100vh - 32px);
+  .cdk-dialog-container {
+    display: block;
+    width: 100%;
+    max-height: inherit;
+    outline: none;
+  }
+  app-finestra.modal-dialog {
+    margin: 0;
+    max-width: none;
+    width: 100%;
+    max-height: inherit;
+  }
+  .modal-content {
+    max-height: calc(100vh - 32px);
+  }
+  .modal-footer {
+    gap: 8px;
+  }
+}
+
+// Elenco dei suggerimenti (app-suggerimenti, combobox): lista dell'autocomplete di Bootstrap Italia sotto il campo.
+.suggerimenti.autocomplete-list {
+  position: static;
+  display: block;
+  max-height: 320px;
+  margin: 0;
+  padding: 4px 0;
+  overflow-y: auto;
+  list-style: none;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 15%);
+  .suggerimento {
+    display: block;
+    padding: 8px 16px;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    color: #1a1c20;
+    cursor: pointer;
+    &:hover {
+      background: rgb(0 102 204 / 8%);
+    }
+  }
+  .suggerimento--attivo {
+    background: #e6f2ff;
+    color: #0066cc;
+    text-decoration: underline;
+  }
+  .suggerimento--disabilitato {
+    color: #5d7083;
+    cursor: default;
+    &:hover {
+      background: none;
+    }
+  }
+}
+
+// Campi (app-campo): icone e pulsanti davanti o dopo il controllo, nel bordo del campo.
+app-campo {
+  .campo__riga > app-icona[campoPrima],
+  .campo__riga > app-icona[campoDopo],
+  .campo__riga > span[campoPrima],
+  .campo__riga > span[campoDopo] {
+    align-self: center;
+    flex-shrink: 0;
+    margin: 0 8px;
+    color: #5d7083;
+  }
+  .campo__riga > app-icona {
+    width: 20px;
+    height: 20px;
+  }
+  .campo__riga > .btn.btn-icona {
+    align-self: center;
+    width: 32px;
+    height: 32px;
+    margin: 0 4px;
+    > app-icona {
+      width: 20px;
+      height: 20px;
+    }
+  }
+}
+
+// Controlli dei campi come gli input di Bootstrap Italia: senza riquadro, con la riga inferiore grigio-blu (contrasto
+// 5:1 sul bianco), blu al fuoco, rossa se il valore non e' valido. Bootstrap Italia la disegna solo sugli input con un
+// type esplicito: qui vale per tutti i controlli dei campi, select e date comprese.
+app-campo {
+  .form-control,
+  .form-select {
+    min-height: 2.5rem;
+    border: none;
+    border-bottom: 1px solid #5d7083;
+    border-radius: 0;
+    background-color: #fff;
+    box-shadow: none;
+    font-size: 1rem;
+    color: #1a1c20;
+    &:hover:not(:disabled) {
+      border-bottom-color: #17324d;
+    }
+    &:focus {
+      border-bottom: 2px solid #0066cc;
+    }
+    &:disabled,
+    &[readonly] {
+      border-bottom-color: #d9dadb;
+      background-color: #f5f5f5;
+      color: #5d7083;
+      opacity: 1;
+    }
+    &.is-invalid {
+      border-bottom: 2px solid #cc334d;
+      background-image: none;
+      padding-right: 0.75rem;
+    }
+  }
+  .form-select.is-invalid {
+    padding-right: 2.25rem;
+  }
+  textarea.form-control {
+    height: auto;
+  }
+}

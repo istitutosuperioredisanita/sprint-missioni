@@ -223,4 +223,43 @@
                   separator=";"
                   tableName="oauth_client_details"/>
     </changeSet>
+
+    <!-- Dati delle UO e utenti speciali (prima datiUo.json e usersSpecialForUo.json): tabelle create e popolate con i CSV -->
+    <changeSet id="00000000000003" author="missioni">
+        <createTable tableName="DATI_UO">
+            <column name="CODICE_UO" type="VARCHAR(20)"><constraints primaryKey="true" nullable="false" primaryKeyName="PK_DATI_UO"/></column>
+            <column name="UID_DIRETTORE" type="VARCHAR(100)"/>
+            <column name="FIRMA_SPESA" type="VARCHAR(100)"/>
+            <column name="ORDINE_DA_VALIDARE" type="VARCHAR(1)" defaultValue="N"><constraints nullable="false"/></column>
+        </createTable>
+        <createTable tableName="UTENTE_SPECIALE">
+            <column name="UID_UTENTE" type="VARCHAR(100)"><constraints primaryKey="true" nullable="false" primaryKeyName="PK_UTENTE_SPECIALE"/></column>
+            <column name="TUTTE_LE_UO" type="VARCHAR(1)" defaultValue="N"><constraints nullable="false"/></column>
+        </createTable>
+        <createTable tableName="UTENTE_SPECIALE_UO">
+            <column name="UID_UTENTE" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="CODICE_UO" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="ORDINE_DA_VALIDARE" type="VARCHAR(1)" defaultValue="N"><constraints nullable="false"/></column>
+            <column name="RENDI_DEFINITIVO" type="VARCHAR(1)"/>
+        </createTable>
+        <addPrimaryKey tableName="UTENTE_SPECIALE_UO" columnNames="UID_UTENTE, CODICE_UO" constraintName="PK_UTENTE_SPECIALE_UO"/>
+        <addForeignKeyConstraint baseTableName="UTENTE_SPECIALE_UO" baseColumnNames="UID_UTENTE" constraintName="FK_UTENTE_SPECIALE_UO_UID" referencedTableName="UTENTE_SPECIALE" referencedColumnNames="UID_UTENTE" onDelete="CASCADE"/>
+
+        <loadData encoding="UTF-8" file="config/liquibase/dati_uo.csv" separator=";" tableName="DATI_UO">
+            <column name="CODICE_UO" type="string"/>
+            <column name="UID_DIRETTORE" type="string"/>
+            <column name="FIRMA_SPESA" type="string"/>
+            <column name="ORDINE_DA_VALIDARE" type="string"/>
+        </loadData>
+        <loadData encoding="UTF-8" file="config/liquibase/utente_speciale.csv" separator=";" tableName="UTENTE_SPECIALE">
+            <column name="UID_UTENTE" type="string"/>
+            <column name="TUTTE_LE_UO" type="string"/>
+        </loadData>
+        <loadData encoding="UTF-8" file="config/liquibase/utente_speciale_uo.csv" separator=";" tableName="UTENTE_SPECIALE_UO">
+            <column name="UID_UTENTE" type="string"/>
+            <column name="CODICE_UO" type="string"/>
+            <column name="ORDINE_DA_VALIDARE" type="string"/>
+            <column name="RENDI_DEFINITIVO" type="string"/>
+        </loadData>
+    </changeSet>
 </databaseChangeLog>

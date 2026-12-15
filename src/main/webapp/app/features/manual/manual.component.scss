@@ -11,14 +11,17 @@
   justify-items: start;
 }
 .manual__file {
-  /* l'attributo hidden non basta: Bootstrap 3 imposta display:block sugli input file */
   display: none;
 }
 .manual__upload app-barra-avanzamento {
   max-width: 320px;
 }
 .manual__table {
-  width: 100%;
+  margin-bottom: 0;
+  font-size: 1rem;
+}
+.manual__table td {
+  vertical-align: middle;
 }
 .manual__buttons {
   width: 1%;
@@ -30,5 +33,5 @@
   padding: 24px 0;
 }
 .manual__state--error {
-  color: var(--mat-sys-error, #cc334d);
+  color: #cc334d;
 }

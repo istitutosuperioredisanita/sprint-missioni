@@ -1,4 +1,4 @@
-import { expect, Page, Route } from '@playwright/test';
+import { expect, Locator, Page, Route } from '@playwright/test';
 
 /** Utente di prova: dipendente con ruolo ROLE_USER, autenticato con login e password (OAuth2). */
 export const TEST_ACCOUNT = {
@@ -313,4 +313,27 @@ export async function loginAndOpen(page: Page, route: string, landing = route) {
   await page.locator('#password').fill('password');
   await page.locator('button[type="submit"]').click();
   await expect.poll(() => page.evaluate(() => location.hash)).toBe(`#${landing}`);
+}
+
+/**
+ * Sceglie una voce in un campo di scelta: select nativa di Bootstrap Italia (si sceglie l'opzione con quel testo)
+ * oppure campo con suggerimenti (combobox: si apre l'elenco e si clicca la voce).
+ */
+export async function scegli(campo: Locator, voce: string | RegExp) {
+  await expect(campo).toBeVisible();
+  if ((await campo.evaluate((e) => e.tagName)) === 'SELECT') {
+    const opzioni = campo.locator('option', { hasText: voce });
+    await expect(opzioni.first()).toBeAttached();
+    const testi = (await opzioni.allTextContents()).map((t) => t.trim());
+    const etichetta = typeof voce === 'string' ? (testi.find((t) => t === voce) ?? testi[0]) : testi[0];
+    await campo.selectOption({ label: etichetta });
+  } else {
+    await campo.click();
+    await campo.page().getByRole('listbox').getByRole('option', { name: voce }).click();
+  }
+}
+
+/** Voci dell'elenco dei suggerimenti aperto (combobox). */
+export function suggerimenti(page: Page) {
+  return page.getByRole('listbox').getByRole('option');
 }

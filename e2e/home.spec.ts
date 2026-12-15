@@ -1,6 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 
-import { loginAndOpen, mockBackend } from './mock-backend';
+import { loginAndOpen, mockBackend, suggerimenti, scegli } from './mock-backend';
 
 /** Home e pagina di login. */
 
@@ -148,9 +148,8 @@ test('home: l\'utente che opera per altre UO sceglie la UO e vede utente e UO de
   await expect(home.getByTestId('riquadro-ordini-da-validare').locator('th')).toContainText(['Utente']);
   await expect(home.getByTestId('riquadro-ordini-da-validare')).toContainText('anna.bianchi');
 
-  await home.getByTestId('home-uo').click();
-  await expect(page.getByRole('option')).toHaveCount(2);
-  await page.getByRole('option', { name: /Ufficio due/ }).click();
+  await expect(home.getByTestId('home-uo').locator('option:not([disabled])')).toHaveCount(2);
+  await scegli(home.getByTestId('home-uo'), /Ufficio due/);
   await expect
     .poll(() => calls.state.urls.filter((u) => u.pathname.endsWith('/listToValidate') && u.searchParams.get('uoRich') === '000.002').length)
     .toBe(4);

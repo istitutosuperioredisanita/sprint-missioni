@@ -5,13 +5,9 @@ import {
   signal,
 } from "@angular/core";
 import { FormField, FormRoot, form } from "@angular/forms/signals";
-import { MatDatepickerModule } from "@angular/material/datepicker";
-import { MatFormFieldModule } from "@angular/material/form-field";
-import { MatInputModule } from "@angular/material/input";
 import { TranslatePipe } from "@ngx-translate/core";
 import { Observable } from "rxjs";
 
-import { itDateProviders } from "../../core/date/it-date-adapter";
 import {
   ColonnaMissione,
   TabellaMissioniComponent,
@@ -21,6 +17,7 @@ import { UtenteLavoroComponent } from "../../shared/utente-lavoro/utente-lavoro.
 import { ElencoBase } from "./elenco-base";
 import { dataFiltro, ElenchiService, OrdineMissione } from "./elenchi.service";
 import { IconaComponent } from "../../shared/icona/icona.component";
+import { CAMPI } from '../../shared/campo';
 
 interface FiltriDefinitivi {
   anno: number | null;
@@ -50,15 +47,12 @@ function filtriDefinitiviIniziali(): FiltriDefinitivi {
     IconaComponent,
     FormField,
     FormRoot,
-    MatDatepickerModule,
-    MatFormFieldModule,
-    MatInputModule,
+    ...CAMPI,
     TranslatePipe,
     InfoAccountComponent,
     TabellaMissioniComponent,
     UtenteLavoroComponent,
   ],
-  providers: [itDateProviders],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: "./ordini-da-rendere-definitivi.component.html",
   styleUrls: ["../../shared/elenco/sezione.scss", "./elenchi.scss"],

@@ -21,7 +21,7 @@ async function contaRighe(page: Page) {
     const w = window as unknown as { massimoRighe: number };
     w.massimoRighe = 0;
     new MutationObserver(() => {
-      w.massimoRighe = Math.max(w.massimoRighe, document.querySelectorAll('tr.mat-mdc-row').length);
+      w.massimoRighe = Math.max(w.massimoRighe, document.querySelectorAll('tr.tabella__riga').length);
     }).observe(document.body, { childList: true, subtree: true });
   });
   return () => page.evaluate(() => (window as unknown as { massimoRighe: number }).massimoRighe);
@@ -35,15 +35,18 @@ test('elenco con 600 ordini: la tabella disegna solo la pagina, anche al primo g
   const t = Date.now();
   await elenco.getByTestId('cerca').click();
   await expect(elenco.getByTestId('conteggio')).toHaveText('600 risultati');
-  await expect(elenco.locator('tr.mat-mdc-row')).toHaveCount(10);
+  await expect(elenco.locator('tr.tabella__riga')).toHaveCount(10);
   expect(await massimo()).toBeLessThanOrEqual(10); // prima: tutte le 600 righe per un attimo
   expect(Date.now() - t).toBeLessThan(5000);
 
   // cambio pagina e ordinamento restano sulla pagina corrente
   await page.getByRole('button', { name: 'Pagina successiva' }).click();
-  await expect(elenco.locator('tr.mat-mdc-row').first()).toContainText('Citta 11');
+  await expect(elenco.locator('tr.tabella__riga').first()).toContainText('Citta 11');
+  await expect(elenco.getByRole('button', { name: 'Pagina 2', exact: true })).toHaveAttribute('aria-current', 'page');
   await elenco.locator('th', { hasText: 'Numero' }).click();
-  await expect(elenco.locator('tr.mat-mdc-row')).toHaveCount(10);
+  await expect(elenco.locator('th', { hasText: 'Numero' })).toHaveAttribute('aria-sort', 'ascending');
+  await expect(elenco.getByTestId('intervallo')).toHaveText('11 – 20 di 600');
+  await expect(elenco.locator('tr.tabella__riga')).toHaveCount(10);
   expect(await massimo()).toBeLessThanOrEqual(10);
 });
 
@@ -125,7 +128,7 @@ test('lingua inglese: menu, tabella, paginatore, attributo lang e scelta ricorda
   await loginAndOpen(page, '/elenco-ordini-missione');
   const menu = page.locator('app-menu');
   await menu.getByTestId('menu-lingua').click();
-  const pannello = page.locator('.mat-mdc-menu-panel');
+  const pannello = page.locator('.menu__pannello');
   await expect(pannello.getByRole('menuitem')).toHaveText(['Italiano', 'English']);
   await pannello.getByRole('menuitem', { name: 'English' }).click();
 
@@ -136,8 +139,8 @@ test('lingua inglese: menu, tabella, paginatore, attributo lang e scelta ricorda
   await elenco.getByTestId('cerca').click();
   await expect(elenco.getByTestId('conteggio')).toHaveText('2 results');
   await expect(elenco.locator('th', { hasText: 'Destination' })).toBeVisible();
-  await expect(page.locator('.mat-mdc-paginator')).toContainText('Items per page:');
-  await expect(page.locator('.mat-mdc-paginator')).toContainText('1 – 2 of 2');
+  await expect(page.getByTestId('paginatore')).toContainText('Items per page:');
+  await expect(page.getByTestId('paginatore')).toContainText('1 – 2 of 2');
   await expect.poll(async () => (await context.cookies()).find((c) => c.name === 'NG_TRANSLATE_LANG_KEY')?.value).toBe('en');
 
   // ricaricando resta l'inglese
@@ -247,8 +250,8 @@ test('elenco: data di inserimento "gg/mm/aaaa" del server, anche con giorno > 12
   const elenco = page.locator('app-elenco-ordini');
   await elenco.getByTestId('cerca').click();
   await expect(elenco.getByTestId('conteggio')).toHaveText('25 risultati');
-  await expect(elenco.locator('tr.mat-mdc-row')).toHaveCount(10);
-  const righe = elenco.locator('tr.mat-mdc-row');
+  await expect(elenco.locator('tr.tabella__riga')).toHaveCount(10);
+  const righe = elenco.locator('tr.tabella__riga');
   // giorno e mese non si invertono: "03/12/2026" resta il 3 dicembre, "28/11/2026" non sparisce
   await expect(righe.nth(0).locator('td').nth(2)).toHaveText('03/12/2026');
   await expect(righe.nth(1).locator('td').nth(2)).toHaveText('28/11/2026');
@@ -258,10 +261,39 @@ test('elenco: data di inserimento "gg/mm/aaaa" del server, anche con giorno > 12
   for (const riga of await righe.all()) {
     await expect(riga.locator('td').nth(5)).not.toHaveText('');
   }
-  await expect(elenco.locator('.mat-mdc-paginator-range-label')).toHaveText('1 – 10 di 25');
+  await expect(elenco.getByTestId('intervallo')).toHaveText('1 – 10 di 25');
   // ordinamento per data: il 3 dicembre viene dopo il 28 novembre
   await elenco.locator('th', { hasText: /^\s*Data\s*$/ }).click();
   await elenco.locator('th', { hasText: /^\s*Data\s*$/ }).click();
   await expect(righe.nth(0).locator('td').nth(2)).toHaveText('03/12/2026');
   expect(errors).toEqual([]);
+});
+
+test('stampa elenco: tutte le righe e tutte le colonne, senza menu e piede', async ({ page }) => {
+  await mockBackend(page, { ordini: molti(25) });
+  await loginAndOpen(page, '/elenco-ordini-missione');
+  await page.locator('app-elenco-ordini').getByTestId('cerca').click();
+  await expect(page.locator('tr.tabella__riga')).toHaveCount(10);
+
+  await page.emulateMedia({ media: 'print' });
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  await expect(page.locator('tr.tabella__riga')).toHaveCount(25);
+  await expect(page.locator('app-menu')).toBeHidden();
+  await expect(page.locator('.it-footer')).toBeHidden();
+  const taglia = await page.locator('.tabella__scroll').evaluate((e) => e.scrollWidth - e.clientWidth);
+  expect(taglia).toBeLessThanOrEqual(1);
+  // titoli come testo (Chrome li ripete su ogni foglio), su una riga; numeri e date senza andare a capo
+  await expect(page.locator('.tabella__ordina').first()).toBeHidden();
+  await expect(page.locator('.tabella__titolo-stampa').first()).toBeVisible();
+  expect(await page.locator('.tabella__titolo-stampa').first().evaluate((e) => getComputedStyle(e, '::after').content)).toBe('"Anno"');
+  const aCapo = await page.evaluate(() => ({
+    titolo: getComputedStyle(document.querySelector('.tabella__intestazione th')!).whiteSpace,
+    data: getComputedStyle(document.querySelector('td.tipo-dataOra')!).whiteSpace,
+    parole: getComputedStyle(document.querySelector('td.col-numero')!).wordBreak,
+  }));
+  expect(aCapo).toEqual({ titolo: 'nowrap', data: 'nowrap', parole: 'normal' });
+
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await page.emulateMedia({ media: 'screen' });
+  await expect(page.locator('tr.tabella__riga')).toHaveCount(10);
 });

@@ -17,11 +17,11 @@ test('telefono: elenco ordini a schede "etichetta: valore", la riga apre l\'ordi
   await loginAndOpen(page, '/elenco-ordini-missione');
   const elenco = page.locator('app-elenco-ordini');
   await elenco.getByTestId('cerca').click();
-  const scheda = elenco.locator('tr.mat-mdc-row').first();
+  const scheda = elenco.locator('tr.tabella__riga').first();
   await expect(scheda).toBeVisible();
   // intestazioni nascoste: ogni cella mostra la sua etichetta
-  await expect(elenco.locator('tr.mat-mdc-header-row')).toBeHidden();
-  const cella = scheda.locator('td.mat-mdc-cell').first();
+  await expect(elenco.locator('tr.tabella__intestazione')).toBeHidden();
+  const cella = scheda.locator('td.tabella__cella').first();
   expect(await cella.evaluate((td) => getComputedStyle(td, '::before').content)).toBe('"Anno"');
   expect(await cella.evaluate((td) => getComputedStyle(td).display)).toBe('grid');
   // la scheda sta tutta nello schermo e tutte le colonne sono visibili
@@ -32,7 +32,7 @@ test('telefono: elenco ordini a schede "etichetta: valore", la riga apre l\'ordi
   // i pulsanti della barra non vanno a capo nel testo
   const excel = elenco.getByTestId('excel');
   expect((await excel.boundingBox())!.height).toBeLessThan(44);
-  await scheda.locator('td.mat-mdc-cell').first().click();
+  await scheda.locator('td.tabella__cella').first().click();
   await expect(page).toHaveURL(new RegExp(`#/ordine-missione/${TEST_ORDINI[0].id}`));
 });
 
@@ -58,8 +58,8 @@ test('desktop: l\'elenco resta una tabella con intestazioni', async ({ page }) =
   await loginAndOpen(page, '/elenco-ordini-missione');
   const elenco = page.locator('app-elenco-ordini');
   await elenco.getByTestId('cerca').click();
-  await expect(elenco.locator('tr.mat-mdc-header-row')).toBeVisible();
-  expect(await elenco.locator('td.mat-mdc-cell').first().evaluate((td) => getComputedStyle(td).display)).toBe('table-cell');
+  await expect(elenco.locator('tr.tabella__intestazione')).toBeVisible();
+  expect(await elenco.locator('td.tabella__cella').first().evaluate((td) => getComputedStyle(td).display)).toBe('table-cell');
 });
 
 /** Apre una sottopagina dell'ordine dalla home, con il dipendente di lavoro in sessione e i servizi SIGLA simulati. */
@@ -93,7 +93,7 @@ test('telefono: ordine di missione senza scorrimento, richieste una per riga, pu
   await backendOrdine(page, ORDINE_INS);
   await loginAndOpen(page, '/ordine-missione/2');
   const ordine = page.locator('app-ordine-missione');
-  await ordine.locator('mat-form-field').first().waitFor();
+  await ordine.locator('app-campo').first().waitFor();
   await page.waitForLoadState('networkidle');
   expect(await larghezzaPagina(page)).toBe(390);
   await expect(page.locator('.development')).toBeHidden();
@@ -102,13 +102,13 @@ test('telefono: ordine di missione senza scorrimento, richieste una per riga, pu
   for (const w of richieste) expect(w).toBeGreaterThan(280);
   await piedeDaTelefono(page, 'app-ordine-missione .ordine__piede');
   // i campi hanno il testo a 16px (Safari su iPhone non ingrandisce la pagina al tocco)
-  expect(await ordine.locator('input.mat-mdc-input-element').first().evaluate((i) => getComputedStyle(i).fontSize)).toBe('16px');
+  expect(await ordine.locator('input.form-control').first().evaluate((i) => getComputedStyle(i).fontSize)).toBe('16px');
 });
 
 test('telefono: rimborso senza scorrimento orizzontale, con i pulsanti del piede grandi', async ({ page }) => {
   await backendOrdine(page, { ...ORDINE_INS, stato: 'DEF', statoFlusso: 'APP' }, { rimborso: null, anticipo: null });
   await loginAndOpen(page, '/rimborso-missione');
-  await page.locator('app-rimborso-missione mat-form-field').first().waitFor();
+  await page.locator('app-rimborso-missione app-campo').first().waitFor();
   await page.waitForLoadState('networkidle');
   expect(await larghezzaPagina(page)).toBe(390);
   await page.keyboard.press('Escape');

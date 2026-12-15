@@ -17,7 +17,7 @@ import { BarraAvanzamentoComponent } from '../../shared/caricamento/barra-avanza
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/elenco/sezione.scss', './amministrazione.scss'],
   template: `
-    <section class="mat-typography">
+    <section>
       <div class="amm__testa">
         <h2 class="amm__titolo">{{ 'health.title' | translate }}</h2>
         <button class="btn btn-primary btn-xs" type="button" (click)="refresh()" [disabled]="updatingHealth()" data-testid="aggiorna">
@@ -29,7 +29,7 @@ import { BarraAvanzamentoComponent } from '../../shared/caricamento/barra-avanza
       }
       <section class="sezione">
         <div class="amm__tabella-box">
-          <table class="amm__tabella" data-testid="tabella">
+          <table class="table amm__tabella" data-testid="tabella">
             <thead>
               <tr>
                 <th>{{ 'health.table.service' | translate }}</th>

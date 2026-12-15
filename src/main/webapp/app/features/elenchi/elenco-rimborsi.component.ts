@@ -7,10 +7,6 @@ import {
   signal,
 } from "@angular/core";
 import { FormField, FormRoot, form } from "@angular/forms/signals";
-import { MatDatepickerModule } from "@angular/material/datepicker";
-import { MatFormFieldModule } from "@angular/material/form-field";
-import { MatInputModule } from "@angular/material/input";
-import { MatSelectModule } from "@angular/material/select";
 import { TranslatePipe, TranslateService } from "@ngx-translate/core";
 import { Observable } from "rxjs";
 import {
@@ -18,7 +14,6 @@ import {
   statoRespinto,
 } from "../../shared/stato-documento/stato-documento";
 
-import { itDateProviders } from "../../core/date/it-date-adapter";
 import { ColonnaExcel } from "../../core/excel/excel-export.service";
 import {
   ColonnaMissione,
@@ -36,6 +31,7 @@ import {
 } from "./elenchi.service";
 import { IconaComponent } from "../../shared/icona/icona.component";
 import { SpuntaComponent } from '../../shared/spunta/spunta.component';
+import { CAMPI } from '../../shared/campo';
 
 interface FiltriRimborsi {
   anno: number | null;
@@ -81,16 +77,13 @@ function filtriRimborsiIniziali(): FiltriRimborsi {
     FormField,
     FormRoot,
     SpuntaComponent,
-    MatDatepickerModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
+    ...CAMPI,
     TranslatePipe,
     InfoAccountComponent,
     TabellaMissioniComponent,
     UtenteLavoroComponent,
   ],
-  providers: [itDateProviders, DatePipe],
+  providers: [DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: "./elenco-rimborsi.component.html",
   styleUrls: ["../../shared/elenco/sezione.scss", "./elenchi.scss"],
@@ -273,6 +266,7 @@ export class ElencoRimborsiComponent extends ElencoBase<
             header: t("missione.form.stato"),
             value: (r) => this.descrizioneStato(r),
             align: "center",
+            tono: (r) => aspettoStatoDocumento(r).tono,
           },
           {
             header: t("missione.form.destinazione"),

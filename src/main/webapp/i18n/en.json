@@ -16,7 +16,10 @@
             "successiva": "Next page",
             "precedente": "Previous page",
             "prima": "First page",
-            "ultima": "Last page"
+            "ultima": "Last page",
+            "navigazione": "Pagination",
+            "pagina": "Page",
+            "ordina": "Sort by"
         },
         "home-message": "Home page message",
         "working": "Operation in progress",
@@ -80,6 +83,7 @@
             "items-per-page": "Items per page:"
         },
         "button": {
+            "azioni": "Actions",
             "search": "Search",
             "edit": "Edit",
             "remove": "Delete",
@@ -498,6 +502,8 @@
             "stato-flusso.FPF": "First Signature Done",
             "stato-flusso.INS": "Not Sent",
             "stato-flusso.ANN": "Cancelled",
+            "stato-flusso.ANA": "Cancelled after approval",
+            "stato-flusso.ANC": "Cancelled, reimbursement allowed",
             "stato-flusso.APP": "Approved",
             "stato-flusso.RUS": "Rejected at Signature",
             "stato-flusso.RUO": "Rejected at Signature",

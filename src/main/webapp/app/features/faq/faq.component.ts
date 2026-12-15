@@ -7,14 +7,13 @@ import {
   signal,
 } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { MatFormFieldModule } from "@angular/material/form-field";
-import { MatInputModule } from "@angular/material/input";
 import { TranslatePipe } from "@ngx-translate/core";
 import { catchError, map, of } from "rxjs";
 
 import { Faq, FaqService } from "./faq.service";
 import { IconaComponent } from "../../shared/icona/icona.component";
 import { CaricamentoComponent } from '../../shared/caricamento/caricamento.component';
+import { CAMPI } from '../../shared/campo';
 
 type FaqState =
   | { status: "loading" }
@@ -42,8 +41,7 @@ export interface Segmento {
   selector: "app-faq",
   imports: [
     IconaComponent,
-    MatFormFieldModule,
-    MatInputModule,
+    ...CAMPI,
     CaricamentoComponent,
     TranslatePipe,
   ],

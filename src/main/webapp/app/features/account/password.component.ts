@@ -1,7 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form, maxLength, minLength, required } from '@angular/forms/signals';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { primoErrore } from '../../shared/form/errori';
@@ -9,6 +7,7 @@ import { SessioneAppService } from '../../core/sessione/sessione-app.service';
 import { AccountService } from './account.service';
 import { PasswordStrengthComponent } from './password-strength.component';
 import { IconaComponent } from '../../shared/icona/icona.component';
+import { CAMPI } from '../../shared/campo';
 
 /**
  * Cambio password (rotta '#/password'):
@@ -16,11 +15,11 @@ import { IconaComponent } from '../../shared/icona/icona.component';
  */
 @Component({
   selector: 'app-password',
-  imports: [IconaComponent, FormField, FormRoot, MatFormFieldModule, MatInputModule, TranslatePipe, PasswordStrengthComponent],
+  imports: [IconaComponent, FormField, FormRoot, ...CAMPI, TranslatePipe, PasswordStrengthComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/elenco/sezione.scss', './account.scss'],
   template: `
-    <section class="account mat-typography">
+    <section class="account">
       <h2 class="account__titolo">{{ 'password.title' | translate: { username: login() } }}</h2>
       @if (success()) {
         <p class="account__esito account__esito--ok" role="status" data-testid="esito-ok">{{ 'password.messages.success' | translate }}</p>
@@ -33,41 +32,39 @@ import { IconaComponent } from '../../shared/icona/icona.component';
       }
       <section class="sezione sezione--anagrafica">
         <form class="account__form" [formRoot]="modulo">
-          <mat-form-field>
-            <mat-label>{{ 'global.form.newpassword' | translate }}</mat-label>
-            <app-icona matIconPrefix class="icona" nome="lock" />
-            <input matInput type="password" [formField]="modulo.password" autocomplete="new-password"
+          <app-campo [etichetta]="'global.form.newpassword' | translate" [campo]="modulo.password">
+            <app-icona campoPrima class="icona" nome="lock" />
+            <input appCampo type="password" [formField]="modulo.password" autocomplete="new-password"
               [placeholder]="'global.form.newpassword.placeholder' | translate" data-testid="password" />
             @switch (primoErrore(modulo.password)) {
               @case ('required') {
-                <mat-error>{{ 'global.messages.validate.newpassword.required' | translate }}</mat-error>
+                <span campoErrore>{{ 'global.messages.validate.newpassword.required' | translate }}</span>
               }
               @case ('minLength') {
-                <mat-error>{{ 'global.messages.validate.newpassword.minlength' | translate }}</mat-error>
+                <span campoErrore>{{ 'global.messages.validate.newpassword.minlength' | translate }}</span>
               }
               @case ('maxLength') {
-                <mat-error>{{ 'global.messages.validate.newpassword.maxlength' | translate }}</mat-error>
+                <span campoErrore>{{ 'global.messages.validate.newpassword.maxlength' | translate }}</span>
               }
             }
-          </mat-form-field>
+          </app-campo>
           <app-password-strength [password]="modulo.password().value()" />
-          <mat-form-field>
-            <mat-label>{{ 'global.form.confirmpassword' | translate }}</mat-label>
-            <app-icona matIconPrefix class="icona" nome="lock" />
-            <input matInput type="password" [formField]="modulo.confirmPassword" autocomplete="new-password"
+          <app-campo [etichetta]="'global.form.confirmpassword' | translate" [campo]="modulo.confirmPassword">
+            <app-icona campoPrima class="icona" nome="lock" />
+            <input appCampo type="password" [formField]="modulo.confirmPassword" autocomplete="new-password"
               [placeholder]="'global.form.confirmpassword.placeholder' | translate" data-testid="confirmPassword" />
             @switch (primoErrore(modulo.confirmPassword)) {
               @case ('required') {
-                <mat-error>{{ 'global.messages.validate.confirmpassword.required' | translate }}</mat-error>
+                <span campoErrore>{{ 'global.messages.validate.confirmpassword.required' | translate }}</span>
               }
               @case ('minLength') {
-                <mat-error>{{ 'global.messages.validate.confirmpassword.minlength' | translate }}</mat-error>
+                <span campoErrore>{{ 'global.messages.validate.confirmpassword.minlength' | translate }}</span>
               }
               @case ('maxLength') {
-                <mat-error>{{ 'global.messages.validate.confirmpassword.maxlength' | translate }}</mat-error>
+                <span campoErrore>{{ 'global.messages.validate.confirmpassword.maxlength' | translate }}</span>
               }
             }
-          </mat-form-field>
+          </app-campo>
           <div class="account__azioni">
             <button class="btn btn-primary btn-xs" type="submit" [disabled]="modulo().invalid()" data-testid="salva">
               <app-icona class="icona" nome="save" />{{ 'password.form.button' | translate }}

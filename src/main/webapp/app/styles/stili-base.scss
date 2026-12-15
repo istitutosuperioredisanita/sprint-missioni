@@ -1,5 +1,5 @@
-// Stili globali non legati ad Angular Material: Bootstrap Italia (design system AgID), caratteri Titillium Web,
-// regole dell'applicazione (caricati prima del tema Material).
+// Stili globali: Bootstrap Italia (design system AgID), caratteri Titillium Web, regole dell'applicazione
+// (caricati prima di tema.scss e aspetto.scss).
 @use 'font-italia';
 @use 'bootstrap-italia';
 @use 'compatibilita';

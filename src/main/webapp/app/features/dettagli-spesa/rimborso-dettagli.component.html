@@ -1,4 +1,4 @@
-<section class="dettagli mat-typography" data-testid="dettagli-rimborso">
+<section class="dettagli" data-testid="dettagli-rimborso">
   <h2 class="dettagli__titolo">{{ 'rimborso-missione-dettagli.title' | translate: titoloParams() }}</h2>
 
   @if (account(); as a) {
@@ -16,28 +16,24 @@
               <!-- riga in modifica: data e tipo di spesa non si cambiano -->
               <li class="riga riga--modifica" data-testid="riga-modifica">
                 <div class="riga__corpo modulo">
-                  <mat-form-field class="c-3" subscriptSizing="dynamic">
-                    <mat-label>{{ 'rimborso-missione-dettagli.form.dettaglio-spese.data' | translate }}</mat-label>
-                    <input matInput [value]="b.dataSpesa" disabled />
-                  </mat-form-field>
-                  <mat-form-field class="c-9" subscriptSizing="dynamic">
-                    <mat-label>{{ 'rimborso-missione-dettagli.form.dettaglio-spese.tipologia-spesa' | translate }}</mat-label>
-                    <input matInput [value]="b.dsTiSpesa" disabled />
-                  </mat-form-field>
+                  <app-campo class="c-3" [etichetta]="'rimborso-missione-dettagli.form.dettaglio-spese.data' | translate">
+                    <input appCampo [value]="b.dataSpesa" disabled />
+                  </app-campo>
+                  <app-campo class="c-9" [etichetta]="'rimborso-missione-dettagli.form.dettaglio-spese.tipologia-spesa' | translate">
+                    <input appCampo [value]="b.dsTiSpesa" disabled />
+                  </app-campo>
                   @if (b.pasto) {
-                    <mat-form-field class="c-12" subscriptSizing="dynamic">
-                      <mat-label>{{ 'rimborso-missione-dettagli.form.dettaglio-spese.tipologia-pasto' | translate }}</mat-label>
-                      <mat-select [value]="b.cdTiPasto" (selectionChange)="aggiorna(d, 'cdTiPasto', $event.value)" [disabled]="!tipiPasto().length" data-testid="tipo-pasto">
+                    <app-campo class="c-12" [etichetta]="'rimborso-missione-dettagli.form.dettaglio-spese.tipologia-pasto' | translate">
+                      <select appCampo [appScelta]="b.cdTiPasto" (sceltaChange)="aggiorna(d, 'cdTiPasto', $event)" [disabled]="!tipiPasto().length" data-testid="tipo-pasto">
                         @for (p of tipiPasto(); track p.cd_ti_pasto) {
-                          <mat-option [value]="p.cd_ti_pasto">{{ etichettaPasto(p) }}</mat-option>
+                          <option [appOpzione]="p.cd_ti_pasto">{{ etichettaPasto(p) }}</option>
                         }
-                      </mat-select>
-                    </mat-form-field>
+                      </select>
+                    </app-campo>
                   }
-                  <mat-form-field class="c-12" subscriptSizing="dynamic">
-                    <mat-label>{{ 'rimborso-missione-dettagli.form.dettaglio-spese.ds-spesa' | translate }}</mat-label>
-                    <textarea matInput rows="1" [formField]="e.campi.dsSpesa" data-testid="ds-spesa"></textarea>
-                  </mat-form-field>
+                  <app-campo class="c-12" [etichetta]="'rimborso-missione-dettagli.form.dettaglio-spese.ds-spesa' | translate">
+                    <textarea appCampo rows="1" [formField]="e.campi.dsSpesa" data-testid="ds-spesa"></textarea>
+                  </app-campo>
                   @if (!b.rimborso) {
                     <div class="c-9 modulo__spunte">
                       <app-spunta [checked]="b.flSpesaAnticipata === 'S'" (cambio)="spunta(d, 'flSpesaAnticipata', $event.checked)" data-testid="anticipata">
@@ -48,29 +44,26 @@
                       </app-spunta>
                     </div>
                   }
-                  <mat-form-field class="c-3" [style.grid-column]="b.rimborso ? '10 / span 3' : null" subscriptSizing="dynamic">
-                    <mat-label>{{ 'rimborso-missione-dettagli.form.dettaglio-spese.importo' | translate }}</mat-label>
-                    <input matInput type="number" step="0.01" class="al-destra" [formField]="e.campi.importoEuro" data-testid="importo" />
-                  </mat-form-field>
+                  <app-campo class="c-3" [style.grid-column]="b.rimborso ? '10 / span 3' : null" [etichetta]="'rimborso-missione-dettagli.form.dettaglio-spese.importo' | translate">
+                    <input appCampo type="number" step="0.01" class="al-destra" [formField]="e.campi.importoEuro" data-testid="importo" />
+                  </app-campo>
                   @if (b.rimborso) {
-                    <mat-form-field class="c-3" subscriptSizing="dynamic">
-                      <mat-label>{{ 'rimborso-missione-dettagli.form.dettaglio-spese.km' | translate }}</mat-label>
-                      <input matInput inputmode="numeric" class="al-destra" [formField]="e.campi.kmPercorsi" #campoKm (input)="onChangeKm(d, campoKm.value)" data-testid="km" />
-                    </mat-form-field>
-                    <mat-form-field class="c-9" subscriptSizing="dynamic">
-                      <mat-label>{{ 'rimborso-missione-dettagli.form.dettaglio-spese.localita-spostamento' | translate }}</mat-label>
-                      <input matInput [formField]="e.campi.localitaSpostamento" data-testid="localita" />
-                    </mat-form-field>
+                    <app-campo class="c-3" [etichetta]="'rimborso-missione-dettagli.form.dettaglio-spese.km' | translate">
+                      <input appCampo inputmode="numeric" class="al-destra" [formField]="e.campi.kmPercorsi" #campoKm (input)="onChangeKm(d, campoKm.value)" data-testid="km" />
+                    </app-campo>
+                    <app-campo class="c-9" [etichetta]="'rimborso-missione-dettagli.form.dettaglio-spese.localita-spostamento' | translate">
+                      <input appCampo [formField]="e.campi.localitaSpostamento" data-testid="localita" />
+                    </app-campo>
                   }
                 </div>
                 <div class="riga__azioni">
                   @if (!disabilita()) {
                     <button type="button" class="btn btn-icona azione--salva" (click)="modifyDettaglioSpesa(d)" data-testid="salva"
-                            [matTooltip]="'global.button.saveEdit' | translate" [attr.aria-label]="'global.button.saveEdit' | translate">
+                            [appTooltip]="'global.button.saveEdit' | translate" [attr.aria-label]="'global.button.saveEdit' | translate">
                       <app-icona nome="check" />
                     </button>
                     <button type="button" class="btn btn-icona azione--annulla" (click)="undoDettaglioSpesa(d)" data-testid="annulla"
-                            [matTooltip]="'global.button.undo' | translate" [attr.aria-label]="'global.button.undo' | translate">
+                            [appTooltip]="'global.button.undo' | translate" [attr.aria-label]="'global.button.undo' | translate">
                       <app-icona nome="close" />
                     </button>
                   }
@@ -111,12 +104,12 @@
                   </button>
                   @if (!disabilita()) {
                     <button class="btn btn-icona" type="button" (click)="editDettaglioSpesa(d)" data-testid="modifica"
-                            [matTooltip]="'global.button.edit' | translate" [attr.aria-label]="'global.button.edit' | translate">
+                            [appTooltip]="'global.button.edit' | translate" [attr.aria-label]="'global.button.edit' | translate">
                       <app-icona nome="edit" />
                     </button>
                     @if (validazione === 'N') {
                       <button type="button" class="btn btn-icona azione--elimina" (click)="confirmDeleteDettaglioSpesa(d)" data-testid="elimina"
-                              [matTooltip]="'global.button.remove' | translate" [attr.aria-label]="'global.button.remove' | translate">
+                              [appTooltip]="'global.button.remove' | translate" [attr.aria-label]="'global.button.remove' | translate">
                         <app-icona nome="delete" />
                       </button>
                     }
@@ -134,29 +127,24 @@
         @let n = editorNuova.bozza();
         <div class="riga riga--modifica dettagli__nuova" data-testid="nuova-riga">
           <div class="riga__corpo modulo">
-            <mat-form-field class="c-3" subscriptSizing="dynamic">
-              <mat-label>{{ 'rimborso-missione-dettagli.form.dettaglio-spese.data' | translate }}</mat-label>
-              <input matInput [matDatepicker]="picker" [min]="inizioMissione" [max]="fineMissione" placeholder="gg/mm/aaaa"
-                     [value]="dataNuova()" (dateInput)="onChangeDataNuova($event.value)" data-testid="data" />
-              <mat-datepicker-toggle matIconSuffix [for]="picker" />
-              <mat-datepicker #picker />
-            </mat-form-field>
+            <app-campo class="c-3" [etichetta]="'rimborso-missione-dettagli.form.dettaglio-spese.data' | translate">
+              <app-data [min]="inizioMissione" [max]="fineMissione"
+                     [value]="dataNuova()" (valueChange)="onChangeDataNuova($event)" testid="data" />
+            </app-campo>
             <app-select-tipo-spesa class="c-9" etichetta="rimborso-missione-dettagli.form.dettaglio-spese.tipologia-spesa"
                                    [tipi]="tipiSpesa()" [valore]="n.cdTiSpesa" [disabilitato]="!tipiSpesa().length" (cambio)="onChangeTipoSpesa($event)" />
             @if (flagNuova().pasto) {
-              <mat-form-field class="c-12" subscriptSizing="dynamic">
-                <mat-label>{{ 'rimborso-missione-dettagli.form.dettaglio-spese.tipologia-pasto' | translate }}</mat-label>
-                <mat-select [value]="n.cdTiPasto" (selectionChange)="aggiornaNuova('cdTiPasto', $event.value)" [disabled]="!tipiPasto().length" data-testid="tipo-pasto">
+              <app-campo class="c-12" [etichetta]="'rimborso-missione-dettagli.form.dettaglio-spese.tipologia-pasto' | translate">
+                <select appCampo [appScelta]="n.cdTiPasto" (sceltaChange)="aggiornaNuova('cdTiPasto', $event)" [disabled]="!tipiPasto().length" data-testid="tipo-pasto">
                   @for (p of tipiPasto(); track p.cd_ti_pasto) {
-                    <mat-option [value]="p.cd_ti_pasto">{{ etichettaPasto(p) }}</mat-option>
+                    <option [appOpzione]="p.cd_ti_pasto">{{ etichettaPasto(p) }}</option>
                   }
-                </mat-select>
-              </mat-form-field>
+                </select>
+              </app-campo>
             }
-            <mat-form-field class="c-12" subscriptSizing="dynamic">
-              <mat-label>{{ 'rimborso-missione-dettagli.form.dettaglio-spese.ds-spesa' | translate }}</mat-label>
-              <textarea matInput rows="1" [formField]="editorNuova.campi.dsSpesa" data-testid="ds-spesa"></textarea>
-            </mat-form-field>
+            <app-campo class="c-12" [etichetta]="'rimborso-missione-dettagli.form.dettaglio-spese.ds-spesa' | translate">
+              <textarea appCampo rows="1" [formField]="editorNuova.campi.dsSpesa" data-testid="ds-spesa"></textarea>
+            </app-campo>
             @if (!flagNuova().rimborso) {
               <div class="c-9 modulo__spunte">
                 <app-spunta [checked]="n.flSpesaAnticipata === 'S'" (cambio)="spuntaNuova('flSpesaAnticipata', $event.checked)" data-testid="anticipata">
@@ -167,28 +155,25 @@
                 </app-spunta>
               </div>
             }
-            <mat-form-field class="c-3" [style.grid-column]="flagNuova().rimborso ? '10 / span 3' : null" subscriptSizing="dynamic">
-              <mat-label>{{ 'rimborso-missione-dettagli.form.dettaglio-spese.importo' | translate }}</mat-label>
-              <input matInput type="number" step="0.01" class="al-destra" [formField]="editorNuova.campi.importoEuro" data-testid="importo" />
-            </mat-form-field>
+            <app-campo class="c-3" [style.grid-column]="flagNuova().rimborso ? '10 / span 3' : null" [etichetta]="'rimborso-missione-dettagli.form.dettaglio-spese.importo' | translate">
+              <input appCampo type="number" step="0.01" class="al-destra" [formField]="editorNuova.campi.importoEuro" data-testid="importo" />
+            </app-campo>
             @if (flagNuova().rimborso) {
-              <mat-form-field class="c-3" subscriptSizing="dynamic">
-                <mat-label>{{ 'rimborso-missione-dettagli.form.dettaglio-spese.km' | translate }}</mat-label>
-                <input matInput inputmode="numeric" class="al-destra" [formField]="editorNuova.campi.kmPercorsi" #campoKmNuova (input)="onChangeKmNuova(campoKmNuova.value)" data-testid="km" />
-              </mat-form-field>
-              <mat-form-field class="c-9" subscriptSizing="dynamic">
-                <mat-label>{{ 'rimborso-missione-dettagli.form.dettaglio-spese.localita-spostamento' | translate }}</mat-label>
-                <input matInput [formField]="editorNuova.campi.localitaSpostamento" data-testid="localita" />
-              </mat-form-field>
+              <app-campo class="c-3" [etichetta]="'rimborso-missione-dettagli.form.dettaglio-spese.km' | translate">
+                <input appCampo inputmode="numeric" class="al-destra" [formField]="editorNuova.campi.kmPercorsi" #campoKmNuova (input)="onChangeKmNuova(campoKmNuova.value)" data-testid="km" />
+              </app-campo>
+              <app-campo class="c-9" [etichetta]="'rimborso-missione-dettagli.form.dettaglio-spese.localita-spostamento' | translate">
+                <input appCampo [formField]="editorNuova.campi.localitaSpostamento" data-testid="localita" />
+              </app-campo>
             }
           </div>
           <div class="riga__azioni">
             <button type="button" class="btn btn-icona azione--salva" (click)="insertDettaglioSpesa()" data-testid="salva"
-                    [matTooltip]="'global.button.saveEdit' | translate" [attr.aria-label]="'global.button.saveEdit' | translate">
+                    [appTooltip]="'global.button.saveEdit' | translate" [attr.aria-label]="'global.button.saveEdit' | translate">
               <app-icona nome="check" />
             </button>
             <button type="button" class="btn btn-icona azione--annulla" (click)="undoAddDettaglioSpesa()" data-testid="annulla"
-                    [matTooltip]="'global.button.undo' | translate" [attr.aria-label]="'global.button.undo' | translate">
+                    [appTooltip]="'global.button.undo' | translate" [attr.aria-label]="'global.button.undo' | translate">
               <app-icona nome="close" />
             </button>
           </div>

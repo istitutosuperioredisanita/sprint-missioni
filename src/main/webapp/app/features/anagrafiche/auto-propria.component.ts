@@ -15,10 +15,7 @@ import {
   maxLength,
   validate,
 } from "@angular/forms/signals";
-import { MatFormFieldModule } from "@angular/material/form-field";
-import { MatInputModule } from "@angular/material/input";
-import { MatTableModule } from "@angular/material/table";
-import { MatTooltipModule } from "@angular/material/tooltip";
+import { TooltipDirective } from "../../shared/tooltip/tooltip.directive";
 import { TranslatePipe } from "@ngx-translate/core";
 
 import { isApplicationError } from "../../core/http/app-error.interceptor";
@@ -33,6 +30,7 @@ import {
 } from "./anagrafiche.service";
 import { IconaComponent } from "../../shared/icona/icona.component";
 import { CaricamentoComponent } from '../../shared/caricamento/caricamento.component';
+import { CAMPI } from '../../shared/campo';
 
 /** Campi modificabili in linea. */
 interface ValoriAuto {
@@ -69,11 +67,9 @@ interface Riga {
   imports: [
     IconaComponent,
     FormField,
-    MatFormFieldModule,
-    MatInputModule,
+    ...CAMPI,
     CaricamentoComponent,
-    MatTableModule,
-    MatTooltipModule,
+    TooltipDirective,
     TranslatePipe,
     UtenteLavoroComponent,
   ],

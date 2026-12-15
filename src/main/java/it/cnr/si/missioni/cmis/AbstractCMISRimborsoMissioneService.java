@@ -94,8 +94,6 @@ public abstract class AbstractCMISRimborsoMissioneService implements CMISRimbors
     @Autowired
     protected RimborsoMissioneService rimborsoMissioneService;
     @Autowired
-    protected UtentiPresidenteSpecialiService utentiPresidenteSpecialeService;
-    @Autowired
     protected RimborsoMissioneDettagliService rimborsoMissioneDettagliService;
     @Autowired
     private OrdineMissioneRepository ordineMissioneRepository;

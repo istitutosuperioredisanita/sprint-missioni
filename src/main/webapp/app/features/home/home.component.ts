@@ -4,10 +4,7 @@ import { DocumentoConStato, iconaFlussoTesto, statoRespinto, tonoFlussoTesto } f
 import { StatoElencoService } from '../../core/elenchi/stato-elenco.service';
 import { DataItPipe } from '../../core/date/date-utils.service';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTableModule } from '@angular/material/table';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { TooltipDirective } from '../../shared/tooltip/tooltip.directive';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 
@@ -29,13 +26,13 @@ import {
 import { AnnullamentoHome, dataRelease, HomeService } from './home.service';
 import { IconaComponent } from '../../shared/icona/icona.component';
 import { BarraAvanzamentoComponent } from '../../shared/caricamento/barra-avanzamento.component';
+import { CAMPI } from '../../shared/campo';
 
 /** Riquadro pronto per il template: sezione con le righe gia' filtrate e le colonne visibili. */
 interface RiquadroHome {
   sezione: SezioneHome;
   righe: AnnullamentoHome[];
   colonne: ColonnaHome[];
-  idColonne: string[];
 }
 
 /**
@@ -49,11 +46,9 @@ interface RiquadroHome {
   imports: [IconaComponent, StatoChipComponent,
     DataItPipe,
     NgTemplateOutlet,
-    MatFormFieldModule,
+    ...CAMPI,
     BarraAvanzamentoComponent,
-    MatSelectModule,
-    MatTableModule,
-    MatTooltipModule,
+    TooltipDirective,
     TranslatePipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -119,7 +114,7 @@ export class HomeComponent implements OnInit {
       const tutte = liste[sezione.fonte] ?? [];
       const righe = sezione.filtro ? tutte.filter((r) => r.statoFlussoRitornoHome === sezione.filtro) : tutte;
       const colonne = sezione.colonne.filter((c) => special || !c.soloSpeciale);
-      return { sezione, righe, colonne, idColonne: colonne.map((c) => c.id) };
+      return { sezione, righe, colonne };
     });
   });
 

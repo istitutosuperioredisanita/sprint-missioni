@@ -1,4 +1,4 @@
-<section class="dettagli mat-typography" data-testid="dettagli-ordine">
+<section class="dettagli" data-testid="dettagli-ordine">
   <h2 class="dettagli__titolo">{{ 'ordine-missione-dettagli.title' | translate: titoloParams() }}</h2>
 
   @if (account(); as a) {
@@ -16,23 +16,21 @@
                 <div class="riga__corpo modulo">
                   <app-select-tipo-spesa class="c-12" etichetta="ordine-missione-dettagli.form.dettaglio-spese.tipologia-spesa"
                                          [tipi]="tipiSpesa()" [valore]="e.bozza().cdTiSpesa" (cambio)="onChangeTipoSpesa(d, $event)" />
-                  <mat-form-field class="c-9" subscriptSizing="dynamic">
-                    <mat-label>{{ 'ordine-missione-dettagli.form.dettaglio-spese.ds-spesa' | translate }}</mat-label>
-                    <textarea matInput rows="1" [formField]="e.campi.dsSpesa" data-testid="ds-spesa"></textarea>
-                  </mat-form-field>
-                  <mat-form-field class="c-3" subscriptSizing="dynamic">
-                    <mat-label>{{ 'ordine-missione-dettagli.form.dettaglio-spese.importo' | translate }}</mat-label>
-                    <input matInput type="number" step="0.01" class="al-destra" [formField]="e.campi.importoEuro" data-testid="importo" />
-                  </mat-form-field>
+                  <app-campo class="c-9" [etichetta]="'ordine-missione-dettagli.form.dettaglio-spese.ds-spesa' | translate">
+                    <textarea appCampo rows="1" [formField]="e.campi.dsSpesa" data-testid="ds-spesa"></textarea>
+                  </app-campo>
+                  <app-campo class="c-3" [etichetta]="'ordine-missione-dettagli.form.dettaglio-spese.importo' | translate">
+                    <input appCampo type="number" step="0.01" class="al-destra" [formField]="e.campi.importoEuro" data-testid="importo" />
+                  </app-campo>
                 </div>
                 <div class="riga__azioni">
                   @if (!disabilita()) {
                     <button type="button" class="btn btn-icona azione--salva" (click)="modifyDettaglioSpesa(d)" data-testid="salva"
-                            [matTooltip]="'global.button.saveEdit' | translate" [attr.aria-label]="'global.button.saveEdit' | translate">
+                            [appTooltip]="'global.button.saveEdit' | translate" [attr.aria-label]="'global.button.saveEdit' | translate">
                       <app-icona nome="check" />
                     </button>
                     <button type="button" class="btn btn-icona azione--annulla" (click)="undoDettaglioSpesa(d)" data-testid="annulla"
-                            [matTooltip]="'global.button.undo' | translate" [attr.aria-label]="'global.button.undo' | translate">
+                            [appTooltip]="'global.button.undo' | translate" [attr.aria-label]="'global.button.undo' | translate">
                       <app-icona nome="close" />
                     </button>
                   }
@@ -52,12 +50,12 @@
                 <div class="riga__azioni">
                   @if (!disabilita()) {
                     <button class="btn btn-icona" type="button" (click)="editDettaglioSpesa(d)" data-testid="modifica"
-                            [matTooltip]="'global.button.edit' | translate" [attr.aria-label]="'global.button.edit' | translate">
+                            [appTooltip]="'global.button.edit' | translate" [attr.aria-label]="'global.button.edit' | translate">
                       <app-icona nome="edit" />
                     </button>
                     @if (validazione === 'N') {
                       <button type="button" class="btn btn-icona azione--elimina" (click)="confirmDeleteDettaglioSpesa(d)" data-testid="elimina"
-                              [matTooltip]="'global.button.remove' | translate" [attr.aria-label]="'global.button.remove' | translate">
+                              [appTooltip]="'global.button.remove' | translate" [attr.aria-label]="'global.button.remove' | translate">
                         <app-icona nome="delete" />
                       </button>
                     }
@@ -76,22 +74,20 @@
           <div class="riga__corpo modulo">
             <app-select-tipo-spesa class="c-12" etichetta="ordine-missione-dettagli.form.dettaglio-spese.tipologia-spesa"
                                    [tipi]="tipiSpesa()" [valore]="n.bozza().cdTiSpesa" [disabilitato]="!tipiSpesa().length" (cambio)="onChangeTipoSpesa(null, $event)" />
-            <mat-form-field class="c-9" subscriptSizing="dynamic">
-              <mat-label>{{ 'ordine-missione-dettagli.form.dettaglio-spese.ds-spesa' | translate }}</mat-label>
-              <textarea matInput rows="1" [formField]="n.campi.dsSpesa" data-testid="ds-spesa"></textarea>
-            </mat-form-field>
-            <mat-form-field class="c-3" subscriptSizing="dynamic">
-              <mat-label>{{ 'ordine-missione-dettagli.form.dettaglio-spese.importo' | translate }}</mat-label>
-              <input matInput type="number" step="0.01" class="al-destra" [formField]="n.campi.importoEuro" data-testid="importo" />
-            </mat-form-field>
+            <app-campo class="c-9" [etichetta]="'ordine-missione-dettagli.form.dettaglio-spese.ds-spesa' | translate">
+              <textarea appCampo rows="1" [formField]="n.campi.dsSpesa" data-testid="ds-spesa"></textarea>
+            </app-campo>
+            <app-campo class="c-3" [etichetta]="'ordine-missione-dettagli.form.dettaglio-spese.importo' | translate">
+              <input appCampo type="number" step="0.01" class="al-destra" [formField]="n.campi.importoEuro" data-testid="importo" />
+            </app-campo>
           </div>
           <div class="riga__azioni">
             <button type="button" class="btn btn-icona azione--salva" (click)="insertDettaglioSpesa()" data-testid="salva"
-                    [matTooltip]="'global.button.saveEdit' | translate" [attr.aria-label]="'global.button.saveEdit' | translate">
+                    [appTooltip]="'global.button.saveEdit' | translate" [attr.aria-label]="'global.button.saveEdit' | translate">
               <app-icona nome="check" />
             </button>
             <button type="button" class="btn btn-icona azione--annulla" (click)="undoAddDettaglioSpesa()" data-testid="annulla"
-                    [matTooltip]="'global.button.undo' | translate" [attr.aria-label]="'global.button.undo' | translate">
+                    [appTooltip]="'global.button.undo' | translate" [attr.aria-label]="'global.button.undo' | translate">
               <app-icona nome="close" />
             </button>
           </div>

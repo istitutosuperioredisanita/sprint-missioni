@@ -1,9 +1,6 @@
 import { DataItPipe } from '../../core/date/date-utils.service';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 
@@ -15,6 +12,7 @@ import { AnnullamentoOrdine, MandatoAnticipo, Missione } from './annullamenti.se
 import { StatoAnnullamentoComponent } from './stato-annullamento.component';
 import { IconaComponent } from '../../shared/icona/icona.component';
 import { SpuntaComponent } from '../../shared/spunta/spunta.component';
+import { CAMPI } from '../../shared/campo';
 
 /**
  * Annullamento di un ordine di missione (rotta '#/annullamento-ordine-missione/:idMissione?/:validazione?').
@@ -24,9 +22,7 @@ import { SpuntaComponent } from '../../shared/spunta/spunta.component';
   imports: [IconaComponent, FormField,
     DataItPipe,
     SpuntaComponent,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
+    ...CAMPI,
     TranslatePipe,
     InfoAccountComponent,
     RiepilogoMissioneComponent,

@@ -1,4 +1,4 @@
-<section class="anagrafica mat-typography">
+<section class="anagrafica">
   <app-utente-lavoro (utente)="selectUtente($event)" />
 
   @if (utente(); as u) {
@@ -17,96 +17,90 @@
       <div class="anagrafica__state"><app-caricamento /></div>
     } @else {
       <div class="scorrimento-orizzontale">
-        <table mat-table class="anagrafica__table" [dataSource]="righe()">
-          <ng-container matColumnDef="marca">
-            <th mat-header-cell *matHeaderCellDef>{{ 'autoPropria.form.marca' | translate }}</th>
-            <td mat-cell *matCellDef="let r">
-              @if (r.editor; as e) {
-                <mat-form-field subscriptSizing="dynamic">
-                  <input matInput [formField]="e.modulo.marca"
-                         [attr.aria-label]="'autoPropria.form.marca' | translate" />
-                </mat-form-field>
-              } @else {
-                {{ r.auto.marca }}
-              }
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="modello">
-            <th mat-header-cell *matHeaderCellDef>{{ 'autoPropria.form.modello' | translate }}</th>
-            <td mat-cell *matCellDef="let r">
-              @if (r.editor; as e) {
-                <mat-form-field subscriptSizing="dynamic">
-                  <input matInput [formField]="e.modulo.modello"
-                         [attr.aria-label]="'autoPropria.form.modello' | translate" />
-                </mat-form-field>
-              } @else {
-                {{ r.auto.modello }}
-              }
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="targa">
-            <th mat-header-cell *matHeaderCellDef>{{ 'autoPropria.form.targa' | translate }}</th>
-            <td mat-cell *matCellDef="let r">
-              @if (r.editor; as e) {
-                <mat-form-field subscriptSizing="dynamic">
-                  <input matInput [formField]="e.modulo.targa" #campoTarga (input)="cercaDatiTarga(r, campoTarga.value)"
-                         [attr.aria-label]="'autoPropria.form.targa' | translate" />
-                  @if (e.valori().targa && !targaValida(e.valori().targa)) {
-                    <mat-hint class="anagrafica__danger">{{ 'autoPropria.messages.validate.targa.pattern' | translate }}</mat-hint>
+        <table class="table anagrafica__table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'autoPropria.form.marca' | translate }}</th>
+              <th scope="col">{{ 'autoPropria.form.modello' | translate }}</th>
+              <th scope="col">{{ 'autoPropria.form.targa' | translate }}</th>
+              <th scope="col">{{ 'autoPropria.form.polizzaAssicurativa' | translate }}</th>
+              <th scope="col"><span class="visually-hidden">{{ 'global.button.azioni' | translate }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of righe(); track r) {
+              <tr class="anagrafica__riga">
+                <td>
+                  @if (r.editor; as e) {
+                    <app-campo>
+                      <input appCampo [formField]="e.modulo.marca"
+                             [attr.aria-label]="'autoPropria.form.marca' | translate" />
+                    </app-campo>
+                  } @else {
+                    {{ r.auto.marca }}
                   }
-                </mat-form-field>
-              } @else {
-                {{ r.auto.targa }}
-              }
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="polizzaAssicurativa">
-            <th mat-header-cell *matHeaderCellDef>{{ 'autoPropria.form.polizzaAssicurativa' | translate }}</th>
-            <td mat-cell *matCellDef="let r">
-              @if (r.editor; as e) {
-                <mat-form-field subscriptSizing="dynamic">
-                  <input matInput [formField]="e.modulo.polizzaAssicurativa"
-                         [attr.aria-label]="'autoPropria.form.polizzaAssicurativa' | translate" />
-                </mat-form-field>
-              } @else {
-                {{ r.auto.polizzaAssicurativa }}
-              }
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="azioni">
-            <th mat-header-cell *matHeaderCellDef></th>
-            <td mat-cell *matCellDef="let r" class="anagrafica__buttons">
-              @if (r.editor; as e) {
-                <button class="btn btn-icona" type="button" data-testid="salva" [disabled]="!canSave(r)" (click)="save(r)"
-                        [matTooltip]="'global.button.saveEdit' | translate" [attr.aria-label]="'global.button.saveEdit' | translate">
-                  <app-icona style="color: green" nome="check" />
-                </button>
-                <button class="btn btn-icona" type="button" (click)="undo(r)"
-                        [matTooltip]="'global.button.undo' | translate" [attr.aria-label]="'global.button.undo' | translate">
-                  <app-icona style="color: orange" nome="close" />
-                </button>
-              } @else {
-                <button class="btn btn-icona" type="button" (click)="edit(r)"
-                        [matTooltip]="'global.button.edit' | translate" [attr.aria-label]="'global.button.edit' | translate">
-                  <app-icona nome="edit" />
-                </button>
-                <button class="btn btn-icona" type="button" (click)="confirmDelete(r)"
-                        [matTooltip]="'global.button.remove' | translate" [attr.aria-label]="'global.button.remove' | translate">
-                  <app-icona style="color: red" nome="delete" />
-                </button>
-              }
-            </td>
-          </ng-container>
-
-          <tr mat-header-row *matHeaderRowDef="columns"></tr>
-          <tr mat-row *matRowDef="let row; columns: columns"></tr>
-          <tr class="mat-mdc-row" *matNoDataRow>
-            <td class="mat-mdc-cell" [attr.colspan]="columns.length">{{ 'autoPropria.nessuna' | translate }}</td>
-          </tr>
+                </td>
+                <td>
+                  @if (r.editor; as e) {
+                    <app-campo>
+                      <input appCampo [formField]="e.modulo.modello"
+                             [attr.aria-label]="'autoPropria.form.modello' | translate" />
+                    </app-campo>
+                  } @else {
+                    {{ r.auto.modello }}
+                  }
+                </td>
+                <td>
+                  @if (r.editor; as e) {
+                    <app-campo>
+                      <input appCampo [formField]="e.modulo.targa" #campoTarga (input)="cercaDatiTarga(r, campoTarga.value)"
+                             [attr.aria-label]="'autoPropria.form.targa' | translate" />
+                      @if (e.valori().targa && !targaValida(e.valori().targa)) {
+                        <span campoAiuto class="anagrafica__danger">{{ 'autoPropria.messages.validate.targa.pattern' | translate }}</span>
+                      }
+                    </app-campo>
+                  } @else {
+                    {{ r.auto.targa }}
+                  }
+                </td>
+                <td>
+                  @if (r.editor; as e) {
+                    <app-campo>
+                      <input appCampo [formField]="e.modulo.polizzaAssicurativa"
+                             [attr.aria-label]="'autoPropria.form.polizzaAssicurativa' | translate" />
+                    </app-campo>
+                  } @else {
+                    {{ r.auto.polizzaAssicurativa }}
+                  }
+                </td>
+                <td class="anagrafica__buttons">
+                  @if (r.editor; as e) {
+                    <button class="btn btn-icona" type="button" data-testid="salva" [disabled]="!canSave(r)" (click)="save(r)"
+                            [appTooltip]="'global.button.saveEdit' | translate" [attr.aria-label]="'global.button.saveEdit' | translate">
+                      <app-icona class="icona--successo" nome="check" />
+                    </button>
+                    <button class="btn btn-icona" type="button" (click)="undo(r)"
+                            [appTooltip]="'global.button.undo' | translate" [attr.aria-label]="'global.button.undo' | translate">
+                      <app-icona class="icona--avviso" nome="close" />
+                    </button>
+                  } @else {
+                    <button class="btn btn-icona" type="button" (click)="edit(r)"
+                            [appTooltip]="'global.button.edit' | translate" [attr.aria-label]="'global.button.edit' | translate">
+                      <app-icona nome="edit" />
+                    </button>
+                    <button class="btn btn-icona" type="button" (click)="confirmDelete(r)"
+                            [appTooltip]="'global.button.remove' | translate" [attr.aria-label]="'global.button.remove' | translate">
+                      <app-icona class="icona--pericolo" nome="delete" />
+                    </button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td [attr.colspan]="columns.length">{{ 'autoPropria.nessuna' | translate }}</td>
+              </tr>
+            }
+          </tbody>
         </table>
       </div>
     }

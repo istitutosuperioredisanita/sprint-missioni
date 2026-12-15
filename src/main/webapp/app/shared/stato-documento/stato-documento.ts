@@ -46,7 +46,7 @@ export function iconaStato(stato: string | null | undefined): string {
   }
 }
 
-/** Stato del flusso di firma: INS (non inviato), INV, FPF, APP, RUO, RUS, ANN. */
+/** Stato del flusso di firma: INS (non inviato), INV, FPF, APP, RUO, RUS e gli annullamenti ANN, ANA, ANC. */
 export function tonoFlusso(flusso: string | null | undefined): TonoStato {
   switch (flusso) {
     case 'INV':
@@ -57,6 +57,8 @@ export function tonoFlusso(flusso: string | null | undefined): TonoStato {
     case 'RUO':
     case 'RUS':
     case 'ANN':
+    case 'ANA':
+    case 'ANC':
       return 'errore';
     default:
       return 'neutro';
@@ -76,6 +78,8 @@ export function iconaFlusso(flusso: string | null | undefined): string {
     case 'RUS':
       return 'report';
     case 'ANN':
+    case 'ANA':
+    case 'ANC':
       return 'block';
     default:
       return 'schedule';
@@ -178,3 +182,6 @@ export function aspettoStatoDocumento(d: DocumentoConStato | null | undefined): 
   if (respingimento(d)) return { tono: 'errore', icona: 'report' };
   return { tono: tonoStato(d?.stato), icona: iconaStato(d?.stato) };
 }
+
+/** Codici di annullamento, usati sia per lo stato del documento sia per quello del flusso. */
+export const STATI_ANNULLATO: readonly string[] = ['ANN', 'ANA', 'ANC'];

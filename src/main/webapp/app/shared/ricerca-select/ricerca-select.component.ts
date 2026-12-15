@@ -1,7 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
+import { CAMPI } from '../campo';
 import { IconaComponent } from '../icona/icona.component';
 
 /** Voce dell'elenco: valore (codice o id) e testo mostrato. */
@@ -17,42 +15,40 @@ function normalizza(testo: string): string {
 }
 
 /**
- * Selezione con ricerca nel testo : si scrive per filtrare l'elenco e si sceglie
+ * Selezione con ricerca nel testo, con l'aspetto dell'autocomplete di Bootstrap Italia: si scrive per filtrare l'elenco e si sceglie
  * una voce; con `azzerabile` compare il pulsante per svuotare (allow-clear).
  * valoreChange parte a ogni cambio (scelta o azzeramento), selezionato solo quando si sceglie una voce (on-select).
  */
 @Component({
   selector: 'app-ricerca-select',
-  imports: [IconaComponent, MatAutocompleteModule, MatFormFieldModule, MatInputModule],
+  imports: [IconaComponent, ...CAMPI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <mat-form-field subscriptSizing="dynamic" class="ricerca">
-      <mat-label>{{ etichetta() }}</mat-label>
+    <app-campo class="ricerca" [etichetta]="etichetta()">
       <input
-        matInput
+        appCampo
         type="text"
-        autocomplete="off"
         [attr.data-testid]="testid()"
         [value]="inModifica() ? filtro() : testoValore()"
         [disabled]="disabilitato()"
-        [matAutocomplete]="auto"
+        [appSuggerimentiPer]="elenco"
         (focus)="inizia($event)"
         #campoTesto (input)="scrivi(campoTesto.value)"
       />
       @if (azzerabile() && valore() !== null && valore() !== undefined && valore() !== '' && !disabilitato()) {
-        <button matIconSuffix type="button" class="btn btn-icona ricerca__azzera" aria-label="Svuota" (click)="azzera($event)">
+        <button campoDopo type="button" class="btn btn-icona ricerca__azzera" aria-label="Svuota" (click)="azzera($event)">
           <app-icona nome="close" />
         </button>
       }
-      <mat-autocomplete #auto="matAutocomplete" (optionSelected)="scegli($event.option.value)" (closed)="inModifica.set(false)">
+      <app-suggerimenti #elenco [etichetta]="etichetta()" (scelto)="scegli($event)" (chiuso)="inModifica.set(false)">
         @for (o of mostrate(); track o.valore) {
-          <mat-option [value]="o.valore">{{ o.testo }}</mat-option>
+          <li [appSuggerimento]="o.valore">{{ o.testo }}</li>
         }
         @if (filtrate().length > mostrate().length) {
-          <mat-option disabled class="ricerca__altri">Altri {{ filtrate().length - mostrate().length }} risultati: continua a scrivere per restringere la ricerca</mat-option>
+          <li appSuggerimento disabilitato class="ricerca__altri">Altri {{ filtrate().length - mostrate().length }} risultati: continua a scrivere per restringere la ricerca</li>
         }
-      </mat-autocomplete>
-    </mat-form-field>
+      </app-suggerimenti>
+    </app-campo>
   `,
   styles: `
     :host {
@@ -62,7 +58,7 @@ function normalizza(testo: string): string {
       width: 100%;
     }
     .ricerca__azzera {
-      color: var(--mat-sys-on-surface-variant, #5d7083);
+      color: #5d7083;
     }
     .ricerca__azzera app-icona {
       font-size: 18px;
@@ -113,7 +109,8 @@ export class RicercaSelectComponent<V extends string | number = string | number>
     this.inModifica.set(true);
   }
 
-  protected scegli(valore: V): void {
+  protected scegli(scelto: unknown): void {
+    const valore = scelto as V;
     this.inModifica.set(false);
     this.valoreChange.emit(valore);
     this.selezionato.emit(valore);

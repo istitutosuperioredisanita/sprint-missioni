@@ -46,4 +46,36 @@ describe('ExcelExportService', () => {
     ctrl.expectOne((r) => r.params.get('username') === 'c').flush({ cognome: 'Verdi' });
     expect(await seconda).toEqual({ a: 'Rossi Mario', b: 'Bianchi Anna', c: 'Verdi' });
   });
+
+  it('export: stato colorato come il chip, testo ripulito, righe a capo senza altezza fissa', async () => {
+    let blob: Blob | null = null;
+    const crea = vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => {
+      blob = b as Blob;
+      return 'blob:x';
+    });
+    const revoca = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    const clic = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    const righe = [
+      { stato: 'Definitivo', tono: 'ok' as const, oggetto: 'breve ' },
+      { stato: 'Inserito', tono: 'neutro' as const, oggetto: 'un oggetto molto lungo che va sicuramente a capo nella colonna stretta' },
+    ];
+    await excel.export('prova', 'Foglio', [
+      { header: 'Stato', value: (r) => r.stato, tono: (r) => r.tono },
+      { header: 'Oggetto', value: (r) => r.oggetto, maxWidth: 20 },
+    ], righe, { title: 'Titolo' });
+    const ExcelJS = await import('exceljs');
+    const wb = new ((ExcelJS as unknown as { default?: typeof ExcelJS }).default ?? ExcelJS).Workbook();
+    await wb.xlsx.load(await blob!.arrayBuffer());
+    const foglio = wb.worksheets[0];
+    const stato = foglio.getRow(4).getCell(1);
+    expect((stato.fill as { fgColor: { argb: string } }).fgColor.argb).toBe('FFD9F2E6');
+    expect(stato.font.color?.argb).toBe('FF004D33');
+    expect(foglio.getRow(4).getCell(2).value).toBe('breve');
+    expect(foglio.getRow(4).height).toBe(18);
+    expect(foglio.getRow(5).height).toBeUndefined();
+    expect((foglio.getRow(3).getCell(1).fill as { fgColor: { argb: string } }).fgColor.argb).toBe('FF0066CC');
+    crea.mockRestore();
+    revoca.mockRestore();
+    clic.mockRestore();
+  });
 });

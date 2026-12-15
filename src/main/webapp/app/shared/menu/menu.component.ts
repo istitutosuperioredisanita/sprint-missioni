@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, ViewEncapsulation, computed, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { MatMenuModule } from '@angular/material/menu';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
+import { ConnectedPosition } from '@angular/cdk/overlay';
 import { NavigationEnd, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { filter, map } from 'rxjs';
@@ -20,7 +21,7 @@ const flag = (valore: unknown) => !!valore;
  */
 @Component({
   selector: 'app-menu',
-  imports: [IconaComponent, MatMenuModule, TranslatePipe],
+  imports: [IconaComponent, CdkMenu, CdkMenuItem, CdkMenuTrigger, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // i pannelli dei menu sono nell'overlay, fuori dal componente: gli stili non sono incapsulati
   encapsulation: ViewEncapsulation.None,
@@ -43,6 +44,16 @@ export class MenuComponent implements OnInit {
   readonly definitivo = input(false, { transform: flag });
   /** isUserNotKeycloak: il pulsante Esci c'e' solo con il login locale */
   readonly locale = input(false, { transform: flag });
+
+  /** Pannelli sotto il pulsante: allineati a sinistra (barra) o a destra (lingua, fascia slim). */
+  readonly posizioneSinistra: ConnectedPosition[] = [
+    { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
+    { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom' },
+  ];
+  readonly posizioneDestra: ConnectedPosition[] = [
+    { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top' },
+    { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom' },
+  ];
 
   /** Sotto 992px le voci sono in un pannello laterale che si apre con il pulsante a tre righe. */
   readonly aperto = signal(false);

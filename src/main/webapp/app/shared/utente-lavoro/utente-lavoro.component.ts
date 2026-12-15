@@ -1,9 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, OnInit, output, signal } from '@angular/core';
-import { FormField, form } from '@angular/forms/signals';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { DateService } from '../../core/date/date-utils.service';
@@ -11,6 +6,7 @@ import { AccountUtente, Persona, UnitaOrganizzativa } from '../../core/modelli/m
 import { ProxyService } from '../../core/proxy/proxy.service';
 import { MINIMO_CARATTERI_RICERCA, normalizzaTesto } from '../../core/proxy/testo';
 import { SessioneAppService } from '../../core/sessione/sessione-app.service';
+import { CAMPI } from '../campo';
 import { IconaComponent } from '../icona/icona.component';
 import { BarraAvanzamentoComponent } from '../caricamento/barra-avanzamento.component';
 
@@ -42,45 +38,44 @@ export interface SceltaUtenteLavoro {
  */
 @Component({
   selector: 'app-utente-lavoro',
-  imports: [IconaComponent, FormField, MatAutocompleteModule, MatFormFieldModule, MatInputModule, BarraAvanzamentoComponent, MatSelectModule, TranslatePipe],
+  imports: [IconaComponent, ...CAMPI, BarraAvanzamentoComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (uos().length) {
       <div class="utente-lavoro">
-        <mat-form-field subscriptSizing="dynamic">
-          <mat-label>{{ 'missione.form.uo-userid-missione' | translate }}</mat-label>
-          <mat-select [value]="uo()" (valueChange)="selectUo($event)" data-testid="uo">
+        <app-campo [etichetta]="'missione.form.uo-userid-missione' | translate">
+          <select appCampo [appScelta]="uo()" (sceltaChange)="selectUo($event)" data-testid="uo">
             @for (u of uos(); track u.cd_unita_organizzativa) {
-              <mat-option [value]="u.cd_unita_organizzativa">{{ u.cd_unita_organizzativa }} {{ u.ds_unita_organizzativa }}</mat-option>
+              <option [appOpzione]="u.cd_unita_organizzativa">{{ u.cd_unita_organizzativa }} {{ u.ds_unita_organizzativa }}</option>
             }
-          </mat-select>
-        </mat-form-field>
+          </select>
+        </app-campo>
 
         @if (uo()) {
           <div class="utente-lavoro__persona">
-            <mat-form-field subscriptSizing="dynamic">
-              <mat-label>{{ 'missione.form.userid-missione' | translate }}</mat-label>
-              <input matInput data-testid="persona" [formField]="modulo.filtro" #campoPersona (input)="onTesto(campoPersona.value)" [matAutocomplete]="auto" autocomplete="off" />
+            <app-campo [etichetta]="'missione.form.userid-missione' | translate">
+              <input appCampo type="text" data-testid="persona" [value]="testoPersona()" #campoPersona (input)="onTesto(campoPersona.value)" [appSuggerimentiPer]="elenco" />
               @if (personaFacoltativa() && persona()) {
-                <button class="btn btn-icona" matIconSuffix type="button" (click)="clearPersona()" [attr.aria-label]="'global.button.remove' | translate">
+                <button class="btn btn-icona" campoDopo type="button" (click)="clearPersona()" [attr.aria-label]="'global.button.remove' | translate">
                   <app-icona nome="close" />
                 </button>
               }
               @if (!persona() && !cercando()) {
-                <mat-hint data-testid="suggerimento-persona">{{ 'missione.form.cerca-dipendente-suggerimento' | translate }}</mat-hint>
+                <span campoAiuto data-testid="suggerimento-persona">{{ 'missione.form.cerca-dipendente-suggerimento' | translate }}</span>
               }
-              <mat-autocomplete #auto="matAutocomplete" [displayWith]="descrizione" (optionSelected)="selectPersona($event.option.value)">
+              <!-- avvisi sulla ricerca sotto il campo (letti con il campo), non voci dell'elenco -->
+              @if (suggerimenti().length >= MAX_RISULTATI) {
+                <span campoAiuto class="utente-lavoro__altri" data-testid="altri-dipendenti">{{ 'missione.form.cerca-dipendente-altri' | translate }}</span>
+              }
+              @if (nessunRisultato()) {
+                <span campoAiuto class="utente-lavoro__altri" data-testid="nessun-dipendente" aria-live="polite">{{ 'missione.form.cerca-dipendente-nessuno' | translate }}</span>
+              }
+              <app-suggerimenti #elenco [etichetta]="'missione.form.userid-missione' | translate" (scelto)="selectPersona($event)">
                 @for (p of suggerimenti(); track p.uid) {
-                  <mat-option [value]="p">{{ descrizione(p) }}</mat-option>
+                  <li [appSuggerimento]="p">{{ descrizione(p) }}</li>
                 }
-                @if (suggerimenti().length >= MAX_RISULTATI) {
-                  <mat-option disabled class="utente-lavoro__altri" data-testid="altri-dipendenti">{{ 'missione.form.cerca-dipendente-altri' | translate }}</mat-option>
-                }
-                @if (nessunRisultato()) {
-                  <mat-option disabled class="utente-lavoro__altri" data-testid="nessun-dipendente">{{ 'missione.form.cerca-dipendente-nessuno' | translate }}</mat-option>
-                }
-              </mat-autocomplete>
-            </mat-form-field>
+              </app-suggerimenti>
+            </app-campo>
             @if (cercando()) {
               <div class="utente-lavoro__caricamento" data-testid="caricamento-persone">
                 <span>{{ 'missione.form.cerca-dipendente-in-corso' | translate }}</span>
@@ -109,7 +104,7 @@ export interface SceltaUtenteLavoro {
       flex-direction: column;
       gap: 4px;
       font-size: 13px;
-      color: rgba(0, 0, 0, 0.6);
+      color: #5d7083;
     }
     .utente-lavoro__altri {
       font-style: italic;
@@ -147,8 +142,9 @@ export class UtenteLavoroComponent implements OnInit {
   readonly nessunRisultato = signal(false);
   /** Campo di ricerca del dipendente: testo scritto oppure, dopo la scelta nel menu, il dipendente scelto. */
   private readonly ricerca = signal<{ filtro: string | Persona }>({ filtro: '' });
-  protected readonly modulo = form(this.ricerca);
   readonly filtro = computed(() => this.ricerca().filtro);
+  /** Testo del campo: quello scritto o, scelto il dipendente, la sua descrizione. */
+  protected readonly testoPersona = computed(() => this.descrizione(this.filtro()));
 
   private readonly destroyRef = inject(DestroyRef);
   private timerRicerca: ReturnType<typeof setTimeout> | undefined;
@@ -217,6 +213,7 @@ export class UtenteLavoroComponent implements OnInit {
    * Dalla prima lettera parte la ricerca sul server, dopo una breve attesa dell'ultima lettera.
    */
   onTesto(testo: string): void {
+    this.ricerca.set({ filtro: testo });
     if (this.personaFacoltativa() && testo === '' && this.persona()) this.clearPersona();
     this.azzeraRicerca();
     const uo = this.uo();
@@ -257,9 +254,11 @@ export class UtenteLavoroComponent implements OnInit {
     this.emitScelta();
   }
 
-  selectPersona(persona: Persona): void {
+  selectPersona(scelta: unknown): void {
+    const persona = scelta as Persona;
     this.azzeraRicerca();
     this.persona.set(persona);
+    this.ricerca.set({ filtro: persona });
     this.ricordaPersone([persona]);
     this.run(this.proxy.getPerson(persona.uid), (account) => {
       if (!account) return;

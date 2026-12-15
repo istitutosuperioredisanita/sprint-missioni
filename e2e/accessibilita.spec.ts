@@ -31,12 +31,12 @@ async function apri(page: Page, route: string) {
 }
 test('axe: login', async ({ page }) => { await mockBackend(page); await page.goto('/#/login'); await axe(page, 'login', 'app-login input'); });
 test('axe: home', async ({ page }) => { await mockBackend(page); await loginAndOpen(page, '/'); await axe(page, 'home', 'app-home'); });
-test('axe: elenco ordini', async ({ page }) => { await mockBackend(page); await loginAndOpen(page, '/elenco-ordini-missione'); await page.getByTestId('cerca').click(); await axe(page, 'elenco', 'tr.mat-mdc-row'); });
-test('axe: ordine di missione', async ({ page }) => { await backendOrdine(page, ORDINE_INS); await loginAndOpen(page, '/ordine-missione/2'); await axe(page, 'ordine', 'app-ordine-missione mat-form-field'); });
-test('axe: rimborso', async ({ page }) => { await backendOrdine(page, { ...ORDINE_INS, stato: 'DEF', statoFlusso: 'APP' }, { rimborso: null, anticipo: null }); await loginAndOpen(page, '/rimborso-missione'); await page.keyboard.press('Escape'); await axe(page, 'rimborso', 'app-rimborso-missione mat-form-field'); });
+test('axe: elenco ordini', async ({ page }) => { await mockBackend(page); await loginAndOpen(page, '/elenco-ordini-missione'); await page.getByTestId('cerca').click(); await axe(page, 'elenco', 'tr.tabella__riga'); });
+test('axe: ordine di missione', async ({ page }) => { await backendOrdine(page, ORDINE_INS); await loginAndOpen(page, '/ordine-missione/2'); await axe(page, 'ordine', 'app-ordine-missione app-campo'); });
+test('axe: rimborso', async ({ page }) => { await backendOrdine(page, { ...ORDINE_INS, stato: 'DEF', statoFlusso: 'APP' }, { rimborso: null, anticipo: null }); await loginAndOpen(page, '/rimborso-missione'); await page.keyboard.press('Escape'); await axe(page, 'rimborso', 'app-rimborso-missione app-campo'); });
 test('axe: dettagli spese', async ({ page }) => { await mockBackend(page); await apri(page, '/ordine-missione/ordine-missione-dettagli/2/N/2026-10-20T08:00:00/2026-10-22T19:00:00'); await axe(page, 'dettagli', 'app-ordine-dettagli h2'); });
-test('axe: taxi', async ({ page }) => { await mockBackend(page); await apri(page, '/ordine-missione/taxi/2/N'); await axe(page, 'taxi', 'app-taxi-ordine mat-form-field'); });
-test('axe: auto propria', async ({ page }) => { await mockBackend(page); await apri(page, '/ordine-missione/auto-propria/2/N'); await axe(page, 'auto', 'app-auto-propria-ordine mat-form-field'); });
+test('axe: taxi', async ({ page }) => { await mockBackend(page); await apri(page, '/ordine-missione/taxi/2/N'); await axe(page, 'taxi', 'app-taxi-ordine app-campo'); });
+test('axe: auto propria', async ({ page }) => { await mockBackend(page); await apri(page, '/ordine-missione/auto-propria/2/N'); await axe(page, 'auto', 'app-auto-propria-ordine app-campo'); });
 
 // altre pagine: elenchi, anagrafiche, account, FAQ, manuali, note di rilascio, richieste dell'ordine
 test('axe: elenco rimborsi', async ({ page }) => { await mockBackend(page); await loginAndOpen(page, '/elenco-rimborsi-missione'); await axe(page, 'elenco rimborsi', 'app-elenco-rimborsi'); });
@@ -49,7 +49,7 @@ test('axe: dati patente', async ({ page }) => { await mockBackend(page); await l
 test('axe: impostazioni account', async ({ page }) => { await mockBackend(page); await loginAndOpen(page, '/settings'); await axe(page, 'impostazioni', 'app-settings input'); });
 test('axe: annullamento ordine', async ({ page }) => { await mockBackend(page); await loginAndOpen(page, '/annullamento-ordine-missione'); await axe(page, 'annullamento ordine', 'app-annullamento-ordine'); });
 test('axe: richiesta anticipo', async ({ page }) => { await mockBackend(page); await apri(page, '/ordine-missione/richiesta-anticipo/2/N'); await axe(page, 'anticipo', 'app-richiesta-anticipo'); });
-test('axe: auto a noleggio', async ({ page }) => { await mockBackend(page); await apri(page, '/ordine-missione/autoNoleggio/2/N'); await axe(page, 'noleggio', 'app-auto-noleggio-ordine mat-form-field'); });
+test('axe: auto a noleggio', async ({ page }) => { await mockBackend(page); await apri(page, '/ordine-missione/autoNoleggio/2/N'); await axe(page, 'noleggio', 'app-auto-noleggio-ordine app-campo'); });
 test('axe: pagina di errore', async ({ page }) => { await mockBackend(page); await loginAndOpen(page, '/error'); await axe(page, 'errore', 'app-error-page'); });
 
 test('tastiera: il primo Tab mostra "Salta al contenuto", Invio porta il fuoco sulla pagina', async ({ page }) => {

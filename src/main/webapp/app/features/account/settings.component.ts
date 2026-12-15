@@ -1,14 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormField, FormRoot, email, form, maxLength, minLength, required } from '@angular/forms/signals';
 import { HttpErrorResponse } from '@angular/common/http';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { primoErrore } from '../../shared/form/errori';
 import { SessioneAppService } from '../../core/sessione/sessione-app.service';
 import { AccountService, DatiAccount, messaggioErrore } from './account.service';
 import { IconaComponent } from '../../shared/icona/icona.component';
+import { CAMPI } from '../../shared/campo';
 
 /**
  * Dati dell'utente (rotta '#/settings'):
@@ -16,11 +15,11 @@ import { IconaComponent } from '../../shared/icona/icona.component';
  */
 @Component({
   selector: 'app-settings',
-  imports: [IconaComponent, FormField, FormRoot, MatFormFieldModule, MatInputModule, TranslatePipe],
+  imports: [IconaComponent, FormField, FormRoot, ...CAMPI, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/elenco/sezione.scss', './account.scss'],
   template: `
-    <section class="account mat-typography">
+    <section class="account">
       <h2 class="account__titolo">{{ 'settings.title' | translate: { username: login() } }}</h2>
       @if (success()) {
         <p class="account__esito account__esito--ok" role="status" data-testid="esito-ok">{{ 'settings.messages.success' | translate }}</p>
@@ -34,50 +33,47 @@ import { IconaComponent } from '../../shared/icona/icona.component';
       <section class="sezione sezione--anagrafica">
         <form class="account__form" [formRoot]="modulo">
           <div class="account__riga">
-            <mat-form-field>
-              <mat-label>{{ 'settings.form.firstname' | translate }}</mat-label>
-              <input matInput [formField]="modulo.firstName" [placeholder]="'settings.form.firstname.placeholder' | translate" data-testid="firstName" />
+            <app-campo [etichetta]="'settings.form.firstname' | translate" [campo]="modulo.firstName">
+              <input appCampo [formField]="modulo.firstName" [placeholder]="'settings.form.firstname.placeholder' | translate" data-testid="firstName" />
               @switch (primoErrore(modulo.firstName)) {
                 @case ('required') {
-                  <mat-error>{{ 'settings.messages.validate.firstname.required' | translate }}</mat-error>
+                  <span campoErrore>{{ 'settings.messages.validate.firstname.required' | translate }}</span>
                 }
                 @case ('maxLength') {
-                  <mat-error>{{ 'settings.messages.validate.firstname.maxlength' | translate }}</mat-error>
+                  <span campoErrore>{{ 'settings.messages.validate.firstname.maxlength' | translate }}</span>
                 }
               }
-            </mat-form-field>
-            <mat-form-field>
-              <mat-label>{{ 'settings.form.lastname' | translate }}</mat-label>
-              <input matInput [formField]="modulo.lastName" [placeholder]="'settings.form.lastname.placeholder' | translate" data-testid="lastName" />
+            </app-campo>
+            <app-campo [etichetta]="'settings.form.lastname' | translate" [campo]="modulo.lastName">
+              <input appCampo [formField]="modulo.lastName" [placeholder]="'settings.form.lastname.placeholder' | translate" data-testid="lastName" />
               @switch (primoErrore(modulo.lastName)) {
                 @case ('required') {
-                  <mat-error>{{ 'settings.messages.validate.lastname.required' | translate }}</mat-error>
+                  <span campoErrore>{{ 'settings.messages.validate.lastname.required' | translate }}</span>
                 }
                 @case ('maxLength') {
-                  <mat-error>{{ 'settings.messages.validate.lastname.maxlength' | translate }}</mat-error>
+                  <span campoErrore>{{ 'settings.messages.validate.lastname.maxlength' | translate }}</span>
                 }
               }
-            </mat-form-field>
+            </app-campo>
           </div>
-          <mat-form-field>
-            <mat-label>{{ 'global.form.email' | translate }}</mat-label>
-            <app-icona matIconPrefix class="icona" nome="mail" />
-            <input matInput type="email" [formField]="modulo.email" [placeholder]="'global.form.email.placeholder' | translate" data-testid="email" />
+          <app-campo [etichetta]="'global.form.email' | translate" [campo]="modulo.email">
+            <app-icona campoPrima class="icona" nome="mail" />
+            <input appCampo type="email" [formField]="modulo.email" [placeholder]="'global.form.email.placeholder' | translate" data-testid="email" />
             @switch (primoErrore(modulo.email)) {
               @case ('required') {
-                <mat-error>{{ 'global.messages.validate.email.required' | translate }}</mat-error>
+                <span campoErrore>{{ 'global.messages.validate.email.required' | translate }}</span>
               }
               @case ('email') {
-                <mat-error>{{ 'global.messages.validate.email.invalid' | translate }}</mat-error>
+                <span campoErrore>{{ 'global.messages.validate.email.invalid' | translate }}</span>
               }
               @case ('minLength') {
-                <mat-error>{{ 'global.messages.validate.email.minlength' | translate }}</mat-error>
+                <span campoErrore>{{ 'global.messages.validate.email.minlength' | translate }}</span>
               }
               @case ('maxLength') {
-                <mat-error>{{ 'global.messages.validate.email.maxlength' | translate }}</mat-error>
+                <span campoErrore>{{ 'global.messages.validate.email.maxlength' | translate }}</span>
               }
             }
-          </mat-form-field>
+          </app-campo>
           <div class="account__azioni">
             <button class="btn btn-primary btn-xs" type="submit" [disabled]="modulo().invalid()" data-testid="salva">
               <app-icona class="icona" nome="save" />{{ 'settings.form.button' | translate }}

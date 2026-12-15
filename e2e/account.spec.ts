@@ -39,7 +39,7 @@ test('impostazioni: dati letti dal server, validazione dei campi e salvataggio',
   // Campo obbligatorio svuotato: messaggio di errore e pulsante disabilitato.
   await pagina.getByTestId('firstName').fill('');
   await pagina.getByTestId('firstName').blur();
-  await expect(pagina.locator('mat-error')).toContainText('Il nome è obbligatorio');
+  await expect(pagina.locator('[campoErrore]')).toContainText('Il nome è obbligatorio');
   await expect(salva).toBeDisabled();
 
   // E-mail non valida e troppo corta.
@@ -47,9 +47,9 @@ test('impostazioni: dati letti dal server, validazione dei campi e salvataggio',
   await pagina.getByTestId('email').fill('non-una-email');
   await pagina.getByTestId('email').blur();
   await expect(salva).toBeDisabled();
-  await expect(pagina.locator('mat-error')).toHaveCount(1);
+  await expect(pagina.locator('[campoErrore]')).toHaveCount(1);
   await pagina.getByTestId('email').fill('maria.rossi@example.org');
-  await expect(pagina.locator('mat-error')).toHaveCount(0);
+  await expect(pagina.locator('[campoErrore]')).toHaveCount(0);
   await expect(salva).toBeEnabled();
 
   // Limite di lunghezza: il campo non accetta piu' di 50 caratteri.
@@ -73,7 +73,7 @@ test('password: lunghezza, password diverse e invio', async ({ page }) => {
   await expect(salva).toBeDisabled();
   await pagina.getByTestId('password').fill('abc');
   await pagina.getByTestId('password').blur();
-  await expect(pagina.locator('mat-error')).toContainText('almeno 5 caratteri');
+  await expect(pagina.locator('[campoErrore]')).toContainText('almeno 5 caratteri');
   await expect(salva).toBeDisabled();
 
   await pagina.getByTestId('password').fill('segreta1');
@@ -100,7 +100,7 @@ test('registrazione: utente in minuscole e cifre, e-mail valida, invio con la li
 
   await pagina.getByTestId('login').fill('Mario Rossi!');
   await pagina.getByTestId('login').blur();
-  await expect(pagina.locator('mat-error')).toHaveCount(1);
+  await expect(pagina.locator('[campoErrore]')).toHaveCount(1);
   await expect(registra).toBeDisabled();
   await pagina.getByTestId('login').fill('mario2');
   await pagina.getByTestId('firstName').fill('Mario');
@@ -108,7 +108,7 @@ test('registrazione: utente in minuscole e cifre, e-mail valida, invio con la li
   await pagina.getByTestId('email').fill('mario@example.org');
   await pagina.getByTestId('password').fill('abcd');
   await pagina.getByTestId('confirmPassword').fill('abcd');
-  await expect(pagina.locator('mat-error')).toHaveCount(0);
+  await expect(pagina.locator('[campoErrore]')).toHaveCount(0);
   await expect(registra).toBeEnabled();
 
   await registra.click();

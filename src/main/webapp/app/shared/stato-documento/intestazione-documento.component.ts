@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { StatoChipComponent } from './stato-chip.component';
-import { aspettoStatoDocumento, iconaFlusso, PASSI_DOCUMENTO, passoDocumento, respingimento, statoRespinto, tonoFlusso } from './stato-documento';
+import { aspettoStatoDocumento, iconaFlusso, PASSI_DOCUMENTO, passoDocumento, respingimento, STATI_ANNULLATO, statoRespinto, tonoFlusso } from './stato-documento';
 import { IconaComponent } from '../icona/icona.component';
 
 /**
@@ -72,8 +72,8 @@ import { IconaComponent } from '../icona/icona.component';
     .intestazione {
       padding: 12px 16px;
       border-radius: 4px;
-      border: 1px solid var(--mat-sys-outline-variant, #d9dadb);
-      background: var(--mat-sys-surface-container-low, #f3f7fc);
+      border: 1px solid var(--tema-outline-variant, #d9dadb);
+      background: var(--tema-surface-container-low, #f3f7fc);
     }
     .intestazione__riga {
       display: flex;
@@ -97,16 +97,16 @@ import { IconaComponent } from '../icona/icona.component';
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      color: var(--mat-sys-on-surface, #1a1c20);
+      color: var(--tema-on-surface, #1a1c20);
     }
     :host ::ng-deep .voce app-icona {
       font-size: 18px;
       width: 18px;
       height: 18px;
-      color: var(--mat-sys-primary, #0066cc);
+      color: var(--tema-primary, #0066cc);
     }
     :host ::ng-deep .voce__etichetta {
-      color: var(--mat-sys-on-surface-variant, #5d7083);
+      color: var(--tema-on-surface-variant, #5d7083);
     }
 
     /* percorso del documento */
@@ -128,7 +128,7 @@ import { IconaComponent } from '../icona/icona.component';
       text-align: center;
       font-size: 12px;
       line-height: 16px;
-      color: var(--mat-sys-on-surface-variant, #5d7083);
+      color: var(--tema-on-surface-variant, #5d7083);
     }
     /* linea che unisce i passi */
     .percorso__passo + .percorso__passo::before {
@@ -139,10 +139,10 @@ import { IconaComponent } from '../icona/icona.component';
       left: calc(-50% + 16px);
       height: 2px;
       border-radius: 1px;
-      background: var(--mat-sys-outline-variant, #d9dadb);
+      background: var(--tema-outline-variant, #d9dadb);
     }
     .percorso__passo--fatto + .percorso__passo::before {
-      background: var(--mat-sys-primary, #0066cc);
+      background: var(--tema-primary, #0066cc);
     }
     .percorso__segno {
       display: inline-flex;
@@ -152,8 +152,8 @@ import { IconaComponent } from '../icona/icona.component';
       height: 26px;
       border-radius: 50%;
       font-weight: 500;
-      border: 2px solid var(--mat-sys-outline-variant, #d9dadb);
-      background: var(--mat-sys-surface, #fff);
+      border: 2px solid var(--tema-outline-variant, #d9dadb);
+      background: var(--tema-surface, #fff);
       box-sizing: border-box;
     }
     .percorso__segno app-icona {
@@ -162,23 +162,23 @@ import { IconaComponent } from '../icona/icona.component';
       height: 16px;
     }
     .percorso__passo--fatto .percorso__segno {
-      border-color: var(--mat-sys-primary, #0066cc);
-      background: var(--mat-sys-primary, #0066cc);
-      color: var(--mat-sys-on-primary, #fff);
+      border-color: var(--tema-primary, #0066cc);
+      background: var(--tema-primary, #0066cc);
+      color: var(--tema-on-primary, #fff);
     }
     .percorso__passo--corrente {
-      color: var(--mat-sys-on-surface, #1a1c20);
+      color: var(--tema-on-surface, #1a1c20);
       font-weight: 500;
     }
     .percorso__passo--corrente .percorso__segno {
-      border-color: var(--mat-sys-primary, #0066cc);
-      background: var(--mat-sys-primary-container, #e6f2ff);
-      color: var(--mat-sys-on-primary-container, #004d99);
+      border-color: var(--tema-primary, #0066cc);
+      background: var(--tema-primary-container, #e6f2ff);
+      color: var(--tema-on-primary-container, #004d99);
     }
     .percorso__passo--respinto .percorso__segno {
-      border-color: var(--mat-sys-error, #cc334d);
-      background: var(--mat-sys-error-container, #fbe9ec);
-      color: var(--mat-sys-on-error-container, #8a1f31);
+      border-color: var(--tema-error, #cc334d);
+      background: var(--tema-error-container, #fbe9ec);
+      color: var(--tema-on-error-container, #8a1f31);
     }
     .percorso__testo {
       max-width: 100%;
@@ -214,7 +214,15 @@ export class IntestazioneDocumentoComponent {
   protected readonly icona = computed(() => aspettoStatoDocumento(this.documento()).icona);
   protected readonly tonoFlusso = computed(() => tonoFlusso(this.statoFlusso()));
   protected readonly iconaFlusso = computed(() => iconaFlusso(this.statoFlusso()));
-  protected readonly mostraFlusso = computed(() => !!this.statoFlusso() && this.statoFlusso() !== 'INS' && !this.statoRespinto());
+  /**
+   * Chip del flusso: non per i documenti non inviati o respinti (un solo stato) ne' per quelli annullati, dove il
+   * flusso ripeterebbe l'annullamento gia' mostrato dallo stato del documento.
+   */
+  protected readonly mostraFlusso = computed(() => {
+    const flusso = this.statoFlusso();
+    if (!flusso || flusso === 'INS' || this.statoRespinto()) return false;
+    return !(STATI_ANNULLATO.includes(flusso) && STATI_ANNULLATO.includes(this.stato() ?? ''));
+  });
   protected readonly passo = computed(() => passoDocumento(this.stato(), this.statoFlusso()));
   protected readonly respinto = computed(() => respingimento(this.documento()) !== null);
 }

@@ -14,8 +14,8 @@
 .annullamento__vuoto {
   padding: 16px;
   border-radius: 8px;
-  background: var(--mat-sys-surface-container-low, #f3f7fc);
-  color: var(--mat-sys-on-surface-variant, #5d7083);
+  background: var(--tema-surface-container-low, #f3f7fc);
+  color: var(--tema-on-surface-variant, #5d7083);
 }
 // barra delle azioni sempre visibile in fondo alla pagina
 .azioni {
@@ -28,8 +28,8 @@
   gap: 8px;
   padding: 12px 0;
   margin-top: 8px;
-  background: var(--mat-sys-surface, #fff);
-  border-top: 1px solid var(--mat-sys-outline-variant, #d9dadb);
+  background: var(--tema-surface, #fff);
+  border-top: 1px solid var(--tema-outline-variant, #d9dadb);
 }
 .azioni__spazio {
   flex: 1;
@@ -55,5 +55,5 @@
   }
 }
 .btn-link.azioni__elimina {
-  color: var(--mat-sys-error, #cc334d);
+  color: var(--tema-error, #cc334d);
 }
