@@ -35,3 +35,5 @@ bower_components/
 /certs/*.p12
 /certs/*.jks
 /certs/*.pfx
+# Configurazione GitLab CI gestita separatamente
+.gitlab-ci.yml
