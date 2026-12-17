@@ -21,7 +21,7 @@ import {
 } from "../../shared/elenco/tabella-missioni.component";
 import { InfoAccountComponent } from "../../shared/info-account/info-account.component";
 import { UtenteLavoroComponent } from "../../shared/utente-lavoro/utente-lavoro.component";
-import { ElencoBase } from "./elenco-base";
+import { DescrizioneFiltro, ElencoBase } from "./elenco-base";
 import {
   dataFiltro,
   ElenchiService,
@@ -30,6 +30,7 @@ import {
   RimborsoMissione,
 } from "./elenchi.service";
 import { IconaComponent } from "../../shared/icona/icona.component";
+import { FiltriAttiviComponent } from "./filtri-attivi.component";
 import { SpuntaComponent } from '../../shared/spunta/spunta.component';
 import { CAMPI } from '../../shared/campo';
 
@@ -81,6 +82,7 @@ function filtriRimborsiIniziali(): FiltriRimborsi {
     TranslatePipe,
     InfoAccountComponent,
     TabellaMissioniComponent,
+    FiltriAttiviComponent,
     UtenteLavoroComponent,
   ],
   providers: [DatePipe],
@@ -105,6 +107,33 @@ export class ElencoRimborsiComponent extends ElencoBase<
   private readonly datePipe = inject(DatePipe);
 
   readonly filtroStati = FILTRO_STATI;
+
+  protected readonly descrizioneFiltri: DescrizioneFiltro<FiltriRimborsi>[] = [
+    { campo: "anno", etichetta: "elenco-rimborsi-missione.filter.anno" },
+    { campo: "statoFlusso", etichetta: "elenco-ordini-missione.filter.stati" },
+    { campo: "daNumero", etichetta: "elenco-rimborsi-missione.filter.da-numero", avanzato: true },
+    { campo: "aNumero", etichetta: "elenco-rimborsi-missione.filter.a-numero", avanzato: true },
+    { campo: "cup", etichetta: "missione.form.cup", avanzato: true },
+    { campo: "daData", etichetta: "elenco-ordini-missione.filter.da-data", avanzato: true },
+    { campo: "aData", etichetta: "elenco-ordini-missione.filter.a-data", avanzato: true },
+    { campo: "daDataMissione", etichetta: "elenco-ordini-missione.filter.da-data-missione", avanzato: true },
+    { campo: "aDataMissione", etichetta: "elenco-ordini-missione.filter.a-data-missione", avanzato: true },
+    { campo: "annoOrdine", etichetta: "elenco-rimborsi-missione.filter.anno-ordine", avanzato: true },
+    { campo: "daNumeroOrdine", etichetta: "elenco-rimborsi-missione.filter.da-numero-ordine", avanzato: true },
+    { campo: "aNumeroOrdine", etichetta: "elenco-rimborsi-missione.filter.a-numero-ordine", avanzato: true },
+    { campo: "annullati", etichetta: "elenco-ordini-missione.filter.annullati", avanzato: true },
+  ];
+
+  /** Stato come nella select; "Tutti" non e' un filtro. */
+  protected override testoFiltro(
+    campo: keyof FiltriRimborsi & string,
+    valore: unknown,
+    filtri: FiltriRimborsi,
+  ): string | null {
+    if (campo === "statoFlusso")
+      return valore === "T" || filtri.annullati ? null : (this.filtroStati.find((s) => s.value === valore)?.stato ?? null);
+    return super.testoFiltro(campo, valore, filtri);
+  }
 
   readonly filtri = signal<FiltriRimborsi>(filtriRimborsiIniziali());
   readonly modulo = form(this.filtri, {

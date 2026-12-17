@@ -10,6 +10,7 @@ import { UiService } from '../../../core/ui/ui.service';
 import { formatoData } from '../../annullamenti/annullamento-base';
 import { ConfigMezzo, SpuntaMezzo } from './mezzo-config';
 import { CAMPO_RICHIESTA, MezziService, RichiestaMezzo, Spostamento, uguali } from './mezzi.service';
+import { ModificheService } from '../../../core/routing/modifiche-non-salvate';
 
 const clona = <T>(v: T): T => (v === undefined ? v : structuredClone(v));
 
@@ -34,6 +35,7 @@ export abstract class MezzoOrdineBase implements OnInit {
   protected readonly service = inject(MezziService);
   protected readonly session = inject(SessioneAppService);
   protected readonly ui = inject(UiService);
+  protected readonly modifiche = inject(ModificheService);
   private readonly injector = inject(Injector);
 
   abstract readonly config: ConfigMezzo;
@@ -169,6 +171,7 @@ export abstract class MezzoOrdineBase implements OnInit {
       this.service.modify(this.config.tipo, m).subscribe({
         next: () => {
           this.session.setRootValue('salvataggio', false);
+          this.modifiche.salvate();
           this.inserimentoEffettuato.set(true);
         },
         error: (e: HttpErrorResponse) => this.erroreSalvataggio(e),
@@ -177,6 +180,7 @@ export abstract class MezzoOrdineBase implements OnInit {
       this.service.create(this.config.tipo, m).subscribe({
         next: (data) => {
           this.session.setRootValue('salvataggio', false);
+          this.modifiche.salvate();
           this.caricaModello(data);
           this.inserimentoEffettuato.set(true);
         },
@@ -327,6 +331,7 @@ export abstract class MezzoOrdineBase implements OnInit {
     chiamata.subscribe({
       next: (v) => {
         this.session.setRootValue('salvataggio', false);
+        this.modifiche.salvate();
         ok(v);
       },
       error: () => this.session.setRootValue('salvataggio', false),

@@ -1,4 +1,4 @@
-<div class="mezzo" [attr.data-testid]="'mezzo-' + config.tipo">
+<div class="mezzo" [attr.data-testid]="'mezzo-' + config.tipo" appTracciaModifiche>
   <h2 class="mezzo__titolo"><span>{{ config.i18n + '.title' | translate: titoloParams() }}</span></h2>
 
   @if (account(); as a) {

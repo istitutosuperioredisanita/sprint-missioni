@@ -28,6 +28,8 @@ import {
 import { IconaComponent } from '../../shared/icona/icona.component';
 import { SpuntaComponent } from '../../shared/spunta/spunta.component';
 import { CAMPI } from '../../shared/campo';
+import { TracciaModificheDirective } from '../../shared/form/traccia-modifiche.directive';
+import { ModificheService } from '../../core/routing/modifiche-non-salvate';
 
 /**
  * Rimborso non modificabile: come per l'ordine, i dettagli di spesa si aggiungono, modificano ed eliminano solo con
@@ -76,7 +78,7 @@ function perServer(d: DettaglioSpesa): DettaglioSpesa {
   selector: 'app-rimborso-dettagli',
   imports: [IconaComponent, SelectTipoSpesaComponent, FormField,
     SpuntaComponent,
-    ...CAMPI,
+    ...CAMPI, TracciaModificheDirective,
     TooltipDirective,
     TranslatePipe,
     InfoAccountComponent,
@@ -91,6 +93,7 @@ export class RimborsoDettagliComponent implements OnInit {
   private readonly proxy = inject(ProxyService);
   private readonly session = inject(SessioneAppService);
   private readonly ui = inject(UiService);
+  private readonly modifiche = inject(ModificheService);
   private readonly injector = inject(Injector);
 
   readonly euro = euro;
@@ -254,6 +257,7 @@ export class RimborsoDettagliComponent implements OnInit {
     this.service.crea('rimborsoMissione', { ...perServer(n), rimborsoMissione: this.rimborsoMissione() }).subscribe({
       next: (data) => {
         this.session.setRootValue('salvataggio', false);
+        this.modifiche.salvate();
         if (data) {
           this.dettagli.update((l) => [...l, { ...data, importo: centesimi(Number(data.importoEuro) || 0) }]);
         }
@@ -312,6 +316,7 @@ export class RimborsoDettagliComponent implements OnInit {
     this.service.modifica('rimborsoMissione', perServer(b)).subscribe({
       next: (data) => {
         this.session.setRootValue('salvataggio', false);
+        this.modifiche.salvate();
         this.dettagli.update((l) => l.map((x) => (x.id === d.id ? { ...b, dataSpesa: data?.dataSpesa ?? b.dataSpesa } : x)));
         this.undoDettaglioSpesa(d);
       },
@@ -325,6 +330,7 @@ export class RimborsoDettagliComponent implements OnInit {
       this.service.elimina('rimborsoMissione', d.id!).subscribe({
         next: () => {
           this.session.setRootValue('salvataggio', false);
+          this.modifiche.salvate();
           this.dettagli.update((l) => l.filter((x) => x !== d));
           this.resetPastoState();
         },

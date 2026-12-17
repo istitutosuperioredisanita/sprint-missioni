@@ -9,6 +9,7 @@ import {
 } from '@angular/router';
 
 import { AuthService } from '../auth/auth.service';
+import { confermaUscita } from './modifiche-non-salvate';
 
 /**
  * Rotte con indirizzi #/percorso e parametri facoltativi come
@@ -72,12 +73,16 @@ export function verificaAccesso(authorizedRoles: string[]): CanActivateFn {
 /** Pagina della rotta: il componente, oppure la funzione che carica il suo file (import dinamico). */
 export type PaginaRotta = Type<unknown> | (() => Promise<Type<unknown>>);
 
-/** Rotta con percorso e ruoli ammessi (access.authorizedRoles). */
+/**
+ * Rotta con percorso e ruoli ammessi (access.authorizedRoles). Uscendo dalla pagina, se ha modifiche non salvate
+ * (ModificheService, segnate da appTracciaModifiche), si chiede conferma.
+ */
 export function rotta(path: string, pagina: PaginaRotta, authorizedRoles: string[]): Route {
   return {
     matcher: percorsoNgRoute(path),
     ...(eComponente(pagina) ? { component: pagina } : { loadComponent: pagina }),
     canActivate: [verificaAccesso(authorizedRoles)],
+    canDeactivate: [confermaUscita],
     runGuardsAndResolvers: 'paramsOrQueryParamsChange',
   };
 }

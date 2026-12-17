@@ -15,6 +15,8 @@ import { formatoData } from '../../annullamenti/annullamento-base';
 import { MezziService, OrdineCollegato } from '../mezzi/mezzi.service';
 import { IconaComponent } from '../../../shared/icona/icona.component';
 import { CAMPI } from '../../../shared/campo';
+import { TracciaModificheDirective } from '../../../shared/form/traccia-modifiche.directive';
+import { ModificheService } from '../../../core/routing/modifiche-non-salvate';
 
 interface Anticipo {
   id?: number;
@@ -29,7 +31,7 @@ interface Anticipo {
  */
 @Component({
   selector: 'app-richiesta-anticipo',
-  imports: [IconaComponent, FormField, ...CAMPI, TooltipDirective, TranslatePipe, AllegatiOrdineComponent, InfoAccountComponent],
+  imports: [IconaComponent, FormField, ...CAMPI, TracciaModificheDirective, TooltipDirective, TranslatePipe, AllegatiOrdineComponent, InfoAccountComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './richiesta-anticipo.component.html',
   styleUrls: ['../../../shared/elenco/sezione.scss', '../mezzi/mezzo-ordine.scss'],
@@ -54,6 +56,7 @@ export class RichiestaAnticipoComponent implements OnInit {
   private readonly mezzi = inject(MezziService);
   private readonly session = inject(SessioneAppService);
   private readonly ui = inject(UiService);
+  private readonly modifiche = inject(ModificheService);
 
   readonly validazione = signal<string | undefined>(undefined);
   readonly idOrdineMissione = signal<string | undefined>(undefined);
@@ -139,6 +142,7 @@ export class RichiestaAnticipoComponent implements OnInit {
     chiamata.subscribe({
       next: (v) => {
         this.session.setRootValue('salvataggio', false);
+        this.modifiche.salvate();
         ok(v);
       },
       error: () => this.session.setRootValue('salvataggio', false),

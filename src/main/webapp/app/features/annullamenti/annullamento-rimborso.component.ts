@@ -13,6 +13,7 @@ import { Allegato, AnnullamentoRimborso, MandatoAnticipo, RimborsoDaAnnullare } 
 import { StatoAnnullamentoComponent } from './stato-annullamento.component';
 import { IconaComponent } from '../../shared/icona/icona.component';
 import { CAMPI } from '../../shared/campo';
+import { TracciaModificheDirective } from '../../shared/form/traccia-modifiche.directive';
 
 /** Dimensione massima degli allegati in byte (500 KB). */
 const MAX_ALLEGATO = 500000;
@@ -25,7 +26,7 @@ const MAX_ALLEGATO = 500000;
   selector: 'app-annullamento-rimborso',
   imports: [IconaComponent, FormField,
     DataItPipe,
-    ...CAMPI,
+    ...CAMPI, TracciaModificheDirective,
     TranslatePipe,
     InfoAccountComponent,
     RiepilogoMissioneComponent,
@@ -141,6 +142,7 @@ export class AnnullamentoRimborsoComponent extends AnnullamentoBase<Annullamento
     this.ui.confirmCRUD(`Confermi l'eliminazione del file ${a.nomeFile}?`, () =>
       this.esegui(this.service.eliminaAllegatoRimborso(a.id, this.annullamento()!.id!), () => {
         this.allegati.update((l) => (l ?? []).filter((x) => x.id !== a.id));
+        this.modifiche.segna();
         this.ui.ok();
       }),
     );

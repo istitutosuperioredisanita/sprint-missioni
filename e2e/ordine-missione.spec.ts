@@ -81,6 +81,31 @@ test('nuovo ordine: dati del richiedente, ricerche SIGLA a cascata, CUP della GA
   await page.getByTestId('data-inizio').blur();
   await expect(page.getByTestId('data-inizio')).toHaveValue('2026-12-10');
 
+  // campi obbligatori ancora vuoti: niente chiamata al server, riepilogo degli errori con il focus e campi segnati
+  await page.getByTestId('salva').click();
+  const riepilogo = page.getByTestId('riepilogo-errori');
+  await expect(riepilogo).toBeFocused();
+  await expect(riepilogo).toContainText('Prima di salvare correggi questi 3 campi');
+  await expect(riepilogo.getByRole('button')).toHaveText([
+    'Partenza Da: campo obbligatorio',
+    'Obbligo di Rientro Giornaliero: campo obbligatorio',
+    'Importo Presunto €: campo obbligatorio',
+  ]);
+  expect(ctx.ordini.filter((o) => o.method === 'POST')).toEqual([]);
+  await expect(page.getByTestId('importo-presunto')).toHaveAttribute('aria-invalid', 'true');
+  // il link del riepilogo porta sul campo; i campi sistemati spariscono dal riepilogo
+  await riepilogo.getByRole('button', { name: /Importo Presunto/ }).click();
+  await expect(page.getByTestId('importo-presunto')).toBeFocused();
+  await page.getByTestId('importo-presunto').fill('250');
+  await expect(riepilogo.getByRole('button')).toHaveText([
+    'Partenza Da: campo obbligatorio',
+    'Obbligo di Rientro Giornaliero: campo obbligatorio',
+  ]);
+  await scegli(page.getByTestId('partenza'), 'Sede di Lavoro');
+  await scegli(page.getByTestId('obbligo-rientro'), 'Sì');
+  await expect(riepilogo).toHaveCount(0);
+  await expect(page.getByTestId('importo-presunto')).not.toHaveAttribute('aria-invalid', 'true');
+
   const vociPrima = await page.evaluate(() => history.length);
   await page.getByTestId('salva').click();
   await chiudiNotifica(page, 'Ordine Missione salvata in bozza con successo');
@@ -92,6 +117,7 @@ test('nuovo ordine: dati del richiedente, ricerche SIGLA a cascata, CUP della GA
   expect(post).toMatchObject({
     uid: 'mario.rossi', nominativo: 'Rossi Mario', tipoMissione: 'E', trattamento: 'R', nazione: 1, priorita: '1', destinazione: 'Bruxelles',
     cdsSpesa: '000', uoSpesa: '000.123', cdrSpesa: '000.123.000', gae: 'GAE01', cup: 'CUP-UNICO', uoRich: '000.123', cdsRich: '000', anno: new Date().getFullYear(),
+    importoPresunto: 250, obbligoRientro: 'S', partenzaDa: 'S',
   });
   // data di inserimento come DateUtils.convertLocalDateToServer
   expect(post.dataInserimento).toMatch(/^\d{2}\/\d{2}\/\d{4}$/);
@@ -138,15 +164,28 @@ test('ordine in bozza: dati caricati, impegno, cronologia, mezzi, modifica e inv
   await expect(page.getByTestId('auto-propria')).toBeDisabled();
   await expect(page.getByTestId('auto-noleggio')).toBeDisabled();
 
-  // un testo svuotato a mano arriva al server come null
+  // un obbligatorio svuotato a mano blocca il salvataggio: riepilogo e messaggio sotto il campo
   await page.getByTestId('oggetto').fill('');
+  await page.getByTestId('salva').click();
+  await expect(page.getByTestId('riepilogo-errori')).toBeFocused();
+  await expect(page.getByTestId('riepilogo-errori').getByRole('button')).toHaveText(['Oggetto: campo obbligatorio']);
+  await expect(page.locator('app-campo', { has: page.getByTestId('oggetto') })).toContainText('Oggetto: campo obbligatorio');
+  expect(ctx.ordini.filter((o) => o.method === 'PUT')).toEqual([]);
+  await page.getByTestId('oggetto').fill('Convegno annuale');
+  await expect(page.getByTestId('riepilogo-errori')).toHaveCount(0);
+  // un testo facoltativo svuotato a mano arriva al server come null
+  await page.getByTestId('note').fill('provvisoria');
+  await page.getByTestId('note').fill('');
+  await page.getByTestId('salva').click();
+  await chiudiNotifica(page, 'Ordine Missione modificata in bozza con successo');
+  expect(ctx.ordini.filter((o) => o.method === 'PUT').at(-1)!.body).toMatchObject({ oggetto: 'Convegno annuale', note: null });
   // modifica in bozza: PUT senza parametri, i flag dei mezzi restano
   await page.getByTestId('note').fill('Nota aggiunta');
   await page.getByTestId('salva').click();
   await chiudiNotifica(page, 'Ordine Missione modificata in bozza con successo');
-  const put = ctx.ordini.find((o) => o.method === 'PUT')!;
+  const put = ctx.ordini.filter((o) => o.method === 'PUT').at(-1)!;
   expect(put.url.search).toBe('');
-  expect(put.body).toMatchObject({ id: 2, note: 'Nota aggiunta', oggetto: null, dataInserimento: '15/10/2026', utilizzoTaxi: 'S' });
+  expect(put.body).toMatchObject({ id: 2, note: 'Nota aggiunta', oggetto: 'Convegno annuale', dataInserimento: '15/10/2026', utilizzoTaxi: 'S' });
 
   // invio alla firma: PUT confirm=true&daValidazione=N e ritorno alla home
   await page.getByTestId('conferma').click();
@@ -155,6 +194,43 @@ test('ordine in bozza: dati caricati, impegno, cronologia, mezzi, modifica e inv
   const conferma = ctx.ordini.filter((o) => o.method === 'PUT').at(-1)!;
   expect(Object.fromEntries(conferma.url.searchParams)).toEqual({ confirm: 'true', daValidazione: 'N' });
   await expect.poll(() => hash(page)).toBe('#/');
+  expect(errors).toEqual([]);
+});
+
+test('modifiche non salvate: uscendo si chiede conferma; dopo il salvataggio o senza modifiche si esce subito', async ({ page }) => {
+  const errors = collectErrors(page);
+  await backendOrdine(page, ORDINE_INS);
+  await loginAndOpen(page, '/ordine-missione/2');
+  await expect(page.getByTestId('destinazione')).toHaveValue('Milano');
+
+  // senza modifiche (i dati arrivano dal server e dalle ricerche a cascata) si esce senza domande
+  await page.getByTestId('taxi').click();
+  await expect.poll(() => hash(page)).toBe('#/ordine-missione/taxi/2/N');
+  await page.goBack();
+  await expect(page.getByTestId('destinazione')).toHaveValue('Milano');
+
+  // con una modifica: "Resta sulla pagina" tiene i dati scritti
+  await page.getByTestId('destinazione').fill('Torino');
+  await page.getByTestId('taxi').click();
+  await expect(modal(page)).toContainText('Hai fatto delle modifiche');
+  await modal(page).getByRole('button', { name: 'Resta sulla pagina' }).click();
+  await expect(page.locator('cdk-dialog-container')).toHaveCount(0);
+  expect(await hash(page)).toBe('#/ordine-missione/2');
+  await expect(page.getByTestId('destinazione')).toHaveValue('Torino');
+
+  // "Esci senza salvare" lascia la pagina
+  await page.getByTestId('taxi').click();
+  await modal(page).getByRole('button', { name: 'Esci senza salvare' }).click();
+  await expect.poll(() => hash(page)).toBe('#/ordine-missione/taxi/2/N');
+
+  // dopo il salvataggio non c'e' niente da perdere
+  await page.goBack();
+  await page.getByTestId('destinazione').fill('Torino');
+  await page.getByTestId('salva').click();
+  await chiudiNotifica(page, 'Ordine Missione modificata in bozza con successo');
+  await page.getByTestId('taxi').click();
+  await expect.poll(() => hash(page)).toBe('#/ordine-missione/taxi/2/N');
+  await expect(page.locator('cdk-dialog-container')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

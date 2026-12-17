@@ -19,6 +19,8 @@ export interface OpzioniMandatoAnticipo {
   firmatoDefinitivo: () => boolean;
   /** L'utente puo' validare per la UO dell'ordine. */
   utenteAbilitatoValidare: () => boolean;
+  /** Dopo il salvataggio del mandato (es. niente piu' modifiche da segnalare uscendo). */
+  salvato?: () => void;
 }
 
 /** Copia dell'anticipo senza i campi che il server non deve ricevere. */
@@ -179,6 +181,7 @@ export class MandatoAnticipoOrdine {
       next: (risposta) => {
         this.opzioni.salvataggio(false);
         this.anticipo.set(pulisci(risposta));
+        this.opzioni.salvato?.();
         this.opzioni.ui.ok_message('Dati del mandato salvati.');
       },
       error: () => this.opzioni.salvataggio(false),

@@ -28,6 +28,12 @@ test('elenco ordini: filtri in gg/mm/aaaa, risultati ordinati e paginati, apertu
   const elenco = page.locator('app-elenco-ordini');
   await expect(elenco.getByRole('heading', { name: 'Informazioni anagrafiche' })).toBeVisible();
   await elenco.getByTestId('anno').fill('2026');
+  // i filtri meno usati stanno nella parte a scomparsa, chiusa all'apertura
+  const avanzati = elenco.getByTestId('filtri-avanzati');
+  await expect(avanzati).toHaveAttribute('aria-expanded', 'false');
+  await expect(elenco.getByTestId('daData')).toBeHidden();
+  await avanzati.click();
+  await expect(avanzati).toHaveAttribute('aria-expanded', 'true');
   await elenco.getByTestId('daData').fill('2026-10-01');
   await elenco.getByTestId('aData').fill('2026-11-30');
   await elenco.getByTestId('cerca').click();
@@ -40,6 +46,15 @@ test('elenco ordini: filtri in gg/mm/aaaa, risultati ordinati e paginati, apertu
   // i parametri vuoti non vengono inviati
   expect(url.searchParams.has('cup')).toBe(false);
   expect(url.searchParams.has('user')).toBe(false);
+  // numero dei filtri avanzati valorizzati accanto all'interruttore, anche a parte chiusa
+  await avanzati.click();
+  await expect(elenco.getByTestId('filtri-avanzati-conteggio')).toHaveText('2');
+  // chip dei filtri usati nella ricerca
+  await expect(elenco.getByTestId('filtri-attivi').locator('li')).toHaveText([
+    'Anno: 2026',
+    'Da Data Inserimento: 01/10/2026',
+    'A Data Inserimento: 30/11/2026',
+  ]);
 
   const righe = elenco.locator('tr.tabella__riga');
   await expect(righe).toHaveCount(2);
@@ -51,6 +66,50 @@ test('elenco ordini: filtri in gg/mm/aaaa, risultati ordinati e paginati, apertu
   await righe.filter({ hasText: 'Bruxelles' }).locator('td').nth(1).click();
   await expect.poll(() => page.evaluate(() => location.hash)).toBe(`#/ordine-missione/${TEST_ORDINI[1].id}`);
   expect(errors.filter((e) => !/ordine-missione/.test(e))).toEqual([]);
+});
+
+test('elenco ordini: la X di un chip toglie il filtro e rifa\' la ricerca; tornando con "Chiudi" i filtri avanzati usati sono aperti', async ({ page }) => {
+  const calls = await mockBackend(page);
+  await loginAndOpen(page, '/elenco-ordini-missione');
+  const elenco = page.locator('app-elenco-ordini');
+  await elenco.getByTestId('anno').fill('2026');
+  await elenco.getByTestId('filtri-avanzati').click();
+  await elenco.getByRole('textbox', { name: 'Codice CUP' }).fill('B12C');
+  await elenco.getByRole('checkbox', { name: 'Richiesta Anticipo' }).check();
+  await elenco.getByRole('checkbox', { name: 'Anticipo Effettuato' }).check();
+  await elenco.getByTestId('cerca').click();
+  const chip = elenco.getByTestId('filtri-attivi').locator('li');
+  await expect(chip).toHaveText(['Anno: 2026', 'Codice CUP: B12C', 'Richiesta Anticipo', 'Anticipo Effettuato']);
+  // il testo scritto dopo la ricerca non cambia i chip: descrivono i risultati mostrati
+  await elenco.getByTestId('anno').fill('2025');
+  await expect(chip.first()).toHaveText('Anno: 2026');
+  await elenco.getByTestId('anno').fill('2026');
+
+  // togliendo "Richiesta anticipo" cade anche "Anticipo effettuato"; la ricerca riparte senza
+  const prima = calls.state.urls.length;
+  await elenco.getByRole('button', { name: 'Rimuovi il filtro Richiesta Anticipo' }).click();
+  await expect(chip).toHaveText(['Anno: 2026', 'Codice CUP: B12C']);
+  await expect(elenco.getByText('Filtri attivi:')).toBeFocused();
+  await expect.poll(() => calls.state.urls.length).toBeGreaterThan(prima);
+  let url = lastUrl(calls.state.urls, /ordiniMissione\/list$/)!;
+  expect(url.searchParams.get('cup')).toBe('B12C');
+  expect(url.searchParams.has('filtroAnticipo')).toBe(false);
+  await expect(elenco.getByRole('checkbox', { name: 'Richiesta Anticipo' })).not.toBeChecked();
+
+  await elenco.getByRole('button', { name: 'Rimuovi il filtro Anno' }).click();
+  await expect(chip).toHaveText(['Codice CUP: B12C']);
+  await expect(elenco.getByTestId('anno')).toHaveValue('');
+  url = lastUrl(calls.state.urls, /ordiniMissione\/list$/)!;
+  expect(url.searchParams.has('anno')).toBe(false);
+
+  // aprendo un ordine e tornando con "Chiudi" la parte avanzata e' aperta, perche' contiene un filtro usato
+  await elenco.locator('tr.tabella__riga').first().locator('td').nth(1).click();
+  await expect.poll(() => page.evaluate(() => location.hash)).toContain('#/ordine-missione/');
+  await page.locator('app-ordine-missione').getByTestId('chiudi').click();
+  await expect.poll(() => page.evaluate(() => location.hash)).toBe('#/elenco-ordini-missione');
+  await expect(page.locator('app-elenco-ordini').getByTestId('filtri-avanzati')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('app-elenco-ordini').getByRole('textbox', { name: 'Codice CUP' })).toHaveValue('B12C');
+  await expect(page.locator('app-elenco-ordini').getByTestId('filtri-attivi').locator('li')).toHaveText(['Codice CUP: B12C']);
 });
 
 test('elenco ordini: tornando con "Chiudi" filtri e ricerca vengono ripristinati', async ({ page }) => {
@@ -114,6 +173,7 @@ test('elenco rimborsi: ricerca con i filtri dell\'ordine collegato e apertura de
   await loginAndOpen(page, '/elenco-rimborsi-missione');
   const elenco = page.locator('app-elenco-rimborsi');
 
+  await elenco.getByTestId('filtri-avanzati').click();
   await elenco.getByLabel('Anno Ordine').fill('2026');
   await elenco.getByTestId('cerca').click();
   await expect(elenco.getByTestId('conteggio')).toHaveText('1 risultato');
@@ -197,6 +257,7 @@ test('elenco ordini: i filtri di stato si escludono, "anticipo effettuato" segue
   expect(url.searchParams.get('giaRimborsato')).toBe('N');
 
   // "Anticipo effettuato" compare solo con la richiesta di anticipo e si toglie insieme a lei
+  await elenco.getByTestId('filtri-avanzati').click();
   const richiesta = elenco.getByRole('checkbox', { name: 'Richiesta anticipo' });
   await richiesta.check();
   const effettuato = elenco.getByRole('checkbox', { name: 'Anticipo effettuato' });
@@ -223,6 +284,7 @@ test('elenco rimborsi: con gli annullati il filtro "Stati" sparisce e torna su "
   await loginAndOpen(page, '/elenco-rimborsi-missione');
   const elenco = page.locator('app-elenco-rimborsi');
   await scegli(elenco.getByTestId('statoFlusso'), 'Da approvare');
+  await elenco.getByTestId('filtri-avanzati').click();
   const annullati = elenco.getByRole('checkbox', { name: /annullat/i });
   await annullati.check();
   await expect(elenco.getByTestId('statoFlusso')).toHaveCount(0);

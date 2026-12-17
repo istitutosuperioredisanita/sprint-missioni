@@ -212,6 +212,11 @@ test('richiesta anticipo: inserimento, allegato, stampa ed eliminazione', async 
   await expect(p.getByTestId('stampa')).toHaveAttribute('href', /printOrdineMissioneAnticipo\?idMissione=2$/);
   await p.getByTestId('upload').setInputFiles({ name: 'preventivo.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') });
   await expect(p.getByTestId('allegati')).toContainText('ricevuta.pdf');
+  // l'allegato caricato e' una modifica: uscendo si chiede conferma
+  await page.evaluate(() => (location.hash = '#/faq'));
+  await expect(modal(page)).toContainText('Hai fatto delle modifiche');
+  await modal(page).getByRole('button', { name: 'Resta sulla pagina' }).click();
+  await expect.poll(() => hash(page)).toBe('#/ordine-missione/richiesta-anticipo/2/N');
 
   // modifica: PUT anticipo/modify
   await p.getByTestId('importo').fill('400');

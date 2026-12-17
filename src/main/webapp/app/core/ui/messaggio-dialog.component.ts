@@ -14,6 +14,9 @@ export interface DatiMessaggio {
   contenuto: string;
   /** Con una richiesta compaiono Conferma e Annulla: Conferma esegue l'azione e chiude. */
   conferma?: () => void;
+  /** Testi dei pulsanti di una richiesta (predefiniti: Conferma, Annulla). */
+  etichettaConferma?: string;
+  etichettaAnnulla?: string;
 }
 
 const ICONE: Record<TipoMessaggio, string> = {
@@ -34,8 +37,8 @@ const ICONE: Record<TipoMessaggio, string> = {
       <div class="messaggio__testo" data-testid="testo-messaggio" [innerHTML]="dati.contenuto"></div>
       @if (dati.conferma) {
         <div finestra-azioni class="messaggio__azioni">
-          <button class="btn btn-outline-primary btn-xs" type="button" data-testid="annulla-messaggio" (click)="ref.close(false)">Annulla</button>
-          <button class="btn btn-primary btn-xs" type="button" data-testid="conferma-messaggio" (click)="conferma()">Conferma</button>
+          <button class="btn btn-outline-primary btn-xs" type="button" data-testid="annulla-messaggio" (click)="ref.close(false)">{{ dati.etichettaAnnulla ?? 'Annulla' }}</button>
+          <button class="btn btn-primary btn-xs" type="button" data-testid="conferma-messaggio" (click)="conferma()">{{ dati.etichettaConferma ?? 'Conferma' }}</button>
         </div>
       }
     </app-finestra>

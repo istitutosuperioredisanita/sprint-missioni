@@ -1,5 +1,6 @@
 import { computed, Directive, inject, signal, WritableSignal } from '@angular/core';
 import { FieldTree } from '@angular/forms/signals';
+import { TranslateService } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 
 import { isApplicationError } from '../../core/http/app-error.interceptor';
@@ -18,6 +19,31 @@ interface StatoElenco {
   pagina: number;
 }
 
+/** Filtro usato nell'ultima ricerca, mostrato come chip sopra i risultati. */
+export interface FiltroAttivo {
+  campo: string;
+  etichetta: string;
+  /** Valore leggibile; vuoto per le spunte (basta l'etichetta). */
+  valore: string;
+}
+
+/** Filtro del modulo: chiave di traduzione dell'etichetta e se sta nella parte avanzata (a scomparsa). */
+export interface DescrizioneFiltro<F> {
+  campo: keyof F & string;
+  etichetta: string;
+  avanzato?: boolean;
+}
+
+/** Valore "non filtrato": vuoto, null o il valore di partenza ("Tutti", spunta tolta). */
+function stessoValore(a: unknown, b: unknown): boolean {
+  const vuoto = (v: unknown) => v === null || v === undefined || v === '';
+  if (vuoto(a) && vuoto(b)) return true;
+  if (a instanceof Date || b instanceof Date) {
+    return a instanceof Date && b instanceof Date && a.getTime() === b.getTime();
+  }
+  return a === b;
+}
+
 /** Campi data dei filtri: in $sessionStorage diventano stringhe e vanno riconvertiti. */
 const CAMPI_DATA = ['daData', 'aData', 'daDataMissione', 'aDataMissione'];
 
@@ -25,13 +51,16 @@ const CAMPI_DATA = ['daData', 'aData', 'daDataMissione', 'aDataMissione'];
  * Comportamento comune degli elenchi di ordini e rimborsi:
  * - dipendente/UO su cui lavorare (app-utente-lavoro);
  * - ricerca con barra "Operazione in corso" e messaggio "nessun risultato";
- * - salvataggio dei filtri all'apertura di un documento e ripristino tornando con "Chiudi".
+ * - salvataggio dei filtri all'apertura di un documento e ripristino tornando con "Chiudi";
+ * - filtri avanzati a scomparsa (aperti da soli se ce n'e' qualcuno valorizzato) e chip dei filtri usati
+ *   nell'ultima ricerca, ciascuno rimovibile (la ricerca riparte senza quel filtro).
  */
 @Directive()
 export abstract class ElencoBase<T extends { id: number }, F extends object> {
   protected readonly ui = inject(UiService);
   protected readonly session = inject(SessioneAppService);
   protected readonly excelService = inject(ExcelExportService);
+  protected readonly translateService = inject(TranslateService);
   private readonly statoElenco = inject(StatoElencoService);
 
   /** Valori dei filtri (il modello del form) e loro form (signal forms). */
@@ -40,6 +69,10 @@ export abstract class ElencoBase<T extends { id: number }, F extends object> {
   /** Valori di partenza dei filtri, ripristinati da "Azzera". */
   protected abstract filtriIniziali(): F;
   protected abstract cerca(): Observable<T[]>;
+  /**
+   * Filtri da descrivere nei chip, nell'ordine in cui compaiono nel modulo.
+   */
+  protected abstract readonly descrizioneFiltri: DescrizioneFiltro<F>[];
 
   /** Dipendente selezionato (per l'utente normale e' lui stesso). */
   readonly account = signal<AccountUtente | null>(null);
@@ -53,6 +86,21 @@ export abstract class ElencoBase<T extends { id: number }, F extends object> {
 
   /** La ricerca si puo' fare quando l'utente normale e' pronto o l'utente speciale ha scelto la UO. */
   readonly ricercaAbilitata = computed(() => this.special() === false || (this.special() === true && !!this.scelta()?.uo));
+
+  /** Parte avanzata dei filtri aperta. */
+  readonly filtriAvanzatiAperti = signal(false);
+  /** Filtri dell'ultima ricerca: i chip descrivono i risultati mostrati, non quello che si sta scrivendo. */
+  private readonly filtriRicerca = signal<F | null>(null);
+  readonly filtriAttivi = computed<FiltroAttivo[]>(() => {
+    const usati = this.filtriRicerca();
+    return usati ? this.descriviFiltri(usati) : [];
+  });
+  /** Filtri avanzati valorizzati adesso (numero accanto a "Filtri avanzati", anche con la parte chiusa). */
+  readonly avanzatiValorizzati = computed(() => {
+    const v = this.filtri() as Record<string, unknown>;
+    const iniziali = this.filtriIniziali() as Record<string, unknown>;
+    return this.descrizioneFiltri.filter((d) => d.avanzato && !stessoValore(v[d.campo], iniziali[d.campo])).length;
+  });
 
   /** L'elenco ha il pulsante "Esporta Excel" (per scaricare ExcelJS in anticipo). */
   protected readonly conExcel: boolean = true;
@@ -104,6 +152,7 @@ export abstract class ElencoBase<T extends { id: number }, F extends object> {
     this.risultati.set(null);
     this.nessunRisultato.set(false);
     this.session.setRootValue('salvataggio', true);
+    this.filtriRicerca.set({ ...this.filtri() });
     this.prepara();
     this.cerca().subscribe({
       next: (list) => {
@@ -130,6 +179,44 @@ export abstract class ElencoBase<T extends { id: number }, F extends object> {
     this.pagina = pagina;
   }
 
+  apriChiudiFiltriAvanzati(): void {
+    this.filtriAvanzatiAperti.update((aperti) => !aperti);
+  }
+
+  /**
+   * Testo del valore di un filtro nel chip; null se il filtro, pur diverso dal valore di partenza, non restringe la
+   * ricerca (es. uno stato "Tutti"). Gli elenchi con select lo ridefiniscono per mostrare la voce scelta.
+   */
+  protected testoFiltro(campo: keyof F & string, valore: unknown, _filtri: F): string | null {
+    if (valore instanceof Date) return valore.toLocaleDateString('it-IT');
+    if (typeof valore === 'boolean') return valore ? '' : null;
+    return String(valore).trim() || null;
+  }
+
+  /** Filtri da azzerare togliendo quel chip (es. con una spunta anche i filtri che dipendono da lei). */
+  protected azzeramentoFiltro(campo: keyof F & string): Partial<F> {
+    return { [campo]: this.filtriIniziali()[campo] } as Partial<F>;
+  }
+
+  private descriviFiltri(filtri: F): FiltroAttivo[] {
+    const v = filtri as Record<string, unknown>;
+    const iniziali = this.filtriIniziali() as Record<string, unknown>;
+    const attivi: FiltroAttivo[] = [];
+    for (const d of this.descrizioneFiltri) {
+      if (stessoValore(v[d.campo], iniziali[d.campo])) continue;
+      const valore = this.testoFiltro(d.campo, v[d.campo], filtri);
+      if (valore === null) continue;
+      attivi.push({ campo: d.campo, etichetta: (this.translateService.instant(d.etichetta) as string).replace(/\s*\*\s*$/, ''), valore });
+    }
+    return attivi;
+  }
+
+  /** Toglie un filtro dai chip e rifa' la ricerca senza. */
+  rimuoviFiltro(filtro: FiltroAttivo): void {
+    this.filtri.update((v) => ({ ...v, ...this.azzeramentoFiltro(filtro.campo as keyof F & string) }));
+    this.ricerca();
+  }
+
   /** "Azzera": i filtri tornano ai valori di partenza (stati "Tutti", spunte tolte, campi vuoti). */
   azzera(): void {
     this.filtri.set(this.filtriIniziali());
@@ -153,6 +240,7 @@ export abstract class ElencoBase<T extends { id: number }, F extends object> {
   }
 
   private azzeraRisultati(): void {
+    this.filtriRicerca.set(null);
     this.risultati.set(null);
     this.nessunRisultato.set(false);
   }
@@ -168,6 +256,7 @@ export abstract class ElencoBase<T extends { id: number }, F extends object> {
       if (filtri[campo]) filtri[campo] = new Date(filtri[campo] as string);
     }
     this.filtri.update((v) => ({ ...v, ...filtri }));
+    if (this.avanzatiValorizzati() > 0) this.filtriAvanzatiAperti.set(true);
     if (stato.ricercaEffettuata) this.ricerca(stato.pagina || 1);
   }
 }

@@ -2,7 +2,11 @@
     "elenchi": {
         "azzera": "Azzera filtri",
         "risultato": "risultato",
-        "risultati": "risultati"
+        "risultati": "risultati",
+        "filtri-avanzati": "Filtri avanzati",
+        "filtri-attivi": "Filtri attivi",
+        "rimuovi-filtro": "Rimuovi il filtro {{filtro}}",
+        "si": "Sì"
     },
     "release": {
         "errore": "Impossibile caricare le note di rilascio."
@@ -1066,8 +1070,15 @@
             "approvato": "Approvato"
         }
     },
-    "footer": "This is your footer"
+    "footer": "This is your footer",
+    "riepilogo-errori": {
+        "titolo-uno": "Prima di salvare correggi questo campo:",
+        "titolo-piu": "Prima di salvare correggi questi {{numero}} campi:",
+        "obbligatorio": "{{campo}}: campo obbligatorio"
+    },
+    "modifiche-non-salvate": {
+        "messaggio": "Hai fatto delle modifiche in questa pagina. Se esci senza salvare, i dati non salvati andranno persi. Vuoi uscire comunque?",
+        "esci": "Esci senza salvare",
+        "resta": "Resta sulla pagina"
+    }
 }
-
-
-

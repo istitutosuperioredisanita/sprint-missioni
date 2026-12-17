@@ -15,33 +15,6 @@
         <app-campo class="filtri__corto" [etichetta]="'elenco-ordini-missione.filter.anno' | translate">
           <input appCampo type="number" [formField]="modulo.anno" data-testid="anno" />
         </app-campo>
-        <app-campo class="filtri__corto" [etichetta]="'elenco-ordini-missione.filter.da-numero' | translate">
-          <input appCampo type="number" [formField]="modulo.daNumero" />
-        </app-campo>
-        <app-campo class="filtri__corto" [etichetta]="'elenco-ordini-missione.filter.a-numero' | translate">
-          <input appCampo type="number" [formField]="modulo.aNumero" />
-        </app-campo>
-        <app-campo class="filtri__corto" [etichetta]="'missione.form.cup' | translate">
-          <input appCampo [formField]="modulo.cup" />
-        </app-campo>
-
-        <div class="filtri__intervallo">
-          <app-campo [etichetta]="'elenco-ordini-missione.filter.da-data' | translate">
-            <app-data [formField]="modulo.daData" testid="daData" />
-          </app-campo>
-          <app-campo [etichetta]="'elenco-ordini-missione.filter.a-data' | translate">
-            <app-data [formField]="modulo.aData" testid="aData" />
-          </app-campo>
-        </div>
-        <div class="filtri__intervallo">
-          <app-campo [etichetta]="'elenco-ordini-missione.filter.da-data-missione' | translate">
-            <app-data [formField]="modulo.daDataMissione" />
-          </app-campo>
-          <app-campo [etichetta]="'elenco-ordini-missione.filter.a-data-missione' | translate">
-            <app-data [formField]="modulo.aDataMissione" />
-          </app-campo>
-        </div>
-
         <app-campo class="filtri__medio" [etichetta]="'elenco-ordini-missione.filter.ordini-missione' | translate">
           <select appCampo [appScelta]="modulo.statoOrdine().value()" (sceltaChange)="modulo.statoOrdine().value.set($event); onStatoOrdine($event)" data-testid="statoOrdine">
             @for (s of statiOrdine; track s.value) {
@@ -59,15 +32,54 @@
           </app-campo>
         }
 
-        <div class="filtri__spunte">
-          <app-spunta [formField]="modulo.annullati">{{ 'elenco-ordini-missione.filter.annullati' | translate }}</app-spunta>
-          <app-spunta [formField]="modulo.richiestaAnticipo" (cambio)="onRichiestaAnticipo($event.checked)">{{ 'elenco-ordini-missione.filter.richiesta-anticipo' | translate }}</app-spunta>
-          @if (mostraAnticipoEffettuato()) {
-            <app-spunta [formField]="modulo.anticipoEffettuato">{{ 'elenco-ordini-missione.filter.anticipo-effettuato' | translate }}</app-spunta>
-          }
-          @if (special() === false) {
-            <app-spunta [formField]="modulo.respGruppo">{{ 'ordine-missione.form.responsabile-gruppo' | translate }}</app-spunta>
-          }
+        <div class="filtri__avanzati-barra">
+          <button class="btn btn-link filtri__interruttore" type="button" data-testid="filtri-avanzati"
+                  [attr.aria-expanded]="filtriAvanzatiAperti()" aria-controls="filtri-avanzati-ordini" (click)="apriChiudiFiltriAvanzati()">
+            <app-icona [nome]="filtriAvanzatiAperti() ? 'expand_less' : 'expand_more'" />
+            {{ 'elenchi.filtri-avanzati' | translate }}
+            @if (avanzatiValorizzati()) {
+              <span class="filtri__conteggio" data-testid="filtri-avanzati-conteggio">{{ avanzatiValorizzati() }}</span>
+            }
+          </button>
+        </div>
+
+        <div class="filtri__avanzati" id="filtri-avanzati-ordini" [hidden]="!filtriAvanzatiAperti()">
+          <app-campo class="filtri__corto" [etichetta]="'elenco-ordini-missione.filter.da-numero' | translate">
+            <input appCampo type="number" [formField]="modulo.daNumero" />
+          </app-campo>
+          <app-campo class="filtri__corto" [etichetta]="'elenco-ordini-missione.filter.a-numero' | translate">
+            <input appCampo type="number" [formField]="modulo.aNumero" />
+          </app-campo>
+          <app-campo class="filtri__corto" [etichetta]="'missione.form.cup' | translate">
+            <input appCampo [formField]="modulo.cup" />
+          </app-campo>
+
+          <div class="filtri__intervallo">
+            <app-campo [etichetta]="'elenco-ordini-missione.filter.da-data' | translate">
+              <app-data [formField]="modulo.daData" testid="daData" />
+            </app-campo>
+            <app-campo [etichetta]="'elenco-ordini-missione.filter.a-data' | translate">
+              <app-data [formField]="modulo.aData" testid="aData" />
+            </app-campo>
+          </div>
+          <div class="filtri__intervallo">
+            <app-campo [etichetta]="'elenco-ordini-missione.filter.da-data-missione' | translate">
+              <app-data [formField]="modulo.daDataMissione" />
+            </app-campo>
+            <app-campo [etichetta]="'elenco-ordini-missione.filter.a-data-missione' | translate">
+              <app-data [formField]="modulo.aDataMissione" />
+            </app-campo>
+          </div>
+          <div class="filtri__spunte">
+            <app-spunta [formField]="modulo.annullati">{{ 'elenco-ordini-missione.filter.annullati' | translate }}</app-spunta>
+            <app-spunta [formField]="modulo.richiestaAnticipo" (cambio)="onRichiestaAnticipo($event.checked)">{{ 'elenco-ordini-missione.filter.richiesta-anticipo' | translate }}</app-spunta>
+            @if (mostraAnticipoEffettuato()) {
+              <app-spunta [formField]="modulo.anticipoEffettuato">{{ 'elenco-ordini-missione.filter.anticipo-effettuato' | translate }}</app-spunta>
+            }
+            @if (special() === false) {
+              <app-spunta [formField]="modulo.respGruppo">{{ 'ordine-missione.form.responsabile-gruppo' | translate }}</app-spunta>
+            }
+          </div>
         </div>
 
         <div class="filtri__azioni">
@@ -80,6 +92,8 @@
         </div>
       </div>
     </form>
+
+    <app-filtri-attivi [filtri]="filtriAttivi()" (rimuovi)="rimuoviFiltro($event)" />
 
     @if (nessunRisultato()) {
       <p class="elenco__vuoto">{{ 'elenco-ordini-missione.no-result' | translate }}</p>

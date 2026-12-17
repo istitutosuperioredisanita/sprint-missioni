@@ -8,6 +8,7 @@ import { AllegatiOrdineComponent } from '../../../shared/allegati-ordine/allegat
 import { InfoAccountComponent } from '../../../shared/info-account/info-account.component';
 import { SpuntaComponent } from '../../../shared/spunta/spunta.component';
 import { CAMPI } from '../../../shared/campo';
+import { TracciaModificheDirective } from '../../../shared/form/traccia-modifiche.directive';
 
 export { MezzoOrdineBase } from './mezzo-ordine-base';
 
@@ -15,7 +16,7 @@ export const MEZZO_IMPORTS = [
   FormField,
   DataItPipe,
   SpuntaComponent,
-  ...CAMPI,
+  ...CAMPI, TracciaModificheDirective,
   IconaComponent,
   TooltipDirective,
   TranslatePipe,

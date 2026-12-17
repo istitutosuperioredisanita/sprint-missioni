@@ -43,6 +43,9 @@ export const nuovoIdCampo = (prefisso = 'campo') => `${prefisso}-${prossimoId++}
       @if (mostraErrori()) {
         <ng-content select="[campoErrore]" />
       }
+      @if (errore()) {
+        <span>{{ errore() }}</span>
+      }
     </div>
   `,
   styles: `
@@ -96,6 +99,8 @@ export class CampoComponent {
   readonly etichetta = input<string | null | undefined>('');
   /** Campo del modulo (signal forms): decide quando mostrare gli errori. */
   readonly campo = input<FieldTree<unknown> | null | undefined>(null);
+  /** Errore deciso dalla pagina (es. campo obbligatorio vuoto al salvataggio): bordo rosso e messaggio sotto il campo. */
+  readonly errore = input<string | null | undefined>(null);
 
   readonly idEtichetta = nuovoIdCampo('etichetta');
   readonly idAiuto = nuovoIdCampo('aiuto');
@@ -104,8 +109,12 @@ export class CampoComponent {
   readonly idControllo = signal<string | null>(null);
   readonly disabilitato = signal(false);
 
-  /** Il campo collegato ([campo]) non e' valido ed e' stato toccato: bordo rosso, errori al posto dell'aiuto. */
+  /**
+   * Il campo collegato ([campo]) non e' valido ed e' stato toccato, oppure la pagina ha indicato un errore: bordo rosso,
+   * errori al posto dell'aiuto.
+   */
   readonly inErrore = computed(() => {
+    if (this.errore()) return true;
     const stato = this.campo()?.();
     return !!stato && stato.invalid() && stato.touched();
   });

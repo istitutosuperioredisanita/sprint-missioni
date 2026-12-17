@@ -8,6 +8,8 @@ import { AccountService } from './account.service';
 import { PasswordStrengthComponent } from './password-strength.component';
 import { IconaComponent } from '../../shared/icona/icona.component';
 import { CAMPI } from '../../shared/campo';
+import { TracciaModificheDirective } from '../../shared/form/traccia-modifiche.directive';
+import { ModificheService } from '../../core/routing/modifiche-non-salvate';
 
 /**
  * Cambio password (rotta '#/password'):
@@ -15,11 +17,11 @@ import { CAMPI } from '../../shared/campo';
  */
 @Component({
   selector: 'app-password',
-  imports: [IconaComponent, FormField, FormRoot, ...CAMPI, TranslatePipe, PasswordStrengthComponent],
+  imports: [IconaComponent, FormField, FormRoot, ...CAMPI, TracciaModificheDirective, TranslatePipe, PasswordStrengthComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/elenco/sezione.scss', './account.scss'],
   template: `
-    <section class="account">
+    <section class="account" appTracciaModifiche>
       <h2 class="account__titolo">{{ 'password.title' | translate: { username: login() } }}</h2>
       @if (success()) {
         <p class="account__esito account__esito--ok" role="status" data-testid="esito-ok">{{ 'password.messages.success' | translate }}</p>
@@ -78,6 +80,7 @@ import { CAMPI } from '../../shared/campo';
 export class PasswordComponent {
   private readonly service = inject(AccountService);
   private readonly session = inject(SessioneAppService);
+  private readonly modifiche = inject(ModificheService);
 
   readonly login = signal(this.session.account()?.login ?? '');
   readonly success = signal<string | null>(null);
@@ -108,6 +111,7 @@ export class PasswordComponent {
     this.doNotMatch.set(null);
     this.service.cambiaPassword(password).subscribe({
       next: () => {
+        this.modifiche.salvate();
         this.error.set(null);
         this.success.set('OK');
       },

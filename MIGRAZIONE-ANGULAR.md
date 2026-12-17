@@ -338,6 +338,34 @@ stessi campi, stessi pulsanti e stessi `data-testid`.
   la pagina cambia. Errori, avvisi e conferme restano finestre di dialogo. Nei test e2e l'esito positivo si controlla
   con `chiudiNotifica` (`e2e/mock-backend.ts`).
 
+- **Modifiche non salvate** (tutte le pagine che modificano dati: ordine, rimborso, annullamenti, dettagli di spesa,
+  mezzi di trasporto, anticipo, auto propria, patente, impostazioni e password): la direttiva `appTracciaModifiche`
+  (`shared/form/traccia-modifiche.directive.ts`) sulla radice della pagina segna in `ModificheService`
+  (`core/routing/modifiche-non-salvate.ts`) ogni campo scritto o cambiato dall'utente (eventi `input` e `change` del
+  browser), compresi dipendente, mandato e file scelti; `app-ricerca-select` genera un `change` quando si sceglie una
+  voce. Anche un allegato caricato o eliminato (`app-allegati-ordine`, allegati dell'annullamento del rimborso) conta
+  come modifica. Caricamenti e ricerche a cascata non contano. Uscendo dalla pagina la guardia `confermaUscita` (su
+  tutte le rotte di `rotta()`) chiede "Esci senza salvare" / "Resta sulla pagina"; chiudendo o ricaricando la scheda
+  chiede conferma il browser. Lo stato si azzera solo quando un salvataggio, un invio o un'eliminazione riescono
+  (`ModificheService.salvate()` nelle pagine; per l'ordine anche il salvataggio del mandato).
+  Con "Chiudi" (history.back) o il tasto indietro del browser il browser e' gia' sulla voce precedente quando
+  compare la domanda: con "Resta sulla pagina" la guardia rimette la voce precedente com'era e torna avanti, cosi' un
+  "Chiudi" successivo non salta una pagina (per esempio fino al login). Per riconoscere il ritorno indietro
+  `ModificheService` numera le voci della cronologia (`history.state.posizioneMissioni`).
+- **Riepilogo degli errori** (ordine e rimborso, `app-riepilogo-errori`): al salvataggio (e a conferma e invio) i campi
+  obbligatori che l'utente può valorizzare (gli stessi di `controlloDatiObbligatoriDaGUI` dei servizi Java) sono
+  controllati tutti insieme. Se ne manca qualcuno la chiamata non parte: sopra il modulo compare l'elenco dei campi da
+  sistemare, che riceve il focus; ogni voce porta al campo, segnato in rosso con il messaggio sotto (`[errore]` di
+  `app-campo`, `app-ricerca-select` e `app-intervallo-date-ora`). Le voci spariscono man mano che i campi si sistemano.
+- **Filtri degli elenchi** (ordini e rimborsi): sempre visibili anno e stati; gli altri filtri sono nella parte
+  "Filtri avanzati", chiusa all'apertura e aperta da sola tornando con "Chiudi" se contiene un filtro usato. Accanto
+  all'interruttore il numero dei filtri avanzati valorizzati. Sopra i risultati (anche "da rendere definitivi") i
+  filtri dell'ultima ricerca sono chip (`app-filtri-attivi`, `descrizioneFiltri` delle pagine in `ElencoBase`): la X
+  toglie il filtro e rifà la ricerca.
+
+**Cambio di comportamento da approvare:** il salvataggio con campi obbligatori vuoti non arriva più al server (che
+segnalava un campo alla volta) e i dati dei test e2e dell'ordine in bozza hanno ora importo presunto e luogo di partenza.
+
 **Cambio di comportamento da approvare:** i messaggi di successo ("salvato in bozza con successo", ecc.) non aprono più
 una finestra da chiudere.
 

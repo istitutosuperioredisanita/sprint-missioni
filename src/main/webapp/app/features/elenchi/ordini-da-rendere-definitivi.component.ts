@@ -14,9 +14,10 @@ import {
 } from "../../shared/elenco/tabella-missioni.component";
 import { InfoAccountComponent } from "../../shared/info-account/info-account.component";
 import { UtenteLavoroComponent } from "../../shared/utente-lavoro/utente-lavoro.component";
-import { ElencoBase } from "./elenco-base";
+import { DescrizioneFiltro, ElencoBase } from "./elenco-base";
 import { dataFiltro, ElenchiService, OrdineMissione } from "./elenchi.service";
 import { IconaComponent } from "../../shared/icona/icona.component";
+import { FiltriAttiviComponent } from "./filtri-attivi.component";
 import { CAMPI } from '../../shared/campo';
 
 interface FiltriDefinitivi {
@@ -51,6 +52,7 @@ function filtriDefinitiviIniziali(): FiltriDefinitivi {
     TranslatePipe,
     InfoAccountComponent,
     TabellaMissioniComponent,
+    FiltriAttiviComponent,
     UtenteLavoroComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -120,6 +122,14 @@ export class OrdiniDaRendereDefinitiviComponent extends ElencoBase<
   protected rottaElenco(): string {
     return "/ordini-missione-da-rendere-definitivi";
   }
+
+  protected readonly descrizioneFiltri: DescrizioneFiltro<FiltriDefinitivi>[] = [
+    { campo: "anno", etichetta: "elenco-ordini-missione.filter.anno" },
+    { campo: "daNumero", etichetta: "elenco-ordini-missione.filter.da-numero" },
+    { campo: "aNumero", etichetta: "elenco-ordini-missione.filter.a-numero" },
+    { campo: "daData", etichetta: "elenco-ordini-missione.filter.da-data" },
+    { campo: "aData", etichetta: "elenco-ordini-missione.filter.a-data" },
+  ];
 
   protected filtriIniziali(): FiltriDefinitivi {
     return filtriDefinitiviIniziali();

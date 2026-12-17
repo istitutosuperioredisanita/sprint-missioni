@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Dialog, DialogRef } from '@angular/cdk/dialog';
+import { map, Observable } from 'rxjs';
 
 import { DatiMessaggio, MessaggioDialogComponent, TipoMessaggio } from './messaggio-dialog.component';
 import { NotificheService } from './notifiche.service';
@@ -61,5 +62,27 @@ export class UiService {
 
   confirmCRUD(message: string, callback: (...args: unknown[]) => void, objectToCRUD?: unknown): void {
     this.modal('Richiesta', message, callback, objectToCRUD, 'richiesta');
+  }
+
+  /**
+   * Richiesta con esito: true solo con il pulsante di conferma; Annulla, Esc e la X danno false.
+   * Serve dove la risposta decide qualcosa (es. lasciare una pagina con modifiche non salvate).
+   */
+  chiedi(message: string, etichette: { conferma?: string; annulla?: string } = {}): Observable<boolean> {
+    const ref = this.dialog.open(MessaggioDialogComponent, {
+      data: {
+        tipo: 'richiesta',
+        titolo: 'Richiesta',
+        contenuto: message,
+        conferma: () => undefined,
+        etichettaConferma: etichette.conferma,
+        etichettaAnnulla: etichette.annulla,
+      } satisfies DatiMessaggio,
+      width: 'min(440px, calc(100vw - 32px))',
+      autoFocus: 'dialog',
+      closeOnNavigation: false,
+      panelClass: ['finestra-pannello', 'app-messaggio'],
+    });
+    return ref.closed.pipe(map((esito) => esito === true));
   }
 }

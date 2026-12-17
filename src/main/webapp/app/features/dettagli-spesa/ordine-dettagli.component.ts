@@ -14,6 +14,8 @@ import { creaEditorDettaglio, dettaglioDaForm, dettaglioForm, EditorDettaglio, R
 import { aServer, centesimi, dataTestata, DettaglioSpesa, DettagliSpesaService, euro, MissioneDettagli, tiCdTiSpesa, totale } from './dettagli-spesa.service';
 import { IconaComponent } from '../../shared/icona/icona.component';
 import { CAMPI } from '../../shared/campo';
+import { TracciaModificheDirective } from '../../shared/form/traccia-modifiche.directive';
+import { ModificheService } from '../../core/routing/modifiche-non-salvate';
 
 /**
  * Ordine non modificabile: le spese presunte si possono aggiungere, modificare ed eliminare solo con l'ordine
@@ -50,7 +52,7 @@ export function applicaTipoSpesaOrdine(d: DettaglioSpesa, tipi: TipoSpesa[], cd:
  */
 @Component({
   selector: 'app-ordine-dettagli',
-  imports: [IconaComponent, SelectTipoSpesaComponent, FormField, ...CAMPI, TooltipDirective, TranslatePipe, InfoAccountComponent],
+  imports: [IconaComponent, SelectTipoSpesaComponent, FormField, ...CAMPI, TracciaModificheDirective, TooltipDirective, TranslatePipe, InfoAccountComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/elenco/sezione.scss', './dettagli-spesa.scss'],
   templateUrl: './ordine-dettagli.component.html',
@@ -60,6 +62,7 @@ export class OrdineDettagliComponent implements OnInit {
   private readonly proxy = inject(ProxyService);
   private readonly session = inject(SessioneAppService);
   private readonly ui = inject(UiService);
+  private readonly modifiche = inject(ModificheService);
   private readonly injector = inject(Injector);
 
   readonly euro = euro;
@@ -154,6 +157,7 @@ export class OrdineDettagliComponent implements OnInit {
     this.service.crea('ordineMissione', { ...nuova, ordineMissione: this.ordine() }).subscribe({
       next: (data) => {
         this.session.setRootValue('salvataggio', false);
+        this.modifiche.salvate();
         if (data) {
           this.dettagli.update((l) => [...l, { ...data, importo: centesimi(Number(data.importoEuro) || 0) }]);
         }
@@ -174,6 +178,7 @@ export class OrdineDettagliComponent implements OnInit {
     this.service.modifica('ordineMissione', { ...bozza, ordineMissione: { id: this.ordine()?.id } }).subscribe({
       next: (data) => {
         this.session.setRootValue('salvataggio', false);
+        this.modifiche.salvate();
         this.dettagli.update((l) => l.map((x) => (x.id === d.id ? { ...bozza, dataSpesa: data?.dataSpesa ?? bozza.dataSpesa } : x)));
         this.undoDettaglioSpesa(d);
         this.ui.ok_message('Dettaglio spesa modificato con successo.');
@@ -191,6 +196,7 @@ export class OrdineDettagliComponent implements OnInit {
       this.service.elimina('ordineMissione', d.id!).subscribe({
         next: () => {
           this.session.setRootValue('salvataggio', false);
+          this.modifiche.salvate();
           this.dettagli.update((l) => l.filter((x) => x !== d));
           this.ui.ok_message('Dettaglio spesa eliminato con successo.');
         },

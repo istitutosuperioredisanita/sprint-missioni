@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, output, signal } from '@angular/core';
 import { CAMPI } from '../campo';
 import { IconaComponent } from '../icona/icona.component';
 
@@ -24,7 +24,7 @@ function normalizza(testo: string): string {
   imports: [IconaComponent, ...CAMPI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-campo class="ricerca" [etichetta]="etichetta()">
+    <app-campo class="ricerca" [etichetta]="etichetta()" [errore]="errore()">
       <input
         appCampo
         type="text"
@@ -77,11 +77,14 @@ export class RicercaSelectComponent<V extends string | number = string | number>
   /** Valore scelto: il suo tipo (codice testuale o id numerico) e' anche quello degli eventi. */
   readonly valore = input<V | null | undefined>(null);
   readonly disabilitato = input(false);
+  /** Errore da mostrare sotto il campo (es. obbligatorio non valorizzato). */
+  readonly errore = input<string | null | undefined>(null);
   readonly azzerabile = input(true);
   readonly testid = input('');
 
   readonly valoreChange = output<V | null>();
   readonly selezionato = output<V>();
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   protected readonly inModifica = signal(false);
   protected readonly filtro = signal('');
@@ -114,11 +117,21 @@ export class RicercaSelectComponent<V extends string | number = string | number>
     this.inModifica.set(false);
     this.valoreChange.emit(valore);
     this.selezionato.emit(valore);
+    this.notificaCambio();
   }
 
   protected azzera(event: Event): void {
     event.stopPropagation();
     this.inModifica.set(false);
     this.valoreChange.emit(null);
+    this.notificaCambio();
+  }
+
+  /**
+   * Evento change del browser sull'elemento, come per i campi nativi: la scelta da elenco non ne genera uno, e chi
+   * segue le modifiche dell'utente (appTracciaModifiche) lo ascolta.
+   */
+  private notificaCambio(): void {
+    this.host.dispatchEvent(new Event('change', { bubbles: true }));
   }
 }

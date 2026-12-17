@@ -1,4 +1,4 @@
-<div class="ordine" data-testid="ordine-missione">
+<div class="ordine" data-testid="ordine-missione" appTracciaModifiche>
   <h2 class="ordine__titolo">{{ 'ordine-missione.title' | translate }}</h2>
 
   @if (modello().id) {
@@ -36,6 +36,8 @@
   }
 
   @if (accountModel()) {
+    <app-riepilogo-errori [errori]="erroriCampi()" [tentativo]="tentativoSalvataggio()" />
+
     <!-- ===================== dati della missione -->
     <section class="sezione sezione--dati">
       <h3 class="sezione__titolo">{{ 'missione.form.box-dati' | translate }}</h3>
@@ -63,18 +65,18 @@
               }
             </select>
           </app-campo>
-          <app-ricerca-select class="c5" testid="nazione" [etichetta]="'missione.form.nazione' | translate" [opzioni]="opzNazioni()"
+          <app-ricerca-select class="c5" testid="nazione" [etichetta]="'missione.form.nazione' | translate" [opzioni]="opzNazioni()" [errore]="errore('nazione')"
                               [valore]="modello().nazione" [disabilitato]="bloccato()" (valoreChange)="imposta('nazione', $event)" />
         }
-        <app-campo [class]="missioneEstera() ? 'c7' : 'c12'" [etichetta]="'missione.form.destinazione-obbligatoria' | translate">
+        <app-campo [class]="missioneEstera() ? 'c7' : 'c12'" [etichetta]="'missione.form.destinazione-obbligatoria' | translate" [errore]="errore('destinazione')">
           <input appCampo data-testid="destinazione" [placeholder]="'missione.form.destinazione.placeholder' | translate"
                  [formField]="campi.destinazione" />
         </app-campo>
-        <app-campo class="c12" [etichetta]="'missione.form.oggetto-obbligatorio' | translate">
+        <app-campo class="c12" [etichetta]="'missione.form.oggetto-obbligatorio' | translate" [errore]="errore('oggetto')">
           <textarea appCampo rows="2" data-testid="oggetto" [placeholder]="'missione.form.oggetto.placeholder' | translate"
                     [formField]="campi.oggetto"></textarea>
         </app-campo>
-        <app-campo class="c4" [etichetta]="'ordine-missione.form.partenza' | translate">
+        <app-campo class="c4" [etichetta]="'ordine-missione.form.partenza' | translate" [errore]="errore('partenza')">
           <select appCampo data-testid="partenza" [appScelta]="modello().partenzaDa" [disabled]="bloccato()"
                       (sceltaChange)="imposta('partenzaDa', $event); onChangePartenzaDa()">
             @for (v of luoghiDiPartenza; track v.value) {
@@ -83,7 +85,7 @@
           </select>
         </app-campo>
         @if (modello().partenzaDa === 'A') {
-          <app-campo class="c5" [etichetta]="'ordine-missione.form.partenza-da-altro' | translate">
+          <app-campo class="c5" [etichetta]="'ordine-missione.form.partenza-da-altro' | translate" [errore]="errore('partenza-altro')">
             <input appCampo data-testid="partenza-altro"
                    [formField]="campi.partenzaDaAltro" />
           </app-campo>
@@ -95,9 +97,10 @@
         <app-intervallo-date-ora class="c12" [inizio]="modello().dataInizioMissione" [fine]="modello().dataFineMissione"
                                  [etichettaInizio]="'ordine-missione.form.data-inizio-obbligatoria' | translate"
                                  [etichettaFine]="'ordine-missione.form.data-fine-obbligatoria' | translate" [disabilitato]="bloccato()"
+                                 [erroreInizio]="errore('data-inizio')" [erroreFine]="errore('data-fine')"
                                  (inizioChange)="onDataInizio($event)" (fineChange)="onDataFine($event)" (cambiato)="onChangeDateInizioFine()" />
         @if (showObbligoRientro()) {
-          <app-campo class="c4" [etichetta]="'ordine-missione.form.obbligo-rientro' | translate">
+          <app-campo class="c4" [etichetta]="'ordine-missione.form.obbligo-rientro' | translate" [errore]="errore('obbligo-rientro')">
             <select appCampo data-testid="obbligo-rientro" [appScelta]="modello().obbligoRientro" [disabled]="bloccato()" (sceltaChange)="imposta('obbligoRientro', $event)">
               @for (v of obblighiRientro; track v.value) {
                 <option [appOpzione]="v.value">{{ v.rientro }}</option>
@@ -116,14 +119,14 @@
     <section class="sezione sezione--spese">
       <h3 class="sezione__titolo">{{ 'missione.form.box-dati-fin' | translate }}</h3>
       <div class="sezione__corpo campi">
-        <app-ricerca-select class="c12" testid="cds-spesa" [etichetta]="'missione.form.cds-spesa' | translate" [opzioni]="opzCds()" [valore]="modello().cdsSpesa"
+        <app-ricerca-select class="c12" testid="cds-spesa" [errore]="errore('cds-spesa')" [etichetta]="'missione.form.cds-spesa' | translate" [opzioni]="opzCds()" [valore]="modello().cdsSpesa"
                             [disabilitato]="bloccato()" (valoreChange)="imposta('cdsSpesa', $event)" (selezionato)="reloadCds($event)" />
-        <app-ricerca-select class="c12" testid="uo-spesa" [etichetta]="'missione.form.uo-spesa' | translate" [opzioni]="opzUo()" [valore]="modello().uoSpesa"
+        <app-ricerca-select class="c12" testid="uo-spesa" [errore]="errore('uo-spesa')" [etichetta]="'missione.form.uo-spesa' | translate" [opzioni]="opzUo()" [valore]="modello().uoSpesa"
                             [disabilitato]="!modello().cdsSpesa || bloccato()" (valoreChange)="imposta('uoSpesa', $event)" (selezionato)="reloadUo($event)" />
-        <app-ricerca-select class="c12" testid="cdr-spesa" [etichetta]="'missione.form.cdr-spesa' | translate" [opzioni]="opzCdr()" [valore]="modello().cdrSpesa"
+        <app-ricerca-select class="c12" testid="cdr-spesa" [errore]="errore('cdr-spesa')" [etichetta]="'missione.form.cdr-spesa' | translate" [opzioni]="opzCdr()" [valore]="modello().cdrSpesa"
                             [disabilitato]="!modello().uoSpesa || bloccato()" (valoreChange)="imposta('cdrSpesa', $event)" (selezionato)="reloadCdr($event)" />
         <div class="c12 riga-gae">
-          <app-ricerca-select testid="gae" [etichetta]="'missione.form.gae' | translate" [opzioni]="opzGae()" [valore]="modello().gae" [disabilitato]="bloccatoGae()"
+          <app-ricerca-select testid="gae" [errore]="errore('gae')" [etichetta]="'missione.form.gae' | translate" [opzioni]="opzGae()" [valore]="modello().gae" [disabilitato]="bloccatoGae()"
                               (valoreChange)="imposta('gae', $event)" />
           @if (workingRestGae()) {
             <app-caricamento dimensione="xs" data-testid="gae-in-corso" />
@@ -150,7 +153,7 @@
           <app-impegno-info [fondi]="modello().fondi" [anno]="modello().anno" [cds]="modello().cdsSpesa" [uo]="modello().uoSpesa" [gae]="modello().gae"
                             [annoImpegno]="modello().esercizioOriginaleObbligazione" [numero]="modello().pgObbligazione" />
         </div>
-        <app-campo class="c3" [etichetta]="'ordine-missione.form.importo-presunto' | translate">
+        <app-campo class="c3" [etichetta]="'ordine-missione.form.importo-presunto' | translate" [errore]="errore('importo-presunto')">
           <input appCampo type="number" step="0.01" class="al-destra" data-testid="importo-presunto"
                  [formField]="campi.importoPresunto" />
         </app-campo>

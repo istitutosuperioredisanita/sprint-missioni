@@ -31,6 +31,8 @@ import {
 import { IconaComponent } from "../../shared/icona/icona.component";
 import { CaricamentoComponent } from '../../shared/caricamento/caricamento.component';
 import { CAMPI } from '../../shared/campo';
+import { TracciaModificheDirective } from '../../shared/form/traccia-modifiche.directive';
+import { ModificheService } from '../../core/routing/modifiche-non-salvate';
 
 /** Campi modificabili in linea. */
 interface ValoriAuto {
@@ -67,7 +69,7 @@ interface Riga {
   imports: [
     IconaComponent,
     FormField,
-    ...CAMPI,
+    ...CAMPI, TracciaModificheDirective,
     CaricamentoComponent,
     TooltipDirective,
     TranslatePipe,
@@ -80,6 +82,7 @@ interface Riga {
 export class AutoPropriaComponent {
   private readonly service = inject(AnagraficheService);
   private readonly ui = inject(UiService);
+  private readonly modifiche = inject(ModificheService);
   private readonly injector = inject(Injector);
 
   readonly columns = [
@@ -171,6 +174,7 @@ export class AutoPropriaComponent {
         riga.editor = undefined;
         riga.isNew = false;
         this.refresh();
+        this.modifiche.salvate();
         this.ui.ok_message("Auto propria salvata.");
       },
       error: (err) => {
@@ -191,6 +195,7 @@ export class AutoPropriaComponent {
         this.service.deleteAutoPropria(id).subscribe({
           next: () => {
             this.righe.update((r) => r.filter((x) => x !== riga));
+            this.modifiche.salvate();
             this.ui.ok_message("Auto propria eliminata.");
           },
           error: (err) => {

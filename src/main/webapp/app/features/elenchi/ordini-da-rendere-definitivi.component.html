@@ -41,6 +41,8 @@
       </div>
     </form>
 
+    <app-filtri-attivi [filtri]="filtriAttivi()" (rimuovi)="rimuoviFiltro($event)" />
+
     @if (nessunRisultato()) {
       <p class="elenco__vuoto">{{ 'elenco-ordini-missione.no-result' | translate }}</p>
     } @else if (risultati(); as righe) {

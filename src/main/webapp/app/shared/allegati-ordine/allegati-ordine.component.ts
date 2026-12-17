@@ -4,6 +4,7 @@ import { TooltipDirective } from '../tooltip/tooltip.directive';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { isApplicationError } from '../../core/http/app-error.interceptor';
+import { ModificheService } from '../../core/routing/modifiche-non-salvate';
 import { SessioneAppService } from '../../core/sessione/sessione-app.service';
 import { UiService } from '../../core/ui/ui.service';
 import { IconaComponent } from '../icona/icona.component';
@@ -105,6 +106,8 @@ export class AllegatiOrdineComponent {
   private readonly http = inject(HttpClient);
   private readonly session = inject(SessioneAppService);
   private readonly ui = inject(UiService);
+  /** Un allegato caricato o eliminato e' una modifica della pagina: uscendo si chiede conferma. */
+  private readonly modifiche = inject(ModificheService);
 
   /** Id della richiesta (taxi, auto a noleggio, anticipo). */
   readonly idOggetto = input.required<number>();
@@ -153,6 +156,7 @@ export class AllegatiOrdineComponent {
       this.http.delete(this.urlEliminazione(), { params: { id: a.id, [this.parametroEliminazione()]: this.idOrdine() } }).subscribe({
         next: () => {
           this.allegati.update((l) => l.filter((x) => x.id !== a.id));
+          this.modifiche.segna();
           this.session.setRootValue('salvataggio', false);
           this.ui.ok();
         },
@@ -183,6 +187,7 @@ export class AllegatiOrdineComponent {
         this.caricamento.set(false);
         this.session.setRootValue('salvataggio', false);
         if (a && a.idMissione === this.idOggetto()) this.allegati.update((l) => [...l, a]);
+        this.modifiche.segna();
       },
       error: (err: HttpErrorResponse) => {
         this.caricamento.set(false);

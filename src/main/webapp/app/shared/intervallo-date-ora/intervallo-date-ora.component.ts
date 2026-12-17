@@ -25,7 +25,7 @@ function comeData(valore: Date | string | null | undefined): Date | null {
     @for (r of [ripristino()]; track r) {
       <div class="intervallo">
         <div class="intervallo__estremo">
-          <app-campo class="intervallo__data" [etichetta]="etichettaInizio()">
+          <app-campo class="intervallo__data" [etichetta]="etichettaInizio()" [errore]="erroreInizio()">
             <app-data testid="data-inizio" [value]="inizio()" [max]="fine()" [disabled]="disabilitato()" (valueChange)="cambiaData('inizio', $event)" />
           </app-campo>
           <app-campo class="intervallo__ora" etichetta="Ora">
@@ -34,7 +34,7 @@ function comeData(valore: Date | string | null | undefined): Date | null {
           </app-campo>
         </div>
         <div class="intervallo__estremo">
-          <app-campo class="intervallo__data" [etichetta]="etichettaFine()">
+          <app-campo class="intervallo__data" [etichetta]="etichettaFine()" [errore]="erroreFine()">
             <app-data testid="data-fine" [value]="fine()" [min]="inizio()" [disabled]="disabilitato()" (valueChange)="cambiaData('fine', $event)" />
           </app-campo>
           <app-campo class="intervallo__ora" etichetta="Ora">
@@ -78,6 +78,9 @@ export class IntervalloDateOraComponent {
   readonly etichettaInizio = input('');
   readonly etichettaFine = input('');
   readonly disabilitato = input(false);
+  /** Errori da mostrare sotto le date (es. obbligatorie non valorizzate). */
+  readonly erroreInizio = input<string | null | undefined>(null);
+  readonly erroreFine = input<string | null | undefined>(null);
 
   readonly inizioChange = output<Date>();
   readonly fineChange = output<Date>();

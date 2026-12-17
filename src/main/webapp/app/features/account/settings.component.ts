@@ -8,6 +8,8 @@ import { SessioneAppService } from '../../core/sessione/sessione-app.service';
 import { AccountService, DatiAccount, messaggioErrore } from './account.service';
 import { IconaComponent } from '../../shared/icona/icona.component';
 import { CAMPI } from '../../shared/campo';
+import { TracciaModificheDirective } from '../../shared/form/traccia-modifiche.directive';
+import { ModificheService } from '../../core/routing/modifiche-non-salvate';
 
 /**
  * Dati dell'utente (rotta '#/settings'):
@@ -15,11 +17,11 @@ import { CAMPI } from '../../shared/campo';
  */
 @Component({
   selector: 'app-settings',
-  imports: [IconaComponent, FormField, FormRoot, ...CAMPI, TranslatePipe],
+  imports: [IconaComponent, FormField, FormRoot, ...CAMPI, TracciaModificheDirective, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../shared/elenco/sezione.scss', './account.scss'],
   template: `
-    <section class="account">
+    <section class="account" appTracciaModifiche>
       <h2 class="account__titolo">{{ 'settings.title' | translate: { username: login() } }}</h2>
       @if (success()) {
         <p class="account__esito account__esito--ok" role="status" data-testid="esito-ok">{{ 'settings.messages.success' | translate }}</p>
@@ -87,6 +89,7 @@ import { CAMPI } from '../../shared/campo';
 export class SettingsComponent implements OnInit {
   private readonly service = inject(AccountService);
   private readonly session = inject(SessioneAppService);
+  private readonly modifiche = inject(ModificheService);
 
   readonly login = signal(this.session.account()?.login ?? '');
   readonly success = signal<string | null>(null);
@@ -124,6 +127,7 @@ export class SettingsComponent implements OnInit {
     this.errorEmailExists.set(null);
     this.service.salva({ ...this.settingsAccount, ...this.valori() }).subscribe({
       next: () => {
+        this.modifiche.salvate();
         this.error.set(null);
         this.success.set('OK');
         this.carica();

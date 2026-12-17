@@ -45,6 +45,46 @@
   gap: 4px 24px;
   margin-bottom: 8px;
 }
+// filtri avanzati: interruttore su una riga e parte a scomparsa con la stessa griglia dei filtri principali
+.filtri__avanzati-barra {
+  grid-column: 1 / -1;
+  margin: -4px 0 8px;
+}
+.filtri__interruttore {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.filtri__conteggio {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #0066cc;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1;
+}
+.filtri__avanzati {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px 12px;
+  align-items: start;
+}
+.filtri__avanzati[hidden] {
+  display: none;
+}
+.filtri__avanzati app-campo {
+  width: 100%;
+}
 .filtri__azioni {
   grid-column: 1 / -1;
   display: flex;

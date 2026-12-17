@@ -1,4 +1,4 @@
-<section class="annullamento">
+<section class="annullamento" appTracciaModifiche>
   <h2 class="annullamento__titolo">{{ 'annullamento-ordine-missione.title' | translate }}</h2>
 
   @if (esiste()) {
@@ -38,10 +38,11 @@
     <app-riepilogo-missione [missione]="m" [mandato]="mandato()" prefissoDate="ordine-missione" />
 
     <section class="sezione sezione--motivo">
-      <h3 class="sezione__titolo">{{ 'annullamento-ordine-missione.form.motivo-annullamento' | translate }}</h3>
+      <h3 class="sezione__titolo" id="titolo-motivo">{{ 'annullamento-ordine-missione.form.motivo-annullamento' | translate }}</h3>
       <div class="sezione__corpo">
-        <app-campo class="annullamento__campo" [etichetta]="'annullamento-ordine-missione.form.motivo-annullamento' | translate">
-          <textarea appCampo rows="3" [formField]="modulo.motivo" data-testid="motivo"></textarea>
+        <!-- il titolo della sezione fa da etichetta: niente seconda scritta sopra il campo -->
+        <app-campo class="annullamento__campo">
+          <textarea appCampo rows="3" [formField]="modulo.motivo" aria-labelledby="titolo-motivo" data-testid="motivo"></textarea>
         </app-campo>
         <app-spunta [formField]="modulo.consentiRimborso" data-testid="consenti-rimborso">
           {{ 'annullamento-ordine-missione.form.consenti-rimborso' | translate }}

@@ -11,6 +11,8 @@ import { UtenteLavoroComponent } from '../../shared/utente-lavoro/utente-lavoro.
 import { AnagraficheService, NUMERO_PATENTE_REGEX } from './anagrafiche.service';
 import { CaricamentoComponent } from '../../shared/caricamento/caricamento.component';
 import { CAMPI } from '../../shared/campo';
+import { TracciaModificheDirective } from '../../shared/form/traccia-modifiche.directive';
+import { ModificheService } from '../../core/routing/modifiche-non-salvate';
 
 interface ValoriPatente {
   numero: string;
@@ -28,7 +30,7 @@ const VUOTI: ValoriPatente = { numero: '', dataRilascio: null, dataScadenza: nul
   imports: [
     FormField,
     FormRoot,
-    ...CAMPI,
+    ...CAMPI, TracciaModificheDirective,
     CaricamentoComponent,
     TranslatePipe,
     UtenteLavoroComponent,
@@ -40,6 +42,7 @@ const VUOTI: ValoriPatente = { numero: '', dataRilascio: null, dataScadenza: nul
 export class DatiPatenteComponent {
   private readonly service = inject(AnagraficheService);
   private readonly ui = inject(UiService);
+  private readonly modifiche = inject(ModificheService);
 
   readonly utente = signal<AccountUtente | null>(null);
   readonly loading = signal(false);
@@ -100,6 +103,7 @@ export class DatiPatenteComponent {
       .subscribe({
         next: () => {
           this.saving.set(false);
+          this.modifiche.salvate();
           this.ui.ok_message('Dati patente salvati.');
           // l'id serve per le modifiche e l'eliminazione successive
           this.service.getDatiPatente(account.login).subscribe((d) => this.id.set(d?.id ?? null));
@@ -118,6 +122,7 @@ export class DatiPatenteComponent {
       this.service.deleteDatiPatente(id).subscribe({
         next: () => {
           this.reset();
+          this.modifiche.salvate();
           this.ui.ok_message('Dati patente eliminati.');
         },
         error: (err) => {

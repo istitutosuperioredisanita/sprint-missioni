@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } 
 import { disabled, form, FormField, maxLength } from '@angular/forms/signals';
 import { TooltipDirective } from '../../../shared/tooltip/tooltip.directive';
 import { IntestazioneDocumentoComponent } from '../../../shared/stato-documento/intestazione-documento.component';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { DateService, dataOraLocale } from '../../../core/date/date-utils.service';
 import { StatoElencoService, sostituisciIndirizzo } from '../../../core/elenchi/stato-elenco.service';
@@ -26,6 +26,14 @@ import { IconaComponent } from '../../../shared/icona/icona.component';
 import { CaricamentoComponent } from '../../../shared/caricamento/caricamento.component';
 import { SpuntaComponent } from '../../../shared/spunta/spunta.component';
 import { CAMPI } from '../../../shared/campo';
+import { ModificheService } from '../../../core/routing/modifiche-non-salvate';
+import { TracciaModificheDirective } from '../../../shared/form/traccia-modifiche.directive';
+import {
+  campiObbligatoriMancanti,
+  erroreDi,
+  perTestid,
+  RiepilogoErroriComponent,
+} from '../../../shared/riepilogo-errori/riepilogo-errori.component';
 
 /** Elenchi di scelta di ProxyService (valueTipiMissione, valueTrattamenti). */
 const TIPI_MISSIONE = [
@@ -53,6 +61,10 @@ function conDate<T extends Rimborso>(r: T): T {
 
 const euro = (v: unknown) => (Number(v) || 0).toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
 
+/** Date di frontiera (trattamento alternativo): il secondo intervallo di date della pagina. */
+const FRONTIERA_INIZIO = '[data-testid="date-frontiera"] [data-testid="data-inizio"]';
+const FRONTIERA_FINE = '[data-testid="date-frontiera"] [data-testid="data-fine"]';
+
 /**
  * Rimborso di missione (rotta '#/rimborso-missione/:idMissione?/:validazione?').
  * Scelta dell'ordine da
@@ -73,6 +85,8 @@ const euro = (v: unknown) => (Number(v) || 0).toLocaleString('it-IT', { style: '
     InfoAccountComponent,
     IntervalloDateOraComponent,
     RicercaSelectComponent,
+    RiepilogoErroriComponent,
+    TracciaModificheDirective,
     UtenteLavoroComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -87,6 +101,16 @@ export class RimborsoMissioneComponent implements OnInit {
   private readonly proxy = inject(ProxyService);
   private readonly dateService = inject(DateService);
   private readonly statoElenco = inject(StatoElencoService);
+  private readonly translate = inject(TranslateService);
+
+  // --- modifiche non salvate e campi obbligatori
+  private readonly modifiche = inject(ModificheService);
+  /** Cresce a ogni tentativo di salvataggio: da li' in poi i campi obbligatori vuoti sono segnalati. */
+  protected readonly tentativoSalvataggio = signal(0);
+  /** Campi obbligatori vuoti (gli stessi che il server rifiuta), solo dopo un tentativo di salvataggio. */
+  protected readonly erroriCampi = computed(() => (this.tentativoSalvataggio() ? this.campiObbligatori() : []));
+  protected readonly frontieraInizio = FRONTIERA_INIZIO;
+  protected readonly frontieraFine = FRONTIERA_FINE;
 
   protected readonly tipiMissione = TIPI_MISSIONE;
   protected readonly trattamenti = TRATTAMENTI;
@@ -758,6 +782,50 @@ export class RimborsoMissioneComponent implements OnInit {
     return true;
   }
 
+  // ===================== modifiche non salvate e campi obbligatori
+
+  /** Dati salvati o scartati di proposito: uscendo non si chiede conferma e gli errori spariscono. */
+  private salvato(): void {
+    this.modifiche.salvate();
+    this.tentativoSalvataggio.set(0);
+  }
+
+  /** Errore da mostrare sotto il campo con quel selettore (di solito il data-testid). */
+  protected errore(selettore: string): string | null {
+    return erroreDi(this.erroriCampi(), selettore.startsWith('[') ? selettore : perTestid(selettore));
+  }
+
+  /** Campi obbligatori che l'utente puo' valorizzare in questa pagina (controlloDatiObbligatoriDaGUI sul server). */
+  private campiObbligatori() {
+    const m = this.modello();
+    const t = (chiave: string) => this.translate.instant(chiave) as string;
+    const datiOrdine = !this.bloccatoDatiOrdine();
+    const frontiera = this.missioneEsteraConTam() && !this.bloccato();
+    return campiObbligatoriMancanti(
+      [
+        { campo: perTestid('nazione'), etichetta: t('missione.form.nazione'), valore: m.nazione, attivo: datiOrdine && this.missioneEstera() },
+        { campo: perTestid('destinazione'), etichetta: t('missione.form.destinazione-obbligatoria'), valore: m.destinazione, attivo: datiOrdine },
+        { campo: perTestid('oggetto'), etichetta: t('missione.form.oggetto-obbligatorio'), valore: m.oggetto, attivo: datiOrdine },
+        { campo: perTestid('data-inizio'), etichetta: t('rimborso-missione.form.data-inizio-obbligatoria'), valore: m.dataInizioMissione, attivo: datiOrdine },
+        { campo: perTestid('data-fine'), etichetta: t('rimborso-missione.form.data-fine-obbligatoria'), valore: m.dataFineMissione, attivo: datiOrdine },
+        { campo: FRONTIERA_INIZIO, etichetta: t('rimborso-missione.form.data-inizio-frontiera'), valore: m.dataInizioEstero, attivo: frontiera },
+        { campo: FRONTIERA_FINE, etichetta: t('rimborso-missione.form.data-fine-frontiera'), valore: m.dataFineEstero, attivo: frontiera },
+        { campo: perTestid('modpag'), etichetta: t('rimborso-missione.form.modalita-pagamento'), valore: m.modpag, attivo: !!m.anno && !this.bloccatoPagamento() },
+        { campo: perTestid('banca'), etichetta: t('rimborso-missione.form.dati-modalita-pagamento'), valore: m.pgBanca, attivo: !!m.modpag && !this.bloccatoPagamento() },
+        { campo: perTestid('cds-spesa'), etichetta: t('missione.form.cds-spesa'), valore: m.cdsSpesa, attivo: !this.bloccatoCds() },
+        { campo: perTestid('uo-spesa'), etichetta: t('missione.form.uo-spesa'), valore: m.uoSpesa, attivo: !this.bloccatoUo() },
+        { campo: perTestid('cdr-spesa'), etichetta: t('missione.form.cdr-spesa'), valore: m.cdrSpesa, attivo: !this.bloccatoCdr() },
+      ],
+      this.translate,
+    );
+  }
+
+  /** Nuovo tentativo di salvataggio: true se i campi obbligatori ci sono, altrimenti compare il riepilogo degli errori. */
+  private obbligatoriCompleti(): boolean {
+    this.tentativoSalvataggio.update((n) => n + 1);
+    return this.erroriCampi().length === 0;
+  }
+
   // ===================== salvataggio e invio
 
   private testoRimborso(): string {
@@ -766,6 +834,7 @@ export class RimborsoMissioneComponent implements OnInit {
   }
 
   save(): void {
+    if (!this.obbligatoriCompleti()) return;
     if (this.modello().trattamento === 'R') this.aggiorna({ dataInizioEstero: null, dataFineEstero: null });
     if (!this.impostaInquadramento()) return;
     const m = this.modello();
@@ -774,6 +843,7 @@ export class RimborsoMissioneComponent implements OnInit {
       this.servizio.salva('modify', m).subscribe({
         next: (valore) => {
           this.session.setRootValue('salvataggio', false);
+          this.salvato();
           this.modello.set(rimborsoForm(conDate(valore)));
           this.disabilitaRimborsoMissione.set(this.impostaDisabilitaRimborsoMissione());
           this.ui.ok_message('Rimborso Missione modificata in bozza con successo');
@@ -784,6 +854,7 @@ export class RimborsoMissioneComponent implements OnInit {
       this.servizio.add(m).subscribe({
         next: (valore) => {
           this.session.setRootValue('salvataggio', false);
+          this.salvato();
           this.modello.set(rimborsoForm(conDate(valore)));
           this.inizializzaFormPerModifica();
           this.ui.ok_message('Rimborso Missione salvata in bozza con successo');
@@ -795,6 +866,7 @@ export class RimborsoMissioneComponent implements OnInit {
   }
 
   confirm(): void {
+    if (!this.obbligatoriCompleti()) return;
     this.ui.confirmCRUD(
       `Si sta per confermare il Rimborso Missione ${this.testoRimborso()}. L'operazione avvierà il processo di autorizzazione e il rimborso non sarà più modificabile. Si desidera Continuare?`,
       () => this.azione('confirm', "Rimborso Missione confermato e inviato all'approvazione.", true),
@@ -822,6 +894,7 @@ export class RimborsoMissioneComponent implements OnInit {
         this.ui.ok_message(messaggio);
         this.servizio.get(this.modello().id!).subscribe((dati) => {
           if (!dati) return;
+          this.salvato();
           this.modello.set(rimborsoForm(conDate(dati)));
           this.inizializzaFormPerModifica();
           if (vaAllaHome) location.hash = '#/';
@@ -837,6 +910,7 @@ export class RimborsoMissioneComponent implements OnInit {
       this.servizio.elimina(this.modello().id!).subscribe({
         next: () => {
           this.session.setRootValue('salvataggio', false);
+          this.salvato();
           this.idMissione.set(undefined);
           this.modello.set(rimborsoForm({}));
           location.hash = '#/';

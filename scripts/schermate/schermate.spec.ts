@@ -47,3 +47,36 @@ test('shot notifica', async ({ page }) => {
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${DIR}/notifica-1280.png` });
 });
+test('shot riepilogo errori', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await backendOrdine(page, { ...ORDINE_INS, importoPresunto: null });
+  await loginAndOpen(page, '/ordine-missione/2');
+  await page.waitForTimeout(1200);
+  await page.getByTestId('oggetto').fill('');
+  await page.getByTestId('salva').click();
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${DIR}/riepilogo-errori-1280.png` });
+});
+test('shot modifiche non salvate', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await backendOrdine(page, ORDINE_INS);
+  await loginAndOpen(page, '/ordine-missione/2');
+  await page.waitForTimeout(1200);
+  await page.getByTestId('destinazione').fill('Torino');
+  await page.getByTestId('taxi').click();
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${DIR}/modifiche-non-salvate-1280.png` });
+});
+test('shot filtri attivi', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await backendOrdine(page, ORDINE_INS, { ordini: TEST_ORDINI });
+  await loginAndOpen(page, '/elenco-ordini-missione');
+  await page.waitForTimeout(1200);
+  await page.getByTestId('anno').fill('2026');
+  await page.getByTestId('filtri-avanzati').click();
+  await page.getByTestId('daData').fill('2026-10-01');
+  await page.getByRole('checkbox', { name: 'Richiesta Anticipo' }).check();
+  await page.getByTestId('cerca').click();
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${DIR}/filtri-attivi-1280.png`, fullPage: true });
+});

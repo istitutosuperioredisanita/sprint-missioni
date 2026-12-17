@@ -222,6 +222,8 @@ test('"Chiudi" negli annullamenti torna alla schermata subito precedente', async
   const ordine = page.locator('app-annullamento-ordine');
   await scegli(ordine.getByTestId('ordine'), /2026\/7 — Bruxelles/);
   await ordine.getByTestId('chiudi').click();
+  // l'ordine scelto e' una modifica non salvata: si conferma l'uscita
+  await modal(page).getByRole('button', { name: 'Esci senza salvare' }).click();
   await expect.poll(() => page.evaluate(() => location.hash)).toBe('#/elenco-ordini-missione');
 
   await page.evaluate(() => (location.hash = '#/faq'));
@@ -229,6 +231,7 @@ test('"Chiudi" negli annullamenti torna alla schermata subito precedente', async
   const rimborso = page.locator('app-annullamento-rimborso');
   await scegli(rimborso.getByTestId('rimborso'), /2026\/4 — Bruxelles/);
   await rimborso.getByTestId('chiudi').click();
+  await modal(page).getByRole('button', { name: 'Esci senza salvare' }).click();
   await expect.poll(() => page.evaluate(() => location.hash)).toBe('#/faq');
 });
 
@@ -247,4 +250,91 @@ test('annullamento ordine confermato: per chi non valida la UO motivo e "consent
   await expect(pagina.getByTestId('motivo')).toBeDisabled();
   await expect(pagina.getByTestId('consenti-rimborso').locator('input')).toBeChecked();
   await expect(pagina.getByTestId('consenti-rimborso').locator('input')).toBeDisabled();
+});
+
+test('annullamenti: motivo e allegati modificati chiedono conferma uscendo, dopo il salvataggio no', async ({ page }) => {
+  await mockBackend(page, {
+    annullamenti: {
+      'ordine-78': { id: 78, anno: 2026, numero: 6, uid: TEST_ACCOUNT.login, stato: 'INS', decodeStato: 'Inserito', motivoAnnullamento: 'Trasferta sospesa', ordineMissione: TEST_ORDINI[0] },
+      'rimborso-90': { id: 90, anno: 2026, numero: 2, uid: TEST_ACCOUNT.login, stato: 'INS', decodeStato: 'Inserito', rimborsoMissione: TEST_RIMBORSI[0] },
+    },
+  });
+  await loginAndOpen(page, '/annullamento-ordine-missione/78');
+  const ordine = page.locator('app-annullamento-ordine');
+  await expect(ordine.getByTestId('motivo')).toHaveValue('Trasferta sospesa');
+
+  // senza modifiche si esce senza domande
+  await page.evaluate(() => (location.hash = '#/faq'));
+  await expect.poll(() => hash(page)).toBe('#/faq');
+  await page.goBack();
+  await expect(ordine.getByTestId('motivo')).toHaveValue('Trasferta sospesa');
+
+  // motivo modificato: "Resta sulla pagina" tiene il testo scritto
+  await ordine.getByTestId('motivo').fill('Trasferta rinviata');
+  await page.evaluate(() => (location.hash = '#/faq'));
+  await expect(modal(page)).toContainText('modifiche');
+  await modal(page).getByRole('button', { name: 'Resta sulla pagina' }).click();
+  await expect(ordine.getByTestId('motivo')).toHaveValue('Trasferta rinviata');
+
+  // dopo il salvataggio si esce senza domande
+  await ordine.getByTestId('salva').click();
+  await chiudiNotifica(page, 'Annullamento Ordine di Missione modificato in bozza con successo');
+  await page.evaluate(() => (location.hash = '#/faq'));
+  await expect.poll(() => hash(page)).toBe('#/faq');
+  await expect(page.locator('cdk-dialog-container')).toHaveCount(0);
+
+  // allegato caricato: anche questo chiede conferma uscendo
+  await page.evaluate(() => (location.hash = '#/annullamento-rimborso-missione/90'));
+  const rimborso = page.locator('app-annullamento-rimborso');
+  await rimborso.getByTestId('upload').setInputFiles({ name: 'giustificativo.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF') });
+  await expect(rimborso.getByTestId('allegati')).toContainText('giustificativo.pdf');
+  await rimborso.getByTestId('chiudi').click();
+  await modal(page).getByRole('button', { name: 'Esci senza salvare' }).click();
+  await expect.poll(() => hash(page)).not.toContain('annullamento-rimborso');
+});
+
+test('"Resta sulla pagina" dopo "Chiudi" o indietro del browser non perde la pagina precedente nella cronologia', async ({ page }) => {
+  await mockBackend(page, {
+    annullamenti: { 'ordine-78': { id: 78, anno: 2026, numero: 6, uid: TEST_ACCOUNT.login, stato: 'INS', decodeStato: 'Inserito', motivoAnnullamento: 'Trasferta sospesa', ordineMissione: TEST_ORDINI[0] } },
+  });
+  // cronologia: login -> faq -> elenco -> annullamento
+  await loginAndOpen(page, '/faq');
+  await page.evaluate(() => (location.hash = '#/elenco-ordini-missione'));
+  await expect.poll(() => hash(page)).toBe('#/elenco-ordini-missione');
+  await page.evaluate(() => (location.hash = '#/annullamento-ordine-missione/78'));
+  const pagina = page.locator('app-annullamento-ordine');
+  await pagina.getByTestId('motivo').fill('Trasferta rinviata');
+
+  // "Chiudi", "Resta sulla pagina", di nuovo "Chiudi" ed "Esci senza salvare": si torna all'elenco, non due pagine indietro
+  await pagina.getByTestId('chiudi').click();
+  await modal(page).getByRole('button', { name: 'Resta sulla pagina' }).click();
+  await expect.poll(() => hash(page)).toBe('#/annullamento-ordine-missione/78');
+  await expect(pagina.getByTestId('motivo')).toHaveValue('Trasferta rinviata');
+  await pagina.getByTestId('chiudi').click();
+  await modal(page).getByRole('button', { name: 'Esci senza salvare' }).click();
+  await expect.poll(() => hash(page)).toBe('#/elenco-ordini-missione');
+
+  // lo stesso con il tasto indietro del browser
+  await page.goForward();
+  await expect(pagina.getByTestId('motivo')).toHaveValue('Trasferta sospesa');
+  await pagina.getByTestId('motivo').fill('Trasferta rinviata');
+  await page.goBack();
+  await modal(page).getByRole('button', { name: 'Resta sulla pagina' }).click();
+  await expect.poll(() => hash(page)).toBe('#/annullamento-ordine-missione/78');
+  await expect(pagina.getByTestId('motivo')).toHaveValue('Trasferta rinviata');
+  await page.goBack();
+  await modal(page).getByRole('button', { name: 'Esci senza salvare' }).click();
+  await expect.poll(() => hash(page)).toBe('#/elenco-ordini-missione');
+  await page.goBack();
+  await expect.poll(() => hash(page)).toBe('#/faq');
+});
+
+test('motivo dell\'annullamento: il titolo della sezione fa da etichetta, senza una seconda scritta', async ({ page }) => {
+  await mockBackend(page, {
+    annullamenti: { 'ordine-78': { id: 78, anno: 2026, numero: 6, uid: TEST_ACCOUNT.login, stato: 'INS', decodeStato: 'Inserito', motivoAnnullamento: 'Trasferta sospesa', ordineMissione: TEST_ORDINI[0] } },
+  });
+  await loginAndOpen(page, '/annullamento-ordine-missione/78');
+  const pagina = page.locator('app-annullamento-ordine');
+  await expect(pagina.getByText('Motivo di Annullamento*', { exact: true })).toHaveCount(1);
+  await expect(pagina.getByRole('textbox', { name: 'Motivo di Annullamento*' })).toHaveValue('Trasferta sospesa');
 });

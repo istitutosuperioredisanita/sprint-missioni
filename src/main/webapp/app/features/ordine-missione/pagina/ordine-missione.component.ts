@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, linkedSig
 import { disabled, form, FormField, maxLength, min } from '@angular/forms/signals';
 import { TooltipDirective } from '../../../shared/tooltip/tooltip.directive';
 import { IntestazioneDocumentoComponent } from '../../../shared/stato-documento/intestazione-documento.component';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { DateService, dataOraLocale } from '../../../core/date/date-utils.service';
 import { StatoElencoService, sostituisciIndirizzo } from '../../../core/elenchi/stato-elenco.service';
@@ -27,6 +27,14 @@ import { IconaComponent } from '../../../shared/icona/icona.component';
 import { CaricamentoComponent } from '../../../shared/caricamento/caricamento.component';
 import { SpuntaComponent } from '../../../shared/spunta/spunta.component';
 import { CAMPI } from '../../../shared/campo';
+import { ModificheService } from '../../../core/routing/modifiche-non-salvate';
+import { TracciaModificheDirective } from '../../../shared/form/traccia-modifiche.directive';
+import {
+  campiObbligatoriMancanti,
+  erroreDi,
+  perTestid,
+  RiepilogoErroriComponent,
+} from '../../../shared/riepilogo-errori/riepilogo-errori.component';
 
 /** Elenchi di scelta di ProxyService (valueTipiMissione, valueLuoghiDiPartenza, ...). */
 const TIPI_MISSIONE = [
@@ -95,6 +103,8 @@ type Mezzo = keyof typeof MEZZI;
     InfoAccountComponent,
     IntervalloDateOraComponent,
     RicercaSelectComponent,
+    RiepilogoErroriComponent,
+    TracciaModificheDirective,
     UtenteLavoroComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -109,6 +119,7 @@ export class OrdineMissioneComponent implements OnInit {
   private readonly proxy = inject(ProxyService);
   private readonly dateService = inject(DateService);
   private readonly statoElenco = inject(StatoElencoService);
+  private readonly translate = inject(TranslateService);
 
   protected readonly tipiMissione = TIPI_MISSIONE;
   protected readonly luoghiDiPartenza = LUOGHI_DI_PARTENZA;
@@ -191,6 +202,7 @@ export class OrdineMissioneComponent implements OnInit {
     ordine: () => this.modello(),
     firmatoDefinitivo: () => this.isOrdineFirmatoDefinitivo(),
     utenteAbilitatoValidare: () => this.utenteAbilitatoValidareUo() === 'S',
+    salvato: () => this.modifiche.salvate(),
   });
   readonly anticipoMandato = this.mandato.anticipo;
   /** Anno e numero del mandato (signal forms): seguono il mandato caricato e si modificano solo quando è modificabile. */
@@ -320,6 +332,13 @@ export class OrdineMissioneComponent implements OnInit {
   protected readonly isOrdineFirmatoDefinitivo = computed(() => this.modello().statoFlusso === 'APP' && this.modello().stato === 'DEF');
   protected readonly mostraSezioneMandato = this.mandato.visibile;
   protected readonly mandatoModificabile = this.mandato.modificabile;
+
+  // --- modifiche non salvate e campi obbligatori
+  private readonly modifiche = inject(ModificheService);
+  /** Cresce a ogni tentativo di salvataggio: da li' in poi i campi obbligatori vuoti sono segnalati. */
+  protected readonly tentativoSalvataggio = signal(0);
+  /** Campi obbligatori vuoti (gli stessi che il server rifiuta), solo dopo un tentativo di salvataggio. */
+  protected readonly erroriCampi = computed(() => (this.tentativoSalvataggio() ? this.campiObbligatori() : []));
 
   readonly linkStampa = computed(() => `api/rest/public/printOrdineMissione?idMissione=${this.modello().id}`);
   readonly linkScarica = computed(() => `api/rest/public/zipDocumentiOrdineMissione?idMissione=${this.modello().id}`);
@@ -719,6 +738,55 @@ export class OrdineMissioneComponent implements OnInit {
     if (m.cdrSpesa) this.contabile.caricaCdr(m.uoSpesa, 'S');
   }
 
+  // ===================== modifiche non salvate e campi obbligatori
+
+  /** Dati salvati o scartati di proposito: uscendo non si chiede conferma e gli errori spariscono. */
+  private salvato(): void {
+    this.modifiche.salvate();
+    this.tentativoSalvataggio.set(0);
+  }
+
+  /** Errore da mostrare sotto il campo con quel data-testid. */
+  protected errore(testid: string): string | null {
+    return erroreDi(this.erroriCampi(), perTestid(testid));
+  }
+
+  /** Campi obbligatori che l'utente puo' valorizzare in questa pagina (controlloDatiObbligatoriDaGUI sul server). */
+  private campiObbligatori() {
+    const m = this.modello();
+    const t = (chiave: string) => this.translate.instant(chiave) as string;
+    const modificabile = !this.bloccato();
+    return campiObbligatoriMancanti(
+      [
+        { campo: perTestid('nazione'), etichetta: t('missione.form.nazione'), valore: m.nazione, attivo: modificabile && this.missioneEstera() },
+        { campo: perTestid('destinazione'), etichetta: t('missione.form.destinazione-obbligatoria'), valore: m.destinazione, attivo: modificabile },
+        { campo: perTestid('oggetto'), etichetta: t('missione.form.oggetto-obbligatorio'), valore: m.oggetto, attivo: modificabile },
+        { campo: perTestid('partenza'), etichetta: t('ordine-missione.form.partenza'), valore: m.partenzaDa, attivo: modificabile },
+        { campo: perTestid('partenza-altro'), etichetta: t('ordine-missione.form.partenza-da-altro'), valore: m.partenzaDaAltro, attivo: modificabile && m.partenzaDa === 'A' },
+        { campo: perTestid('data-inizio'), etichetta: t('ordine-missione.form.data-inizio-obbligatoria'), valore: m.dataInizioMissione, attivo: modificabile },
+        { campo: perTestid('data-fine'), etichetta: t('ordine-missione.form.data-fine-obbligatoria'), valore: m.dataFineMissione, attivo: modificabile },
+        { campo: perTestid('obbligo-rientro'), etichetta: t('ordine-missione.form.obbligo-rientro'), valore: m.obbligoRientro, attivo: modificabile && this.showObbligoRientro() },
+        { campo: perTestid('cds-spesa'), etichetta: t('missione.form.cds-spesa'), valore: m.cdsSpesa, attivo: modificabile },
+        { campo: perTestid('uo-spesa'), etichetta: t('missione.form.uo-spesa'), valore: m.uoSpesa, attivo: modificabile },
+        { campo: perTestid('cdr-spesa'), etichetta: t('missione.form.cdr-spesa'), valore: m.cdrSpesa, attivo: modificabile },
+        { campo: perTestid('gae'), etichetta: t('missione.form.gae'), valore: m.gae, attivo: modificabile },
+        {
+          campo: perTestid('importo-presunto'),
+          etichetta: t('ordine-missione.form.importo-presunto'),
+          valore: m.importoPresunto,
+          attivo: m.missioneGratuita !== 'S' && !this.disabilitaOrdineMissione() && !this.nonInserito(),
+        },
+      ],
+      this.translate,
+    );
+  }
+
+  /** Nuovo tentativo di salvataggio: true se i campi obbligatori ci sono, altrimenti compare il riepilogo degli errori. */
+  private obbligatoriCompleti(): boolean {
+    this.tentativoSalvataggio.update((n) => n + 1);
+    return this.erroriCampi().length === 0;
+  }
+
   // ===================== salvataggio e invio
 
   private testoOrdine(): string {
@@ -731,6 +799,7 @@ export class OrdineMissioneComponent implements OnInit {
   }
 
   confirm(): void {
+    if (!this.obbligatoriCompleti()) return;
     this.ui.confirmCRUD(
       `Si sta per confermare l'Ordine di Missione ${this.testoOrdine()}. L'operazione avvierà il processo di autorizzazione e l'ordine non sarà più modificabile. Si desidera Continuare?`,
       () => this.azione('confirm', "Ordine di Missione confermato e inviato all'approvazione.", (d) => this.dopoConferma(d)),
@@ -738,6 +807,7 @@ export class OrdineMissioneComponent implements OnInit {
   }
 
   sendToManagerOrdineMissione(): void {
+    if (!this.obbligatoriCompleti()) return;
     const m = this.modello();
     if (m.responsabileGruppo) {
       if (m.responsabileGruppo === m.uid) {
@@ -766,12 +836,14 @@ export class OrdineMissioneComponent implements OnInit {
   }
 
   private dopoConferma(dati: Ordine): void {
+    this.salvato();
     this.sostituisciModello(dati);
     this.disabilitaOrdineMissione.set(this.impostaDisabilitaOrdineMissione());
     location.hash = '#/';
   }
 
   private dopoModifica(dati: Ordine, vaAllaHome: boolean): void {
+    this.salvato();
     this.sostituisciModello(dati);
     this.inizializzaFormPerModifica();
     if (vaAllaHome) location.hash = '#/';
@@ -797,6 +869,7 @@ export class OrdineMissioneComponent implements OnInit {
     this.servizio.elimina(this.modello().id!).subscribe({
       next: () => {
         this.session.setRootValue('salvataggio', false);
+        this.salvato();
         this.idMissione.set(undefined);
         this.versioneModello++;
         this.modello.set(ordineForm({}));
@@ -808,6 +881,7 @@ export class OrdineMissioneComponent implements OnInit {
   }
 
   save(): void {
+    if (!this.obbligatoriCompleti()) return;
     const m = this.modello();
     this.session.setRootValue('salvataggio', true);
     if (m.id !== undefined && (m.id as unknown) !== '') {
@@ -816,6 +890,7 @@ export class OrdineMissioneComponent implements OnInit {
       this.servizio.salva('modify', m).subscribe({
         next: (valore) => {
           this.session.setRootValue('salvataggio', false);
+          this.salvato();
           this.sostituisciModello(valore);
           this.aggiorna({ utilizzoAutoPropria: autoPropria, richiestaAnticipo: anticipo });
           this.disabilitaOrdineMissione.set(this.impostaDisabilitaOrdineMissione());
@@ -827,6 +902,7 @@ export class OrdineMissioneComponent implements OnInit {
       this.servizio.add(m).subscribe({
         next: (valore) => {
           this.session.setRootValue('salvataggio', false);
+          this.salvato();
           this.sostituisciModello(valore);
           this.inizializzaFormPerModifica();
           this.ui.ok_message('Ordine Missione salvata in bozza con successo');

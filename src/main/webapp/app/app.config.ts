@@ -10,6 +10,7 @@ import { authModuleInterceptor } from './core/auth/auth-module.interceptor';
 import { authTokenInterceptor } from './core/auth/auth-token.interceptor';
 import { appErrorInterceptor } from './core/http/app-error.interceptor';
 import { LinguaService } from './core/i18n/lingua.service';
+import { ModificheService } from './core/routing/modifiche-non-salvate';
 import { RicreaPaginaStrategy } from './core/routing/rotte';
 
 export const appConfig: ApplicationConfig = {
@@ -33,6 +34,8 @@ export const appConfig: ApplicationConfig = {
       lang: 'it',
     }),
     provideAppInitializer(() => inject(LinguaService).avvia()),
+    // numera le voci della cronologia fin dalla prima pagina (conferma uscendo con modifiche non salvate)
+    provideAppInitializer(() => void inject(ModificheService)),
     // Finestre (Dialog di Angular CDK) con l'aspetto della modale di Bootstrap Italia: sfondo scuro, pannello centrato
     {
       provide: DEFAULT_DIALOG_CONFIG,

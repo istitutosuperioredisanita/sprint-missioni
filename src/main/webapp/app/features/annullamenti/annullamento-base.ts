@@ -12,6 +12,7 @@ import { SessioneAppService } from '../../core/sessione/sessione-app.service';
 import { UiService } from '../../core/ui/ui.service';
 import { SceltaUtenteLavoro } from '../../shared/utente-lavoro/utente-lavoro.component';
 import { AnnullamentiService, DocumentoFlusso, Missione, TipoAnnullamento } from './annullamenti.service';
+import { ModificheService } from '../../core/routing/modifiche-non-salvate';
 
 /** Campi dell'account copiati nell'annullamento nuovo (inizializzaFormPerInserimento). */
 function datiRichiedente(account: AccountUtente, uoRich: string): Partial<DocumentoFlusso> {
@@ -62,6 +63,7 @@ export abstract class AnnullamentoBase<A extends DocumentoFlusso, M extends Miss
   protected readonly proxy = inject(ProxyService);
   protected readonly dateService = inject(DateService);
   protected readonly service = inject(AnnullamentiService);
+  protected readonly modifiche = inject(ModificheService);
 
   protected abstract readonly tipo: TipoAnnullamento;
   /** Nome del campo che contiene il documento annullato: 'ordineMissione' o 'rimborsoMissione'. */
@@ -272,6 +274,8 @@ export abstract class AnnullamentoBase<A extends DocumentoFlusso, M extends Miss
     obs.subscribe({
       next: (v) => {
         this.session.setRootValue('salvataggio', false);
+        // salvataggio, invio o eliminazione riusciti: niente piu' da chiedere uscendo
+        this.modifiche.salvate();
         ok(v);
       },
       error: (err) => {

@@ -64,5 +64,6 @@ export const ORDINE_INS = {
   id: 2, anno: 2026, numero: 7, dataInserimento: '2026-10-15T09:00:00', stato: 'INS', statoFlusso: 'INS', decodeStato: 'Inserito', uid: 'mario.rossi',
   tipoMissione: 'I', priorita: '3', destinazione: 'Milano', oggetto: 'Convegno', cdsSpesa: '000', uoSpesa: '000.123', cdrSpesa: '000.123.000', gae: 'GAE01',
   voce: '13.010', fondi: 'C', esercizioOriginaleObbligazione: 2026, pgObbligazione: 55, dataInizioMissione: '2026-11-20T08:00:00',
-  dataFineMissione: '2026-11-20T19:00:00', totaleSpesePresComplessivo: 123.4, utilizzoTaxi: 'S',
+  dataFineMissione: '2026-11-20T19:00:00', totaleSpesePresComplessivo: 123.4, utilizzoTaxi: 'S', importoPresunto: 250,
+  partenzaDa: 'S',
 };

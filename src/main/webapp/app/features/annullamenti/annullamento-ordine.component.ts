@@ -13,6 +13,7 @@ import { StatoAnnullamentoComponent } from './stato-annullamento.component';
 import { IconaComponent } from '../../shared/icona/icona.component';
 import { SpuntaComponent } from '../../shared/spunta/spunta.component';
 import { CAMPI } from '../../shared/campo';
+import { TracciaModificheDirective } from '../../shared/form/traccia-modifiche.directive';
 
 /**
  * Annullamento di un ordine di missione (rotta '#/annullamento-ordine-missione/:idMissione?/:validazione?').
@@ -22,7 +23,7 @@ import { CAMPI } from '../../shared/campo';
   imports: [IconaComponent, FormField,
     DataItPipe,
     SpuntaComponent,
-    ...CAMPI,
+    ...CAMPI, TracciaModificheDirective,
     TranslatePipe,
     InfoAccountComponent,
     RiepilogoMissioneComponent,

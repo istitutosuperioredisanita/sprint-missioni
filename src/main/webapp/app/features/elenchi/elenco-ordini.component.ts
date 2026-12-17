@@ -21,7 +21,7 @@ import {
 } from "../../shared/elenco/tabella-missioni.component";
 import { InfoAccountComponent } from "../../shared/info-account/info-account.component";
 import { UtenteLavoroComponent } from "../../shared/utente-lavoro/utente-lavoro.component";
-import { ElencoBase } from "./elenco-base";
+import { DescrizioneFiltro, ElencoBase } from "./elenco-base";
 import {
   dataFiltro,
   ElenchiService,
@@ -31,6 +31,7 @@ import {
   STATO_RIMBORSO_ORDINE,
 } from "./elenchi.service";
 import { IconaComponent } from "../../shared/icona/icona.component";
+import { FiltriAttiviComponent } from "./filtri-attivi.component";
 import { SpuntaComponent } from '../../shared/spunta/spunta.component';
 import { CAMPI } from '../../shared/campo';
 
@@ -84,6 +85,7 @@ function filtriOrdiniIniziali(): FiltriOrdini {
     TranslatePipe,
     InfoAccountComponent,
     TabellaMissioniComponent,
+    FiltriAttiviComponent,
     UtenteLavoroComponent,
   ],
   providers: [DatePipe],
@@ -109,6 +111,23 @@ export class ElencoOrdiniComponent extends ElencoBase<
 
   readonly filtroStati = FILTRO_STATI;
   readonly statiOrdine = STATO_RIMBORSO_ORDINE;
+
+  protected readonly descrizioneFiltri: DescrizioneFiltro<FiltriOrdini>[] = [
+    { campo: "anno", etichetta: "elenco-ordini-missione.filter.anno" },
+    { campo: "statoOrdine", etichetta: "elenco-ordini-missione.filter.ordini-missione" },
+    { campo: "statoFlusso", etichetta: "elenco-ordini-missione.filter.stati" },
+    { campo: "daNumero", etichetta: "elenco-ordini-missione.filter.da-numero", avanzato: true },
+    { campo: "aNumero", etichetta: "elenco-ordini-missione.filter.a-numero", avanzato: true },
+    { campo: "cup", etichetta: "missione.form.cup", avanzato: true },
+    { campo: "daData", etichetta: "elenco-ordini-missione.filter.da-data", avanzato: true },
+    { campo: "aData", etichetta: "elenco-ordini-missione.filter.a-data", avanzato: true },
+    { campo: "daDataMissione", etichetta: "elenco-ordini-missione.filter.da-data-missione", avanzato: true },
+    { campo: "aDataMissione", etichetta: "elenco-ordini-missione.filter.a-data-missione", avanzato: true },
+    { campo: "annullati", etichetta: "elenco-ordini-missione.filter.annullati", avanzato: true },
+    { campo: "richiestaAnticipo", etichetta: "elenco-ordini-missione.filter.richiesta-anticipo", avanzato: true },
+    { campo: "anticipoEffettuato", etichetta: "elenco-ordini-missione.filter.anticipo-effettuato", avanzato: true },
+    { campo: "respGruppo", etichetta: "ordine-missione.form.responsabile-gruppo", avanzato: true },
+  ];
 
   readonly filtri = signal<FiltriOrdini>(filtriOrdiniIniziali());
   readonly modulo = form(this.filtri, {
@@ -226,6 +245,25 @@ export class ElencoOrdiniComponent extends ElencoBase<
   onRichiestaAnticipo(attiva: boolean): void {
     if (!attiva)
       this.filtri.update((v) => ({ ...v, anticipoEffettuato: false }));
+  }
+
+  /** Stati come nelle select; "Tutti" e gli stati ignorati con gli annullati non sono filtri. */
+  protected override testoFiltro(
+    campo: keyof FiltriOrdini & string,
+    valore: unknown,
+    filtri: FiltriOrdini,
+  ): string | null {
+    if (campo === "statoOrdine")
+      return valore === "T" ? null : (this.statiOrdine.find((s) => s.value === valore)?.stato ?? null);
+    if (campo === "statoFlusso")
+      return valore === "T" || filtri.annullati ? null : (this.filtroStati.find((s) => s.value === valore)?.stato ?? null);
+    return super.testoFiltro(campo, valore, filtri);
+  }
+
+  /** Senza richiesta di anticipo cade anche "anticipo effettuato". */
+  protected override azzeramentoFiltro(campo: keyof FiltriOrdini & string): Partial<FiltriOrdini> {
+    const base = super.azzeramentoFiltro(campo);
+    return campo === "richiestaAnticipo" ? { ...base, anticipoEffettuato: false } : base;
   }
 
   protected filtriIniziali(): FiltriOrdini {

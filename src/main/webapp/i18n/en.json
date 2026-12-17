@@ -2,7 +2,11 @@
     "elenchi": {
         "azzera": "Clear filters",
         "risultato": "result",
-        "risultati": "results"
+        "risultati": "results",
+        "filtri-avanzati": "Advanced filters",
+        "filtri-attivi": "Active filters",
+        "rimuovi-filtro": "Remove filter {{filtro}}",
+        "si": "Yes"
     },
     "release": {
         "errore": "Unable to load the release notes."
@@ -1065,5 +1069,15 @@
             "approvato": "Approved"
         }
     },
-    "footer": "This is your footer"
+    "footer": "This is your footer",
+    "riepilogo-errori": {
+        "titolo-uno": "Before saving, fix this field:",
+        "titolo-piu": "Before saving, fix these {{numero}} fields:",
+        "obbligatorio": "{{campo}}: required field"
+    },
+    "modifiche-non-salvate": {
+        "messaggio": "You made changes on this page. If you leave without saving, unsaved data will be lost. Do you want to leave anyway?",
+        "esci": "Leave without saving",
+        "resta": "Stay on the page"
+    }
 }
