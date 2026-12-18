@@ -1,9 +1,14 @@
 import { DataItPipe, leggiData } from '../../core/date/date-utils.service';
 import { ApplicationRef, ChangeDetectionStrategy, Component, computed, DestroyRef, DOCUMENT, inject, input, OnInit, output, signal } from '@angular/core';
 import { TooltipDirective } from '../tooltip/tooltip.directive';
+import { Dialog } from '@angular/cdk/dialog';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
+import { Overlay } from '@angular/cdk/overlay';
+import { AnteprimaDocumentoComponent, AzioneAnteprima, DatiAnteprima, DocumentoAnteprima } from './anteprima-documento.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
+import { PreferenzeService } from '../../core/preferenze/preferenze.service';
 import { SessioneAppService } from '../../core/sessione/sessione-app.service';
 import { StatoChipComponent } from '../stato-documento/stato-chip.component';
 import { TonoStato } from '../stato-documento/stato-documento';
@@ -32,7 +37,8 @@ const RIGHE_PER_PAGINA = [5, 10, 20, 50];
 /** Numeri di pagina mostrati insieme nella paginazione. */
 const PAGINE_VISIBILI = 5;
 
-/** Chiave nella sessione del browser. */
+/** Righe per pagina scelte dall'utente: preferenza salvata nel browser (prima stava solo nella sessione). */
+const PREFERENZA_RIGHE = 'righePerPagina';
 const ROWS_PER_PAGE_KEY = 'rowsPerPage';
 
 
@@ -43,374 +49,10 @@ const ROWS_PER_PAGE_KEY = 'rowsPerPage';
  */
 @Component({
   selector: 'app-tabella-missioni',
-  imports: [IconaComponent, DataItPipe, StatoChipComponent, TooltipDirective, TranslatePipe],
+  imports: [IconaComponent, DataItPipe, StatoChipComponent, TooltipDirective, TranslatePipe, CdkMenuTrigger, CdkMenu, CdkMenuItem],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="tabella">
-      <div class="tabella__barra">
-        <span class="tabella__conteggio" data-testid="conteggio">{{ righe().length }} <span>{{ (righe().length === 1 ? 'elenchi.risultato' : 'elenchi.risultati') | translate }}</span></span>
-        <span class="tabella__spazio"></span>
-        <button class="btn btn-outline-primary btn-xs" type="button" (click)="stampaPagina()">
-          <app-icona nome="print" /> {{ 'global.button.print' | translate }}
-        </button>
-        @if (esportabile()) {
-          <button class="btn btn-outline-primary btn-xs" type="button" data-testid="excel" (click)="excel.emit()">
-            <app-icona nome="table_view" /> {{ 'global.button.export-excel' | translate }}
-          </button>
-        }
-      </div>
-
-      <div class="tabella__scroll">
-        <table class="table tabella__tabella">
-          <thead>
-            <tr class="tabella__intestazione">
-              @for (c of colonne(); track c.id) {
-                <th scope="col" [class]="'al-' + (c.align ?? 'left') + ' col-' + c.id" [attr.aria-sort]="ariaSort(c.id)">
-                  <button type="button" class="tabella__ordina" (click)="ordina(c.id)"
-                          [attr.aria-label]="('global.paginator.ordina' | translate) + ' ' + (c.header | translate)">
-                    <span>{{ c.header | translate }}</span>
-                    <app-icona class="tabella__verso" [class.tabella__verso--attivo]="ordinamento().id === c.id"
-                               [nome]="ordinamento().id === c.id && ordinamento().verso === 'desc' ? 'arrow_downward' : 'arrow_upward'" />
-                  </button>
-                  <span class="tabella__titolo-stampa" aria-hidden="true" [attr.data-titolo]="c.header | translate"></span>
-                </th>
-              }
-              @if (stampabile()) {
-                <th scope="col" class="al-center col-stampa">{{ 'global.button.print' | translate }}</th>
-              }
-            </tr>
-          </thead>
-          <tbody>
-            @for (r of righePagina(); track perRiga($index, r)) {
-              <tr class="tabella__riga" tabindex="0" (click)="apri.emit(r)" (keydown.enter)="apri.emit(r)">
-                @for (c of colonne(); track c.id) {
-                  <td [class]="'tabella__cella al-' + (c.align ?? 'left') + ' col-' + c.id + ' tipo-' + (c.tipo ?? 'testo')" [attr.data-etichetta]="c.header | translate">
-                    @switch (c.tipo) {
-                      @case ('data') { {{ c.value(r) | dataIt: 'dd/MM/yyyy' }} }
-                      @case ('dataOra') { {{ c.value(r) | dataIt: 'dd/MM/yyyy HH:mm' }} }
-                      @case ('stato') {
-                        @if (c.stato?.(r); as s) {
-                          <app-stato-chip [testo]="comeTesto(c.value(r))" [tono]="s.tono" [icona]="s.icona" />
-                        } @else { {{ c.value(r) }} }
-                      }
-                      @default { {{ c.value(r) }} }
-                    }
-                  </td>
-                }
-                @if (stampabile()) {
-                  <td class="tabella__cella al-center col-stampa" [attr.data-etichetta]="'global.button.print' | translate">
-                    <button class="btn btn-icona" type="button" (click)="$event.stopPropagation(); stampa.emit(r)"
-                            [appTooltip]="'global.button.print' | translate" [attr.aria-label]="'global.button.print' | translate">
-                      <app-icona nome="print" />
-                    </button>
-                  </td>
-                }
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-
-      <div class="tabella__paginatore" data-testid="paginatore">
-        <div class="tabella__per-pagina">
-          <label [for]="idPerPagina">{{ 'global.form.items-per-page' | translate }}</label>
-          <select class="form-select tabella__select" [id]="idPerPagina" [value]="perPagina()" #scelta (change)="cambiaPerPagina(+scelta.value)">
-            @for (n of righePerPagina; track n) {
-              <option [value]="n" [selected]="n === perPagina()">{{ n }}</option>
-            }
-          </select>
-        </div>
-        <span class="tabella__intervallo" data-testid="intervallo">{{ intervallo() }}</span>
-        <nav class="pagination-wrapper tabella__navigazione" [attr.aria-label]="'global.paginator.navigazione' | translate">
-          <ul class="pagination">
-            <li class="page-item" [class.disabled]="indicePagina() === 0">
-              <button type="button" class="page-link" [disabled]="indicePagina() === 0" (click)="vaiA(0)"
-                      [attr.aria-label]="'global.paginator.prima' | translate"><app-icona nome="it-arrow-left-triangle" /></button>
-            </li>
-            <li class="page-item" [class.disabled]="indicePagina() === 0">
-              <button type="button" class="page-link" [disabled]="indicePagina() === 0" (click)="vaiA(indicePagina() - 1)"
-                      [attr.aria-label]="'global.paginator.precedente' | translate"><app-icona nome="chevron_left" /></button>
-            </li>
-            @for (n of numeriPagina(); track n) {
-              <li class="page-item tabella__numero" [class.active]="n === indicePagina()">
-                <button type="button" class="page-link" (click)="vaiA(n)" [attr.aria-current]="n === indicePagina() ? 'page' : null"
-                        [attr.aria-label]="('global.paginator.pagina' | translate) + ' ' + (n + 1)">{{ n + 1 }}</button>
-              </li>
-            }
-            <li class="page-item" [class.disabled]="indicePagina() >= ultimaPagina()">
-              <button type="button" class="page-link" [disabled]="indicePagina() >= ultimaPagina()" (click)="vaiA(indicePagina() + 1)"
-                      [attr.aria-label]="'global.paginator.successiva' | translate"><app-icona nome="chevron_right" /></button>
-            </li>
-            <li class="page-item" [class.disabled]="indicePagina() >= ultimaPagina()">
-              <button type="button" class="page-link" [disabled]="indicePagina() >= ultimaPagina()" (click)="vaiA(ultimaPagina())"
-                      [attr.aria-label]="'global.paginator.ultima' | translate"><app-icona nome="it-arrow-right-triangle" /></button>
-            </li>
-          </ul>
-        </nav>
-      </div>
-    </div>
-  `,
-  styles: `
-    .tabella__barra {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 0;
-    }
-    .tabella__conteggio {
-      color: #5d7083;
-      font-weight: 600;
-    }
-    .tabella__spazio {
-      flex: 1;
-    }
-    .tabella__scroll {
-      overflow-x: auto;
-      border: 1px solid #d9dadb;
-      border-radius: 4px;
-    }
-    .tabella__tabella {
-      margin-bottom: 0;
-      font-size: 1rem;
-    }
-    .tabella__intestazione th {
-      position: sticky;
-      top: 0;
-      z-index: 1;
-      white-space: nowrap;
-    }
-    .tabella__ordina {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      width: 100%;
-      padding: 0;
-      border: 0;
-      background: none;
-      color: inherit;
-      font: inherit;
-      font-weight: 600;
-      text-align: inherit;
-      cursor: pointer;
-    }
-    .al-center .tabella__ordina {
-      justify-content: center;
-    }
-    .al-right .tabella__ordina {
-      justify-content: flex-end;
-    }
-    .tabella__ordina:hover span {
-      text-decoration: underline;
-    }
-    .tabella__verso {
-      width: 16px;
-      height: 16px;
-      opacity: 0;
-      transition: opacity 0.15s;
-    }
-    .tabella__ordina:hover .tabella__verso,
-    .tabella__ordina:focus-visible .tabella__verso {
-      opacity: 0.5;
-    }
-    .tabella__verso--attivo,
-    .tabella__ordina:hover .tabella__verso--attivo {
-      opacity: 1;
-      color: #0066cc;
-    }
-    .tabella__riga {
-      cursor: pointer;
-    }
-    .tabella__riga:hover > td,
-    .tabella__riga:focus-visible > td {
-      --bs-table-bg: #f2f7fc;
-    }
-    .tabella__riga:focus-visible {
-      outline: 2px solid #0066cc;
-      outline-offset: -2px;
-    }
-    .tabella__cella {
-      vertical-align: middle;
-    }
-    .al-left {
-      text-align: left;
-    }
-    .al-center {
-      text-align: center;
-    }
-    .al-right {
-      text-align: right;
-    }
-    .tabella__paginatore {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 8px 24px;
-      padding: 12px 0 0;
-      font-size: 0.875rem;
-      color: #1a1c20;
-    }
-    .tabella__per-pagina {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .tabella__per-pagina label {
-      position: static;
-      margin: 0;
-      padding: 0;
-      font-size: inherit;
-      font-weight: 400;
-      color: inherit;
-      transform: none;
-      white-space: nowrap;
-    }
-    .tabella__select {
-      width: auto;
-      min-width: 72px;
-      height: 36px;
-      padding: 0 32px 0 8px;
-      font-size: inherit;
-    }
-    .tabella__intervallo {
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-    .tabella__navigazione .pagination {
-      margin: 0;
-      flex-wrap: wrap;
-    }
-    .tabella__navigazione .page-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 36px;
-      height: 36px;
-      padding: 0 8px;
-      font-size: inherit;
-      cursor: pointer;
-    }
-    .tabella__navigazione app-icona {
-      width: 18px;
-      height: 18px;
-    }
-    /* Telefono: ogni riga diventa una scheda con "etichetta: valore"; la barra va a capo. */
-    @media (max-width: 599px) {
-      .tabella__barra {
-        flex-wrap: wrap;
-      }
-      .tabella__conteggio {
-        flex-basis: 100%;
-      }
-      .tabella__spazio {
-        display: none;
-      }
-      .tabella__barra button {
-        white-space: nowrap;
-      }
-      .tabella__scroll {
-        border: 0;
-        overflow-x: visible;
-      }
-      .tabella__tabella,
-      .tabella__tabella tbody {
-        display: block;
-        background: transparent;
-      }
-      .tabella__tabella thead {
-        display: none;
-      }
-      .tabella__tabella tr.tabella__riga {
-        display: block;
-        height: auto;
-        margin-bottom: 12px;
-        padding: 8px 0;
-        border: 1px solid #d9dadb;
-        border-radius: 4px;
-        background: #fff;
-      }
-      .tabella__tabella td.tabella__cella {
-        display: grid;
-        grid-template-columns: minmax(96px, 40%) 1fr;
-        gap: 12px;
-        align-items: center;
-        min-height: 32px;
-        padding: 2px 16px;
-        border: 0;
-        box-shadow: none;
-        text-align: left;
-      }
-      .tabella__tabella td.tabella__cella::before {
-        content: attr(data-etichetta);
-        color: #5d7083;
-        font-weight: 600;
-      }
-      .tabella__tabella td.tabella__cella:empty,
-      .tabella__tabella td.tabella__cella.col-stampa {
-        justify-items: start;
-      }
-      .tabella__paginatore {
-        justify-content: center;
-      }
-      .tabella__numero:not(.active) {
-        display: none;
-      }
-    }
-    @media print {
-      .tabella__barra,
-      .tabella__paginatore,
-      .col-stampa {
-        display: none;
-      }
-      /* in stampa la tabella intera: niente scorrimento, testo piu' piccolo che va a capo */
-      .tabella__scroll {
-        overflow: visible;
-        border: 0;
-      }
-      .tabella__tabella {
-        width: 100%;
-        font-size: 8.5pt;
-      }
-      .tabella__tabella thead {
-        display: table-header-group;
-      }
-      /* intestazioni, numeri, date e stato su una riga; i testi vanno a capo solo fra le parole */
-      .tabella__intestazione th {
-        position: static;
-        white-space: nowrap;
-      }
-      .tabella__tabella th,
-      .tabella__tabella td {
-        padding: 3px 4px;
-        word-break: normal;
-        overflow-wrap: break-word;
-        hyphens: none;
-      }
-      .tabella__cella:not(.tipo-testo) {
-        white-space: nowrap;
-      }
-      .tabella__riga {
-        break-inside: avoid;
-      }
-      .tabella__verso {
-        display: none;
-      }
-      /* Chrome non ripete i pulsanti nell'intestazione sui fogli successivi: in stampa il titolo e' testo */
-      .tabella__ordina {
-        display: none;
-      }
-      .tabella__intestazione .tabella__titolo-stampa {
-        display: inline;
-      }
-      /* testo generato: non si somma al nome della colonna nel testo della pagina */
-      .tabella__titolo-stampa::after {
-        content: attr(data-titolo);
-      }
-    }
-    .tabella__titolo-stampa {
-      display: none;
-    }
-  `,
+  templateUrl: './tabella-missioni.component.html',
+  styleUrl: './tabella-missioni.component.scss',
 })
 export class TabellaMissioniComponent<T> implements OnInit {
   private readonly session = inject(SessioneAppService);
@@ -421,6 +63,12 @@ export class TabellaMissioniComponent<T> implements OnInit {
   readonly stampabile = input(true);
   /** Mostra il pulsante "Esporta Excel" (l'elenco gestisce l'evento excel). */
   readonly esportabile = input(true);
+  /** Tipo del documento per l'anteprima (es. "Ordine di missione"); senza, niente anteprima. */
+  readonly tipoDocumento = input<string | null>(null);
+  /** URL dell'elenco degli allegati del documento, mostrati nell'anteprima. */
+  readonly urlAllegati = input<string | null>(null);
+  /** id della riga da cui si torna con "Chiudi" (evidenziata). */
+  readonly rigaRecente = input<number | null>(null);
   /** Pagina (da 1) da mostrare all'apertura, per il ripristino dei filtri. */
   readonly paginaIniziale = input(1);
 
@@ -432,7 +80,13 @@ export class TabellaMissioniComponent<T> implements OnInit {
   protected readonly righePerPagina = RIGHE_PER_PAGINA;
   protected readonly idPerPagina = `tabella-per-pagina-${TabellaMissioniComponent.prossimoId++}`;
 
-  protected readonly perPagina = signal(Number(this.session.storageGet<number | string>(ROWS_PER_PAGE_KEY)) || 10);
+  private readonly preferenze = inject(PreferenzeService);
+  /** Nome della tabella per ricordare l'ordinamento scelto (es. "elenco-ordini"); senza, l'ordinamento non si ricorda. */
+  readonly nomePreferenze = input<string | null>(null);
+
+  protected readonly perPagina = signal(
+    Number(this.preferenze.leggi<number>(PREFERENZA_RIGHE) ?? this.session.storageGet<number | string>(ROWS_PER_PAGE_KEY)) || 10,
+  );
   protected readonly ordinamento = signal<Ordinamento>({ id: null, verso: 'asc' });
   /** Indice (da 0) della pagina scelta; quella mostrata non supera l'ultima (vedi indicePagina()). */
   private readonly paginaScelta = signal(0);
@@ -512,6 +166,56 @@ export class TabellaMissioniComponent<T> implements OnInit {
   /** Pagina iniziale (ripristino dei filtri): mostrata appena le righe la contengono (vedi indicePagina()). */
   ngOnInit(): void {
     this.paginaScelta.set(Math.max(0, this.paginaIniziale() - 1));
+    // ordinamento scelto l'ultima volta per questa tabella, se la colonna c'e' ancora
+    const salvato = this.chiaveOrdinamentoSalvato() ? this.preferenze.leggi<Ordinamento>(this.chiaveOrdinamentoSalvato()!) : undefined;
+    if (salvato?.id && (salvato.verso === 'asc' || salvato.verso === 'desc') && this.colonne().some((c) => c.id === salvato.id)) {
+      this.ordinamento.set({ id: salvato.id, verso: salvato.verso });
+    }
+  }
+
+  /** Colonna "Azioni": anteprima, apri, stampa. */
+  protected readonly conAzioni = computed(() => this.stampabile() || !!this.tipoDocumento());
+
+  private readonly dialog = inject(Dialog);
+  private readonly overlay = inject(Overlay);
+
+  /** Anteprima del documento nel pannello laterale; "Apri" e "Stampa" passano dall'elenco come il clic sulla riga. */
+  anteprima(riga: T): void {
+    const tipo = this.tipoDocumento();
+    if (!tipo) return;
+    const dati: DatiAnteprima = {
+      tipo,
+      documento: riga as unknown as DocumentoAnteprima,
+      voci: this.colonne()
+        .filter((c) => !['anno', 'numero', 'dataInserimento', 'stato'].includes(c.id))
+        .map((c) => ({ etichetta: c.header, valore: c.value(riga), tipo: c.tipo })),
+      urlAllegati: this.urlAllegati(),
+      stampabile: this.stampabile(),
+    };
+    const ref = this.dialog.open<AzioneAnteprima, DatiAnteprima>(AnteprimaDocumentoComponent, {
+      data: dati,
+      panelClass: 'pannello-laterale',
+      width: 'min(480px, 100vw)',
+      height: '100%',
+      positionStrategy: this.overlay.position().global().right('0').top('0'),
+      role: 'dialog',
+      ariaModal: true,
+      ariaLabelledBy: 'anteprima-titolo',
+      autoFocus: 'dialog',
+    });
+    ref.closed.subscribe((azione) => {
+      if (azione === 'apri') this.apri.emit(riga);
+      else if (azione === 'stampa') this.stampa.emit(riga);
+    });
+  }
+
+  protected numeroRiga(riga: T): string {
+    const r = riga as { anno?: unknown; numero?: unknown };
+    return [r.anno, r.numero].filter((x) => x != null).join('/');
+  }
+
+  protected idRiga(riga: T): unknown {
+    return (riga as { id?: unknown })?.id;
   }
 
   /** Valore di colonna come testo (vuoto se manca), per i chip di stato. */
@@ -527,9 +231,20 @@ export class TabellaMissioniComponent<T> implements OnInit {
   /** Come prima: crescente, decrescente, poi l'ordine del server. La pagina corrente resta. */
   protected ordina(id: string): void {
     const o = this.ordinamento();
-    if (o.id !== id) this.ordinamento.set({ id, verso: 'asc' });
-    else if (o.verso === 'asc') this.ordinamento.set({ id, verso: 'desc' });
-    else this.ordinamento.set({ id: null, verso: 'asc' });
+    if (o.id !== id) this.impostaOrdinamento({ id, verso: 'asc' });
+    else if (o.verso === 'asc') this.impostaOrdinamento({ id, verso: 'desc' });
+    else this.impostaOrdinamento({ id: null, verso: 'asc' });
+  }
+
+  private impostaOrdinamento(o: Ordinamento): void {
+    this.ordinamento.set(o);
+    const chiave = this.chiaveOrdinamentoSalvato();
+    if (chiave) this.preferenze.salva(chiave, o.id ? o : null);
+  }
+
+  private chiaveOrdinamentoSalvato(): string | null {
+    const nome = this.nomePreferenze();
+    return nome ? `ordinamento.${nome}` : null;
   }
 
   protected vaiA(indice: number): void {
@@ -544,7 +259,7 @@ export class TabellaMissioniComponent<T> implements OnInit {
     // resta visibile la prima riga della pagina corrente
     const primaRiga = this.indicePagina() * this.perPagina();
     this.perPagina.set(n);
-    this.session.storageSet(ROWS_PER_PAGE_KEY, n);
+    this.preferenze.salva(PREFERENZA_RIGHE, n);
     this.paginaScelta.set(Math.floor(primaRiga / n));
     this.pagina.emit(this.indicePagina() + 1);
   }

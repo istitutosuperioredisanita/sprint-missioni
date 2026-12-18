@@ -1,0 +1,78 @@
+.allegati {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.allegati li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--tema-surface-container-low, #f3f7fc);
+}
+.allegati a {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.allegati__elimina {
+  color: var(--tema-error, #cc334d);
+}
+.allegati__vuoto {
+  margin: 0 0 12px;
+  color: var(--tema-on-surface-variant, #5d7083);
+}
+.allegati__file {
+  display: none;
+}
+.allegati__zona {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px;
+  border: 2px dashed var(--tema-outline-variant, #c5c7c9);
+  border-radius: 8px;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.allegati__zona--attiva {
+  border-color: #0066cc;
+  background: #f2f7fc;
+}
+.allegati__suggerimento {
+  margin: 0;
+  color: var(--tema-on-surface-variant, #5d7083);
+}
+.allegati__invio {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.allegati__invio li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  font-size: 0.875rem;
+}
+.allegati__invio app-barra-avanzamento {
+  grid-column: 1 / -1;
+}
+.allegati__dimensione {
+  color: var(--tema-on-surface-variant, #5d7083);
+  font-variant-numeric: tabular-nums;
+}
+.allegati--compatto {
+  margin: 8px 0 0;
+  border-style: dashed;
+  .sezione__corpo {
+    padding: 8px 12px;
+  }
+}

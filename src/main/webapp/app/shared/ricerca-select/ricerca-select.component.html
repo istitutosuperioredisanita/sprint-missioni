@@ -1,0 +1,30 @@
+<app-campo class="ricerca" [etichetta]="etichetta()" [errore]="errore()">
+  <input
+    appCampo
+    type="text"
+    [attr.data-testid]="testid()"
+    [value]="inModifica() ? filtro() : testoValore()"
+    [disabled]="disabilitato()"
+    [appSuggerimentiPer]="elenco"
+    (focus)="inizia($event)"
+    #campoTesto (input)="scrivi(campoTesto.value)"
+  />
+  @if (azzerabile() && valore() !== null && valore() !== undefined && valore() !== '' && !disabilitato()) {
+    <button campoDopo type="button" class="btn btn-icona ricerca__azzera" aria-label="Svuota" (click)="azzera($event)">
+      <app-icona nome="close" />
+    </button>
+  }
+  <app-suggerimenti #elenco [etichetta]="etichetta()" (scelto)="scegli($event)" (chiuso)="inModifica.set(false)">
+    <!-- le parti del testo che corrispondono a quello che si scrive sono evidenziate -->
+    @for (o of mostrate(); track o.valore) {
+      <li [appSuggerimento]="o.valore">@for (p of evidenzia(o.testo); track $index) {@if (p.trovato) {<mark class="ricerca__trovato">{{ p.testo }}</mark>} @else {{{ p.testo }}}}</li>
+    } @empty {
+      @if (inModifica() && filtro().trim()) {
+        <li appSuggerimento disabilitato class="ricerca__nessuno" data-testid="ricerca-nessun-risultato">Nessun risultato per “{{ filtro().trim() }}”</li>
+      }
+    }
+    @if (filtrate().length > mostrate().length) {
+      <li appSuggerimento disabilitato class="ricerca__altri">Altri {{ filtrate().length - mostrate().length }} risultati: continua a scrivere per restringere la ricerca</li>
+    }
+  </app-suggerimenti>
+</app-campo>

@@ -4,7 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { IntestazioneDocumentoComponent } from '../../shared/stato-documento/intestazione-documento.component';
 import { DocumentoFlusso } from './annullamenti.service';
 import { formatoData } from './annullamento-base';
-import { IconaComponent } from '../../shared/icona/icona.component';
+import { CalloutComponent } from '../../shared/callout/callout.component';
 
 /**
  * Intestazione dell'annullamento salvato: la stessa di ordini e rimborsi (numero, data, stato e stato del flusso come
@@ -12,32 +12,17 @@ import { IconaComponent } from '../../shared/icona/icona.component';
  */
 @Component({
   selector: 'app-stato-annullamento',
-  imports: [IconaComponent, IntestazioneDocumentoComponent, TranslatePipe],
+  host: { class: 'd-block' },
+  imports: [CalloutComponent, IntestazioneDocumentoComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: `
-    :host {
-      display: block;
-    }
-    .respinto {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 10px 14px;
-      margin: -4px 0 16px;
-      border-radius: 4px;
-      background: var(--tema-error-container, #fbe9ec);
-      color: var(--tema-on-error-container, #8a1f31);
-    }
-  `,
   template: `
     @if (doc(); as d) {
       <app-intestazione-documento [numero]="numero()" [data]="data()" [stato]="d.stato" [descrizioneStato]="d.decodeStato"
                                   [statoFlusso]="d.statoFlusso" [descrizioneFlusso]="d.decodeStatoFlusso" />
       @if (respinto()) {
-        <div class="respinto" role="alert" data-testid="motivazione-flusso">
-          <app-icona nome="report" />
+        <app-callout tipo="danger" [titolo]="'global.respinto' | translate" role="alert" data-testid="motivazione-flusso">
           <span><b>{{ 'missione.form.motivazione-flusso' | translate }}:</b> {{ d.commentoFlusso }}</span>
-        </div>
+        </app-callout>
       }
     }
   `,

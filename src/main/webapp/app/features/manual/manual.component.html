@@ -51,9 +51,9 @@
         }
       </tbody>
     </table>
-  } @else if (failed()) {
-    <p class="manual__state manual__state--error">{{ 'manual.errore' | translate }}</p>
+  } @else if (elenco.error()) {
+    <app-errore-caricamento [testo]="'manual.errore' | translate" (riprova)="elenco.reload()" />
   } @else {
-    <div class="manual__state"><app-caricamento /></div>
+    <app-scheletro tipo="tabella" [righe]="3" data-testid="manuali-in-caricamento" />
   }
 </section>

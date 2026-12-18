@@ -67,7 +67,7 @@ export function vaiAlCampo(selettore: string): void {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (errori().length) {
-      <div class="alert alert-danger riepilogo" role="alert" tabindex="-1" data-testid="riepilogo-errori">
+      <div class="alert alert-danger riepilogo" role="alert" tabindex="-1" data-testid="riepilogo-errori" animate.enter="entra" animate.leave="esce">
         <!-- l'icona dell'avviso la disegna Bootstrap Italia (alert-danger) -->
         <p class="riepilogo__titolo">
           @if (errori().length === 1) {
@@ -78,46 +78,12 @@ export function vaiAlCampo(selettore: string): void {
         </p>
         <ul class="riepilogo__elenco">
           @for (e of errori(); track e.campo) {
-            <li>
+            <li animate.leave="esce">
               <button type="button" class="riepilogo__link" (click)="vai(e.campo)">{{ e.messaggio }}</button>
             </li>
           }
         </ul>
       </div>
-    }
-  `,
-  styles: `
-    :host {
-      display: block;
-    }
-    .riepilogo {
-      margin-bottom: 16px;
-      scroll-margin-top: 96px;
-    }
-    .riepilogo:focus {
-      outline: 2px solid #ff9900;
-      outline-offset: 2px;
-    }
-    .riepilogo__titolo {
-      margin: 0 0 8px;
-      font-weight: 700;
-    }
-    .riepilogo__elenco {
-      margin: 0;
-      padding-left: 20px;
-    }
-    .riepilogo__link {
-      padding: 0;
-      border: 0;
-      background: none;
-      color: inherit;
-      text-align: left;
-      text-decoration: underline;
-      cursor: pointer;
-    }
-    .riepilogo__link:hover,
-    .riepilogo__link:focus-visible {
-      text-decoration-thickness: 2px;
     }
   `,
 })

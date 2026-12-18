@@ -1,0 +1,74 @@
+@if (missione(); as m) {
+  <section class="sezione">
+    <h3 class="sezione__titolo">{{ 'missione.form.box-dati' | translate }}</h3>
+    <div class="sezione__corpo">
+      <dl class="riepilogo" data-testid="riepilogo-dati">
+        @for (v of datiMissione(); track v.label) {
+          <div class="riepilogo__voce" [class.riepilogo__voce--larga]="v.label === 'missione.form.oggetto' || v.label === 'missione.form.note'">
+            <dt><span>{{ etichetta(v.label | translate) }}</span></dt>
+            <dd>
+              @switch (v.tipo) {
+                @case ('data') { {{ v.value | dataIt: 'dd/MM/yyyy' }} }
+                @case ('dataOra') { {{ v.value | dataIt: 'dd/MM/yyyy HH:mm' }} }
+                @default { {{ v.value }} }
+              }
+            </dd>
+          </div>
+        }
+      </dl>
+    </div>
+  </section>
+
+  @if (datiFinanziari().length) {
+    <section class="sezione sezione--finanziaria">
+      <h3 class="sezione__titolo">{{ 'missione.form.box-dati-fin' | translate }}</h3>
+      <div class="sezione__corpo">
+        <dl class="riepilogo" data-testid="riepilogo-finanziari">
+          @for (v of datiFinanziari(); track v.label) {
+            <div class="riepilogo__voce">
+              <dt><span>{{ etichetta(v.label | translate) }}</span></dt>
+              <dd>{{ v.value }}</dd>
+            </div>
+          }
+        </dl>
+      </div>
+    </section>
+  }
+
+  @if (datiMandato().length) {
+    <section class="sezione sezione--mandato">
+      <h3 class="sezione__titolo">{{ 'ordine-missione.mandato.titolo-mandato-anticipo' | translate }}</h3>
+      <div class="sezione__corpo">
+        <dl class="riepilogo" data-testid="riepilogo-mandato">
+          @for (v of datiMandato(); track v.label) {
+            <div class="riepilogo__voce">
+              <dt><span>{{ etichetta(v.label | translate) }}</span></dt>
+              <dd>
+                @switch (v.tipo) {
+                  @case ('si-no') { {{ v.value === 'S' ? 'Sì' : 'No' }} }
+                  @default { {{ v.value }} }
+                }
+              </dd>
+            </div>
+          }
+        </dl>
+      </div>
+    </section>
+  }
+
+  @if (mezzi().length) {
+    <section class="sezione">
+      <h3 class="sezione__titolo">{{ 'missione.form.box-add-auth' | translate }}</h3>
+      <div class="sezione__corpo">
+        <dl class="riepilogo" data-testid="riepilogo-mezzi">
+          @for (v of mezzi(); track v.label) {
+            <div class="riepilogo__voce" [class.riepilogo__voce--larga]="v.tipo !== 'si-no'">
+              <dt><span>{{ etichetta(v.label | translate) }}</span></dt>
+              <dd>{{ v.tipo === 'si-no' ? (v.value === 'S' ? 'Sì' : 'No') : v.value }}</dd>
+            </div>
+          }
+        </dl>
+      </div>
+    </section>
+  }
+}

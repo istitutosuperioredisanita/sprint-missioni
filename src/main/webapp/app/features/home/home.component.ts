@@ -27,6 +27,8 @@ import { AnnullamentoHome, dataRelease, HomeService } from './home.service';
 import { IconaComponent } from '../../shared/icona/icona.component';
 import { BarraAvanzamentoComponent } from '../../shared/caricamento/barra-avanzamento.component';
 import { CAMPI } from '../../shared/campo';
+import { ScheletroComponent } from '../../shared/scheletro/scheletro.component';
+import { CalloutComponent } from '../../shared/callout/callout.component';
 
 /** Riquadro pronto per il template: sezione con le righe gia' filtrate e le colonne visibili. */
 interface RiquadroHome {
@@ -43,7 +45,7 @@ interface RiquadroHome {
  */
 @Component({
   selector: 'app-home',
-  imports: [IconaComponent, StatoChipComponent,
+  imports: [CalloutComponent, ScheletroComponent, IconaComponent, StatoChipComponent,
     DataItPipe,
     NgTemplateOutlet,
     ...CAMPI,

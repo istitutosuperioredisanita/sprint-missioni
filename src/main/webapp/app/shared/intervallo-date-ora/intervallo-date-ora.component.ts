@@ -21,55 +21,7 @@ function comeData(valore: Date | string | null | undefined): Date | null {
   selector: 'app-intervallo-date-ora',
   imports: [...CAMPI],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @for (r of [ripristino()]; track r) {
-      <div class="intervallo">
-        <div class="intervallo__estremo">
-          <app-campo class="intervallo__data" [etichetta]="etichettaInizio()" [errore]="erroreInizio()">
-            <app-data testid="data-inizio" [value]="inizio()" [max]="fine()" [disabled]="disabilitato()" (valueChange)="cambiaData('inizio', $event)" />
-          </app-campo>
-          <app-campo class="intervallo__ora" etichetta="Ora">
-            <input appCampo type="text" inputmode="numeric" maxlength="5" placeholder="hh:mm" class="intervallo__testo-ora" data-testid="ora-inizio" [value]="ora(inizio())" [disabled]="disabilitato() || !inizio()"
-                   #oraInizio (change)="cambiaOra('inizio', oraInizio.value)" />
-          </app-campo>
-        </div>
-        <div class="intervallo__estremo">
-          <app-campo class="intervallo__data" [etichetta]="etichettaFine()" [errore]="erroreFine()">
-            <app-data testid="data-fine" [value]="fine()" [min]="inizio()" [disabled]="disabilitato()" (valueChange)="cambiaData('fine', $event)" />
-          </app-campo>
-          <app-campo class="intervallo__ora" etichetta="Ora">
-            <input appCampo type="text" inputmode="numeric" maxlength="5" placeholder="hh:mm" class="intervallo__testo-ora" data-testid="ora-fine" [value]="ora(fine())" [disabled]="disabilitato() || !fine()"
-                   #oraFine (change)="cambiaOra('fine', oraFine.value)" />
-          </app-campo>
-        </div>
-      </div>
-    }
-  `,
-  styles: `
-    :host {
-      display: block;
-    }
-    .intervallo {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 12px 16px;
-    }
-    .intervallo__estremo {
-      display: flex;
-      gap: 8px;
-      align-items: flex-start;
-    }
-    .intervallo__data {
-      flex: 1 1 auto;
-    }
-    .intervallo__ora {
-      flex: 0 0 100px;
-    }
-    .intervallo__testo-ora {
-      font-variant-numeric: tabular-nums;
-      text-align: center;
-    }
-  `,
+  templateUrl: './intervallo-date-ora.component.html',
 })
 export class IntervalloDateOraComponent {
   /** Data e ora di inizio: anche come testo ISO, come arriva dal server. */

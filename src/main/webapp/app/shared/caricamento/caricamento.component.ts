@@ -22,19 +22,6 @@ import { TranslatePipe } from "@ngx-translate/core";
       }}</span>
     </span>
   `,
-  styles: `
-    :host {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex: none;
-    }
-    .caricamento--xs {
-      width: 18px;
-      height: 18px;
-      border-width: 3px;
-    }
-  `,
 })
 export class CaricamentoComponent {
   readonly dimensione = input<"xs" | "sm">("sm");

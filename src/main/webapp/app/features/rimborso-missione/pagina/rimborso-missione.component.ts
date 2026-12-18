@@ -15,25 +15,31 @@ import { InfoAccountComponent } from '../../../shared/info-account/info-account.
 import { IntervalloDateOraComponent } from '../../../shared/intervallo-date-ora/intervallo-date-ora.component';
 import { RicercaSelectComponent } from '../../../shared/ricerca-select/ricerca-select.component';
 import { UtenteLavoroComponent } from '../../../shared/utente-lavoro/utente-lavoro.component';
-import { formatoData, uoSpeciale } from '../../annullamenti/annullamento-base';
+import { formatoData, validaPerUo } from '../../annullamenti/annullamento-base';
 import { CronologiaOrdineComponent } from '../../ordine-missione/pagina/cronologia.component';
 import { ImpegnoInfoComponent } from '../../ordine-missione/pagina/impegno-info.component';
 import { dataPerServer, Ordine } from '../../ordine-missione/pagina/ordine-missione.service';
 import { SiglaOrdineService } from '../../ordine-missione/pagina/sigla-ordine.service';
 import { CatenaContabile } from '../../ordine-missione/pagina/catena-contabile';
+import { opzioneBanca, opzioneModalitaPagamento } from '../../ordine-missione/pagina/mandato-anticipo';
 import { AllegatoAnnullamento, AnticipoOrdine, AzioneRimborso, Rimborso, RimborsoForm, rimborsoForm, RimborsoMissioneService } from './rimborso-missione.service';
 import { IconaComponent } from '../../../shared/icona/icona.component';
 import { CaricamentoComponent } from '../../../shared/caricamento/caricamento.component';
 import { SpuntaComponent } from '../../../shared/spunta/spunta.component';
 import { CAMPI } from '../../../shared/campo';
+import { StatoSalvataggioComponent } from '../../../shared/stato-salvataggio/stato-salvataggio.component';
 import { ModificheService } from '../../../core/routing/modifiche-non-salvate';
 import { TracciaModificheDirective } from '../../../shared/form/traccia-modifiche.directive';
+import { formattaEuro } from '../../../core/formato/formato';
+import { IndiceSezioniComponent, mancantiPerSezione, VoceIndice, mancantiVoce } from '../../../shared/indice-sezioni/indice-sezioni.component';
+import { ScheletroComponent } from '../../../shared/scheletro/scheletro.component';
 import {
   campiObbligatoriMancanti,
   erroreDi,
   perTestid,
   RiepilogoErroriComponent,
 } from '../../../shared/riepilogo-errori/riepilogo-errori.component';
+import { CalloutComponent } from '../../../shared/callout/callout.component';
 
 /** Elenchi di scelta di ProxyService (valueTipiMissione, valueTrattamenti). */
 const TIPI_MISSIONE = [
@@ -59,7 +65,7 @@ function conDate<T extends Rimborso>(r: T): T {
 
 /** Data e ora locali senza fuso (aaaa-mm-ggThh:mm:ss) per i parametri della rotta dei dettagli. */
 
-const euro = (v: unknown) => (Number(v) || 0).toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+const euro = (v: unknown) => formattaEuro(v);
 
 /** Date di frontiera (trattamento alternativo): il secondo intervallo di date della pagina. */
 const FRONTIERA_INIZIO = '[data-testid="date-frontiera"] [data-testid="data-inizio"]';
@@ -71,9 +77,15 @@ const FRONTIERA_FINE = '[data-testid="date-frontiera"] [data-testid="data-fine"]
  * rimborsare, dati di pagamento (anche quelli del mandato dell'anticipo salvati sull'ordine), ricerche SIGLA a cascata,
  * controllo dell'inquadramento, flussi di invio e di validazione.
  */
+/** Sezione della pagina di ciascun campo obbligatorio (indice delle sezioni). */
+const SEZIONI_RIMBORSO: Record<string, readonly string[]> = {
+  'sezione-dati': [...['nazione', 'destinazione', 'oggetto', 'data-inizio', 'data-fine', 'modpag', 'banca'].map(perTestid), FRONTIERA_INIZIO, FRONTIERA_FINE],
+  'sezione-spese': ['cds-spesa', 'uo-spesa', 'cdr-spesa'].map(perTestid),
+};
+
 @Component({
   selector: 'app-rimborso-missione',
-  imports: [IconaComponent, IntestazioneDocumentoComponent, FormField,
+  imports: [CalloutComponent, ScheletroComponent, IndiceSezioniComponent, StatoSalvataggioComponent, IconaComponent, IntestazioneDocumentoComponent, FormField,
     SpuntaComponent,
     ...CAMPI,
     CaricamentoComponent,
@@ -91,7 +103,7 @@ const FRONTIERA_FINE = '[data-testid="date-frontiera"] [data-testid="data-fine"]
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './rimborso-missione.component.html',
-  styleUrls: ['../../../shared/elenco/sezione.scss', '../../ordine-missione/pagina/ordine-missione.component.scss', './rimborso-missione.component.scss'],
+  styleUrls: ['../../ordine-missione/pagina/ordine-missione.component.scss', './rimborso-missione.component.scss'],
 })
 export class RimborsoMissioneComponent implements OnInit {
   private readonly servizio = inject(RimborsoMissioneService);
@@ -156,23 +168,13 @@ export class RimborsoMissioneComponent implements OnInit {
   // --- elenchi
   readonly elencoOrdiniMissione = signal<Ordine[] | null>(null);
   /** Ricerche SIGLA a cascata della parte contabile (comuni con l'ordine). */
-  private readonly contabile = new CatenaContabile({
+  protected readonly contabile = new CatenaContabile({
     sigla: this.sigla,
     proxy: this.proxy,
     modello: () => this.modello(),
     aggiorna: (campi) => this.aggiorna(campi as Partial<Rimborso>),
     campoCds: 'cdsRich',
   });
-  readonly workingRestGae = this.contabile.workingRestGae;
-  readonly elencoCds = this.contabile.elencoCds;
-  readonly elencoCdsCompetenza = this.contabile.elencoCdsCompetenza;
-  readonly nazioni = this.contabile.nazioni;
-  readonly elencoUo = this.contabile.elencoUo;
-  /** null finche' non viene caricato (il campo si mostra solo con l'elenco valorizzato). */
-  readonly elencoUoCompetenza = this.contabile.elencoUoCompetenza;
-  readonly elencoCdr = this.contabile.elencoCdr;
-  readonly elencoGae = this.contabile.elencoGae;
-  readonly elencoVoci = this.contabile.elencoVoci;
   readonly allegatiAnnullamento = signal<AllegatoAnnullamento[]>([]);
 
   // --- opzioni per i campi di ricerca
@@ -182,22 +184,8 @@ export class RimborsoMissioneComponent implements OnInit {
       testo: `${o.anno} / ${o.numero} - Dal ${formatoData(o.dataInizioMissione as string)} Al ${formatoData(o.dataFineMissione as string)} - ${o.destinazione} - ${o.oggetto}`,
     })),
   );
-  protected readonly opzCds = computed(() => this.elencoCds().map((c) => ({ valore: c.cd_proprio_unita, testo: `${c.cd_proprio_unita} ${c.ds_unita_organizzativa}` })));
-  protected readonly opzCdsCompetenza = computed(() =>
-    this.elencoCdsCompetenza().map((c) => ({ valore: c.cd_proprio_unita, testo: `${c.cd_proprio_unita} ${c.ds_unita_organizzativa}` })),
-  );
-  protected readonly opzNazioni = computed(() => this.nazioni().map((n) => ({ valore: n.pg_nazione, testo: n.ds_nazione })));
-  protected readonly opzUo = computed(() => this.elencoUo().map((u) => ({ valore: u.cd_unita_organizzativa, testo: `${u.cd_unita_organizzativa} ${u.ds_unita_organizzativa}` })));
-  protected readonly opzUoCompetenza = computed(() =>
-    (this.elencoUoCompetenza() ?? []).map((u) => ({ valore: u.cd_unita_organizzativa, testo: `${u.cd_unita_organizzativa} ${u.ds_unita_organizzativa}` })),
-  );
-  protected readonly opzCdr = computed(() => this.elencoCdr().map((c) => ({ valore: c.cd_centro_responsabilita, testo: `${c.cd_centro_responsabilita} ${c.ds_cdr}` })));
-  protected readonly opzGae = computed(() => this.elencoGae().map((g) => ({ valore: g.cd_linea_attivita, testo: `${g.cd_linea_attivita} ${g.ds_linea_attivita}` })));
-  protected readonly opzVoci = computed(() => this.elencoVoci().map((v) => ({ valore: v.cd_elemento_voce, testo: `${v.cd_elemento_voce} ${v.ds_elemento_voce}` })));
-  protected readonly opzModPag = computed(() => (this.modalitaPagamentos() ?? []).map((m) => ({ valore: m.cd_modalita_pag, testo: m.ds_modalita_pag })));
-  protected readonly opzBanche = computed(() =>
-    this.terzoModalitaPagamentos().map((b) => ({ valore: b.pg_banca, testo: `${b.ds_abicab} ${b.numero_conto} ${b.codice_iban}` })),
-  );
+  protected readonly opzModPag = computed(() => (this.modalitaPagamentos() ?? []).map(opzioneModalitaPagamento));
+  protected readonly opzBanche = computed(() => this.terzoModalitaPagamentos().map(opzioneBanca));
 
   // --- condizioni della vista (campi bloccati e visibili)
   /** Dati presi dall'ordine (tipo, destinazione, oggetto, date, impegno, CUP, ...): modificabili solo in validazione a rimborso chiuso. */
@@ -217,7 +205,7 @@ export class RimborsoMissioneComponent implements OnInit {
   });
   protected readonly bloccatoCdr = computed(() => this.bloccatoVoce() || !this.modello().uoSpesa);
   /** GAE: bloccata come CdR e voce (rimborso definitivo, inviato alla firma, non in modifica) o senza GAE da scegliere. */
-  protected readonly bloccatoGae = computed(() => this.elencoGae().length === 0 || !this.modello().cdrSpesa || this.bloccatoVoce());
+  protected readonly bloccatoGae = computed(() => this.contabile.elencoGae().length === 0 || !this.modello().cdrSpesa || this.bloccatoVoce());
   protected readonly bloccatoOrdine = computed(() => !this.modalitaPagamentos() || !this.inquadramento() || !this.elencoOrdiniMissione());
   protected readonly taxiNonNellOrdine = computed(() => this.modello().ordineMissione?.utilizzoTaxi === 'N');
   protected readonly intestazione = computed(() => {
@@ -267,7 +255,7 @@ export class RimborsoMissioneComponent implements OnInit {
     this.idMissione.set(params['idMissione']);
     this.validazione.set(params['validazione']);
     this.session.storageSet('accountWork', null);
-    this.run(this.dateService.today(), (oggi) => {
+    void this.dateService.today().then((oggi) => {
       if (oggi) this.oggi = new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate());
     });
     if (this.idMissione() !== undefined && this.idMissione() !== '') {
@@ -308,11 +296,11 @@ export class RimborsoMissioneComponent implements OnInit {
       this.ui.error('Codice Fiscale non presente.');
       return;
     }
-    this.run(this.proxy.getTerzo(cf), (ret) => {
+    void this.proxy.getTerzo(cf).then((ret) => {
       const terzo = ret?.data?.elements?.[0];
       if (terzo) {
         this.terzoSigla = terzo;
-        this.run(this.proxy.getInquadramento(terzo.cd_anag), (inq) => {
+        void this.proxy.getInquadramento(terzo.cd_anag).then((inq) => {
           const elementi = inq?.data?.elements;
           if (elementi && elementi.length > 0) {
             this.inquadramento.set(elementi);
@@ -320,7 +308,7 @@ export class RimborsoMissioneComponent implements OnInit {
             this.ui.error('Inquadramento non trovato');
           }
         });
-        this.run(this.proxy.getModalitaPagamento(terzo.cd_terzo), (mp) => {
+        void this.proxy.getModalitaPagamento(terzo.cd_terzo).then((mp) => {
           if (mp && mp.data && mp.data.elements) this.modalitaPagamentos.set(mp.data.elements);
         });
       } else {
@@ -330,7 +318,7 @@ export class RimborsoMissioneComponent implements OnInit {
   }
 
   private recuperoDatiTerzoModalitaPagamento(cdTerzo: number, tipoPagamento: string): void {
-    this.run(this.proxy.getTerzoModalitaPagamento(cdTerzo, tipoPagamento), (ret) => {
+    void this.proxy.getTerzoModalitaPagamento(cdTerzo, tipoPagamento).then((ret) => {
       if (!ret || !ret.data || !ret.data.elements) return;
       const banche = ret.data.elements;
       this.terzoModalitaPagamentos.set(banche);
@@ -521,7 +509,7 @@ export class RimborsoMissioneComponent implements OnInit {
       if (model.uid === account.login) {
         dopoAccount(account);
       } else {
-        this.run(this.proxy.getPerson(model.uid!), (persona) => {
+        void this.proxy.getPerson(model.uid!).then((persona) => {
           if (persona) dopoAccount(persona);
         });
       }
@@ -554,7 +542,7 @@ export class RimborsoMissioneComponent implements OnInit {
   }
 
   private recuperoDatiMandatoMissioneSigla(rimborso: Rimborso): void {
-    this.run(this.proxy.getMandatiMissioneSigla(rimborso), (ret) => {
+    void this.proxy.getMandatiMissioneSigla(rimborso).then((ret) => {
       let stato = 'Missione in Liquidazione';
       const mandato = ret?.data?.elements?.[0];
       if (mandato) {
@@ -646,7 +634,7 @@ export class RimborsoMissioneComponent implements OnInit {
 
   /** UO e CdR del richiedente (restUoRich / restCdrRich): impostati se unici. */
   private restUoRich(anno: number, cds: string, uoRich: string): void {
-    this.run(this.proxy.getUos(anno, cds, uoRich), (result) => {
+    void this.proxy.getUos(anno, cds, uoRich).then((result) => {
       const elementi = result?.data?.elements;
       if (elementi && elementi.length === 1) {
         const uo = elementi[0].cd_unita_organizzativa;
@@ -696,18 +684,15 @@ export class RimborsoMissioneComponent implements OnInit {
   }
 
   reloadCdsCompetenza(cds: string): void {
-    this.aggiorna({ uoCompetenza: null });
-    this.contabile.caricaUoCompetenza(this.anno, cds, null);
+    this.contabile.cambiaCdsCompetenza(this.anno, cds);
   }
 
   private gestioneUtenteAbilitatoValidare(uo: string | null | undefined): void {
-    const trovata = uoSpeciale(this.session.account(), uo ?? undefined);
-    this.utenteAbilitatoValidareUo.set(trovata?.some((u) => u.ordine_da_validare === 'S') ? 'S' : 'N');
+    this.utenteAbilitatoValidareUo.set(validaPerUo(this.session.account(), uo) ? 'S' : 'N');
   }
 
   private gestioneUtenteAbilitatoValidareContrAmm(uo: string | null | undefined): void {
-    const trovata = uoSpeciale(this.session.account(), uo ?? undefined);
-    this.utenteAbilitatoValidareUoContrAmm.set(trovata?.some((u) => u.ordine_da_validare === 'S') ? 'S' : 'N');
+    this.utenteAbilitatoValidareUoContrAmm.set(validaPerUo(this.session.account(), uo) ? 'S' : 'N');
   }
 
   // ===================== date
@@ -796,11 +781,36 @@ export class RimborsoMissioneComponent implements OnInit {
   }
 
   /** Campi obbligatori che l'utente puo' valorizzare in questa pagina (controlloDatiObbligatoriDaGUI sul server). */
-  private campiObbligatori() {
+  /** Voci dell'indice delle sezioni, con i campi obbligatori vuoti di ciascuna (solo dove si possono modificare). */
+  /**
+   * Documento firmato: approvato e definitivo, anche se dopo e' stato annullato (l'annullamento parte sempre da un
+   * documento definitivo). Confermato o inviato in firma non basta: l'indice e' tutto in verde solo da qui in poi.
+   */
+  protected readonly documentoCompleto = computed(() => ['DEF', 'ANN', 'ANA', 'ANC'].includes(this.modello().stato ?? ''));
+
+  protected readonly vociIndice = computed<VoceIndice[]>(() => {
+    // i campi si contano in ogni stato: la spunta verde c'e' appena quelli obbligatori della sezione sono compilati.
+    // Nel documento non modificabile un campo vuoto non si puo' piu' correggere: niente conteggio, resta il punto grigio
+    const n = mancantiPerSezione(this.campiObbligatori(true), SEZIONI_RIMBORSO);
+    const dati = !this.bloccatoDatiOrdine() || !this.bloccatoPagamento();
+    const spese = !this.bloccatoCds() || !this.bloccatoUo() || !this.bloccatoCdr();
+    const voci: VoceIndice[] = [
+      { id: 'sezione-dati', titolo: 'missione.form.box-dati', mancanti: mancantiVoce(n['sezione-dati'], dati) },
+      { id: 'sezione-spese', titolo: 'missione.form.box-dati-fin', mancanti: mancantiVoce(n['sezione-spese'], spese) },
+    ];
+    if (this.ordineConAnticipo()) voci.push({ id: 'sezione-mandato', titolo: 'ordine-missione.mandato.titolo-mandato-anticipo' });
+    voci.push({ id: 'sezione-aggiuntive', titolo: 'missione.form.box-add-auth' });
+    if (this.modello().id) voci.push({ id: 'sezione-allegati', titolo: 'indice-sezioni.allegati' });
+    if (this.modello().stato === 'ANA') voci.push({ id: 'sezione-annullamento', titolo: 'indice-sezioni.allegati-annullamento' });
+    return voci;
+  });
+
+  /** Campi obbligatori vuoti. Con `ancheBloccati` si guardano anche nel documento non modificabile (indice delle sezioni). */
+  private campiObbligatori(ancheBloccati = false) {
     const m = this.modello();
     const t = (chiave: string) => this.translate.instant(chiave) as string;
-    const datiOrdine = !this.bloccatoDatiOrdine();
-    const frontiera = this.missioneEsteraConTam() && !this.bloccato();
+    const datiOrdine = ancheBloccati || !this.bloccatoDatiOrdine();
+    const frontiera = this.missioneEsteraConTam() && (ancheBloccati || !this.bloccato());
     return campiObbligatoriMancanti(
       [
         { campo: perTestid('nazione'), etichetta: t('missione.form.nazione'), valore: m.nazione, attivo: datiOrdine && this.missioneEstera() },
@@ -810,11 +820,11 @@ export class RimborsoMissioneComponent implements OnInit {
         { campo: perTestid('data-fine'), etichetta: t('rimborso-missione.form.data-fine-obbligatoria'), valore: m.dataFineMissione, attivo: datiOrdine },
         { campo: FRONTIERA_INIZIO, etichetta: t('rimborso-missione.form.data-inizio-frontiera'), valore: m.dataInizioEstero, attivo: frontiera },
         { campo: FRONTIERA_FINE, etichetta: t('rimborso-missione.form.data-fine-frontiera'), valore: m.dataFineEstero, attivo: frontiera },
-        { campo: perTestid('modpag'), etichetta: t('rimborso-missione.form.modalita-pagamento'), valore: m.modpag, attivo: !!m.anno && !this.bloccatoPagamento() },
-        { campo: perTestid('banca'), etichetta: t('rimborso-missione.form.dati-modalita-pagamento'), valore: m.pgBanca, attivo: !!m.modpag && !this.bloccatoPagamento() },
-        { campo: perTestid('cds-spesa'), etichetta: t('missione.form.cds-spesa'), valore: m.cdsSpesa, attivo: !this.bloccatoCds() },
-        { campo: perTestid('uo-spesa'), etichetta: t('missione.form.uo-spesa'), valore: m.uoSpesa, attivo: !this.bloccatoUo() },
-        { campo: perTestid('cdr-spesa'), etichetta: t('missione.form.cdr-spesa'), valore: m.cdrSpesa, attivo: !this.bloccatoCdr() },
+        { campo: perTestid('modpag'), etichetta: t('rimborso-missione.form.modalita-pagamento'), valore: m.modpag, attivo: !!m.anno && (ancheBloccati || !this.bloccatoPagamento()) },
+        { campo: perTestid('banca'), etichetta: t('rimborso-missione.form.dati-modalita-pagamento'), valore: m.pgBanca, attivo: !!m.modpag && (ancheBloccati || !this.bloccatoPagamento()) },
+        { campo: perTestid('cds-spesa'), etichetta: t('missione.form.cds-spesa'), valore: m.cdsSpesa, attivo: ancheBloccati || !this.bloccatoCds() },
+        { campo: perTestid('uo-spesa'), etichetta: t('missione.form.uo-spesa'), valore: m.uoSpesa, attivo: ancheBloccati || !this.bloccatoUo() },
+        { campo: perTestid('cdr-spesa'), etichetta: t('missione.form.cdr-spesa'), valore: m.cdrSpesa, attivo: ancheBloccati || !this.bloccatoCdr() },
       ],
       this.translate,
     );
@@ -844,6 +854,7 @@ export class RimborsoMissioneComponent implements OnInit {
         next: (valore) => {
           this.session.setRootValue('salvataggio', false);
           this.salvato();
+          this.modifiche.segnaSalvataggio(`rimborso-${valore.id}`);
           this.modello.set(rimborsoForm(conDate(valore)));
           this.disabilitaRimborsoMissione.set(this.impostaDisabilitaRimborsoMissione());
           this.ui.ok_message('Rimborso Missione modificata in bozza con successo');
@@ -855,6 +866,7 @@ export class RimborsoMissioneComponent implements OnInit {
         next: (valore) => {
           this.session.setRootValue('salvataggio', false);
           this.salvato();
+          this.modifiche.segnaSalvataggio(`rimborso-${valore.id}`);
           this.modello.set(rimborsoForm(conDate(valore)));
           this.inizializzaFormPerModifica();
           this.ui.ok_message('Rimborso Missione salvata in bozza con successo');
@@ -953,10 +965,5 @@ export class RimborsoMissioneComponent implements OnInit {
     const v = this.validazione();
     const modalita = v ? v : this.disabilitaRimborsoMissione() ? 'D' : 'N';
     location.hash = `#/rimborso-missione/rimborso-missione-dettagli/${m.id}/${modalita}/${dataOraLocale(inizio)}/${dataOraLocale(fine)}`;
-  }
-
-  /** Le callback delle promesse rientrano nella zona di Angular per aggiornare i signal. */
-  private run<T>(promise: PromiseLike<T>, done: (value: T) => void): void {
-    promise.then((value) => done(value));
   }
 }

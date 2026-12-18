@@ -1,0 +1,48 @@
+<div class="intestazione">
+  <div class="intestazione__riga">
+    <div class="intestazione__dati">
+      <span class="voce">
+        <app-icona nome="tag" />
+        <span class="voce__etichetta">{{ 'missione.form.numero' | translate }}:</span>
+        <b>{{ numero() }}</b>
+      </span>
+      @if (data()) {
+        <span class="voce">
+          <app-icona nome="event" />
+          <span class="voce__etichetta">{{ 'missione.form.data-inserimento' | translate }}:</span>
+          <b>{{ data() }}</b>
+        </span>
+      }
+      <ng-content />
+    </div>
+    <div class="intestazione__stati">
+      <app-stato-chip data-testid="chip-stato" [testo]="statoRespinto() ? (statoRespinto()! | translate) : descrizioneStato()" [tono]="tono()" [icona]="icona()"
+                      [etichetta]="'missione.form.stato' | translate" />
+      @if (mostraFlusso()) {
+        <app-stato-chip data-testid="chip-flusso" [tono]="tonoFlusso()" [icona]="iconaFlusso()"
+                        [etichetta]="'missione.form.stato-flusso' | translate"
+                        [testo]="descrizioneFlusso() || ('missione.form.stato-flusso.' + statoFlusso() | translate)" />
+      }
+    </div>
+  </div>
+
+  @if (passo() >= 0) {
+    <ol class="percorso" [attr.aria-label]="'documento.avanzamento' | translate">
+      @for (p of passi; track p; let i = $index) {
+        <li class="percorso__passo" [class.percorso__passo--fatto]="i < passo()" [class.percorso__passo--corrente]="i === passo()"
+            [class.percorso__passo--respinto]="i === passo() && respinto()" [attr.aria-current]="i === passo() ? 'step' : null">
+          <span class="percorso__segno" aria-hidden="true">
+            @if (i < passo() || (i === passo() && i === passi.length - 1)) {
+              <app-icona nome="check" />
+            } @else if (i === passo() && respinto()) {
+              <app-icona nome="priority_high" />
+            } @else {
+              {{ i + 1 }}
+            }
+          </span>
+          <span class="percorso__testo">{{ p | translate }}</span>
+        </li>
+      }
+    </ol>
+  }
+</div>

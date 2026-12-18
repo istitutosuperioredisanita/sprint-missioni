@@ -2,7 +2,7 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject, Injector } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
 
-import { RICHIESTA_AUTH } from '../auth/auth-module.interceptor';
+import { RICHIESTA_AUTH } from '../auth/interceptors';
 import { SessioneAppService } from '../sessione/sessione-app.service';
 import { UiService } from '../ui/ui.service';
 

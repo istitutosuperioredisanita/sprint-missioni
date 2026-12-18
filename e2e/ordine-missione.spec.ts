@@ -59,7 +59,11 @@ test('nuovo ordine: dati del richiedente, ricerche SIGLA a cascata, CUP della GA
   await scegli(page.getByTestId('tipo-missione'), 'Estera');
   await expect(page.getByTestId('trattamento')).toContainText('Rimborso Documentato');
   await page.getByTestId('nazione').click();
+  // nessuna nazione: una riga lo dice; poi la parte scritta si evidenzia nelle voci
+  await page.getByTestId('nazione').fill('xyz');
+  await expect(page.getByTestId('ricerca-nessun-risultato')).toHaveText('Nessun risultato per “xyz”');
   await page.getByTestId('nazione').fill('bel');
+  await expect(suggerimenti(page).filter({ hasText: 'Belgio' }).locator('mark')).toHaveText('Bel');
   await suggerimenti(page).filter({ hasText: 'Belgio' }).click();
   await page.getByTestId('destinazione').fill('Bruxelles');
   await page.getByTestId('oggetto').fill('Riunione progetto europeo');
@@ -197,40 +201,65 @@ test('ordine in bozza: dati caricati, impegno, cronologia, mezzi, modifica e inv
   expect(errors).toEqual([]);
 });
 
-test('modifiche non salvate: uscendo si chiede conferma; dopo il salvataggio o senza modifiche si esce subito', async ({ page }) => {
+test('modifiche non salvate: solo "Chiudi" chiede conferma; dopo il salvataggio o senza modifiche si esce subito', async ({ page }) => {
   const errors = collectErrors(page);
   await backendOrdine(page, ORDINE_INS);
-  await loginAndOpen(page, '/ordine-missione/2');
-  await expect(page.getByTestId('destinazione')).toHaveValue('Milano');
+  await loginAndOpen(page, '/');
+  const nessunaFinestra = () => expect(page.locator('cdk-dialog-container')).toHaveCount(0);
+  const apri = async () => {
+    await page.evaluate(() => (location.hash = '#/ordine-missione/2'));
+    await expect(page.getByTestId('destinazione')).toHaveValue('Milano');
+  };
+  const chiudi = () => page.locator('app-ordine-missione').getByTestId('chiudi').click();
 
-  // senza modifiche (i dati arrivano dal server e dalle ricerche a cascata) si esce senza domande
+  // senza modifiche (i dati arrivano dal server e dalle ricerche a cascata) "Chiudi" esce senza domande
+  await apri();
+  await chiudi();
+  await expect.poll(() => hash(page)).toBe('#/');
+  await nessunaFinestra();
+
+  // un testo cambiato e poi rimesso com'era non e' una modifica
+  await apri();
+  await page.getByTestId('destinazione').fill('Milano e dintorni');
+  await page.getByTestId('destinazione').fill('Milano');
+  await chiudi();
+  await expect.poll(() => hash(page)).toBe('#/');
+  await nessunaFinestra();
+
+  // con una modifica gli altri pulsanti della pagina (mezzi, dettagli) e il tasto indietro non chiedono nulla
+  await apri();
+  await page.getByTestId('destinazione').fill('Torino');
   await page.getByTestId('taxi').click();
   await expect.poll(() => hash(page)).toBe('#/ordine-missione/taxi/2/N');
+  await nessunaFinestra();
   await page.goBack();
   await expect(page.getByTestId('destinazione')).toHaveValue('Milano');
 
-  // con una modifica: "Resta sulla pagina" tiene i dati scritti
+  // "Chiudi" con una modifica: "Resta sulla pagina" tiene i dati scritti
   await page.getByTestId('destinazione').fill('Torino');
-  await page.getByTestId('taxi').click();
+  await chiudi();
   await expect(modal(page)).toContainText('Hai fatto delle modifiche');
   await modal(page).getByRole('button', { name: 'Resta sulla pagina' }).click();
-  await expect(page.locator('cdk-dialog-container')).toHaveCount(0);
-  expect(await hash(page)).toBe('#/ordine-missione/2');
+  await nessunaFinestra();
+  await expect.poll(() => hash(page)).toBe('#/ordine-missione/2');
   await expect(page.getByTestId('destinazione')).toHaveValue('Torino');
 
   // "Esci senza salvare" lascia la pagina
-  await page.getByTestId('taxi').click();
+  await chiudi();
   await modal(page).getByRole('button', { name: 'Esci senza salvare' }).click();
-  await expect.poll(() => hash(page)).toBe('#/ordine-missione/taxi/2/N');
+  await expect.poll(() => hash(page)).toBe('#/');
 
   // dopo il salvataggio non c'e' niente da perdere
-  await page.goBack();
+  await apri();
   await page.getByTestId('destinazione').fill('Torino');
+  // nella barra dei pulsanti: prima "Modifiche non salvate", dopo il salvataggio "Salvato alle hh:mm"
+  await expect(page.getByTestId('stato-salvataggio')).toHaveText('Modifiche non salvate');
   await page.getByTestId('salva').click();
   await chiudiNotifica(page, 'Ordine Missione modificata in bozza con successo');
-  await page.getByTestId('taxi').click();
-  await expect.poll(() => hash(page)).toBe('#/ordine-missione/taxi/2/N');
-  await expect(page.locator('cdk-dialog-container')).toHaveCount(0);
+  await expect(page.getByTestId('stato-salvataggio')).toHaveText(/^Salvato alle \d{2}:\d{2}$/);
+  await chiudi();
+  await expect.poll(() => hash(page)).toBe('#/');
+  await nessunaFinestra();
   expect(errors).toEqual([]);
 });
 
@@ -358,4 +387,74 @@ test('competenza: la UO compare solo dopo il CDS, "Dettagli spese presunte" sta 
   await expect(uo).toHaveCount(0);
   expect(await seguePrima('cds-competenza')).toBe(true);
   expect(errors).toEqual([]);
+});
+
+test('indice delle sezioni: campi mancanti per sezione, in rosso dopo il salvataggio; un clic porta alla sezione', async ({ page }) => {
+  await backendOrdine(page, { ...ORDINE_INS, importoPresunto: null });
+  await loginAndOpen(page, '/ordine-missione/2');
+  const indice = page.getByTestId('indice-sezioni');
+  await expect(indice.getByRole('button')).toHaveText([/Dati Missione/, /Informazioni Finanziarie/, /Autorizzazioni Aggiuntive/, /Allegati/]);
+
+  // dati completi (spunta), uno mancante nelle informazioni finanziarie
+  const dati = indice.getByTestId('indice-sezione-dati');
+  const spese = indice.getByTestId('indice-sezione-spese');
+  await expect(dati).toContainText('campi obbligatori completi');
+  await expect(spese.getByTestId('indice-mancanti')).toHaveText('1');
+  await expect(spese).toContainText('manca 1 campo obbligatorio');
+  await expect(spese).not.toHaveClass(/indice__voce--errore/);
+
+  // dopo un tentativo di salvataggio la sezione con il campo mancante e' segnata in rosso
+  await page.getByTestId('salva').click();
+  await expect(spese).toHaveClass(/indice__voce--errore/);
+
+  // un clic porta alla sezione: focus sul titolo, voce corrente evidenziata
+  await spese.click();
+  await expect(page.locator('#sezione-spese h3')).toBeFocused();
+  await expect(spese).toHaveAttribute('aria-current', 'location');
+
+  // compilato il campo, la sezione e' completa
+  await page.getByTestId('importo-presunto').fill('250');
+  await expect(spese.getByTestId('indice-mancanti')).toHaveCount(0);
+  await expect(spese).toContainText('campi obbligatori completi');
+});
+
+test('caricamenti: il pulsante premuto mostra l\'operazione in corso; gli allegati si chiedono solo quando la sezione e\' sullo schermo', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const { ctx } = await backendOrdine(page, ORDINE_INS);
+  const allegati: string[] = [];
+  await page.route(/\/api\/rest\/ordineMissione\/viewAttachments\/\d+$/, (route) => {
+    allegati.push(route.request().url());
+    return json(route, []);
+  });
+  // salvataggio lento, per vedere il pulsante in corso
+  let rilascia = () => {};
+  const salvataggio = new Promise<void>((r) => (rilascia = r));
+  await page.route(/\/api\/rest\/ordineMissione(\?.*)?$/, async (route) => {
+    if (route.request().method() === 'PUT') await salvataggio;
+    return route.fallback();
+  });
+
+  await loginAndOpen(page, '/ordine-missione/2');
+  await expect(page.getByTestId('destinazione')).toHaveValue('Milano');
+  // la sezione degli allegati e' sotto la finestra: nessuna richiesta, solo il segnaposto
+  await expect(page.getByTestId('allegati-in-attesa')).toBeAttached();
+  expect(allegati).toEqual([]);
+
+  await page.getByTestId('destinazione').fill('Torino');
+  const salva = page.getByTestId('salva');
+  await salva.click();
+  await expect(salva).toHaveClass(/in-corso/);
+  await expect(salva).toHaveAttribute('aria-busy', 'true');
+  // il riquadro "Operazione in corso" resta solo per i lettori di schermo
+  await expect(page.locator('.bar-working')).toHaveClass(/visually-hidden/);
+  rilascia();
+  await chiudiNotifica(page, 'Ordine Missione modificata in bozza con successo');
+  await expect(salva).not.toHaveClass(/in-corso/);
+  await expect(salva).not.toHaveAttribute('aria-busy', 'true');
+  expect(ctx.ordini.some((o) => o.method === 'PUT')).toBe(true);
+
+  // dall'indice agli allegati: la sezione arriva sullo schermo e gli allegati si chiedono al server
+  await page.getByTestId('indice-sezione-allegati').click();
+  await expect(page.getByTestId('allegati')).toBeVisible();
+  await expect.poll(() => allegati.length).toBe(1);
 });

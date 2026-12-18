@@ -49,12 +49,37 @@ test('ExcelJS non si scarica all\'avvio: arriva in anticipo dopo la prima ricerc
   expect(errors).toEqual([]);
 });
 
+test('Excel dei rimborsi: colonne comuni agli elenchi, poi date e ordine del rimborso', async ({ page }) => {
+  const errors = collectErrors(page);
+  await mockBackend(page);
+  await loginAndOpen(page, '/elenco-rimborsi-missione');
+  const elenco = page.locator('app-elenco-rimborsi');
+  await elenco.getByTestId('cerca').click();
+  await expect(elenco.locator('tbody tr').first()).toBeVisible();
+  const download = page.waitForEvent('download');
+  await elenco.getByTestId('excel').click();
+  const scaricato = await download;
+  expect(scaricato.suggestedFilename()).toMatch(/^ElencoRimborsiMissione_\d{8}\.xlsx$/);
+
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load((await readFile(await scaricato.path())) as unknown as ArrayBuffer);
+  const foglio = wb.worksheets[0];
+  expect(String(foglio.getCell('A1').value)).toBe('Elenco Rimborsi di Missione');
+  // testo delle celle, con gli a capo delle intestazioni lunghe tolti
+  const righe: string[][] = [];
+  foglio.eachRow((r) => righe.push((r.values as unknown[]).slice(1).map((v) => String(v ?? '').replace(/\s+/g, ' '))));
+  expect(righe[2]).toEqual(['Anno', 'Numero', 'Stato', 'Destinazione', 'Oggetto', 'Data Inizio', 'Data Fine', 'Anno Ordine', 'Numero Ordine']);
+  expect(righe[3].slice(0, 5)).toEqual(['2026', '4', 'Inserito', 'Bruxelles', 'Riunione progetto europeo']);
+  expect(errors).toEqual([]);
+});
+
 test('note di rilascio con marked: titoli, grassetto ed elenchi, senza librerie globali', async ({ page }) => {
   const errors = collectErrors(page);
   await mockBackend(page);
   await loginAndOpen(page, '/release');
   const release = page.locator('app-release-notes');
   await expect(release.getByRole('heading', { name: 'VERSIONE 5.0.6 del 01/12/2026' })).toBeVisible();
+  await expect(release.locator('strong', { hasText: 'Manuali' })).toBeVisible();
   await expect(release.locator('li').first()).toBeVisible();
   expect(await page.evaluate(() => typeof (window as unknown as { markdown?: unknown }).markdown)).toBe('undefined');
   expect(errors).toEqual([]);

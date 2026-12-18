@@ -13,7 +13,7 @@
       <h3 class="sezione__titolo">{{ 'elenco-ordini-missione.filter.title' | translate }}</h3>
       <div class="sezione__corpo filtri">
         <app-campo class="filtri__corto" [etichetta]="'elenco-ordini-missione.filter.anno' | translate">
-          <input appCampo type="number" [formField]="modulo.anno" data-testid="anno" />
+          <input appCampo type="number" [formField]="modulo.anno" data-testid="anno" data-scorciatoia="cerca" aria-keyshortcuts="/" />
         </app-campo>
         <app-campo class="filtri__medio" [etichetta]="'elenco-ordini-missione.filter.ordini-missione' | translate">
           <select appCampo [appScelta]="modulo.statoOrdine().value()" (sceltaChange)="modulo.statoOrdine().value.set($event); onStatoOrdine($event)" data-testid="statoOrdine">
@@ -38,7 +38,7 @@
             <app-icona [nome]="filtriAvanzatiAperti() ? 'expand_less' : 'expand_more'" />
             {{ 'elenchi.filtri-avanzati' | translate }}
             @if (avanzatiValorizzati()) {
-              <span class="filtri__conteggio" data-testid="filtri-avanzati-conteggio">{{ avanzatiValorizzati() }}</span>
+              <span class="badge filtri__conteggio" data-testid="filtri-avanzati-conteggio">{{ avanzatiValorizzati() }}</span>
             }
           </button>
         </div>
@@ -96,10 +96,22 @@
     <app-filtri-attivi [filtri]="filtriAttivi()" (rimuovi)="rimuoviFiltro($event)" />
 
     @if (nessunRisultato()) {
-      <p class="elenco__vuoto">{{ 'elenco-ordini-missione.no-result' | translate }}</p>
+      <app-stato-vuoto animate.enter="entra" data-testid="nessun-risultato" [titolo]="'elenchi.vuoto-titolo' | translate"
+                       [testo]="('elenco-ordini-missione.no-result' | translate) + '. ' + ((filtriAttivi().length ? 'elenchi.vuoto-filtri' : 'elenchi.vuoto-senza-filtri') | translate)">
+      @if (filtriAttivi().length) {
+        <button class="btn btn-outline-primary btn-xs" type="button" (click)="cercaSenzaFiltri()" data-testid="vuoto-rimuovi-filtri">
+          <app-icona nome="close" /> {{ 'elenchi.vuoto-rimuovi-filtri' | translate }}
+        </button>
+      }
+      <a class="btn btn-primary btn-xs" href="#/ordine-missione" data-testid="vuoto-nuovo">
+        <app-icona nome="add" /> {{ 'elenchi.nuovo-ordine' | translate }}
+      </a>
+      </app-stato-vuoto>
     } @else if (risultati(); as righe) {
-      <app-tabella-missioni [righe]="righe" [colonne]="colonne()" [paginaIniziale]="paginaIniziale()"
+      <app-tabella-missioni animate.enter="entra-dissolvenza" nomePreferenze="elenco-ordini" [rigaRecente]="rigaRecente()" [tipoDocumento]="'elenchi.tipo-ordine' | translate" urlAllegati="api/rest/ordineMissione/viewAttachments/" [righe]="righe" [colonne]="colonne()" [paginaIniziale]="paginaIniziale()"
                             (apri)="apriOrdine($event)" (stampa)="stampa($event)" (excel)="esportaExcel()" (pagina)="onPagina($event)" />
+    } @else if (inRicerca()) {
+      <app-scheletro tipo="tabella" [righe]="5" data-testid="elenco-in-caricamento" />
     }
   }
 </section>

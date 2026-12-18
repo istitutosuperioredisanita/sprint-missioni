@@ -15,63 +15,8 @@ import { CAMPI } from '../../shared/campo';
   selector: 'app-logs',
   imports: [IconaComponent, FormField, ...CAMPI, BarraAvanzamentoComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrls: ['../../shared/elenco/sezione.scss', './amministrazione.scss'],
-  template: `
-    <section>
-      <div class="amm__testa">
-        <h2 class="amm__titolo">{{ 'logs.title' | translate }}</h2>
-        <app-campo class="amm__filtro" [etichetta]="'logs.filter' | translate">
-          <app-icona campoPrima class="icona" nome="search" />
-          <input appCampo [formField]="modulo.filter" data-testid="filtro" />
-        </app-campo>
-      </div>
-      <p class="amm__nota" data-testid="totale">{{ 'logs.nbloggers' | translate: { total: loggers().length } }}</p>
-      @if (loading()) {
-        <app-barra-avanzamento />
-      }
-      <section class="sezione">
-        <div class="amm__tabella-box">
-          <table class="table amm__tabella" data-testid="tabella">
-            <thead>
-              <tr>
-                <th class="ordinabile" (click)="ordinaPer('name')">{{ 'logs.table.name' | translate }} {{ freccia('name') }}</th>
-                <th class="ordinabile" (click)="ordinaPer('level')">{{ 'logs.table.level' | translate }} {{ freccia('level') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (logger of righe(); track logger.name; let i = $index) {
-                <tr>
-                  <td><small>{{ logger.name }}</small></td>
-                  <td>
-                    <!-- livelli: radio nativi nel gruppo di pulsanti di Bootstrap Italia (.btn-check + label.btn), frecce da tastiera -->
-                    <div class="btn-group livelli" role="radiogroup" [attr.aria-label]="logger.name">
-                      @for (l of livelli; track l) {
-                        <input type="radio" class="btn-check" [name]="'livello-' + i" [id]="'livello-' + i + '-' + l" [value]="l"
-                               [checked]="logger.level === l" (change)="changeLevel(logger.name, l)" />
-                        <label [class]="'btn btn-xs livello livello--' + l" [for]="'livello-' + i + '-' + l">{{ l }}</label>
-                      }
-                    </div>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </section>
-  `,
-  styles: `
-    .livelli { flex-wrap: wrap; }
-    .livello { min-width: 56px; font-size: 12px; border: 1px solid #0066cc; color: #0066cc; background: #fff; }
-    .livello:hover { background: #e6f2ff; color: #004d99; }
-    .btn-check:checked + .livello--TRACE { background: #fbe9ec; border-color: #cc334d; color: #8a1f31; }
-    .btn-check:checked + .livello--DEBUG { background: #fff4e5; border-color: #995c00; color: #663d00; }
-    .btn-check:checked + .livello--INFO { background: #e6f2ff; border-color: #0066cc; color: #004d99; }
-    .btn-check:checked + .livello--WARN { background: #e6f5ee; border-color: #008055; color: #00573a; }
-    .btn-check:checked + .livello--ERROR,
-    .btn-check:checked + .livello--OFF { background: #012c54; border-color: #012c54; color: #fff; }
-    .btn-check:focus-visible + .livello { box-shadow: 0 0 0 2px #fff, 0 0 0 5px #000; }
-  `,
+  styleUrl: './amministrazione.scss',
+  templateUrl: './logs.component.html',
 })
 export class LogsComponent implements OnInit {
   private readonly service = inject(AmministrazioneService);

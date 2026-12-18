@@ -26,7 +26,7 @@
 
       <div class="mezzo__motivi" [class.mezzo__motivi--lettura]="disabledfields()">
         @for (s of config.spunte; track s.campo) {
-          <app-spunta [checked]="valore(s.campo) === 'S'" [disabled]="spuntaDisabilitata(s)"
+          <app-spunta [checked]="valore(s.campo) === 'S'" [disabled]="spuntaDisabilitata()"
                         (cambio)="imposta(s.campo, $event.checked ? 'S' : 'N')" [attr.data-testid]="s.campo">
             <span>{{ s.label | translate }}</span>
           </app-spunta>
@@ -69,7 +69,7 @@
               <app-icona nome="edit" /> {{ 'global.button.edit' | translate }}
             </button>
           } @else {
-            <button class="btn btn-primary btn-xs" type="button" (click)="save()" data-testid="salva">
+            <button class="btn btn-primary btn-xs" type="button" (click)="save()" data-testid="salva" data-scorciatoia="salva" aria-keyshortcuts="Control+S">
               <app-icona nome="check" /> {{ 'global.button.saveEdit' | translate }}
             </button>
             <button class="btn btn-link btn-xs" type="button" (click)="undo()" data-testid="annulla">
@@ -89,11 +89,12 @@
   @if (config.allegati && modello().id; as id) {
     <app-allegati-ordine [idOggetto]="id" [idOrdine]="idOrdineMissione()!" [urlElenco]="config.allegati.elenco"
                          [urlCaricamento]="config.allegati.caricamento"
-                         [eliminabili]="!confermato() && modificabile()" [caricabili]="!confermato() && modificabile()" />
+                         [eliminabili]="!confermato() && modificabile()" [caricabili]="!confermato() && modificabile()" [segnaModifiche]="false" />
   }
 
   <!-- Spostamenti -->
-  <section class="sezione sezione--spostamenti">
+  <!-- gli spostamenti si salvano subito: non contano come modifiche non salvate -->
+  <section class="sezione sezione--spostamenti" data-salvato-subito>
     <h3 class="sezione__titolo"><span>{{ config.i18n + '.form.box-spostamenti' | translate }}</span></h3>
     <div class="sezione__corpo">
       <button type="button" class="btn btn-outline-primary btn-xs mezzo__aggiungi" data-testid="aggiungi-spostamento"
@@ -113,7 +114,7 @@
           @if (!config.spostamentiSoloDopoSalvataggio || modello().id) {
             <tbody>
               @for (s of spostamenti() ?? []; track s; let i = $index) {
-                <tr>
+                <tr animate.enter="entra-dissolvenza">
                   @if (editorRiga(s); as e) {
                     <td><input class="spostamenti__input" [formField]="e.modulo.percorsoDa" aria-label="Percorso da" /></td>
                     <td><input class="spostamenti__input" [formField]="e.modulo.percorsoA" aria-label="Percorso a" /></td>

@@ -17,6 +17,9 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4300',
     trace: 'off',
+    // niente animazioni (prefers-reduced-motion): pagine ferme per axe, schermate e clic; le animazioni
+    // si provano in e2e/movimento.spec.ts
+    reducedMotion: 'reduce',
     // Facoltativo: percorso di un Chromium gia' installato, se diverso da quello di Playwright.
     launchOptions: process.env['PW_CHROMIUM_PATH'] ? { executablePath: process.env['PW_CHROMIUM_PATH'] } : {},
   },

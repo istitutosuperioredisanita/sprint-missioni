@@ -96,8 +96,10 @@ test('elenco ordini: la X di un chip toglie il filtro e rifa\' la ricerca; torna
   expect(url.searchParams.has('filtroAnticipo')).toBe(false);
   await expect(elenco.getByRole('checkbox', { name: 'Richiesta Anticipo' })).not.toBeChecked();
 
+  const primaDellaX = calls.state.urls.length;
   await elenco.getByRole('button', { name: 'Rimuovi il filtro Anno' }).click();
   await expect(chip).toHaveText(['Codice CUP: B12C']);
+  await expect.poll(() => calls.state.urls.length).toBeGreaterThan(primaDellaX);
   await expect(elenco.getByTestId('anno')).toHaveValue('');
   url = lastUrl(calls.state.urls, /ordiniMissione\/list$/)!;
   expect(url.searchParams.has('anno')).toBe(false);
@@ -144,6 +146,18 @@ test('elenco ordini: filtro "Stati" usa l\'elenco dedicato, nessun risultato mos
   await elenco.getByTestId('cerca').click();
   await expect(elenco.getByText('Non esistono Ordini di Missione')).toBeVisible();
   expect(calls).toContain('GET /api/rest/ordiniMissione/listDaApprovare');
+
+  // stato vuoto: titolo, suggerimento e azioni per uscirne
+  const vuoto = elenco.getByTestId('nessun-risultato');
+  await expect(vuoto.getByRole('status')).toContainText('Nessun risultato');
+  await expect(vuoto).toContainText('Prova a togliere qualche filtro');
+  await expect(vuoto.getByTestId('vuoto-nuovo')).toHaveAttribute('href', '#/ordine-missione');
+  // "Togli i filtri e cerca di nuovo": filtri ai valori di partenza, nuova ricerca sull'elenco normale
+  await vuoto.getByTestId('vuoto-rimuovi-filtri').click();
+  await expect(elenco.getByTestId('statoFlusso')).not.toHaveValue(/Da approvare/);
+  await expect.poll(() => calls.filter((c) => c === 'GET /api/rest/ordiniMissione/list').length).toBeGreaterThan(0);
+  await expect(elenco.getByTestId('nessun-risultato')).toContainText('Non ci sono ancora documenti da mostrare');
+  await expect(elenco.getByTestId('vuoto-rimuovi-filtri')).toHaveCount(0);
 });
 
 test('elenco ordini: stampa PDF ed esportazione Excel', async ({ page }) => {
@@ -154,7 +168,8 @@ test('elenco ordini: stampa PDF ed esportazione Excel', async ({ page }) => {
   await elenco.getByTestId('cerca').click();
 
   const pdf = page.waitForEvent('download');
-  await elenco.locator('tr.tabella__riga').first().getByRole('button').click();
+  await elenco.locator('tr.tabella__riga').first().getByTestId('azioni-riga').click();
+  await page.getByTestId('azione-stampa').click();
   expect((await pdf).suggestedFilename()).toBe('stampa.pdf');
   const stampa = lastUrl(calls.state.urls, /printOrdineMissione$/)!;
   expect(stampa.searchParams.get('idMissione')).toBe(String(TEST_ORDINI[0].id));
@@ -251,7 +266,10 @@ test('elenco ordini: i filtri di stato si escludono, "anticipo effettuato" segue
   await expect(elenco.getByTestId('statoOrdine')).toHaveJSProperty('selectedIndex', -1);
   await scegliStato('statoOrdine', 'Da Rimborsare');
   await expect(elenco.getByTestId('statoFlusso')).toHaveCount(0);
+  let richieste = calls.state.urls.length;
   await elenco.getByTestId('cerca').click();
+  // la ricerca parte dopo il clic: si aspetta la sua richiesta prima di leggerla
+  await expect.poll(() => calls.state.urls.slice(richieste).some((u) => /ordiniMissione\//.test(u.pathname))).toBe(true);
   let url = lastUrl(calls.state.urls, /ordiniMissione\//)!;
   expect(url.pathname).toMatch(/ordiniMissione\/list$/); // stato annullato: elenco normale, non quello dedicato
   expect(url.searchParams.get('giaRimborsato')).toBe('N');
@@ -273,7 +291,9 @@ test('elenco ordini: i filtri di stato si escludono, "anticipo effettuato" segue
   await expect(elenco.getByTestId('anno')).toHaveValue('');
   await expect(richiesta).not.toBeChecked();
   await expect(elenco.getByTestId('statoFlusso')).toContainText('Tutti');
+  richieste = calls.state.urls.length;
   await elenco.getByTestId('cerca').click();
+  await expect.poll(() => calls.state.urls.slice(richieste).some((u) => /ordiniMissione\/list/.test(u.pathname))).toBe(true);
   url = lastUrl(calls.state.urls, /ordiniMissione\/list$/)!;
   expect(url.searchParams.has('anno')).toBe(false);
   expect(url.searchParams.has('giaRimborsato')).toBe(false);
@@ -290,4 +310,96 @@ test('elenco rimborsi: con gli annullati il filtro "Stati" sparisce e torna su "
   await expect(elenco.getByTestId('statoFlusso')).toHaveCount(0);
   await annullati.uncheck();
   await expect(elenco.getByTestId('statoFlusso')).toContainText('Tutti');
+});
+
+test('elenco ordini: durante la ricerca lo scheletro della tabella prende il posto dei risultati', async ({ page }) => {
+  await mockBackend(page);
+  let rilascia = () => {};
+  const risposta = new Promise<void>((r) => (rilascia = r));
+  await page.route(/\/api\/rest\/ordiniMissione\/list(\?.*)?$/, async (route) => {
+    await risposta;
+    return route.fallback();
+  });
+  await loginAndOpen(page, '/elenco-ordini-missione');
+  const elenco = page.locator('app-elenco-ordini');
+  await elenco.getByTestId('cerca').click();
+  const scheletro = elenco.getByTestId('elenco-in-caricamento');
+  await expect(scheletro).toBeVisible();
+  await expect(scheletro).toHaveAttribute('role', 'status');
+  await expect(scheletro).toContainText('Caricamento in corso');
+  // il pulsante premuto mostra la ricerca in corso
+  await expect(elenco.getByTestId('cerca')).toHaveClass(/in-corso/);
+  rilascia();
+  await expect(scheletro).toHaveCount(0);
+  await expect(elenco.locator('app-tabella-missioni')).toBeVisible();
+  await expect(elenco.getByTestId('cerca')).not.toHaveClass(/in-corso/);
+});
+
+test('elenco ordini: righe per pagina e ordinamento si ricordano anche chiudendo il browser', async ({ page }) => {
+  await mockBackend(page);
+  await loginAndOpen(page, '/elenco-ordini-missione');
+  const elenco = page.locator('app-elenco-ordini');
+  await elenco.getByTestId('cerca').click();
+  await expect(elenco.locator('tr.tabella__riga')).toHaveCount(2);
+  // ordinamento per numero crescente (7 prima di 12) e 20 righe per pagina
+  await elenco.locator('th', { hasText: 'Numero' }).click();
+  await expect(elenco.locator('tr.tabella__riga').first()).toContainText('Bruxelles');
+  await elenco.getByLabel('Elementi per pagina').selectOption('20');
+  const preferenze = await page.evaluate(() => JSON.parse(localStorage.getItem('missioni.preferenze') ?? '{}'));
+  expect(preferenze).toEqual({ righePerPagina: 20, 'ordinamento.elenco-ordini': { id: 'numero', verso: 'asc' } });
+
+  // nella sessione del browser non c'e' piu' niente: le preferenze stanno in localStorage, che resta chiudendo il browser
+  expect(await page.evaluate(() => sessionStorage.getItem('ngStorage-rowsPerPage'))).toBeNull();
+
+  // si esce dall'elenco e si rientra dal menu (tabella nuova, filtri non ripristinati): stesse preferenze
+  await page.evaluate(() => (location.hash = '#/faq'));
+  await expect.poll(() => page.evaluate(() => location.hash)).toBe('#/faq');
+  await page.evaluate(() => (location.hash = '#/elenco-ordini-missione'));
+  const elenco2 = page.locator('app-elenco-ordini');
+  await elenco2.getByTestId('cerca').click();
+  await expect(elenco2.locator('th', { hasText: 'Numero' })).toHaveAttribute('aria-sort', 'ascending');
+  await expect(elenco2.locator('tr.tabella__riga').first()).toContainText('Bruxelles');
+  await expect(elenco2.getByLabel('Elementi per pagina')).toHaveValue('20');
+});
+
+test('elenco ordini: menu "Azioni" della riga e anteprima nel pannello laterale, da mouse e da tastiera', async ({ page }) => {
+  const errors = collectErrors(page);
+  await mockBackend(page, { allegatiOrdine: [{ id: 'a1', nomeFile: 'biglietto.pdf' }] });
+  await loginAndOpen(page, '/elenco-ordini-missione');
+  const elenco = page.locator('app-elenco-ordini');
+  await elenco.getByTestId('cerca').click();
+  const riga = elenco.locator('tr.tabella__riga').first();
+  const azioni = riga.getByTestId('azioni-riga');
+  await expect(azioni).toHaveAttribute('aria-label', `Azioni per il documento ${TEST_ORDINI[0].anno}/${TEST_ORDINI[0].numero}`);
+
+  // menu da tastiera: Invio lo apre senza aprire il documento, le frecce scorrono le voci, Esc lo chiude
+  await azioni.focus();
+  await page.keyboard.press('Enter');
+  const menu = page.getByTestId('menu-azioni');
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole('menuitem')).toHaveText(['Anteprima', 'Apri', 'Stampa']);
+  await expect(page).toHaveURL(/#\/elenco-ordini-missione$/);
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+  await expect(azioni).toBeFocused();
+
+  // anteprima: intestazione con stato e percorso, dati della riga, allegati caricati dopo
+  await azioni.click();
+  await page.getByTestId('azione-anteprima').click();
+  const anteprima = page.getByTestId('anteprima');
+  await expect(anteprima.getByRole('heading', { level: 2 })).toHaveText(`${TEST_ORDINI[0].anno} / ${TEST_ORDINI[0].numero}`);
+  await expect(page.getByRole('dialog')).toHaveAccessibleName(`${TEST_ORDINI[0].anno} / ${TEST_ORDINI[0].numero}`);
+  await expect(anteprima.getByTestId('chip-stato')).toBeVisible();
+  await expect(anteprima).toContainText(TEST_ORDINI[0].destinazione!);
+  await expect(anteprima.getByText('biglietto.pdf')).toBeVisible();
+  await anteprima.getByTestId('anteprima-chiudi').click();
+  await expect(anteprima).toHaveCount(0);
+
+  // Spazio sulla riga apre l'anteprima; "Apri" porta al documento
+  await riga.focus();
+  await page.keyboard.press('Space');
+  await expect(anteprima).toBeVisible();
+  await anteprima.getByTestId('anteprima-apri').click();
+  await expect.poll(() => page.evaluate(() => location.hash)).toContain(`#/ordine-missione/${TEST_ORDINI[0].id}`);
+  expect(errors).toEqual([]);
 });

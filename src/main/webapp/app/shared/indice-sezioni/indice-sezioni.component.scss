@@ -1,0 +1,115 @@
+:host {
+  display: block;
+  position: sticky;
+  top: 16px;
+  z-index: 3;
+}
+.indice {
+  padding: 12px 8px;
+  border: 1px solid var(--tema-outline-variant, #d9dadb);
+  border-radius: 4px;
+  background: var(--tema-surface-container-lowest, #fff);
+}
+.indice__titolo {
+  margin: 0 0 8px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tema-on-surface-variant, #5d7083);
+}
+.indice__voci {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.indice__voce {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--tema-on-surface, #1a1c20);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+}
+.indice__voce:hover {
+  background: var(--tema-surface-container-low, #f3f7fc);
+}
+.indice__voce:focus-visible {
+  outline: 2px solid #0066cc;
+  outline-offset: 2px;
+}
+.indice__voce--attiva {
+  background: #e6f2ff;
+  color: #003366;
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 #0066cc;
+}
+.indice__voce--errore .indice__testo {
+  color: #a32e40;
+}
+.indice__segno {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.indice__segno app-icona {
+  width: 18px;
+  height: 18px;
+}
+.indice__ok {
+  color: #008055;
+}
+.indice__manca {
+  color: #8a5300;
+}
+.indice__voce--errore .indice__manca {
+  color: #cc334d;
+}
+.indice__punto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tema-outline-variant, #b1b1b3);
+}
+.indice__testo {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.indice__conteggio {
+  flex: none;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #fff1cc;
+  color: #4a3500;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+}
+.indice__voce--errore .indice__conteggio {
+  background: #ffe5e9;
+  color: #6b0014;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .indice__voce {
+    transition: background-color 0.15s;
+  }
+}

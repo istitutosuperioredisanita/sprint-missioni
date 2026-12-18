@@ -15,7 +15,7 @@ import { NotificheService } from './notifiche.service';
   template: `
     <div class="notifiche" aria-live="polite">
       @if (servizio.corrente(); as n) {
-        <div class="notification with-icon success dismissable show notifica" data-testid="notifica">
+        <div class="notification with-icon success dismissable show notifica" data-testid="notifica" animate.enter="notifica--entra" animate.leave="notifica--esce">
           <h2 class="notifica__titolo"><app-icona class="notifica__icona" nome="check_circle" />Esito</h2>
           <p class="notifica__testo" data-testid="testo-notifica" [innerHTML]="n.testo"></p>
           <button type="button" class="btn notification-close notifica__chiudi" data-testid="chiudi-notifica" (click)="servizio.chiudi(n.id)">
@@ -25,50 +25,6 @@ import { NotificheService } from './notifiche.service';
         </div>
       }
     </div>
-  `,
-  styles: `
-    .notifica {
-      display: block;
-      z-index: 1100;
-    }
-    @media (min-width: 768px) {
-      .notifica {
-        left: 50%;
-        right: auto;
-        transform: translateX(-50%);
-        width: min(560px, calc(100vw - 32px));
-      }
-    }
-    /* icona affiancata al titolo (in Bootstrap Italia e' posizionata solo dentro un h5) */
-    .notifica__titolo {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 0;
-      font-size: 0.875rem;
-      line-height: 1rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: #1a1c20;
-    }
-    .notifica__icona {
-      flex: none;
-      width: 24px;
-      height: 24px;
-      color: #008055;
-    }
-    .notifica__testo {
-      margin: 4px 0 0 32px;
-      color: #1a1c20;
-    }
-    .notifica__chiudi app-icona {
-      width: 24px;
-      height: 24px;
-      color: #5d7083;
-    }
-    .notifica__chiudi:hover app-icona {
-      color: #0066cc;
-    }
   `,
 })
 export class NotificaComponent {

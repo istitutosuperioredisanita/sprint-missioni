@@ -6,9 +6,20 @@
         "filtri-avanzati": "Advanced filters",
         "filtri-attivi": "Active filters",
         "rimuovi-filtro": "Remove filter {{filtro}}",
-        "si": "Yes"
+        "vuoto-titolo": "No results",
+        "vuoto-filtri": "Try removing some filters or changing the year.",
+        "vuoto-senza-filtri": "There are no documents to show yet.",
+        "vuoto-rimuovi-filtri": "Remove the filters and search again",
+        "nuovo-ordine": "New mission order",
+        "nuovo-rimborso": "New mission reimbursement",
+        "apri": "Open",
+        "anteprima": "Preview",
+        "azioni-riga": "Actions for document {{numero}}",
+        "tipo-ordine": "Travel order",
+        "tipo-rimborso": "Travel reimbursement"
     },
     "release": {
+        "title": "Release notes",
         "errore": "Unable to load the release notes."
     },
     "global": {
@@ -28,7 +39,6 @@
         "home-message": "Home page message",
         "working": "Operation in progress",
         "caricamento": "Loading",
-        "browsehappy": "You are using an outdated browser. Please upgrade your browser to improve your experience.",
         "menu": {
             "home": "Home",
             "manual": "Manuals",
@@ -43,8 +53,6 @@
                 "settings": "Settings",
                 "config": "Update Configuration",
                 "password": "Password",
-                "sessions": "Sessions",
-                "tracker": "User tracker",
                 "metrics": "Metrics",
                 "health": "Health",
                 "configuration": "Configuration",
@@ -66,8 +74,7 @@
             "principale": "Main menu",
             "apri": "Open the menu",
             "chiudi": "Close the menu",
-            "language": "Language",
-            "helpdesk": "HelpDesk"
+            "language": "Language"
         },
         "form": {
             "cerca": "Search",
@@ -91,32 +98,23 @@
             "search": "Search",
             "edit": "Edit",
             "remove": "Delete",
-            "confirm": "Confirm",
             "saveEdit": "Save Changes",
             "save": "Save",
             "undo": "Discard Changes",
-            "simpleUndo": "Cancel",
-            "validate": "Validate",
             "close": "Close",
             "print": "Print",
             "download": "Download",
-            "export-excel": "Export to Excel",
-            "indietro": "Back",
-            "inizio": "First",
-            "avanti": "Next",
-            "fine": "Last"
+            "export-excel": "Export to Excel"
         },
         "messages": {
             "info": {
-                "authenticated": "Already have an account?",
-                "register": "You don't have an account yet? Register a new account"
+                "authenticated": "Already have an account?"
             },
             "error": {
                 "dontmatch": "The password and its confirmation do not match!"
             },
             "success_refresh": "Update completed!",
             "success": "Saved successfully!",
-            "delSuccess": "Deleted successfully!",
             "validate": {
                 "newpassword": {
                     "required": "Your password is required.",
@@ -136,7 +134,18 @@
                     "maxlength": "Your e-mail cannot be longer than 50 characters"
                 }
             }
-        }
+        },
+        "riprova": "Try again",
+        "errore-caricamento": "The data could not be loaded.",
+        "briciole": "Breadcrumb",
+        "torna-su": "Back to top",
+        "piede": {
+            "missioni": "Missions",
+            "supporto": "Support",
+            "note-rilascio": "Release notes"
+        },
+        "avviso": "Notice",
+        "respinto": "Document rejected"
     },
     "modal-dettagli-impegno": {
         "anno": "Year",
@@ -144,8 +153,7 @@
         "descrizione": "Description",
         "disponibilita": "Available funds",
         "gae": "GAE code",
-        "stato": "Commitment status",
-        "avviso-provvisorio": "The commitment is still provisional: it must be made final in SIGLA before the mission can be reimbursed."
+        "stato": "Commitment status"
     },
     "main": {
         "release": "Version update {{data}}. Click for the release notes",
@@ -179,71 +187,25 @@
         "subtitle_resp_gruppo": "Mission Orders to be Approved by the Group Leader",
         "comment": "Reason",
         "userid": "User",
-        "message": "{{message}}",
         "logged": {
             "message": "You are logged in as user \"{{username}}\"."
         },
-        "question": "If you have any question on JHipster:",
-        "link": {
-            "homepage": "JHipster homepage",
-            "stackoverflow": "JHipster on Stack Overflow",
-            "bugtracker": "JHipster bug tracker",
-            "contact": "contact @java_hipster on Twitter"
-        },
-        "like": "If you like JHipster, don't forget to give us a star on",
-        "github": "Github",
-        "title": "Welcome, Java Hipster!",
         "subtitle": "This is your homepage"
     },
     "autoPropria": {
         "title": "Car of {{lastname}} {{firstname}} ",
         "form": {
             "marca": "Make",
-            "marca.placeholder": "Car make",
             "modello": "Model",
-            "modello.placeholder": "Car model",
             "targa": "Licence plate",
-            "targa.placeholder": "Licence plate",
-            "cartaCircolazione": "Registration Certificate",
-            "cartaCircolazione.placeholder": "Registration Certificate number",
             "polizzaAssicurativa": "Insurance Policy",
-            "polizzaAssicurativa.placeholder": "Insurance Policy number",
-            "button": "Save",
             "addAuto": "Add Car"
         },
         "messages": {
             "patenteMancante": "Driving licence details missing: before adding your own car you must enter your driving licence details.",
-            "error": {
-                "fail": "Error The car details were not saved.",
-                "targaExists": "The licence plate entered already exists.",
-                "cartaCircolazioneExists": "The Registration Certificate entered already exists."
-            },
             "validate": {
-                "marca": {
-                    "required": "The car make is required.",
-                    "minlength": "The car make must be at least 1 character long",
-                    "maxlength": "The car make cannot be longer than 50 characters"
-                },
-                "modello": {
-                    "required": "The car model is required.",
-                    "minlength": "The car model must be at least 1 character long",
-                    "maxlength": "The car model cannot be longer than 100 characters"
-                },
                 "targa": {
-                    "required": "The licence plate is required.",
-                    "minlength": "The licence plate must be at least 5 characters long",
-                    "maxlength": "The licence plate cannot be longer than 20 characters",
                     "pattern": "Invalid licence plate. Required format: 2 letters, 3 digits, 2 letters (e.g. AB123CD), without the letters I, O, Q, U."
-                },
-                "cartaCircolazione": {
-                    "required": "The Registration Certificate number is required.",
-                    "minlength": "The Registration Certificate number must be at least 1 character long",
-                    "maxlength": "The Registration Certificate number cannot be longer than 50 characters"
-                },
-                "polizzaAssicurativa": {
-                    "required": "The Insurance Policy number is required.",
-                    "minlength": "The Insurance Policy number must be at least 1 character long",
-                    "maxlength": "The Insurance Policy number cannot be longer than 50 characters"
                 }
             }
         },
@@ -288,8 +250,6 @@
         "NB-title": "NB: ",
         "NB-text": "to be reimbursed, taxi receipts must state the amount, the name of the passenger, the route, the date and the time.",
         "form": {
-            "dati-patente": "Driving Licence Details",
-            "taxi": "Taxi Details",
             "percorso-da": "Route From",
             "percorso-a": "Route To",
             "mancanza-assoluta-mezzi-pubblici": "Ordinary scheduled transport is not adequate to reach the mission location in the time required",
@@ -310,7 +270,6 @@
         "NB-title": "NB: ",
         "NB-text": "the use of a rental vehicle is not allowed for non-employee staff or to reach a mission destination abroad.",
         "form": {
-            "taxi": "Rental Car Details",
             "percorso-da": "Route From",
             "percorso-a": "Route To",
             "motivo-esigenze-di-servizio": "For justified service needs, certified by a self-declaration of the person assigned",
@@ -328,43 +287,27 @@
         "title": "Driving Licence of {{lastname}} {{firstname}} ",
         "form": {
             "numero": "Number",
-            "numero.placeholder": "Licence number",
             "dataRilascio": "Issue Date",
-            "dataRilascio.placeholder": "Issue date",
             "dataScadenza": "Expiry date",
-            "dataScadenza.placeholder": "Licence expiry date",
             "ente": "Issuing authority",
-            "ente.placeholder": "Licence issuing authority",
             "button": "Save"
         },
         "messages": {
-            "error": {
-                "fail": "Error The driving licence details were not saved.",
-                "numeroExists": "The licence number already exists."
-            },
-            "success": "Saved successfully!",
             "validate": {
                 "numero": {
                     "required": "The licence number is required",
-                    "minlength": "The licence number must be at least 1 character long",
                     "maxlength": "The licence number cannot be longer than 50 characters",
                     "pattern": "The licence number is not in a valid format. Allowed formats: 2 letters, 7 digits, 1 letter (e.g. MI1234567A) or U, 1 digit, 7 alphanumeric characters, 1 letter (e.g. U1A234567B).",
                     "formatHint": "Format: 2 letters, 7 digits, 1 letter (e.g. MI1234567A)"
                 },
                 "dataRilascio": {
-                    "required": "The licence issue date is required.",
-                    "minlength": "The issue date must be in dd/mm/yy format",
-                    "maxlength": "The issue date must be in dd/mm/yy format"
+                    "required": "The licence issue date is required."
                 },
                 "dataScadenza": {
-                    "required": "The licence expiry date is required.",
-                    "minlength": "The expiry date must be in dd/mm/yy format",
-                    "maxlength": "The expiry date must be in dd/mm/yy format"
+                    "required": "The licence expiry date is required."
                 },
                 "ente": {
-                    "required": "The issuing authority is required.",
-                    "minlength": "The issuing authority must be at least 1 character long",
-                    "maxlength": "The issuing authority cannot be longer than 100 characters"
+                    "required": "The issuing authority is required."
                 }
             }
         }
@@ -372,18 +315,11 @@
     "accountBanner": {
         "form": {
             "utente": "User",
-            "nominativo": "Last and First Name",
-            "nome": "First Name",
-            "luogo-nascita": "Place of Birth",
-            "data-nascita": "Date of Birth",
             "luogo-data-nascita": "Place-Date of Birth",
             "codice-fiscale": "Tax Code",
             "comune-residenza": "Municipality of Residence",
-            "indirizzo-residenza": "Residential Address",
             "datore-lavoro": "Employer",
-            "datore-lavoro.placeholder": "Employer",
-            "qualifica-livello": "Position/Level",
-            "qualifica-livello.placeholder": "Position/Level"
+            "qualifica-livello": "Position/Level"
         }
     },
     "ordine-missione": {
@@ -391,27 +327,19 @@
         "form": {
             "priorita": "Priority*",
             "obbligo-rientro": "Daily Return Required*",
-            "rientro": "Return*",
             "partenza": "Departure From*",
             "partenza-da-altro": "Place of Departure*",
             "distanza": "Km from the office",
-            "distanza.placeholder": "Distance from the place of work: Km",
             "data-inizio-obbligatoria": "Mission Start Date*",
             "data-inizio": "Start Date",
-            "data-inizio.placeholder": "Mission start date",
             "data-fine": "End Date",
             "data-fine-obbligatoria": "Mission End Date*",
-            "data-fine.placeholder": "Mission end date",
             "note-utilizzo-taxi-noleggio": "NOTES",
             "note-utilizzo-taxi-noleggio.placeholder": "Describe the justified exceptional case.",
             "note-segreteria": "Notes for the director",
             "note-segreteria.placeholder": "Enter any notes the director can read when authorising",
             "importo-presunto": "Estimated Amount €*",
-            "uso-auto-propria": "Use of Own Car",
-            "utilizzo-auto-noleggio": "Use of Rental Car",
             "utilizzo-taxi": "Use of Taxi",
-            "utilizzo-auto-servizio": "Use of Service Car",
-            "persona-seguito": "Accompanying Staff",
             "fondi": "Funds*",
             "missione-gratuita": "Expenses not paid by the Institute",
             "responsabile-gruppo": "Group Leader*",
@@ -433,47 +361,11 @@
             "anticipo-si": "Advance Request: Yes",
             "anticipo-no": "Advance Request: No",
             "savedraft": "Save as Draft",
-            "invia": "Send",
-            "sendToValidate": "Send for Validation",
             "dettagli-presunti": "Estimated Expense Details",
             "mandato-salva": "Save Payment Order"
         },
         "mandato": {
             "titolo-mandato-anticipo": "Advance Payment Order Details"
-        },
-        "messages": {
-            "error": {
-                "fail": "Error The mission order details were not saved.",
-                "cartaCircolazioneExists": "The Registration Certificate entered already exists."
-            },
-            "successConfirm": "Mission Order confirmed successfully!",
-            "validate": {
-                "marca": {
-                    "required": "The car make is required.",
-                    "minlength": "The car make must be at least 1 character long",
-                    "maxlength": "The car make cannot be longer than 50 characters"
-                },
-                "modello": {
-                    "required": "The car model is required.",
-                    "minlength": "The car model must be at least 1 character long",
-                    "maxlength": "The car model cannot be longer than 100 characters"
-                },
-                "targa": {
-                    "required": "The licence plate is required.",
-                    "minlength": "The licence plate must be at least 5 characters long",
-                    "maxlength": "The licence plate cannot be longer than 20 characters"
-                },
-                "cartaCircolazione": {
-                    "required": "The Registration Certificate number is required.",
-                    "minlength": "The Registration Certificate number must be at least 1 character long",
-                    "maxlength": "The Registration Certificate number cannot be longer than 50 characters"
-                },
-                "polizzaAssicurativa": {
-                    "required": "The Insurance Policy number is required.",
-                    "minlength": "The Insurance Policy number must be at least 1 character long",
-                    "maxlength": "The Insurance Policy number cannot be longer than 50 characters"
-                }
-            }
         }
     },
     "ordine-missione-dettagli": {
@@ -484,8 +376,7 @@
                 "totale-dettagli": "Total Estimated Expenses",
                 "tipologia-spesa": "Expense Type*",
                 "ds-spesa": "Expense Description*",
-                "importo": "Amount €*",
-                "importoSenzaSimbolo": "Amount"
+                "importo": "Amount €*"
             },
             "add-dettaglio-spesa": "Add Estimated Expense Detail"
         }
@@ -585,8 +476,7 @@
         "button": {
             "sendToValidate": "Send for Validation",
             "sendToSign": "Send for Signature",
-            "returnToSender": "Return to Sender",
-            "returnToSenderShort": "Reject"
+            "returnToSender": "Return to Sender"
         }
     },
     "elenco-ordini-missione": {
@@ -605,14 +495,11 @@
             "richiesta-anticipo": "Advance Requested",
             "anticipo-effettuato": "Advance Paid",
             "ordini-missione": "Mission Orders",
-            "stati": "Statuses",
-            "stati-placeholder": "Select Status"
+            "stati": "Statuses"
         },
         "form": {
             "richiesta-anticipo": "Advance Requested",
-            "anticipo-effettuato": "Advance Paid",
-            "modulo": "Project",
-            "modulo.placeholder": "Project"
+            "anticipo-effettuato": "Advance Paid"
         }
     },
     "ordini-missione-da-rendere-definitivi": {
@@ -621,45 +508,29 @@
     "annullamento-ordine-missione": {
         "title": "Cancellation of approved mission order",
         "form": {
-            "numero": "Cancellation Number",
-            "motivo-annullamento.placeholder": "Enter the reason for cancelling the approved mission order",
             "motivo-annullamento": "Reason for Cancellation*",
             "consenti-rimborso": "Allow reimbursement of mission expenses already incurred"
         },
         "button": {
-            "savedraft": "Save as Draft",
-            "print": "Print Cancellation",
-            "confirm": "Confirm the Mission Order Cancellation"
+            "savedraft": "Save as Draft"
         }
     },
     "annullamento-rimborso-missione": {
         "title": "Cancellation of approved mission reimbursement",
-        "form": {
-            "numero": "Cancellation Number",
-            "motivo-annullamento.placeholder": "Enter the reason for cancelling the approved mission reimbursement",
-            "motivo-annullamento": "Reason for Cancellation"
-        },
         "button": {
             "savedraft": "Save as Draft",
-            "print": "Print Cancellation",
             "confirm": "Confirm the Mission Reimbursement Cancellation"
         }
     },
     "rimborso-missione": {
         "title": "Mission reimbursement",
         "form": {
-            "ordine-missione.placeholder": "Select the Mission Order",
             "data-inizio-obbligatoria": "Start Date*",
             "data-inizio": "Start Date",
-            "data-inizio.placeholder": "Mission start date",
             "data-fine-obbligatoria": "End Date*",
             "data-fine": "End Date",
-            "data-fine.placeholder": "Mission end date",
             "data-inizio-frontiera": "Outbound Boarding*",
-            "data-inizio-frontiera.placeholder": "Outbound boarding date",
             "data-fine-frontiera": "Return Landing*",
-            "data-fine-frontiera.placeholder": "Return landing date",
-            "inquadramento": "Job Classification",
             "modalita-pagamento": "Payment Method*",
             "dati-modalita-pagamento": "Payment Method Details*",
             "anticipo-ricevuto": "Advance Received",
@@ -668,27 +539,21 @@
             "valida-mandato": "Check Payment Order",
             "importo-mandato": "Payment Order Amount €",
             "altre-spese": "Other expenses prepaid by the Travel Agency",
-            "altre-spese.placeholder": "For example Hotel, Plane / Train Tickets, etc.",
             "altre-spese-importo": "Other Expenses Amount €",
             "rimborso-spese-terzi": "Reimbursement or contribution to expenses by third parties",
             "rimborso-spese-terzi-importo": "Third-party Expenses Amount €",
             "stato-invio-sigla": "SIGLA Status",
             "id-sigla": "SIGLA Id.",
             "stato-pagamento-sigla": "Mission Payment Status: ",
-            "ordini-con-rimborsi-diversi": "Orders already reimbursed",
-            "uso-auto-propria": "Own Car Requested in Mission Order",
-            "rimborso-importo-0": "Zero Amount",
-            "subtitle-esistono-altri-rimborsi": "Other reimbursements of the mission order"
+            "rimborso-importo-0": "Zero Amount"
         },
         "button": {
-            "addImpegno": "Add commitment",
             "print": "Print Reimbursement",
             "download": "Download Documents ZIP",
             "sendToFinal": "Finalise the Mission Reimbursement",
             "confirm": "Send the Mission Reimbursement",
             "dettagli": "Expense Details",
-            "savedraft": "Save as Draft",
-            "invia": "Send"
+            "savedraft": "Save as Draft"
         }
     },
     "rimborso-missione-dettagli": {
@@ -703,13 +568,10 @@
                 "ds-spesa": "Expense Description*",
                 "tipologia-pasto": "Meal Type*",
                 "importo": "Amount €*",
-                "importoSenzaSimbolo": "Amount",
                 "spesa-anticipata": "Expense Prepaid by the Institute",
                 "download-file": "Download File",
                 "remove-file": "Delete File",
                 "km": "Km travelled*",
-                "impegno": "Commitment",
-                "mancanza-giustificativo": "Reason for Missing Receipt",
                 "localita-spostamento": "Journey Location*",
                 "spesa-tracciata": "Traced Expense"
             },
@@ -723,8 +585,6 @@
             "title": "Search Criteria",
             "da-numero": "From Number",
             "a-numero": "To Number",
-            "da-data": "From Entry Date",
-            "a-data": "To Entry Date",
             "anno": "Year",
             "da-numero-ordine": "From Order Number",
             "a-numero-ordine": "To Order Number",
@@ -735,7 +595,6 @@
         "title": "FAQ",
         "form": {
             "categoria": "Category",
-            "anomalia": "Issue",
             "risposta": "Answer"
         },
         "errore": "Unable to load the FAQ. Please try again later.",
@@ -768,24 +627,6 @@
         "nessuno": "No manuals available.",
         "errore": "Unable to load the manuals."
     },
-    "helpdesk": {
-        "title": "HelpDesk",
-        "form": {
-            "avviso": "Before sending a helpdesk request, check whether the issue is already listed in the FAQ, using the menu item. Fill in all the fields to send a helpdesk request. There is no need to attach files.",
-            "oggetto": "Subject",
-            "messaggio": "Message",
-            "nota": "Note",
-            "categoria": "Category",
-            "invia": "Send"
-        }
-    },
-    "activate": {
-        "title": "Activation",
-        "messages": {
-            "success": "Your user has been activated. Please authenticate.",
-            "error": "Your user could not be activated. Please use the registration form to sign up."
-        }
-    },
     "register": {
         "title": "Registration",
         "form": {
@@ -795,7 +636,6 @@
             "validate": {
                 "login": {
                     "required": "Your login is required.",
-                    "minlength": "Your login is required to be at least 1 character",
                     "maxlength": "Your login cannot be longer than 50 characters",
                     "pattern": "Your login can only contain lower-case letters and digits."
                 },
@@ -821,7 +661,6 @@
             "userid.placeholder": "User",
             "password": "Password",
             "password.placeholder": "Your password",
-            "rememberme": "Automatic Login",
             "button": "Authenticate"
         },
         "messages": {
@@ -849,12 +688,10 @@
             "validate": {
                 "firstname": {
                     "required": "Your first name is required.",
-                    "minlength": "Your first name is required to be at least 1 character",
                     "maxlength": "Your first name cannot be longer than 50 characters"
                 },
                 "lastname": {
                     "required": "Your last name is required.",
-                    "minlength": "Your last name is required to be at least 1 character",
                     "maxlength": "Your last name cannot be longer than 50 characters"
                 }
             }
@@ -868,29 +705,6 @@
         "messages": {
             "error": "An error has occurred! The password could not be changed.",
             "success": "Password changed!"
-        }
-    },
-    "sessions": {
-        "title": "Active sessions for [{{username}}]",
-        "table": {
-            "ipaddress": "IP address",
-            "useragent": "User Agent",
-            "date": "Date",
-            "button": "Invalidate"
-        },
-        "messages": {
-            "success": "Session invalidated!",
-            "error": "An error has occurred! The session could not be invalidated."
-        }
-    },
-    "tracker": {
-        "title": "Real-time user activities",
-        "table": {
-            "userlogin": "User",
-            "ipaddress": "IP Address",
-            "userAgent": "User agent",
-            "page": "Current page",
-            "time": "Time"
         }
     },
     "metrics": {
@@ -920,7 +734,6 @@
                     "waitedtime": "Waited Time",
                     "waitedcount": "Waited Count",
                     "lockname": "Lock name",
-                    "stacktrace": "Stacktrace",
                     "show": "Show",
                     "hide": "Hide"
                 }
@@ -939,8 +752,7 @@
                 "table": {
                     "code": "Code",
                     "count": "Count",
-                    "mean": "Mean",
-                    "average": "Average"
+                    "mean": "Mean"
                 },
                 "code": {
                     "ok": "Ok",
@@ -969,8 +781,7 @@
             "objects": "Objects",
             "hits": "Hits",
             "misses": "Misses",
-            "evictioncount": "Eviction count",
-            "mean": "Mean get time (ms)"
+            "evictioncount": "Eviction count"
         },
         "datasource": {
             "title": "DataSource statistics (time in millisecond)",
@@ -1036,13 +847,7 @@
         "filter": {
             "title": "Filter per date",
             "from": "from",
-            "to": "to",
-            "button": {
-                "weeks": "Weeks",
-                "today": "today",
-                "clear": "clear",
-                "close": "close"
-            }
+            "to": "to"
         },
         "table": {
             "header": {
@@ -1075,9 +880,27 @@
         "titolo-piu": "Before saving, fix these {{numero}} fields:",
         "obbligatorio": "{{campo}}: required field"
     },
+    "indice-sezioni": {
+        "titolo": "On this page",
+        "allegati": "Attachments",
+        "allegati-annullamento": "Cancellation attachments",
+        "completa": "required fields complete",
+        "manca-uno": "1 required field missing",
+        "mancano": "{{numero}} required fields missing"
+    },
+    "stato-salvataggio": {
+        "modificato": "Unsaved changes",
+        "salvato": "Saved at {{ora}}"
+    },
     "modifiche-non-salvate": {
         "messaggio": "You made changes on this page. If you leave without saving, unsaved data will be lost. Do you want to leave anyway?",
         "esci": "Leave without saving",
         "resta": "Stay on the page"
+    },
+    "allegati": {
+        "errore": "The attachments could not be loaded.",
+        "trascina": "or drag the files here (500 KB each at most)",
+        "rilascia": "Drop the files to upload them",
+        "invio": "Uploading"
     }
 }

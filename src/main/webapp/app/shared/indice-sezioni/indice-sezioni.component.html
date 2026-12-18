@@ -1,0 +1,30 @@
+<nav class="indice" [attr.aria-label]="'indice-sezioni.titolo' | translate" data-testid="indice-sezioni">
+  <p class="indice__titolo" aria-hidden="true">{{ 'indice-sezioni.titolo' | translate }}</p>
+  <ul class="indice__voci">
+    @for (v of voci(); track v.id) {
+      @let mancanti = this.mancanti(v);
+      <li>
+        <button type="button" class="indice__voce" [class.indice__voce--attiva]="attiva() === v.id"
+                [class.indice__voce--errore]="!!mancanti && tentativo() > 0" [attr.aria-current]="attiva() === v.id ? 'location' : null"
+                [attr.data-testid]="'indice-' + v.id" (click)="vai(v.id)">
+          <span class="indice__segno" aria-hidden="true">
+            @if (mancanti === undefined) {
+              <span class="indice__punto"></span>
+            } @else if (mancanti === 0) {
+              <app-icona nome="check_circle" class="indice__ok" />
+            } @else {
+              <app-icona nome="priority_high" class="indice__manca" />
+            }
+          </span>
+          <span class="indice__testo">{{ v.titolo | translate }}</span>
+          @if (mancanti) {
+            <span class="indice__conteggio" data-testid="indice-mancanti">{{ mancanti }}</span>
+            <span class="visually-hidden">{{ (mancanti === 1 ? 'indice-sezioni.manca-uno' : 'indice-sezioni.mancano') | translate: { numero: mancanti } }}</span>
+          } @else if (mancanti === 0) {
+            <span class="visually-hidden">{{ 'indice-sezioni.completa' | translate }}</span>
+          }
+        </button>
+      </li>
+    }
+  </ul>
+</nav>

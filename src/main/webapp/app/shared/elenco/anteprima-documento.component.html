@@ -1,0 +1,49 @@
+<header class="anteprima__testa">
+  <div>
+    <p class="anteprima__tipo">{{ dati.tipo }}</p>
+    <h2 class="anteprima__titolo" id="anteprima-titolo">{{ titolo() }}</h2>
+  </div>
+  <button type="button" class="btn btn-icona" (click)="ref.close()" [attr.aria-label]="'global.button.close' | translate" data-testid="anteprima-chiudi">
+    <app-icona nome="close" />
+  </button>
+</header>
+
+<div class="anteprima__corpo">
+  <app-intestazione-documento [numero]="dati.documento.numero" [data]="dati.documento.dataInserimento | dataIt: 'dd/MM/yyyy'"
+                              [stato]="dati.documento.stato" [descrizioneStato]="dati.documento.decodeStato"
+                              [statoFlusso]="dati.documento.statoFlusso" [descrizioneFlusso]="dati.documento.decodeStatoFlusso" />
+
+  <dl class="anteprima__dati">
+    @for (v of voci(); track v.etichetta) {
+      <div class="anteprima__voce">
+        <dt>{{ v.etichetta | translate }}</dt>
+        <dd>
+          @switch (v.tipo) {
+            @case ('data') { {{ v.valore | dataIt: 'dd/MM/yyyy' }} }
+            @case ('dataOra') { {{ v.valore | dataIt: 'dd/MM/yyyy HH:mm' }} }
+            @default { {{ v.valore }} }
+          }
+        </dd>
+      </div>
+    }
+  </dl>
+
+  @if (dati.urlAllegati; as url) {
+    @defer (on idle) {
+      <app-allegati-ordine [idOggetto]="dati.documento.id" [idOrdine]="dati.documento.id" [urlElenco]="url" urlCaricamento="" />
+    } @placeholder {
+      <app-scheletro data-testid="anteprima-allegati-in-attesa" />
+    }
+  }
+</div>
+
+<footer class="anteprima__piede">
+  @if (dati.stampabile) {
+    <button type="button" class="btn btn-outline-primary btn-sm" (click)="ref.close('stampa')" data-testid="anteprima-stampa">
+      <app-icona nome="print" /> {{ 'global.button.print' | translate }}
+    </button>
+  }
+  <button type="button" class="btn btn-primary btn-sm" (click)="ref.close('apri')" data-testid="anteprima-apri" cdkFocusInitial>
+    <app-icona nome="open_in_new" /> {{ 'elenchi.apri' | translate }}
+  </button>
+</footer>

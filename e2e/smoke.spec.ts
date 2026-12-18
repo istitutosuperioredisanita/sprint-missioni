@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { COOKIE_TOKEN, loginAndOpen, mockBackend, TEST_FAQ, TEST_TOKEN } from './mock-backend';
+import { COOKIE_TOKEN, loginAndOpen, mockBackend, TEST_TOKEN } from './mock-backend';
 
 /** Errori in console e nella pagina, esclusi quelli dovuti all'ambiente di test. */
 function collectErrors(page: import('@playwright/test').Page) {
@@ -32,28 +32,15 @@ test('avvio: applicazione Angular, login e home', async ({ page }) => {
   });
   await expect(page.locator('app-root app-home')).toHaveCount(1);
   // l'utente di prova risulta autenticato e il menu e' visibile
-  await expect(page.locator('a[href="#/faq"]')).toBeVisible();
+  await expect(page.locator('app-menu a[href="#/faq"]')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
 test('le URL restano nel formato #/percorso (hashPrefix vuoto)', async ({ page }) => {
   await mockBackend(page);
   await loginAndOpen(page, '/manual');
-  await page.locator('a[href="#/faq"]').click();
+  await page.locator('app-menu a[href="#/faq"]').click();
   await expect.poll(() => page.evaluate(() => location.hash)).toBe('#/faq');
-});
-
-test('FAQ: pagina Angular Material dentro ngRoute', async ({ page }) => {
-  const errors = collectErrors(page);
-  await mockBackend(page);
-  await loginAndOpen(page, '/faq');
-
-  const faq = page.locator('app-faq');
-  await expect(faq.getByRole('heading', { name: 'FAQ' })).toBeVisible();
-  await expect(faq.locator('.accordion-item')).toHaveCount(TEST_FAQ.length);
-  await faq.getByText(TEST_FAQ[0].anomalia).click();
-  await expect(faq.getByText(TEST_FAQ[0].risposta)).toBeVisible();
-  expect(errors).toEqual([]);
 });
 
 test('le chiamate HttpClient portano il cookie HttpOnly del login e X-Requested-With, mai Authorization', async ({ page }) => {
@@ -71,32 +58,23 @@ test('le chiamate HttpClient portano il cookie HttpOnly del login e X-Requested-
   expect(calls.state.senzaIntestazione).toEqual([]);
 });
 
-test('utente non autenticato: redirect al login', async ({ page }) => {
-  await mockBackend(page);
-  await page.goto('/#/elenco-ordini-missione');
-  await expect.poll(() => page.evaluate(() => location.hash)).toContain('#/login');
-});
-
 // Le pagine principali si riaprono senza errori dopo il login.
-const legacyRoutes = [
-  '/', '/rimborso-missione',
-];
-for (const route of legacyRoutes) {
-  test(`pagina #${route} si apre senza errori`, async ({ page }) => {
-    const errors = collectErrors(page);
-    await mockBackend(page);
-    await loginAndOpen(page, route);
-    // Prima del login il controller della pagina protetta parte comunque e puo' leggere
-    // un account vuoto: contano solo gli errori dopo il login.
-    errors.length = 0;
+test('pagine principali (home, rimborso) si riaprono senza errori', async ({ page }) => {
+  const errors = collectErrors(page);
+  await mockBackend(page);
+  await loginAndOpen(page, '/');
+  // Prima del login il controller della pagina protetta parte comunque e puo' leggere
+  // un account vuoto: contano solo gli errori dopo il login.
+  errors.length = 0;
+  for (const route of ['/', '/rimborso-missione']) {
     await page.evaluate(() => (location.hash = '#/faq'));
     await expect(page.locator('app-faq')).toHaveCount(1);
     await page.evaluate((r) => (location.hash = `#${r}`), route);
     await expect(page.locator('.vista > :not(router-outlet)')).toHaveCount(1);
     await page.waitForLoadState('networkidle');
-    expect(errors).toEqual([]);
-  });
-}
+  }
+  expect(errors).toEqual([]);
+});
 
 test('ordine di missione: senza afferenza valida torna alla home con il messaggio', async ({ page }) => {
   const errors = collectErrors(page);

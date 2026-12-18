@@ -127,7 +127,7 @@ export abstract class AnnullamentoBase<A extends DocumentoFlusso, M extends Miss
     const params = this.session.routeParams();
     this.idMissione.set(params['idMissione'] || undefined);
     this.validazione.set(params['validazione'] || undefined);
-    this.run(this.dateService.today(), (d) => {
+    void this.dateService.today().then((d) => {
       if (d) this.oggi.set(new Date(d.getFullYear(), d.getMonth(), d.getDate()));
     });
     const id = this.idMissione();
@@ -191,7 +191,7 @@ export abstract class AnnullamentoBase<A extends DocumentoFlusso, M extends Miss
       if (!a) return;
       const login = this.session.account()?.login;
       if (a.uid && a.uid !== login) {
-        this.run(this.proxy.getPerson(a.uid), (p) => {
+        void this.proxy.getPerson(a.uid).then((p) => {
           this.account.set(p ?? null);
           this.session.storageSet('accountWork', p ?? null);
         });
@@ -285,10 +285,6 @@ export abstract class AnnullamentoBase<A extends DocumentoFlusso, M extends Miss
     });
   }
 
-  /** Le callback delle promesse rientrano nella zona di Angular per aggiornare i signal. */
-  protected run<T>(promise: PromiseLike<T>, done: (value: T) => void): void {
-    promise.then((value) => done(value));
-  }
 }
 
 export function formatoData(d: string | Date | null | undefined): string {
@@ -301,4 +297,9 @@ export function uoSpeciale(account: AccountUtente | undefined, uo: string | unde
   if (!uo || !account?.uoForUsersSpecial) return undefined;
   const siper = uo.replace('.', '');
   return (account.uoForUsersSpecial as { codice_uo: string; ordine_da_validare?: string }[]).filter((u) => u.codice_uo === siper);
+}
+
+/** L'utente valida i documenti della UO: e' utente speciale della UO con ordine_da_validare = 'S'. */
+export function validaPerUo(account: AccountUtente | undefined, uo: string | null | undefined): boolean {
+  return !!uoSpeciale(account, uo ?? undefined)?.some((u) => u.ordine_da_validare === 'S');
 }

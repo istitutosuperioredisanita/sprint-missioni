@@ -8,13 +8,6 @@
   color: #1a1c20;
   margin: 4px 0 16px;
 }
-.elenco__vuoto {
-  padding: 16px;
-  text-align: center;
-  border-radius: 8px;
-  background: var(--tema-surface-container-low, #f3f7fc);
-  color: var(--tema-on-surface-variant, #5d7083);
-}
 
 // filtri su griglia: i campi corti stanno su una riga, gli intervalli di date si allargano
 .filtri {
@@ -60,17 +53,10 @@
   text-decoration: none;
 }
 .filtri__conteggio {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: 10px;
-  background: #0066cc;
+  // badge di Bootstrap Italia a pillola, nel colore primario (le classi di utilita' bg-* non sono incluse)
+  border-radius: 10rem;
+  background: var(--bs-primary, #0066cc);
   color: #fff;
-  font-size: 12px;
-  line-height: 1;
 }
 .filtri__avanzati {
   grid-column: 1 / -1;
@@ -82,6 +68,19 @@
 .filtri__avanzati[hidden] {
   display: none;
 }
+// all'apertura i filtri avanzati scendono dall'interruttore (l'animazione riparte a ogni display: none -> grid)
+@media (prefers-reduced-motion: no-preference) {
+  .filtri__avanzati:not([hidden]) {
+    animation: var(--movimento-medio, 220ms) var(--movimento-curva, ease-out) both filtri-apri;
+    transform-origin: top;
+  }
+}
+@keyframes filtri-apri {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
 .filtri__avanzati app-campo {
   width: 100%;
 }
@@ -90,15 +89,6 @@
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-}
-@media (max-width: 900px) {
-  .filtri__corto {
-    grid-column: span 6;
-  }
-  .filtri__medio,
-  .filtri__intervallo {
-    grid-column: 1 / -1;
-  }
 }
 @media print {
   .sezione--ricerca,

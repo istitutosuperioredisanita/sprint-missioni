@@ -1,0 +1,126 @@
+<div class="tabella">
+  <div class="tabella__barra">
+    <span class="tabella__conteggio" data-testid="conteggio">{{ righe().length }} <span>{{ (righe().length === 1 ? 'elenchi.risultato' : 'elenchi.risultati') | translate }}</span></span>
+    <span class="tabella__spazio"></span>
+    <button class="btn btn-outline-primary btn-xs" type="button" (click)="stampaPagina()">
+      <app-icona nome="print" /> {{ 'global.button.print' | translate }}
+    </button>
+    @if (esportabile()) {
+      <button class="btn btn-outline-primary btn-xs" type="button" data-testid="excel" (click)="excel.emit()">
+        <app-icona nome="table_view" /> {{ 'global.button.export-excel' | translate }}
+      </button>
+    }
+  </div>
+
+  <div class="tabella__scroll">
+    <table class="table tabella__tabella">
+      <thead>
+        <tr class="tabella__intestazione">
+          @for (c of colonne(); track c.id) {
+            <th scope="col" [class]="'al-' + (c.align ?? 'left') + ' col-' + c.id" [attr.aria-sort]="ariaSort(c.id)">
+              <button type="button" class="tabella__ordina" (click)="ordina(c.id)"
+                      [attr.aria-label]="('global.paginator.ordina' | translate) + ' ' + (c.header | translate)">
+                <span>{{ c.header | translate }}</span>
+                <app-icona class="tabella__verso" [class.tabella__verso--attivo]="ordinamento().id === c.id"
+                           [nome]="ordinamento().id === c.id && ordinamento().verso === 'desc' ? 'arrow_downward' : 'arrow_upward'" />
+              </button>
+              <span class="tabella__titolo-stampa" aria-hidden="true" [attr.data-titolo]="c.header | translate"></span>
+            </th>
+          }
+          @if (conAzioni()) {
+            <th scope="col" class="al-center col-azioni">{{ 'global.button.azioni' | translate }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of righePagina(); track perRiga($index, r)) {
+          <tr class="tabella__riga" tabindex="0" [class.tabella__riga--recente]="idRiga(r) === rigaRecente()"
+              (click)="apri.emit(r)" (keydown.enter)="apri.emit(r)" (keydown.space)="$event.preventDefault(); anteprima(r)"
+              [attr.aria-keyshortcuts]="tipoDocumento() ? 'Enter Space' : 'Enter'">
+            @for (c of colonne(); track c.id) {
+              <td [class]="'tabella__cella al-' + (c.align ?? 'left') + ' col-' + c.id + ' tipo-' + (c.tipo ?? 'testo')">
+                @switch (c.tipo) {
+                  @case ('data') { {{ c.value(r) | dataIt: 'dd/MM/yyyy' }} }
+                  @case ('dataOra') { {{ c.value(r) | dataIt: 'dd/MM/yyyy HH:mm' }} }
+                  @case ('stato') {
+                    @if (c.stato?.(r); as s) {
+                      <app-stato-chip [testo]="comeTesto(c.value(r))" [tono]="s.tono" [icona]="s.icona" />
+                    } @else { {{ c.value(r) }} }
+                  }
+                  @default { {{ c.value(r) }} }
+                }
+              </td>
+            }
+            @if (conAzioni()) {
+              <td class="tabella__cella al-center col-azioni" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
+                <button class="btn btn-icona tabella__azioni" type="button" data-testid="azioni-riga" [cdkMenuTriggerFor]="menuAzioni"
+                        [cdkMenuTriggerData]="{ $implicit: r }" [appTooltip]="'global.button.azioni' | translate"
+                        [attr.aria-label]="'elenchi.azioni-riga' | translate: { numero: numeroRiga(r) }">
+                  <app-icona nome="more_horiz" />
+                </button>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- menu delle azioni della riga (CDK Menu: frecce, Invio, Esc, fuoco che torna al pulsante) -->
+  <ng-template #menuAzioni let-r>
+    <div class="dropdown-menu show tabella__menu" cdkMenu data-testid="menu-azioni">
+      <div class="link-list-wrapper" role="none">
+        <ul class="link-list" role="none">
+          @if (tipoDocumento()) {
+            <li role="none"><button type="button" class="dropdown-item list-item" cdkMenuItem data-testid="azione-anteprima" (cdkMenuItemTriggered)="anteprima(r)">
+              <app-icona nome="visibility" /><span>{{ 'elenchi.anteprima' | translate }}</span></button></li>
+          }
+          <li role="none"><button type="button" class="dropdown-item list-item" cdkMenuItem data-testid="azione-apri" (cdkMenuItemTriggered)="apri.emit(r)">
+            <app-icona nome="open_in_new" /><span>{{ 'elenchi.apri' | translate }}</span></button></li>
+          @if (stampabile()) {
+            <li role="none"><button type="button" class="dropdown-item list-item" cdkMenuItem data-testid="azione-stampa" (cdkMenuItemTriggered)="stampa.emit(r)">
+              <app-icona nome="print" /><span>{{ 'global.button.print' | translate }}</span></button></li>
+          }
+        </ul>
+      </div>
+    </div>
+  </ng-template>
+
+  <div class="tabella__paginatore" data-testid="paginatore">
+    <div class="tabella__per-pagina">
+      <label [for]="idPerPagina">{{ 'global.form.items-per-page' | translate }}</label>
+      <select class="form-select tabella__select" [id]="idPerPagina" [value]="perPagina()" #scelta (change)="cambiaPerPagina(+scelta.value)">
+        @for (n of righePerPagina; track n) {
+          <option [value]="n" [selected]="n === perPagina()">{{ n }}</option>
+        }
+      </select>
+    </div>
+    <span class="tabella__intervallo" data-testid="intervallo">{{ intervallo() }}</span>
+    <nav class="pagination-wrapper tabella__navigazione" [attr.aria-label]="'global.paginator.navigazione' | translate">
+      <ul class="pagination">
+        <li class="page-item" [class.disabled]="indicePagina() === 0">
+          <button type="button" class="page-link" [disabled]="indicePagina() === 0" (click)="vaiA(0)"
+                  [attr.aria-label]="'global.paginator.prima' | translate"><app-icona nome="it-arrow-left-triangle" /></button>
+        </li>
+        <li class="page-item" [class.disabled]="indicePagina() === 0">
+          <button type="button" class="page-link" [disabled]="indicePagina() === 0" (click)="vaiA(indicePagina() - 1)"
+                  [attr.aria-label]="'global.paginator.precedente' | translate"><app-icona nome="chevron_left" /></button>
+        </li>
+        @for (n of numeriPagina(); track n) {
+          <li class="page-item tabella__numero" [class.active]="n === indicePagina()">
+            <button type="button" class="page-link" (click)="vaiA(n)" [attr.aria-current]="n === indicePagina() ? 'page' : null"
+                    [attr.aria-label]="('global.paginator.pagina' | translate) + ' ' + (n + 1)">{{ n + 1 }}</button>
+          </li>
+        }
+        <li class="page-item" [class.disabled]="indicePagina() >= ultimaPagina()">
+          <button type="button" class="page-link" [disabled]="indicePagina() >= ultimaPagina()" (click)="vaiA(indicePagina() + 1)"
+                  [attr.aria-label]="'global.paginator.successiva' | translate"><app-icona nome="chevron_right" /></button>
+        </li>
+        <li class="page-item" [class.disabled]="indicePagina() >= ultimaPagina()">
+          <button type="button" class="page-link" [disabled]="indicePagina() >= ultimaPagina()" (click)="vaiA(ultimaPagina())"
+                  [attr.aria-label]="'global.paginator.ultima' | translate"><app-icona nome="it-arrow-right-triangle" /></button>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</div>

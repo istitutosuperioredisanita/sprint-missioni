@@ -1,0 +1,91 @@
+:host {
+  display: block;
+}
+.sch {
+  border: 1px solid var(--tema-outline-variant, #d9dadb);
+  border-radius: 4px;
+  background: var(--tema-surface-container-lowest, #fff);
+}
+.sch__blocco {
+  display: block;
+  height: 14px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #e9ecf2 0%, #f5f7fa 40%, #e9ecf2 80%) 0 0 / 300% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sch__blocco {
+    animation: sch-luce 1.4s ease-in-out infinite;
+  }
+}
+@keyframes sch-luce {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+/* tabella */
+.sch--tabella {
+  margin-top: 8px;
+}
+.sch__riga {
+  display: flex;
+  gap: 16px;
+  padding: 14px 16px;
+  border-top: 1px solid var(--tema-outline-variant, #eceff3);
+}
+.sch__riga--testa {
+  border-top: 0;
+  background: var(--tema-surface-container-low, #f3f7fc);
+}
+.sch__riga--testa .sch__blocco {
+  height: 12px;
+}
+/* sezioni del documento */
+.sch--sezione {
+  margin-bottom: 16px;
+  padding: 16px 20px 20px;
+}
+.sch__titolo {
+  width: 220px;
+  max-width: 60%;
+  height: 20px;
+  margin-bottom: 20px;
+}
+.sch__campi {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px 24px;
+}
+.sch__campo {
+  display: grid;
+  gap: 10px;
+}
+.sch__etichetta {
+  width: 40%;
+  height: 10px;
+}
+.sch__valore {
+  height: 22px;
+}
+.sch__linea {
+  height: 12px;
+  margin-top: 10px;
+}
+.sch__linea--corta {
+  width: 60%;
+}
+/* riquadri della home */
+.sch--riquadri {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.sch--riquadro {
+  padding: 16px;
+}
+.sch--riquadro .sch__titolo {
+  margin-bottom: 8px;
+}

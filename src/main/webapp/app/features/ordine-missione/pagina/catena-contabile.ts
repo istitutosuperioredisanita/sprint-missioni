@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { UnitaOrganizzativa } from '../../../core/modelli/modelli';
@@ -32,6 +32,9 @@ export interface OpzioniCatenaContabile {
   dopoUoUnica?: (uo: string) => void;
 }
 
+const opzioneCds = (c: Cds) => ({ valore: c.cd_proprio_unita, testo: `${c.cd_proprio_unita} ${c.ds_unita_organizzativa}` });
+const opzioneUo = (u: UnitaOrganizzativa) => ({ valore: u.cd_unita_organizzativa, testo: `${u.cd_unita_organizzativa} ${u.ds_unita_organizzativa}` });
+
 /**
  * Ricerche SIGLA a cascata della parte contabile, comuni all'ordine e al rimborso di missione:
  * CdS → UO → CdR → modulo e GAE, voci di bilancio, CdS e UO di competenza, nazioni.
@@ -53,6 +56,18 @@ export class CatenaContabile {
   /** Ricerca delle GAE in corso. */
   readonly workingRestGae = signal(false);
 
+  /** Voci delle select della parte contabile (codice e descrizione), per app-ricerca-select. */
+  readonly opz = {
+    cds: computed(() => this.elencoCds().map(opzioneCds)),
+    cdsCompetenza: computed(() => this.elencoCdsCompetenza().map(opzioneCds)),
+    nazioni: computed(() => this.nazioni().map((n) => ({ valore: n.pg_nazione, testo: n.ds_nazione }))),
+    uo: computed(() => this.elencoUo().map(opzioneUo)),
+    uoCompetenza: computed(() => (this.elencoUoCompetenza() ?? []).map(opzioneUo)),
+    cdr: computed(() => this.elencoCdr().map((c) => ({ valore: c.cd_centro_responsabilita, testo: `${c.cd_centro_responsabilita} ${c.ds_cdr}` }))),
+    gae: computed(() => this.elencoGae().map((g) => ({ valore: g.cd_linea_attivita, testo: `${g.cd_linea_attivita} ${g.ds_linea_attivita}` }))),
+    voci: computed(() => this.elencoVoci().map((v) => ({ valore: v.cd_elemento_voce, testo: `${v.cd_elemento_voce} ${v.ds_elemento_voce}` }))),
+  };
+
   constructor(private readonly opzioni: OpzioniCatenaContabile) {}
 
   private get sigla(): SiglaOrdineService {
@@ -61,6 +76,12 @@ export class CatenaContabile {
 
   private aggiorna(campi: Partial<CampiContabili>): void {
     this.opzioni.aggiorna(campi);
+  }
+
+  /** Nuovo CdS di competenza: si toglie la UO di competenza e si cercano quelle del CdS. */
+  cambiaCdsCompetenza(anno: number, cds: string): void {
+    this.aggiorna({ uoCompetenza: null });
+    this.caricaUoCompetenza(anno, cds, null);
   }
 
   /** CdS dell'anno: se unico si imposta, altrimenti quello richiesto va in testa all'elenco. */

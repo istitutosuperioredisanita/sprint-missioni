@@ -52,7 +52,9 @@ interface FlagTipo {
 
 /** Etichetta del tipo di pasto. */
 export function etichettaPasto(t: TipoPasto): string {
-  return `${t.cd_ti_pasto}  -  Limite di Spesa: €   ${t.limite_max_pasto ?? ''}`;
+  return t.limite_max_pasto === null || t.limite_max_pasto === undefined
+    ? t.cd_ti_pasto
+    : `${t.cd_ti_pasto} - Limite di spesa: ${euro(t.limite_max_pasto)}`;
 }
 
 /** Messaggi delle spunte, come cambioSpesaAnticipata / cambioSpesaTracciata. */
@@ -85,7 +87,7 @@ function perServer(d: DettaglioSpesa): DettaglioSpesa {
     AllegatiOrdineComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrls: ['../../shared/elenco/sezione.scss', './dettagli-spesa.scss'],
+  styleUrl: './dettagli-spesa.scss',
   templateUrl: './rimborso-dettagli.component.html',
 })
 export class RimborsoDettagliComponent implements OnInit {

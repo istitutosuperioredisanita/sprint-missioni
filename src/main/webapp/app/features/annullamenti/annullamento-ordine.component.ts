@@ -7,20 +7,21 @@ import { Observable } from 'rxjs';
 import { InfoAccountComponent } from '../../shared/info-account/info-account.component';
 import { RiepilogoMissioneComponent } from '../../shared/riepilogo-missione/riepilogo-missione.component';
 import { UtenteLavoroComponent } from '../../shared/utente-lavoro/utente-lavoro.component';
-import { AnnullamentoBase, formatoData, uoSpeciale } from './annullamento-base';
+import { AnnullamentoBase, formatoData, validaPerUo } from './annullamento-base';
 import { AnnullamentoOrdine, MandatoAnticipo, Missione } from './annullamenti.service';
 import { StatoAnnullamentoComponent } from './stato-annullamento.component';
 import { IconaComponent } from '../../shared/icona/icona.component';
 import { SpuntaComponent } from '../../shared/spunta/spunta.component';
 import { CAMPI } from '../../shared/campo';
 import { TracciaModificheDirective } from '../../shared/form/traccia-modifiche.directive';
+import { StatoVuotoComponent } from '../../shared/stato-vuoto/stato-vuoto.component';
 
 /**
  * Annullamento di un ordine di missione (rotta '#/annullamento-ordine-missione/:idMissione?/:validazione?').
  */
 @Component({
   selector: 'app-annullamento-ordine',
-  imports: [IconaComponent, FormField,
+  imports: [StatoVuotoComponent, IconaComponent, FormField,
     DataItPipe,
     SpuntaComponent,
     ...CAMPI, TracciaModificheDirective,
@@ -32,7 +33,7 @@ import { TracciaModificheDirective } from '../../shared/form/traccia-modifiche.d
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './annullamento-ordine.component.html',
-  styleUrls: ['../../shared/elenco/sezione.scss', './annullamenti.scss'],
+  styleUrl: './annullamenti.scss',
 })
 export class AnnullamentoOrdineComponent extends AnnullamentoBase<AnnullamentoOrdine, Missione> {
   protected readonly tipo = 'ordine' as const;
@@ -60,7 +61,7 @@ export class AnnullamentoOrdineComponent extends AnnullamentoBase<AnnullamentoOr
   }
 
   protected abilitatoValidare(uo: string | undefined): boolean {
-    return !!uoSpeciale(this.session.account(), uo)?.some((u) => u.ordine_da_validare === 'S');
+    return validaPerUo(this.session.account(), uo);
   }
 
   protected override caricato(a: AnnullamentoOrdine): void {

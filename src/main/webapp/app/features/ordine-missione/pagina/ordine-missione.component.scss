@@ -31,11 +31,6 @@
 .c6 { grid-column: span 6; }
 .c7 { grid-column: span 7; }
 .c12 { grid-column: 1 / -1; }
-@media (max-width: 900px) {
-  .c1, .c2, .c3, .c4, .c5, .c6, .c7 {
-    grid-column: 1 / -1;
-  }
-}
 .al-destra {
   text-align: right;
 }
@@ -115,11 +110,14 @@
   flex-wrap: wrap;
   gap: 8px;
   margin: 8px 0 24px;
-  // desktop: la barra dei pulsanti resta visibile in fondo alla finestra
+  // la barra dei pulsanti resta visibile in fondo alla finestra
   @include barra.fissa-in-basso;
 }
 .ordine__spazio {
   flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  min-width: 0;
 }
 .ordine__avviso,
 .ordine__avviso:hover:not(:disabled) {
@@ -127,34 +125,30 @@
   box-shadow: inset 0 0 0 2px #8a5300;
 }
 
-// Telefono: pulsanti finali su due colonne, a tutta larghezza e alti 44px (area di tocco consigliata);
-// "Chiudi" occupa da solo la prima riga.
-@media (max-width: 599px) {
-  .ordine__piede {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .ordine__piede > .btn {
-    width: 100%;
-    min-height: 44px;
-    white-space: normal;
-  }
-  .ordine__piede > .btn:first-child {
-    grid-column: 1 / -1;
-  }
-  .ordine__spazio {
-    display: none;
-  }
+// Indice delle sezioni: a sinistra, accanto alle sezioni.
+.con-indice {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.con-indice__indice {
+  align-self: start;
+}
+[id^='sezione-'] {
+  scroll-margin-top: 16px;
 }
 
-// Telefono: le richieste aggiuntive (anticipo, auto propria, taxi, noleggio) una per riga, con il testo che va a capo.
-@media (max-width: 599px) {
-  .azioni > .btn {
-    width: 100%;
-    min-height: 40px;
-    padding-block: 6px;
-    white-space: normal;
-    line-height: 1.3;
+// Stampa (ordine e rimborso): solo i dati del documento, su una colonna; niente indice, barra dei pulsanti,
+// ricerca del dipendente, duplicazione e azioni. I campi si stampano come valori (aspetto.scss).
+@media print {
+  .con-indice {
+    display: block;
+  }
+  .con-indice__indice,
+  .ordine__piede,
+  .sezione--ricerca,
+  app-utente-lavoro {
+    display: none !important;
   }
 }

@@ -7,9 +7,14 @@
                                 [descrizioneFlusso]="modello().decodeStatoFlusso" />
   }
   @if (motivoFlusso()) {
-    <div class="alert alert-danger avviso" role="alert" data-testid="motivazione-flusso">
+    <app-callout tipo="danger" [titolo]="'global.respinto' | translate" role="alert" data-testid="motivazione-flusso">
       <span><b>{{ 'missione.form.motivazione-flusso' | translate }}:</b> {{ modello().commentoFlusso }}</span>
-    </div>
+    </app-callout>
+  }
+
+  @if (idMissione() && !accountModel()) {
+    <!-- documento in apertura: forma delle sezioni al posto della pagina vuota -->
+    <app-scheletro tipo="sezioni" [righe]="2" data-testid="documento-in-caricamento" />
   }
 
   @if (!idMissione()) {
@@ -38,8 +43,13 @@
   @if (accountModel()) {
     <app-riepilogo-errori [errori]="erroriCampi()" [tentativo]="tentativoSalvataggio()" />
 
+    <!-- indice delle sezioni (a sinistra sugli schermi larghi, in alto sugli altri) e sezioni -->
+    <div class="con-indice">
+    <app-indice-sezioni class="con-indice__indice" [voci]="vociIndice()" [tentativo]="tentativoSalvataggio()" [completo]="documentoCompleto()" />
+    <div class="con-indice__corpo">
+
     <!-- ===================== dati della missione -->
-    <section class="sezione sezione--dati">
+    <section class="sezione sezione--dati" id="sezione-dati">
       <h3 class="sezione__titolo">{{ 'missione.form.box-dati' | translate }}</h3>
       <div class="sezione__corpo campi">
         <app-campo class="c3" [etichetta]="'ordine-missione.form.priorita' | translate">
@@ -65,7 +75,7 @@
               }
             </select>
           </app-campo>
-          <app-ricerca-select class="c5" testid="nazione" [etichetta]="'missione.form.nazione' | translate" [opzioni]="opzNazioni()" [errore]="errore('nazione')"
+          <app-ricerca-select class="c5" testid="nazione" [etichetta]="'missione.form.nazione' | translate" [opzioni]="contabile.opz.nazioni()" [errore]="errore('nazione')"
                               [valore]="modello().nazione" [disabilitato]="bloccato()" (valoreChange)="imposta('nazione', $event)" />
         }
         <app-campo [class]="missioneEstera() ? 'c7' : 'c12'" [etichetta]="'missione.form.destinazione-obbligatoria' | translate" [errore]="errore('destinazione')">
@@ -116,23 +126,23 @@
     </section>
 
     <!-- ===================== dati finanziari -->
-    <section class="sezione sezione--spese">
+    <section class="sezione sezione--spese" id="sezione-spese">
       <h3 class="sezione__titolo">{{ 'missione.form.box-dati-fin' | translate }}</h3>
       <div class="sezione__corpo campi">
-        <app-ricerca-select class="c12" testid="cds-spesa" [errore]="errore('cds-spesa')" [etichetta]="'missione.form.cds-spesa' | translate" [opzioni]="opzCds()" [valore]="modello().cdsSpesa"
+        <app-ricerca-select class="c12" testid="cds-spesa" [errore]="errore('cds-spesa')" [etichetta]="'missione.form.cds-spesa' | translate" [opzioni]="contabile.opz.cds()" [valore]="modello().cdsSpesa"
                             [disabilitato]="bloccato()" (valoreChange)="imposta('cdsSpesa', $event)" (selezionato)="reloadCds($event)" />
-        <app-ricerca-select class="c12" testid="uo-spesa" [errore]="errore('uo-spesa')" [etichetta]="'missione.form.uo-spesa' | translate" [opzioni]="opzUo()" [valore]="modello().uoSpesa"
+        <app-ricerca-select class="c12" testid="uo-spesa" [errore]="errore('uo-spesa')" [etichetta]="'missione.form.uo-spesa' | translate" [opzioni]="contabile.opz.uo()" [valore]="modello().uoSpesa"
                             [disabilitato]="!modello().cdsSpesa || bloccato()" (valoreChange)="imposta('uoSpesa', $event)" (selezionato)="reloadUo($event)" />
-        <app-ricerca-select class="c12" testid="cdr-spesa" [errore]="errore('cdr-spesa')" [etichetta]="'missione.form.cdr-spesa' | translate" [opzioni]="opzCdr()" [valore]="modello().cdrSpesa"
+        <app-ricerca-select class="c12" testid="cdr-spesa" [errore]="errore('cdr-spesa')" [etichetta]="'missione.form.cdr-spesa' | translate" [opzioni]="contabile.opz.cdr()" [valore]="modello().cdrSpesa"
                             [disabilitato]="!modello().uoSpesa || bloccato()" (valoreChange)="imposta('cdrSpesa', $event)" (selezionato)="reloadCdr($event)" />
         <div class="c12 riga-gae">
-          <app-ricerca-select testid="gae" [errore]="errore('gae')" [etichetta]="'missione.form.gae' | translate" [opzioni]="opzGae()" [valore]="modello().gae" [disabilitato]="bloccatoGae()"
+          <app-ricerca-select testid="gae" [errore]="errore('gae')" [etichetta]="'missione.form.gae' | translate" [opzioni]="contabile.opz.gae()" [valore]="modello().gae" [disabilitato]="bloccatoGae()"
                               (valoreChange)="imposta('gae', $event)" />
-          @if (workingRestGae()) {
+          @if (contabile.workingRestGae()) {
             <app-caricamento dimensione="xs" data-testid="gae-in-corso" />
           }
         </div>
-        <app-ricerca-select class="c12" testid="voce" [etichetta]="'missione.form.voce' | translate" [opzioni]="opzVoci()" [valore]="modello().voce"
+        <app-ricerca-select class="c12" testid="voce" [etichetta]="'missione.form.voce' | translate" [opzioni]="contabile.opz.voci()" [valore]="modello().voce"
                             [disabilitato]="bloccatoContabile()" (click)="ricaricaVoci()" (valoreChange)="imposta('voce', $event)" />
         <app-campo class="c3" [etichetta]="'ordine-missione.form.fondi' | translate">
           <select appCampo data-testid="fondi" [appScelta]="modello().fondi" [disabled]="bloccatoContabile()" (sceltaChange)="imposta('fondi', $event)">
@@ -168,12 +178,12 @@
                       (cambio)="imposta('presidente', $event.checked ? 'S' : 'N'); cambioPresidenza($event.checked ? 'S' : 'N')">
           {{ 'missione.form.presidenza' | translate }}
         </app-spunta>
-        <app-ricerca-select class="c12" testid="cds-competenza" [etichetta]="'missione.form.cds-competenza' | translate" [opzioni]="opzCdsCompetenza()"
+        <app-ricerca-select class="c12" testid="cds-competenza" [etichetta]="'missione.form.cds-competenza' | translate" [opzioni]="contabile.opz.cdsCompetenza()"
                             [valore]="modello().cdsCompetenza" [disabilitato]="bloccato()" (valoreChange)="onCdsCompetenza($event)"
                             (selezionato)="reloadCdsCompetenza($event)" />
         <!-- la UO di competenza compare solo dopo aver scelto il CDS di competenza -->
-        @if (modello().cdsCompetenza && elencoUoCompetenza() !== null) {
-          <app-ricerca-select class="c12" testid="uo-competenza" [etichetta]="'missione.form.uo-competenza' | translate" [opzioni]="opzUoCompetenza()"
+        @if (modello().cdsCompetenza && contabile.elencoUoCompetenza() !== null) {
+          <app-ricerca-select class="c12" testid="uo-competenza" [etichetta]="'missione.form.uo-competenza' | translate" [opzioni]="contabile.opz.uoCompetenza()"
                               [valore]="modello().uoCompetenza" [disabilitato]="bloccato()" (valoreChange)="imposta('uoCompetenza', $event)" />
         }
         <!-- "Dettagli spese presunte" sta sempre subito sotto la UO di competenza (o sotto il CDS se la UO non c'e') -->
@@ -195,7 +205,7 @@
 
     <!-- ===================== mandato dell'anticipo -->
     @if (mostraSezioneMandato()) {
-      <section class="sezione sezione--mandato" data-testid="sezione-mandato">
+      <section class="sezione sezione--mandato" id="sezione-mandato" data-testid="sezione-mandato">
         <h3 class="sezione__titolo">{{ 'ordine-missione.mandato.titolo-mandato-anticipo' | translate }}</h3>
         <div class="sezione__corpo campi">
           <app-ricerca-select class="c12" testid="mandato-modpag" [etichetta]="'rimborso-missione.form.modalita-pagamento' | translate" [opzioni]="opzModPag()"
@@ -243,7 +253,7 @@
 
     <!-- ===================== informazioni aggiuntive -->
     @if (showEsisteOrdineMissione()) {
-      <section class="sezione sezione--aggiuntive">
+      <section class="sezione sezione--aggiuntive" id="sezione-aggiuntive">
         <h3 class="sezione__titolo">{{ 'missione.form.box-add-auth' | translate }}</h3>
         <div class="sezione__corpo campi">
           @if (mostraResponsabile()) {
@@ -290,9 +300,16 @@
 
     <!-- ===================== allegati -->
     @if (modello().id; as id) {
-      <app-allegati-ordine [idOggetto]="id" [idOrdine]="id" urlElenco="api/rest/ordineMissione/viewAttachments/"
-                           urlCaricamento="api/rest/public/ordineMissione/uploadAllegati?idOrdineMissione=" [eliminabili]="allegatiModificabili()"
-                           [caricabili]="allegatiModificabili()" />
+      <!-- allegati chiesti al server solo quando la sezione arriva nello schermo -->
+      <div id="sezione-allegati">
+        @defer (on viewport) {
+          <app-allegati-ordine [idOggetto]="id" [idOrdine]="id" urlElenco="api/rest/ordineMissione/viewAttachments/"
+                               urlCaricamento="api/rest/public/ordineMissione/uploadAllegati?idOrdineMissione=" [eliminabili]="allegatiModificabili()"
+                               [caricabili]="allegatiModificabili()" />
+        } @placeholder {
+          <app-scheletro data-testid="allegati-in-attesa" />
+        }
+      </div>
     }
 
     @if (mostraNoteRespingi()) {
@@ -301,13 +318,16 @@
       </app-campo>
     }
 
+    </div>
+    </div>
+
     <!-- ===================== pulsanti -->
     <div class="ordine__piede">
       <!-- "Chiudi" sempre in basso a sinistra, fuori dalle sezioni -->
       <button type="button" class="btn btn-outline-primary btn-xs ordine__chiudi" data-testid="chiudi" (click)="previousPage()">
         <app-icona nome="chevron_left" /> {{ 'global.button.close' | translate }}
       </button>
-      <span class="ordine__spazio"></span>
+      <span class="ordine__spazio"><app-stato-salvataggio [chiave]="modello().id ? 'ordine-' + modello().id : null" /></span>
       @if (mostraConferma()) {
         <button class="btn btn-primary btn-xs" type="button" data-testid="conferma" (click)="confirm()" [appTooltip]="'ordine-missione.button.confirm' | translate">
           <app-icona [nome]="confermaVaAValidazione() ? 'task_alt' : 'forward'" />
@@ -335,7 +355,7 @@
         </button>
       }
       @if (mostraSalva()) {
-        <button class="btn btn-primary btn-xs" type="button" data-testid="salva" (click)="save()" [appTooltip]="'ordine-missione.button.savedraft' | translate">
+        <button class="btn btn-primary btn-xs" type="button" data-testid="salva" data-scorciatoia="salva" aria-keyshortcuts="Control+S" (click)="save()" [appTooltip]="('ordine-missione.button.savedraft' | translate) + ' (Ctrl+S)'">
           <app-icona nome="list_alt" /> {{ 'ordine-missione.button.savedraft' | translate }}
         </button>
       }

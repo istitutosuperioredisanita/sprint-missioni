@@ -17,8 +17,8 @@
   positivi. Vedi [Interfaccia](#interfaccia).
 - Interfaccia in **italiano e inglese** (menu "Lingua"); elenchi, export Excel e scelta del dipendente più veloci;
   pagina FAQ con ricerca e categorie.
-- 168 test end-to-end Playwright con backend simulato (`e2e/`, compreso il controllo di accessibilità axe-core) e
-  159 test unitari Vitest (`app/**/*.spec.ts`); lint con ESLint + angular-eslint senza errori.
+- 172 test end-to-end Playwright con backend simulato (`e2e/`, compreso il controllo di accessibilità axe-core) e
+  191 test unitari Vitest (`app/**/*.spec.ts`, un file per cartella); lint con ESLint + angular-eslint senza errori.
 - **Stato: completa e pronta per il merge in `master`**, dopo le prove con il backend vero elencate in
   [Prima del merge](#prima-del-merge-prove-con-il-backend-vero).
 
@@ -30,6 +30,7 @@ npm run build     # build di produzione in target/www
 npm run e2e       # test e2e sulla build (prima npm run build)
 npm test          # test unitari (Vitest in jsdom, ng test)
 npm run lint      # ESLint con angular-eslint e typescript-eslint (eslint.config.js)
+npm run verifica  # tutto in fila: lint, test unitari, tipi degli e2e, build, e2e (si ferma al primo errore)
 npm run test:coverage, npm run e2e:backend, npm run schermate, npm run versione   # vedi README.md
 ```
 Maven compila il frontend da solo (`frontend-maven-plugin`, Node scaricato in `./node`) e mette `target/www` nella war,
@@ -215,8 +216,7 @@ posizionamento e tastiera di menu, finestre, tooltip ed elenchi di suggerimenti 
   | `mat-icon-button` | `btn btn-icona` (rotondo 40px, 32px dentro i campi; `aspetto.scss`) |
   | pulsante "Elimina" | `btn btn-danger btn-xs` (`btn-outline-danger` per le azioni secondarie) |
 
-  Un'icona dentro un `.btn` è a 20px (18px con `btn-xs`), separata dal testo da 6px. Sul telefono i pulsanti del piede
-  delle pagine sono alti almeno 44px.
+  Un'icona dentro un `.btn` è a 20px (18px con `btn-xs`), separata dal testo da 6px.
 - **Caricamento** (`shared/caricamento`), al posto di `mat-progress-bar` e `mat-spinner`:
   - `app-barra-avanzamento`: barra `.progress` di Bootstrap Italia; senza `valore` è indeterminata
     (`.progress-indeterminate`), con `[valore]="0-100"` mostra la percentuale (`role="progressbar"`, `aria-valuenow`).
@@ -284,7 +284,7 @@ posizionamento e tastiera di menu, finestre, tooltip ed elenchi di suggerimenti 
   configurazione): Titillium in grassetto (700), 24px su 32px, colore `#1a1c20`, come i titoli di Bootstrap Italia.
   I testi dei titoli (`*.title` in `i18n/it.json` ed `en.json`) hanno solo l'iniziale maiuscola ("Ordine di missione",
   "Richiesta taxi per ordine di missione numero ..."), non più tutto in maiuscolo.
-- **Sezioni e riquadri**: card di Bootstrap Italia (`shared/elenco/sezione.scss`): bianche, angoli 4px, bordo
+- **Sezioni e riquadri**: card di Bootstrap Italia (`styles/componenti.scss`): bianche, angoli 4px, bordo
   `#d9dadb`; titolo 18px semibold su fondo bianco, icona blu e una striscia di 4px a sinistra del colore della sezione.
   Contenitore della pagina (`.well`), banner e gli altri riquadri (intestazione del documento, tabelle, schede dei mezzi
   e delle spese, messaggi della home) hanno gli angoli di 4px; il contenitore ha l'ombra leggera delle card.
@@ -310,6 +310,26 @@ posizionamento e tastiera di menu, finestre, tooltip ed elenchi di suggerimenti 
 ## Interfaccia
 Componenti dell'interfaccia al posto del markup semplice delle pagine. Cambia solo la presentazione: stesse regole,
 stessi campi, stessi pulsanti e stessi `data-testid`.
+- **Stampa dell'ordine e del rimborso** (Ctrl+P sulla pagina): A4 verticale (`@page documento` in `aspetto.scss`),
+  una sola colonna con i dati del documento; non si stampano indice delle sezioni, barra dei pulsanti, ricerca del
+  dipendente, duplicazione, cronologia e pulsanti (restano le richieste aggiuntive, che dicono Si/No). I campi si
+  stampano come valori (niente fondo grigio, frecce delle select, icone del calendario, testi segnaposto) e le note
+  intere. Gli allegati compaiono se la sezione e' gia' stata vista sullo schermo (si caricano solo allora). La stampa
+  ufficiale resta il PDF del server.
+- **Scorciatoie da tastiera** (`ScorciatoieService`, `core/ui`, creato all'avvio): **Ctrl+S** (Cmd+S su Mac) preme il
+  pulsante di salvataggio della pagina (`data-scorciatoia="salva"`: ordine, rimborso, mezzi di trasporto, anticipo,
+  annullamenti), anche mentre si scrive in un campo; nelle altre pagine non fa nulla (niente "Salva con nome" del
+  browser). **/** porta il fuoco sul campo di ricerca (`data-scorciatoia="cerca"`: anno negli elenchi, ricerca nelle
+  FAQ), se non si sta gia' scrivendo in un campo. Con una finestra di dialogo aperta non agiscono sulla pagina sotto.
+  I pulsanti e i campi hanno `aria-keyshortcuts`; il suggerimento di "Salva in bozza" dice "(Ctrl+S)".
+- **Solo computer**: l'applicazione non gestisce telefono e tablet. Il `viewport` di `index.html` e' fisso a 1280px,
+  quindi su telefono e tablet la pagina si apre come su uno schermo largo (da ingrandire con le dita). Non ci sono stili
+  per schermi stretti: niente vista a schede negli elenchi (e niente "Ordina per", che serviva solo li'), niente
+  pulsanti a tutta larghezza, campi in colonna o nastro "Development" nascosto; l'indice delle sezioni e' sempre la
+  colonna a sinistra e la barra dei pulsanti e' sempre fissa in fondo. Il menu SSO del CNR va sempre nella barra di
+  navigazione (prima, con `screen.width < 992`, andava nella fascia slim). Resta solo il comportamento di Bootstrap
+  Italia sotto i 992px di finestra: la barra di navigazione diventa il pannello laterale aperto dal pulsante a tre
+  righe, cosi' in una finestra ridotta del computer il menu non sparisce.
 - **Intestazione del documento** (`app-intestazione-documento`, ordine, rimborso e annullamenti di ordini e rimborsi): numero e data con icona, stato e
   stato del flusso di firma come chip colorati (grigio inserito o non inviato, blu confermato, giallo in firma, verde approvato, rosso respinto o
   annullato) e, sotto, il percorso del documento: Inserito → Confermato → Alla firma → Approvato (respinto e annullato
@@ -324,15 +344,15 @@ stessi campi, stessi pulsanti e stessi `data-testid`.
   INV, FPF, APP, RUO, RUS). Negli elenchi (colonna `tipo: 'stato'` di `app-tabella-missioni`) e nei riquadri della home
   lo stato è un chip.
 - **Titoli delle sezioni** con un'icona di Bootstrap Italia per tipo (anagrafica, ricerca, dati, spese, mandato,
-  autorizzazioni, allegati, spostamenti, annullamento). Solo CSS (`shared/elenco/sezione.scss`, pseudo-elemento
+  autorizzazioni, allegati, spostamenti, annullamento). Solo CSS (`styles/componenti.scss`, pseudo-elemento
   `::before` con `mask` e la variabile `--sezione-icona`, definita in `styles/_icone-sezioni.scss` con le icone dello
   sprite): i template non cambiano e le icone non sono lette dai lettori di schermo.
 - **Richieste aggiuntive dell'ordine** (anticipo, auto propria, taxi, noleggio): riquadri con icona del mezzo e segno
   Sì/No, evidenziati quando la richiesta è attiva (`richiesta--attiva`). Le regole di disabilitazione sono le stesse.
 - **Avvisi** (motivo del rifiuto, stato del pagamento): alert di Bootstrap Italia, `alert-danger` per il rifiuto e
   `alert-info` per il pagamento (l'icona la disegna Bootstrap Italia).
-- **Barra dei pulsanti fissa** in fondo alla finestra su desktop (ordine, rimborso, mezzi di trasporto): mixin
-  `fissa-in-basso` di `styles/_barra-azioni.scss`. Su telefono resta quella a due colonne.
+- **Barra dei pulsanti fissa** in fondo alla finestra (ordine, rimborso, mezzi di trasporto): mixin
+  `fissa-in-basso` di `styles/_barra-azioni.scss`.
 - **Notifiche per gli esiti positivi**: `UiService.ok()` e `ok_message()` mostrano la notification di Bootstrap Italia
   (`NotificaComponent` e `NotificheService`: icona, testo, "Chiudi", chiusura da sola dopo 6 secondi). Non blocca la pagina e resta anche se
   la pagina cambia. Errori, avvisi e conferme restano finestre di dialogo. Nei test e2e l'esito positivo si controlla
@@ -340,18 +360,65 @@ stessi campi, stessi pulsanti e stessi `data-testid`.
 
 - **Modifiche non salvate** (tutte le pagine che modificano dati: ordine, rimborso, annullamenti, dettagli di spesa,
   mezzi di trasporto, anticipo, auto propria, patente, impostazioni e password): la direttiva `appTracciaModifiche`
-  (`shared/form/traccia-modifiche.directive.ts`) sulla radice della pagina segna in `ModificheService`
-  (`core/routing/modifiche-non-salvate.ts`) ogni campo scritto o cambiato dall'utente (eventi `input` e `change` del
-  browser), compresi dipendente, mandato e file scelti; `app-ricerca-select` genera un `change` quando si sceglie una
-  voce. Anche un allegato caricato o eliminato (`app-allegati-ordine`, allegati dell'annullamento del rimborso) conta
-  come modifica. Caricamenti e ricerche a cascata non contano. Uscendo dalla pagina la guardia `confermaUscita` (su
-  tutte le rotte di `rotta()`) chiede "Esci senza salvare" / "Resta sulla pagina"; chiudendo o ricaricando la scheda
-  chiede conferma il browser. Lo stato si azzera solo quando un salvataggio, un invio o un'eliminazione riescono
+  (`shared/form/traccia-modifiche.directive.ts`) sulla radice della pagina passa a `ModificheService`
+  (`core/routing/modifiche-non-salvate.ts`) i campi toccati dall'utente: il valore di un campo si ricorda quando
+  riceve il fuoco (`focusin`) e a ogni `input`/`change` si confronta con quello di partenza. **Conta solo un valore
+  davvero diverso**: testo scritto e poi cancellato, spunta messa e tolta, la stessa voce scelta di nuovo, una modifica
+  annullata con "Annulla" (i valori tornano quelli salvati; la guardia ricalcola con `controlla()`) non chiedono
+  conferma. Valgono anche dipendente e mandato; `app-ricerca-select` genera un `change` quando si sceglie una voce.
+  File scelti e allegati caricati o eliminati (`app-allegati-ordine`, allegati dell'annullamento del rimborso) contano
+  sempre (`segna()`). Caricamenti e ricerche a cascata non contano. **La domanda compare solo con il pulsante
+  "Chiudi" della pagina**: `tornaIndietro()` e `StatoElencoService.chiudiDocumento()` chiamano `richiediChiusura()` e
+  la guardia `confermaUscita` (su tutte le rotte di `rotta()`) chiede "Esci senza salvare" / "Resta sulla pagina" solo
+  per quella navigazione. Menu, link, pulsanti che aprono mezzi, anticipo o dettagli di spesa, tasto indietro del
+  browser e chiusura della scheda escono senza domande. Se non c'e' una pagina precedente dell'applicazione (documento
+  aperto da un indirizzo diretto, o subito dopo il login: Navigation API, `navigation.entries()`) "Chiudi" va alla home,
+  chiedendo conferma prima di cambiare indirizzo (`chiudiVersoHome()`). Lo stato si azzera solo quando un salvataggio, un invio o un'eliminazione riescono
   (`ModificheService.salvate()` nelle pagine; per l'ordine anche il salvataggio del mandato).
-  Con "Chiudi" (history.back) o il tasto indietro del browser il browser e' gia' sulla voce precedente quando
+  Con "Chiudi" (history.back) il browser e' gia' sulla voce precedente quando
   compare la domanda: con "Resta sulla pagina" la guardia rimette la voce precedente com'era e torna avanti, cosi' un
   "Chiudi" successivo non salta una pagina (per esempio fino al login). Per riconoscere il ritorno indietro
   `ModificheService` numera le voci della cronologia (`history.state.posizioneMissioni`).
+- **Preferenze ricordate**: `PreferenzeService` (`core/preferenze`) salva in `localStorage` (chiave
+  `missioni.preferenze`) le righe per pagina (tutte le tabelle; prima solo nella sessione del browser, che resta letta
+  come valore di partenza) e l'ordinamento di ciascun elenco (`nomePreferenze` della tabella: `elenco-ordini`,
+  `elenco-rimborsi`, `ordini-da-rendere-definitivi`). Restano chiudendo il browser e valgono per tutte le schede.
+- **Caricamenti**: `app-scheletro` (`shared/scheletro`) mostra la forma del contenuto in arrivo al posto dello spinner:
+  tabella negli elenchi durante la ricerca (`inRicerca` in `elenco-base.ts`), riquadri della home durante le quattro
+  ricerche, sezioni di ordine e rimborso mentre si apre un documento esistente. Annunciato come "Caricamento in corso".
+- **Pulsante in corso**: `PulsanteInCorsoService` (`core/ui/pulsante-in-corso.service.ts`, avviato in
+  `app.component.ts`) ricorda l'ultimo pulsante `.btn` premuto; se l'operazione globale (`salvataggio`) parte entro 1,5
+  secondi e il pulsante e' ancora nella pagina, gli mette la classe `in-corso` (rotella al posto dell'icona, niente
+  doppi clic, stile in `styles/_missioni.scss`) e `aria-busy`. Il riquadro "Operazione in corso" resta solo per i
+  lettori di schermo; senza un pulsante (es. conferma da una finestra gia' chiusa) si vede come prima.
+- **Allegati di ordine e rimborso** in `@defer (on viewport)`: l'elenco si chiede al server solo quando la sezione
+  arriva sullo schermo (prima c'e' uno scheletro). Le pagine sono gia' file separati scaricati in background e la
+  cronologia si carica solo al clic, quindi altri `@defer` non darebbero vantaggi misurabili.
+- **Indice delle sezioni** (ordine e rimborso): `app-indice-sezioni` (`shared/indice-sezioni`) elenca le sezioni della
+  pagina (dati, informazioni finanziarie, mandato, autorizzazioni aggiuntive, allegati). Sta in una colonna a sinistra
+  e resta visibile scorrendo.
+  Ogni voce mostra la spunta se i campi obbligatori della sezione sono completi, altrimenti quanti ne mancano (in rosso
+  dopo un tentativo di salvataggio): il conteggio viene da `campiObbligatori()` con la mappa campo -> sezione
+  `SEZIONI_ORDINE` / `SEZIONI_RIMBORSO`. Il conteggio vale in ogni stato del documento: la spunta verde compare appena i
+  campi obbligatori della sezione sono compilati (`campiObbligatori(true)`, che guarda anche i campi bloccati); in un
+  documento non modificabile con campi ancora vuoti non c'e' conteggio (non si possono piu' correggere) ma il punto
+  grigio (`mancantiVoce`). Le sezioni senza campi obbligatori (mandato, autorizzazioni aggiuntive, allegati) hanno la
+  spunta verde solo con il documento firmato: stato DEF, e ANN, ANA, ANC perche' l'annullamento parte sempre da un
+  documento definitivo (input `completo`); prima restano con il punto grigio. La sezione visibile e' evidenziata (IntersectionObserver); il clic porta alla
+  sezione e sposta il focus sul suo titolo. Le sezioni hanno `id="sezione-..."`. Il percorso del documento e il
+  riquadro con il motivo del respingimento c'erano gia' (intestazione del documento, `motivazione-flusso`).
+- **Stato del salvataggio** (ordine e rimborso): nella barra dei pulsanti `app-stato-salvataggio`
+  (`shared/stato-salvataggio`) mostra "Modifiche non salvate" mentre l'utente cambia i dati e "Salvato alle hh:mm" dopo
+  un salvataggio riuscito (`ModificheService.segnaSalvataggio("ordine-<id>")`, in memoria per la sessione: resta anche
+  quando, dopo il primo salvataggio, la pagina si ricrea su #/ordine-missione/<id>). Il server non manda la data
+  dell'ultima modifica (`lastModifiedDate` e' `@JsonIgnore`), quindi l'ora e' quella del browser.
+- **Stato vuoto degli elenchi** (`app-stato-vuoto`, `shared/stato-vuoto`): negli elenchi ordini, rimborsi e ordini da
+  rendere definitivi, invece del solo testo, icona, titolo "Nessun risultato", un suggerimento e le azioni "Togli i
+  filtri e cerca di nuovo" (solo con filtri attivi, `cercaSenzaFiltri()` in `elenco-base.ts`) e "Nuovo ordine/rimborso".
+  Usato anche negli annullamenti quando non ci sono documenti annullabili.
+- **Importi in euro**: un solo formato per tutte le pagine, `formattaEuro()` in `core/formato/formato.ts`
+  ("1.234,50 €", con il punto delle migliaia anche sotto 10.000). L'etichetta dei pasti diventa
+  "CENA - Limite di spesa: 44,26 €".
 - **Riepilogo degli errori** (ordine e rimborso, `app-riepilogo-errori`): al salvataggio (e a conferma e invio) i campi
   obbligatori che l'utente può valorizzare (gli stessi di `controlloDatiObbligatoriDaGUI` dei servizi Java) sono
   controllati tutti insieme. Se ne manca qualcuno la chiamata non parte: sopra il modulo compare l'elenco dei campi da
@@ -373,6 +440,70 @@ una finestra da chiudere.
 non più con il calendario di Material. Il campo mostra la data nel formato della lingua del browser (gg/mm/aaaa in
 italiano) e si compila giorno, mese e anno con la tastiera o con il calendario del browser; non si scrive più il testo
 libero (`5.3.26`, `05-03-2026`). I valori inviati al server non cambiano.
+
+### Movimento, anteprima, caricamenti (Angular 22)
+- **Transizioni tra le pagine** con le View Transitions del router (`withViewTransitions`): la pagina nuova entra con
+  una dissolvenza breve, menu e piè di pagina restano fermi. Saltate con il movimento ridotto del sistema e quando una
+  navigazione parte mentre la precedente è ancora in transizione (`app.config.ts`).
+- **Comparsa e scomparsa animate** con `animate.enter` / `animate.leave` (senza `@angular/animations`): chip dei filtri,
+  riepilogo degli errori, notifiche, righe dei dettagli di spesa e degli spostamenti, allegati, finestre di dialogo,
+  apertura dei filtri avanzati. Durate e curve in `styles/movimento.scss`; tutto spento con `prefers-reduced-motion`.
+- **Posizione ricordata negli elenchi**: tornando con "Chiudi" l'elenco torna alla stessa altezza e la riga del
+  documento appena aperto resta evidenziata; le altre pagine partono dall'inizio (`withInMemoryScrolling`).
+- **Menu "⋯" per riga** (CDK Menu) negli elenchi: Anteprima, Apri, Stampa. **Anteprima laterale** (CDK Dialog a destra):
+  stato, percorso, dati principali e allegati del documento senza lasciare l'elenco; la barra spaziatrice su una riga
+  apre l'anteprima.
+- **`httpResource`** per FAQ, note di rilascio, manuali e allegati: scheletro durante il caricamento e, in caso di errore,
+  un messaggio dentro il riquadro con "Riprova" (`app-errore-caricamento`) invece della sola finestra di errore.
+- **Allegati trascinabili**: zona di rilascio evidenziata, più file insieme, barra di avanzamento per file.
+- **`NgOptimizedImage`** per banner e loghi (dimensioni dichiarate, il banner arriva per primo).
+- **Date relative nella cronologia** ("3 giorni fa", data completa nel suggerimento) con `Intl.RelativeTimeFormat`.
+- **Select con ricerca**: il testo cercato è evidenziato nelle voci, "Nessun risultato per …" quando non trova nulla.
+  Non è stata riscritta con `@angular/aria`: il pacchetto è ancora in anteprima per sviluppatori e la select attuale
+  segue già lo schema combobox/listbox ARIA.
+- **Parametri della pagina** (`ParametriRottaService`): letti dalla rotta attiva del router e non più salvati nel
+  controllo di accesso; con più cambi di indirizzo ravvicinati il documento poteva aprirsi come "nuovo".
+
+### Componenti di Bootstrap Italia nella struttura della pagina
+- **Briciole di pane** (`app-briciole`, componente "Breadcrumb"): sotto l'intestazione su ogni pagina tranne home, login
+  ed errori. Home / elenco / documento / pagina: un documento sta sotto il suo elenco, mezzi, anticipo e dettagli di spesa
+  sotto elenco e documento (`shared/briciole/briciole.ts`). L'ultima voce e' il titolo mostrato dalla pagina
+  (`TitoloPaginaService.pagina`), con `aria-current="page"`.
+- **Piede completo** ("Footer"): marchio, colonne "Missioni" (nuovo ordine, nuovo rimborso, elenchi) e "Supporto"
+  (manuali, FAQ, note di rilascio) per l'utente collegato, note legali.
+- **Torna su** (`app-torna-su`, "Back to top"): compare dopo 400 px di scorrimento, riporta all'inizio e mette il
+  fuoco sul contenuto; sopra la barra dei pulsanti nelle pagine che ce l'hanno.
+- **Callout** (`app-callout`): messaggio dell'amministratore in home ("Avviso") e motivo del respingimento di ordine,
+  rimborso e annullamenti ("Documento respinto").
+- **Badge**: numero dei filtri avanzati compilati negli elenchi.
+- Fogli di stile aggiunti a `_bootstrap-italia.scss`: breadcrumb, badge, callout, back-to-top (circa 1,7 KB compressi).
+
+### Meno file: template, stili, test
+- **Stili dei componenti condivisi** (`shared/`, `core/ui/`): un solo foglio globale, `styles/componenti.scss`, con un
+  blocco per componente. Il selettore di ogni blocco, `:is(app-nome, [data-componente])`, pesa quanto l'attributo che
+  Angular aggiunge agli stili di componente, quindi le regole vincono su Bootstrap Italia negli stessi casi di prima.
+  Le card delle sezioni (prima `shared/elenco/sezione.scss`, copiato in 23 componenti) stanno qui una volta sola.
+  Restano in un foglio del componente solo gli stili grandi (tabella degli elenchi, menu, intestazione del documento,
+  indice delle sezioni, scheletro, allegati) e quelli delle pagine (`features/`).
+- **Stili delle pagine**: mai nel `.ts`. I componenti piccoli della stessa cartella condividono un foglio
+  (`ordine-missione/pagina/riquadri-ordine.scss`; configurazione, log e metriche in `amministrazione.scss`, l'anticipo in
+  `mezzo-ordine.scss`); in un foglio condiviso `:host` si scrive `:host(app-nome)`. Un componente che ha solo
+  `display: block` usa `host: { class: 'd-block' }`.
+- **Template**: nel `.ts` fino a 20 righe (come suggerisce la guida di Angular), altrimenti in un `.html`.
+- **Funzioni piccole accorpate**: `shared/form/campi.ts` (primoErrore, numeroDa), `core/formato/formato.ts` (importi,
+  evidenziazione), `core/date/date.ts` (data del server, tempo relativo), `core/auth/interceptors.ts` (intestazione
+  X-Requested-With e gestione di 401/403); l'interfaccia `Faq` sta nel componente delle FAQ.
+- **Test unitari**: un file `.spec.ts` per cartella (28 invece di 45), stessi 189 test.
+- Il confronto delle schermate prima/dopo (`npm run schermate`, 34 pagine e stati, compresi amministrazione, mezzi e
+  anticipo) non mostra differenze; il peso totale di JavaScript e CSS cala di 14 KB (6 KB compressi), quello iniziale
+  sale di 1,5 KB compressi perche' gli stili condivisi arrivano con il foglio globale invece che con le pagine.
+
+### Autorizzazioni aggiuntive: allegati e spostamenti
+Nei mezzi di trasporto e nella richiesta di anticipo spostamenti e allegati si salvano subito sul server: aggiungerli
+o eliminarli non conta come modifica e "Chiudi" esce senza "Esci senza salvare". La parte e' segnata con
+l'attributo `data-salvato-subito`, che `ModificheService` salta; `app-allegati-ordine` lo mette da solo con
+`[segnaModifiche]="false"`. Nell'ordine, nel rimborso e negli annullamenti gli allegati contano ancora.
+Nella configurazione il titolo "Messaggio da Mettere in Home" fa da etichetta del campo (senza una seconda scritta).
 
 ## Signal forms
 I moduli usano i **signal forms** di Angular 22 (`@angular/forms/signals`) al posto di `ngModel`, `FormsModule`,
@@ -398,14 +529,14 @@ protected readonly modulo = form(this.valori, (campi) => {          // le regole
   si dichiarano nello schema. Sull'elemento con `[formField]` Angular vieta `required`, `name`, `maxlength`, `disabled`:
   li imposta da solo dalle regole (per esempio `maxLength` mette l'attributo `maxlength`, quindi il campo continua a
   non accettare caratteri in più).
-- **Messaggi di errore.** `primoErrore(campo)` (`shared/form/errori.ts`) dà il tipo del primo errore (`required`,
+- **Messaggi di errore.** `primoErrore(campo)` (`shared/form/campi.ts`) dà il tipo del primo errore (`required`,
   `minLength`, `maxLength`, `pattern`, `email`, …) da usare in uno `@switch`. Come prima, i messaggi compaiono dopo
   che il campo è stato toccato, oppure tutti insieme al primo invio di un form non valido.
 - **Valori caricati dal server.** `modulo().reset(valori)` sostituisce i valori e azzera lo stato "toccato" (nuovo
   dipendente, dati appena letti); `this.valori.set(…)` cambia solo i valori.
 - **Azioni legate a un campo.** Dove a un campo segue un'altra azione (ricerca per targa, nuova ricerca di date) il
   valore si legge dall'evento del template (`(input)` o `(change)`), così non si dipende dall'ordine con cui il
-  campo aggiorna il modello. Per i numeri c'è `numeroDa(evento)` (`shared/form/eventi.ts`).
+  campo aggiorna il modello. Per i numeri c'è `numeroDa(evento)` (`shared/form/campi.ts`).
 - **Righe modificate in linea** (auto propria, spostamenti dei mezzi, dettagli di spesa): ogni riga in modifica ha il proprio form, creato con
   `form(valori, schema, { injector })`. "Annulla" scarta il form, quindi la riga torna ai valori salvati. Per i
   dettagli di spesa `features/dettagli-spesa/editor-dettaglio.ts` crea bozza e form della riga e converte i testi:
@@ -427,11 +558,37 @@ protected readonly modulo = form(this.valori, (campi) => {          // le regole
 Tutte le pagine usano i signal forms: nel progetto non ci sono più `ngModel`, `FormsModule` né `ReactiveFormsModule`.
 
 ## Rotte, autenticazione e sessione
-- Pagine caricate a richiesta (`loadComponent`): nel bundle iniziale restano shell e login (anche la home è
-  caricata a richiesta); le altre pagine sono
+- Pagine caricate a richiesta (`loadComponent`): nel bundle iniziale resta solo la shell (intestazione, menu, servizi);
+  tutte le pagine, login e home compresi, sono
   file separati che il router scarica in background subito dopo l'avvio (`withPreloading(PreloadAllModules)`), quindi
-  la navigazione resta immediata. Bundle iniziale da 1,85 MB a 0,82 MB (~184 KB compressi) con la home
-  a richiesta; i limiti in `angular.json` (avviso a 900 KB, errore a 1 MB) fanno fallire la build se cresce troppo.
+  la navigazione resta immediata. Con il login a richiesta anche Angular Forms e i componenti dei campi escono dal
+  bundle iniziale: 513 KB (~131 KB compressi; erano 578 KB con il login dentro, 1,85 MB prima della migrazione).
+  I limiti in `angular.json` (avviso a 900 KB, errore a 1 MB) fanno fallire la build se cresce troppo.
+- **Taxi, auto a noleggio e auto propria sono una sola pagina** (`MezzoOrdineComponent`, `app-mezzo-ordine`): le tre
+  rotte caricano lo stesso file e passano il mezzo in `data.mezzo` (quarto argomento di `rotta()`); campi, testi e
+  indirizzi di ciascun mezzo sono in `CONFIG_MEZZI` (`mezzo-config.ts`). Prima erano tre componenti con lo stesso
+  template, compilato tre volte (3 file da 17,6 KB); ora un file solo. L'attributo `data-mezzo` sull'elemento dice
+  quale mezzo e' aperto (lo usano i test).
+  Tutte le spunte dei motivi, comprese urgenza e trasporto dell'auto propria, si abilitano solo con "Modifica" (prima
+  quelle due erano sempre attive). "Chiudi" torna sempre indietro (le modifiche non salvate le chiede la guardia); solo
+  una richiesta appena inserita e ancora senza spostamenti chiede di aggiungerne almeno uno. Prima una richiesta gia'
+  salvata senza spostamenti dava l'errore anche senza nessuna modifica e non si poteva uscire.
+- **Traduzioni**: tolte da `i18n/it.json` ed `en.json` le chiavi che nessuna pagina usa (165 e 166: pagine della
+  vecchia applicazione mai migrate come helpdesk, sessioni, tracker e attivazione, segnaposto dei campi, messaggi di
+  validazione e pulsanti non piu' presenti). Restano le chiavi composte nel codice: `missione.form.*` (stati del flusso,
+  anche quelli scelti dal server), `health.*`, `ordinamento.*` e i testi dei mezzi (`config.i18n + '.title'`, ...).
+  I file sono riscritti con la stessa formattazione (4 spazi).
+- **Ordine e rimborso: codice comune in un posto solo.** Le voci delle select della parte contabile (CdS, UO, CdR,
+  GAE, voci, nazioni, CdS e UO di competenza) sono in `CatenaContabile.opz` e i template le leggono da `contabile.opz.*`;
+  il cambio del CdS di competenza e' `CatenaContabile.cambiaCdsCompetenza()`. Le voci di modalita' di pagamento e
+  conto sono `opzioneModalitaPagamento` / `opzioneBanca` (`mandato-anticipo.ts`); "l'utente valida per la UO" e'
+  `validaPerUo()` (`annullamento-base.ts`, usata anche dall'annullamento dell'ordine). Tolto `run()`, ripetuto in
+  cinque file per far rientrare le promesse nella zona di Angular: senza zone.js non serve, si usa `.then()`.
+- **Elenco ordini ed elenco rimborsi: parti comuni in `ElencoMissioniBase`** (`features/elenchi/elenco-missioni.ts`,
+  sopra `ElencoBase`): stato della riga (respinto), colonne iniziali della tabella (anno, numero, data, utente, stato,
+  destinazione, oggetto) e date della missione, stampa ed esportazione Excel con le colonne comuni. Ogni elenco
+  dichiara solo i suoi testi (`testi`) e le colonne proprie (anticipo per gli ordini, ordine per i rimborsi).
+  Colonne, file e titoli restano gli stessi; un test controlla le intestazioni dell'Excel dei rimborsi.
 - Ogni percorso è confrontato con la stessa espressione regolare di ngRoute e nello stesso ordine
   (`core/routing/rotte.ts`): la stessa URL apre la stessa pagina con gli stessi parametri (percorso + query).
 - Come ngRoute, la pagina si ricrea quando cambiano i parametri; l'URL si aggiorna subito (`urlUpdateStrategy: 'eager'`).
@@ -525,25 +682,33 @@ Tutte le pagine usano i signal forms: nel progetto non ci sono più `ngModel`, `
   resta com'è. Se il manuale cambia, si aggiorna `faq.json` e si ricarica con Gestione → Aggiorna Configurazione
   (se in produzione il file è esterno, va aggiornato quello).
   La pagina: ricerca nel testo (senza badare a maiuscole e accenti) con le parole evidenziate, filtro per capitolo con
-  il numero di domande, "Apri tutte" / "Chiudi tutte", conteggio dei risultati, rimando ai Manuali; su telefono le
-  domande lunghe vanno a capo.
-- Accessibilità (WCAG 2.1 AA, controllata con axe-core su login, home, elenchi, ordine, rimborso, dettagli, mezzi):
-  lo zoom sul telefono è di nuovo consentito (`viewport` senza `maximum-scale`/`user-scalable=no`; i campi sono a 16px
-  sul telefono, così Safari non ingrandisce la pagina al tocco); link "Salta al contenuto" al primo Tab, che porta il
+  il numero di domande, "Apri tutte" / "Chiudi tutte", conteggio dei risultati, rimando ai Manuali.
+- Accessibilità (WCAG 2.1 AA, controllata con axe-core su tutte le pagine utente e sugli stati principali delle pagine di lavoro):
+  lo zoom è consentito (`viewport` senza `maximum-scale`/`user-scalable=no`); link "Salta al contenuto" al primo Tab, che porta il
   fuoco sulla pagina (`<main id="contenuto">`); anello di fuoco di Bootstrap Italia su collegamenti e
   pulsanti e riga blu di 2px sui campi, visibili solo da tastiera; piede con contrasto adeguato (prima `#999`, 2,8:1);
   il nastro "Development" è nascosto ai lettori di schermo.
-- Telefono, pagine di lavoro (ordine, rimborso, dettagli spese, taxi, auto propria, noleggio): pulsanti del piede a
-  tutta larghezza su due colonne e alti 44px, "Chiudi" da solo sulla prima riga; le richieste aggiuntive dell'ordine
-  (anticipo, auto propria, taxi, noleggio) una per riga con il testo che va a capo; niente nastro "Development" sopra
-  il titolo; piede con i margini. Nessuna pagina scorre in orizzontale.
-- Telefono (larghezza fino a 599 px): gli elenchi diventano schede "etichetta: valore" (la riga apre il documento come
-  prima; l'ordinamento per colonna resta sul desktop), la barra Stampa/Esporta Excel va a capo senza spezzare i pulsanti,
-  le informazioni anagrafiche sono in una colonna con etichette allineate, le etichette dei campi con icona non passano
-  sotto l'icona, le tabelle larghe (auto propria, spostamenti) scorrono dentro la sezione. Sul desktop cambia solo il
-  colore del piede (contrasto).
+- Accessibilità, seconda parte:
+  - **Titolo della finestra per ogni pagina** (WCAG 2.4.2): `TitoloPaginaService` (`core/ui`, creato all'avvio in
+    `app.config.ts`) usa il primo titolo h1/h2 dentro `<main>`, gia' tradotto e con nomi e numeri ("Auto di Rossi
+    Mario - Missioni"); in home "Home - Missioni". Segue i cambi del testo (dati caricati dopo, cambio di lingua). Le
+    note di rilascio hanno ora il loro titolo ("Note di rilascio").
+  - **Annunci ai lettori di schermo** (`AnnunciService`, regione aria-live di CDK): dopo una navigazione si annuncia il
+    nome della pagina; dopo una ricerca negli elenchi il numero dei risultati ("2 risultati", "Nessun risultato"). Un
+    messaggio che arriva mentre il titolo della pagina e' in attesa si annuncia insieme ("Elenco ordini di missione. 2
+    risultati"). Esiti dei salvataggi (notifiche), errori (finestre e riepilogo) e stato del salvataggio avevano gia' la
+    loro regione `aria-live`/`role`.
+  - **Fuoco non coperto** (WCAG 2.4.11): nelle pagine con la barra dei pulsanti fissa in fondo (ordine, rimborso,
+    mezzi, anticipo) `scroll-padding-bottom` lascia lo spazio della barra, cosi' il campo raggiunto con Tab non le
+    finisce sotto (`aspetto.scss`).
+  - **Controlli automatici** (`e2e/accessibilita.spec.ts`): axe anche su ordine nuovo, ordine con il riepilogo degli
+    errori, ordine in sola lettura, rimborso salvato, dettagli spese del rimborso, elenco con filtri avanzati e filtri
+    attivi, annullamento rimborso, cambio password e finestra "Esci senza salvare"; un test passa con Tab ordine,
+    elenco, taxi e dettagli e controlla che ogni elemento cambi aspetto col fuoco (lo facevano gia' tutti, compresi
+    caselle, select con ricerca, date e indice delle sezioni); un altro che il campo con il fuoco non sia coperto dalla
+    barra fissa.
 - Icone SVG di Bootstrap Italia al posto di glyphicon e Font Awesome in menu, pulsanti, campi, elenchi e messaggi.
-- Tutte le pagine con Bootstrap Italia: intestazione con menu a tendina (su telefono pannello laterale), finestre dei
+- Tutte le pagine con Bootstrap Italia: intestazione con menu a tendina (sotto 992px di finestra pannello laterale), finestre dei
   messaggi (modale), campi, select e date native, tabelle con ordinamento e paginazione, banner intero in home e sopra il login.
 - Ordine: "Chiudi" sempre in basso a sinistra; CUP, note, presidenza e spese presunte in sola lettura fuori dallo stato
   *Inserito*; dettagli spese presunte solo consultabili fuori da *Inserito*; pulsanti dei mezzi incompatibili disabilitati davvero.
@@ -562,15 +727,26 @@ Tutte le pagine usano i signal forms: nel progetto non ci sono più `ngModel`, `
   chiamavano funzioni inesistenti.
 
 ## Test
-`npm run build && PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run e2e -- --trace off`
-22 file in `e2e/` (148 test): avvio, login/menu/lingua (compreso il menu SSO del CNR con Keycloak, simulato),
+`npm run build && PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run e2e -- --trace off`, oppure `npm run verifica`
+per lint, test unitari, tipi degli e2e, build ed e2e in un solo comando.
+25 file in `e2e/` (172 test, circa 2 minuti; i test girano con `reducedMotion: 'reduce'`, tranne `movimento.spec.ts`): avvio, login/menu/lingua (compreso il menu SSO del CNR con Keycloak, simulato),
 rotte e sessione, home, elenchi, ordine, mezzi, rimborso, dettagli spese, annullamenti, anagrafiche, amministrazione,
-account (impostazioni, password, registrazione), servizi comuni, dipendenti, telefono, accessibilità (axe-core e tastiera), librerie (ExcelJS a richiesta con
+account (impostazioni, password, registrazione), servizi comuni, dipendenti, accessibilità (axe-core e tastiera), librerie (ExcelJS a richiesta con
 verifica del file xlsx, marked, swagger-ui 5 con token e avviso senza `/v3/api-docs`, plugin Bootstrap), prestazioni, inglese e FAQ
 (tabella con 600 ordini, chiamate SIGLA al massimo 4 insieme, cache dopo F5, traduzioni complete, ricerca nelle FAQ). I servizi si raggiungono con
 `window.missioni.get('ProxyService' | 'Session' | 'sessione' | 'ui' | 'Router' | …)`.
 
-Le schermate delle pagine principali (1280 e 390 px) non fanno parte degli e2e: `npm run schermate`
+Snellimento degli e2e (da 194 a 162 test, da circa 2 min 50 s a 2 min, con la stessa copertura):
+- accessibilità: i controlli axe sono raggruppati (una pagina dopo l'altra nella stessa sessione, con l'elenco di
+  tutti i problemi trovati) invece di un test per pagina, e senza attese fisse;
+- doppioni accorpati: impostazioni, password e registrazione (`account.spec.ts`, prima anche in `amministrazione.spec.ts`),
+  Disconnetti (`rotte-autenticazione.spec.ts`), pulsante del login (`login-menu.spec.ts`), F5 e sessione scaduta
+  (`rotte-autenticazione.spec.ts`), note di rilascio (`librerie.spec.ts`), FAQ e redirect al login (tolti da `smoke.spec.ts`,
+  già coperti altrove), pagine principali senza errori in un solo test.
+Correzione trovata così: la barra di avanzamento senza etichetta ora ha il nome "Caricamento in corso" per i lettori di schermo
+(regola axe `aria-progressbar-name`).
+
+Le schermate delle pagine principali (1280 px) non fanno parte degli e2e: `npm run schermate`
 (script `scripts/schermate/schermate.spec.ts`, configurazione `playwright.schermate.config.ts`) le salva in
 `target/schermate`, oppure nella cartella indicata con `SHOTS=/percorso/cartella`.
 Le schermate sono state confrontate prima/dopo l'ultima tranche: identiche al pixel.
@@ -598,7 +774,7 @@ test), perché dipendono da servizi esterni che qui non si raggiungono. Per ognu
 |---|---|---|---|---|
 | 1 | Login con utente e password | `#/login`, credenziali vere | home, nome in alto, menu per ruolo | form, errore credenziali, ritorno alla pagina richiesta |
 | 2 | Login Keycloak | profilo con `keycloakEnabled`, aprire `/` | redirect a `/sso/login`, ritorno in home senza form | form nascosta, flusso `current-account` |
-| 3 | Menu SSO del CNR | dopo il punto 2 | pulsanti "app" e "utente" nella barra di navigazione (sotto 992px nella fascia slim), popover che si apre | stub con popover Bootstrap: aggancio a `#navbar-collapse > ul` e apertura |
+| 3 | Menu SSO del CNR | dopo il punto 2 | pulsanti "app" e "utente" nella barra di navigazione, popover che si apre | stub con popover Bootstrap: aggancio a `#navbar-collapse > ul` e apertura |
 | 4 | Logout Keycloak | menu utente SSO → esci | `/sso/logout` | logout locale |
 | 5 | Upload allegati | ordine, dettaglio rimborso, annullamento rimborso: "Aggiungi allegato" | file nell'elenco, scaricabile | URL e parametri della chiamata |
 | 6 | Stampe e zip | elenco ordini → stampa; ordine → "Scarica" | PDF e zip si aprono | niente `token` nell'URL di stampa e zip (cookie) |
@@ -606,7 +782,6 @@ test), perché dipendono da servizi esterni che qui non si raggiungono. Per ognu
 | 8 | swagger-ui | menu Admin → API | elenco delle API da `/v3/api-docs` (springdoc); "Try it out" autenticato | v3, avviso se manca, header `Authorization` |
 | 8b | Amministrazione | da admin: Metrics, Health, Configuration, Logs (cambio livello), Audits dopo un login | dati del server in tutte le pagine | conversione delle risposte di `/management/*` |
 | 9 | Note di rilascio | home → link alla versione | testo formattato come prima | titoli, grassetto, elenchi |
-| 10 | Telefono vero | iPhone e Android, ordine e rimborso | niente scorrimento orizzontale, zoom possibile | larghezza 390 px su tutte le pagine |
 | 11 | Velocità | UO con molti dipendenti: scegliere la UO, poi F5 e di nuovo la UO; elenco con molti ordini → Excel | la seconda volta l'elenco è immediato; tabella ed export rapidi | 600 righe, coda SIGLA, cache, precaricamento ExcelJS |
 | 12 | Inglese e FAQ | menu Lingua → English; pagina FAQ | menu ed elenchi in inglese; 47 FAQ del manuale per capitolo, con § | traduzioni complete, ricerca e categorie |
 | 13 | Build Maven | `mvn -Pprod package` | war con `target/www` | `npm run build` |

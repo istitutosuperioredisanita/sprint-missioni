@@ -80,6 +80,8 @@
               "src/main/webapp/app/styles/stili-base.scss",
               "src/main/webapp/app/styles/tema.scss",
               "src/main/webapp/app/styles/aspetto.scss",
+              "src/main/webapp/app/styles/movimento.scss",
+              "src/main/webapp/app/styles/componenti.scss",
               {
                 "bundleName": "sso-cnr",
                 "input": "src/main/webapp/app/styles/sso-cnr.scss",

@@ -17,16 +17,43 @@ input:-webkit-autofill {
   background-color: #fff !important;
   color: #fff !important;
 }
-.sso-cnr-menu {
-  display: flex;
-  border: none;
-  margin-top: unset;
-  margin-bottom: unset;
-  background-color: unset !important;
-}
 h2[class*="color-tipo-"] {
   display: table;
   margin-left: auto;
   margin-right: auto;
   padding: 0 4px;
+}
+
+// Pulsante che ha avviato l'operazione in corso (PulsanteInCorsoService): rotella al posto dell'icona,
+// niente altri clic finche' l'operazione non finisce.
+.btn.in-corso {
+  pointer-events: none;
+  cursor: progress;
+}
+.btn.in-corso > app-icona,
+.btn.in-corso > .icon {
+  display: none;
+}
+.btn.in-corso::before {
+  content: '';
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -2px;
+  animation: pulsante-in-corso 0.7s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn.in-corso::before {
+    animation-duration: 2s;
+  }
+}
+@keyframes pulsante-in-corso {
+  to {
+    transform: rotate(360deg);
+  }
 }

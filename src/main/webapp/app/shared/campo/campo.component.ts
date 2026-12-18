@@ -25,75 +25,7 @@ export const nuovoIdCampo = (prefisso = 'campo') => `${prefisso}-${prossimoId++}
     '[class.campo--errore]': 'inErrore()',
     '[class.campo--disabilitato]': 'disabilitato()',
   },
-  template: `
-    @if (etichetta()) {
-      <label class="active campo__etichetta" [attr.for]="idControllo()" [id]="idEtichetta">{{ etichetta() }}</label>
-    }
-    <div class="campo__riga">
-      <ng-content select="[campoPrima]" />
-      <ng-content />
-      <ng-content select="[campoDopo]" />
-    </div>
-    <div class="campo__aiuto" [id]="idAiuto" [class.campo__nascosto]="inErrore()">
-      <ng-content select="[campoAiuto]" />
-    </div>
-    <!-- gli errori entrano nella pagina solo quando vanno mostrati (come mat-error): lettori di schermo e test non
-         trovano messaggi nascosti -->
-    <div class="campo__errori" [id]="idErrori" aria-live="polite">
-      @if (mostraErrori()) {
-        <ng-content select="[campoErrore]" />
-      }
-      @if (errore()) {
-        <span>{{ errore() }}</span>
-      }
-    </div>
-  `,
-  styles: `
-    :host {
-      display: block;
-      position: relative;
-      margin-bottom: 16px;
-    }
-    :host .campo__etichetta {
-      position: static;
-      display: block;
-      margin: 0 0 4px;
-      padding: 0;
-      font-size: 0.875rem;
-      line-height: 1.25rem;
-      font-weight: 600;
-      color: #1a1c20;
-      transform: none;
-      white-space: normal;
-      background: none;
-      width: auto;
-    }
-    .campo__riga {
-      position: relative;
-      display: flex;
-      align-items: stretch;
-    }
-    .campo__nascosto {
-      display: none;
-    }
-    .campo__aiuto,
-    .campo__errori {
-      margin-top: 4px;
-      font-size: 0.875rem;
-      line-height: 1.25rem;
-    }
-    .campo__aiuto:empty,
-    .campo__errori:empty {
-      display: none;
-    }
-    .campo__aiuto {
-      color: #5d7083;
-    }
-    .campo__errori {
-      color: #cc334d;
-      font-weight: 600;
-    }
-  `,
+  templateUrl: './campo.component.html',
 })
 export class CampoComponent {
   readonly etichetta = input<string | null | undefined>('');

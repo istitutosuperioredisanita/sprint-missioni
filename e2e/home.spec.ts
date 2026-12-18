@@ -156,21 +156,6 @@ test('home: l\'utente che opera per altre UO sceglie la UO e vede utente e UO de
   expect(errors).toEqual([]);
 });
 
-test('login ridisegnato: il pulsante si abilita con utente e password', async ({ page }) => {
-  await mockBackend(page);
-  await page.goto('/#/');
-  await expect.poll(() => page.evaluate(() => location.hash)).toContain('#/login');
-  const pulsante = page.locator('.login button[type="submit"]');
-  await expect(page.locator('.login__titolo')).toBeVisible();
-  await expect(pulsante).toBeDisabled();
-  await page.locator('#username').fill('mario.rossi');
-  await expect(pulsante).toBeDisabled();
-  await page.locator('#password').fill('password');
-  await expect(pulsante).toBeEnabled();
-  await pulsante.click();
-  await expect(page.locator('app-home')).toHaveCount(1);
-});
-
 test('home: i riquadri compaiono tutti insieme, con la barra di avanzamento durante la ricerca', async ({ page }) => {
   // data di inserimento come la manda il server ("gg/mm/aaaa"), con giorno > 12
   const dati = { ...HOME, ordini: [doc(2, 'C', { dataInserimento: '28/11/2026' }), doc(5, 'C', { dataInserimento: '03/12/2026' }), ...HOME.ordini.slice(2)] };
@@ -186,7 +171,10 @@ test('home: i riquadri compaiono tutti insieme, con la barra di avanzamento dura
   await expect(home.getByTestId('home-attesa')).toBeVisible();
   await expect(home.locator('app-barra-avanzamento')).toHaveAttribute('data-modo', 'determinate');
   await expect(home.locator('[data-testid^="riquadro-"]')).toHaveCount(0);
+  // durante l'attesa la forma dei riquadri in arrivo
+  await expect(home.getByTestId('home-in-caricamento')).toBeVisible();
   await expect(home.getByTestId('home-attesa')).toHaveCount(0);
+  await expect(home.getByTestId('home-in-caricamento')).toHaveCount(0);
   await expect(home.locator('[data-testid^="riquadro-"]').first()).toBeVisible();
   await expect(home.locator('td.col-data', { hasText: '28/11/2026' })).toHaveCount(1);
   await expect(home.locator('td.col-data', { hasText: '03/12/2026' })).toHaveCount(1);

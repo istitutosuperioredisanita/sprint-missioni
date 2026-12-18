@@ -231,7 +231,7 @@ test('rimborso: inserimento con data, tipo pasto, indennità km e spunte', async
 
   // pasto: compare il tipo di pasto con il limite di spesa
   await scegli(n.getByTestId('tipo-spesa'), 'Pasto');
-  await scegli(n.getByTestId('tipo-pasto'), /CENA\s+-\s+Limite di Spesa: €\s+44.26/);
+  await scegli(n.getByTestId('tipo-pasto'), /CENA - Limite di spesa: 44,26\s€/);
   expect(await proxyCalls(page)).toContainEqual(['tipiPasto', 52, '21/11/2026', 1]);
 
   // indennita' km: importo calcolato dai km, spunte nascoste e tipo pasto azzerato

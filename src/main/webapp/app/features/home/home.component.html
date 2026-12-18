@@ -14,10 +14,9 @@
   </header>
 
   @if (message()) {
-    <div class="home__messaggio" role="status" data-testid="home-messaggio">
-      <app-icona class="home__messaggio-icona" nome="info" />
+    <app-callout tipo="note" [titolo]="'global.avviso' | translate" role="status" data-testid="home-messaggio">
       <div [innerHTML]="message()"></div>
-    </div>
+    </app-callout>
   }
 
   <!-- UO su cui lavora l'utente che opera per conto di altre UO -->
@@ -40,6 +39,7 @@
       <span>{{ 'main.wait' | translate }} ({{ ricercheFinite() }}/4)</span>
       <app-barra-avanzamento [valore]="avanzamento()" [etichetta]="'main.wait' | translate" />
     </div>
+    <app-scheletro tipo="riquadri" [righe]="4" data-testid="home-in-caricamento" />
   }
 
   @if (flussiRegolari()) {

@@ -15,17 +15,8 @@ let prossimoId = 0;
     '[class.bs-tooltip-bottom]': "lato() === 'sotto'",
     '[id]': 'id',
   },
-  template: `<div class="tooltip-arrow"></div><div class="tooltip-inner">{{ testo() }}</div>`,
-  styles: `
-    :host {
-      position: relative;
-      display: block;
-      pointer-events: none;
-    }
-    .tooltip-arrow {
-      left: 50%;
-      transform: translateX(-50%);
-    }
+  template: `
+    <div class="tooltip-arrow"></div><div class="tooltip-inner">{{ testo() }}</div>
   `,
 })
 export class TooltipRiquadroComponent {

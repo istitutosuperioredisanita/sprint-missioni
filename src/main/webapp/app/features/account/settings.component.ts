@@ -3,7 +3,7 @@ import { FormField, FormRoot, email, form, maxLength, minLength, required } from
 import { HttpErrorResponse } from '@angular/common/http';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { primoErrore } from '../../shared/form/errori';
+import { primoErrore } from '../../shared/form/campi';
 import { SessioneAppService } from '../../core/sessione/sessione-app.service';
 import { AccountService, DatiAccount, messaggioErrore } from './account.service';
 import { IconaComponent } from '../../shared/icona/icona.component';
@@ -19,72 +19,8 @@ import { ModificheService } from '../../core/routing/modifiche-non-salvate';
   selector: 'app-settings',
   imports: [IconaComponent, FormField, FormRoot, ...CAMPI, TracciaModificheDirective, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrls: ['../../shared/elenco/sezione.scss', './account.scss'],
-  template: `
-    <section class="account" appTracciaModifiche>
-      <h2 class="account__titolo">{{ 'settings.title' | translate: { username: login() } }}</h2>
-      @if (success()) {
-        <p class="account__esito account__esito--ok" role="status" data-testid="esito-ok">{{ 'settings.messages.success' | translate }}</p>
-      }
-      @if (errorEmailExists()) {
-        <p class="account__esito account__esito--ko" role="alert" data-testid="esito-email">{{ 'settings.messages.error.emailexists' | translate }}</p>
-      }
-      @if (error()) {
-        <p class="account__esito account__esito--ko" role="alert" data-testid="esito-ko">{{ 'settings.messages.error.fail' | translate }}</p>
-      }
-      <section class="sezione sezione--anagrafica">
-        <form class="account__form" [formRoot]="modulo">
-          <div class="account__riga">
-            <app-campo [etichetta]="'settings.form.firstname' | translate" [campo]="modulo.firstName">
-              <input appCampo [formField]="modulo.firstName" [placeholder]="'settings.form.firstname.placeholder' | translate" data-testid="firstName" />
-              @switch (primoErrore(modulo.firstName)) {
-                @case ('required') {
-                  <span campoErrore>{{ 'settings.messages.validate.firstname.required' | translate }}</span>
-                }
-                @case ('maxLength') {
-                  <span campoErrore>{{ 'settings.messages.validate.firstname.maxlength' | translate }}</span>
-                }
-              }
-            </app-campo>
-            <app-campo [etichetta]="'settings.form.lastname' | translate" [campo]="modulo.lastName">
-              <input appCampo [formField]="modulo.lastName" [placeholder]="'settings.form.lastname.placeholder' | translate" data-testid="lastName" />
-              @switch (primoErrore(modulo.lastName)) {
-                @case ('required') {
-                  <span campoErrore>{{ 'settings.messages.validate.lastname.required' | translate }}</span>
-                }
-                @case ('maxLength') {
-                  <span campoErrore>{{ 'settings.messages.validate.lastname.maxlength' | translate }}</span>
-                }
-              }
-            </app-campo>
-          </div>
-          <app-campo [etichetta]="'global.form.email' | translate" [campo]="modulo.email">
-            <app-icona campoPrima class="icona" nome="mail" />
-            <input appCampo type="email" [formField]="modulo.email" [placeholder]="'global.form.email.placeholder' | translate" data-testid="email" />
-            @switch (primoErrore(modulo.email)) {
-              @case ('required') {
-                <span campoErrore>{{ 'global.messages.validate.email.required' | translate }}</span>
-              }
-              @case ('email') {
-                <span campoErrore>{{ 'global.messages.validate.email.invalid' | translate }}</span>
-              }
-              @case ('minLength') {
-                <span campoErrore>{{ 'global.messages.validate.email.minlength' | translate }}</span>
-              }
-              @case ('maxLength') {
-                <span campoErrore>{{ 'global.messages.validate.email.maxlength' | translate }}</span>
-              }
-            }
-          </app-campo>
-          <div class="account__azioni">
-            <button class="btn btn-primary btn-xs" type="submit" [disabled]="modulo().invalid()" data-testid="salva">
-              <app-icona class="icona" nome="save" />{{ 'settings.form.button' | translate }}
-            </button>
-          </div>
-        </form>
-      </section>
-    </section>
-  `,
+  styleUrl: './account.scss',
+  templateUrl: './settings.component.html',
 })
 export class SettingsComponent implements OnInit {
   private readonly service = inject(AccountService);

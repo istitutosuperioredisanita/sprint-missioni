@@ -128,9 +128,6 @@ mark {
   justify-content: center;
   padding: 24px 0;
 }
-.faq__state--error {
-  color: var(--tema-error, #cc334d);
-}
 .faq__vuoto {
   display: grid;
   justify-items: center;
@@ -155,16 +152,4 @@ mark {
   padding: 12px 16px;
   border-radius: 4px;
   background: var(--tema-surface-container, #f5f5f5);
-}
-/* Telefono: pulsanti a tutta larghezza, testata piu' compatta */
-@media (max-width: 599px) {
-  .faq__icona {
-    display: none;
-  }
-  .faq__azioni {
-    width: 100%;
-    button {
-      flex: 1;
-    }
-  }
 }

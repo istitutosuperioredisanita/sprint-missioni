@@ -19,6 +19,8 @@ import { dataFiltro, ElenchiService, OrdineMissione } from "./elenchi.service";
 import { IconaComponent } from "../../shared/icona/icona.component";
 import { FiltriAttiviComponent } from "./filtri-attivi.component";
 import { CAMPI } from '../../shared/campo';
+import { StatoVuotoComponent } from '../../shared/stato-vuoto/stato-vuoto.component';
+import { ScheletroComponent } from '../../shared/scheletro/scheletro.component';
 
 interface FiltriDefinitivi {
   anno: number | null;
@@ -44,7 +46,7 @@ function filtriDefinitiviIniziali(): FiltriDefinitivi {
  */
 @Component({
   selector: "app-ordini-da-rendere-definitivi",
-  imports: [
+  imports: [ScheletroComponent, StatoVuotoComponent, 
     IconaComponent,
     FormField,
     FormRoot,
@@ -57,7 +59,7 @@ function filtriDefinitiviIniziali(): FiltriDefinitivi {
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: "./ordini-da-rendere-definitivi.component.html",
-  styleUrls: ["../../shared/elenco/sezione.scss", "./elenchi.scss"],
+  styleUrl: "./elenchi.scss",
 })
 export class OrdiniDaRendereDefinitiviComponent extends ElencoBase<
   OrdineMissione,

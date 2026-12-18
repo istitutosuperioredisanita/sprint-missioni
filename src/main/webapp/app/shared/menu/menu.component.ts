@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, ViewEncapsulation, computed, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
+import { NgOptimizedImage } from '@angular/common';
 import { ConnectedPosition } from '@angular/cdk/overlay';
 import { NavigationEnd, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -16,16 +17,15 @@ const flag = (valore: unknown) => !!valore;
  * Intestazione di Bootstrap Italia con il menu dell'applicazione, amministrazione e lingua.
  * Le condizioni sulle voci arrivano dalla shell (app.component.ts): utente autenticato, isAuthorizedApp(),
  * isAuthorized(ROLE_ADMIN), account.abilitatoRendereDefinitivo e isUserNotKeycloak.
- * Il menu SSO (create-cnr-sso-menu.js, AuthService) aggiunge i suoi pulsanti a
- * '#navbar-collapse > ul' (barra di navigazione) o, sotto 992px, a '.sso-cnr-menu' (fascia slim): i due elementi restano.
+ * Il menu SSO (create-cnr-sso-menu.js, AuthService) aggiunge i suoi pulsanti a '#navbar-collapse > ul' (barra di navigazione).
  */
 @Component({
   selector: 'app-menu',
-  imports: [IconaComponent, CdkMenu, CdkMenuItem, CdkMenuTrigger, TranslatePipe],
+  imports: [IconaComponent, NgOptimizedImage, CdkMenu, CdkMenuItem, CdkMenuTrigger, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // i pannelli dei menu sono nell'overlay, fuori dal componente: gli stili non sono incapsulati
   encapsulation: ViewEncapsulation.None,
-  // Esc chiude il pannello laterale del menu su telefono
+  // Esc chiude il pannello laterale del menu (finestra piu' stretta di 992px)
   host: { '(document:keydown.escape)': 'chiudi()' },
   templateUrl: './menu.component.html',
   styleUrl: './menu.component.scss',

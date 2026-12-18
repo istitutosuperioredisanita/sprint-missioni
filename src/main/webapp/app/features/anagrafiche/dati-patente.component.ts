@@ -2,11 +2,11 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormField, FormRoot, form, maxLength, pattern, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { fromServerDate, toServerDate } from '../../core/date/date-server';
+import { fromServerDate, toServerDate } from '../../core/date/date';
 import { isApplicationError } from '../../core/http/app-error.interceptor';
 import { AccountUtente } from '../../core/modelli/modelli';
 import { UiService } from '../../core/ui/ui.service';
-import { primoErrore } from '../../shared/form/errori';
+import { primoErrore } from '../../shared/form/campi';
 import { UtenteLavoroComponent } from '../../shared/utente-lavoro/utente-lavoro.component';
 import { AnagraficheService, NUMERO_PATENTE_REGEX } from './anagrafiche.service';
 import { CaricamentoComponent } from '../../shared/caricamento/caricamento.component';

@@ -64,7 +64,7 @@ test('cambiando solo i parametri la pagina si ricrea (come ngRoute)', async ({ p
   expect(await page.evaluate(() => (document.querySelector('app-annullamento-rimborso') as any).__segno)).toBeUndefined();
 });
 
-test('ricaricando la pagina la sessione resta: cookie del login, account in ngStorage-account e menu', async ({ page }) => {
+test('ricaricando la pagina (F5) la sessione resta: cookie HttpOnly del login, account in ngStorage-account e menu; scaduta torna al login', async ({ page }) => {
   const errors = collectErrors(page);
   await mockBackend(page);
   await loginAndOpen(page, '/faq');
@@ -76,13 +76,24 @@ test('ricaricando la pagina la sessione resta: cookie del login, account in ngSt
     }))),
   });
   expect(await salvati()).toEqual({ cookie: TEST_TOKEN, scadenza: true, login: 'mario.rossi' });
+  // il token e' solo nel cookie HttpOnly (JavaScript non lo vede); in localStorage c'e' solo la scadenza
+  expect(await page.evaluate(() => document.cookie)).not.toContain(TEST_TOKEN);
+  expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain(TEST_TOKEN);
+  expect((await page.context().cookies()).find((c) => c.name === COOKIE_TOKEN)).toMatchObject({ httpOnly: true, sameSite: 'Strict' });
 
   await page.reload();
   await expect(page.locator('app-faq')).toHaveCount(1);
   await expect(page.locator('app-menu').getByTestId('menu-esci')).toBeVisible();
   expect(await page.evaluate(() => location.hash)).toBe('#/faq');
   expect(await salvati()).toEqual({ cookie: TEST_TOKEN, scadenza: true, login: 'mario.rossi' });
+  await page.waitForLoadState('networkidle');
+  expect(await page.evaluate(() => location.hash)).toBe('#/faq');
   expect(errors).toEqual([]);
+
+  // accesso scaduto: si torna al login
+  await page.evaluate(() => localStorage.setItem('accesso', JSON.stringify({ expires_at: Date.now() - 1000 })));
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => location.hash)).toContain('#/login');
 });
 
 test('lingua: scelta salvata nel cookie NG_TRANSLATE_LANG_KEY e letta all\'avvio', async ({ page, context }) => {
@@ -99,11 +110,21 @@ test('lingua: scelta salvata nel cookie NG_TRANSLATE_LANG_KEY e letta all\'avvio
   await expect(menu.getByTestId('menu-gestione')).toContainText('Gestione');
 });
 
-test('Disconnetti e indirizzo protetto: di nuovo il login, sessione e token cancellati', async ({ page }) => {
+test('Disconnetti e indirizzo protetto: di nuovo il login, sessione e token cancellati, solo voci pubbliche nel menu', async ({ page }) => {
+  const errors = collectErrors(page);
   await mockBackend(page);
   await loginAndOpen(page, '/');
-  await page.locator('app-menu').getByTestId('menu-esci').click();
+  const menu = page.locator('app-menu');
+  await expect(menu.getByTestId('menu-esci')).toContainText('Disconnetti');
+  const logout = page.waitForRequest((r) => r.url().endsWith('/api/logout'));
+  await menu.getByTestId('menu-esci').click();
+  await logout;
   await expect.poll(() => page.evaluate(() => location.hash)).toContain('#/login');
+  expect(await page.evaluate(() => localStorage.getItem('token'))).toBeNull();
+  // senza sessione restano solo le voci pubbliche
+  await expect(menu.getByTestId('menu-gestione')).toHaveCount(0);
+  await expect(menu.getByTestId('menu-lingua')).toBeVisible();
+  await expect(page.locator('#username')).toBeVisible();
   expect(
     await page.evaluate(() => ({ accesso: localStorage.getItem('accesso'), account: sessionStorage.getItem('ngStorage-account') })),
   ).toEqual({ accesso: null, account: 'null' });
@@ -111,5 +132,6 @@ test('Disconnetti e indirizzo protetto: di nuovo il login, sessione e token canc
   await expect.poll(async () => (await page.context().cookies()).some((c) => c.name === COOKIE_TOKEN)).toBe(false);
   await page.evaluate(() => (location.hash = '#/elenco-ordini-missione'));
   await expect.poll(() => page.evaluate(() => location.hash)).toContain('#/login');
-  await expect(page.locator('app-menu').getByTestId('menu-esci')).toHaveCount(0);
+  await expect(menu.getByTestId('menu-esci')).toHaveCount(0);
+  expect(errors).toEqual([]);
 });

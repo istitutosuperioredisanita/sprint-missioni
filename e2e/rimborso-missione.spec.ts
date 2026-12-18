@@ -159,8 +159,19 @@ test('rimborso in bozza: dati caricati, dettagli, cronologia, modifica, invio e 
   await expect(page.locator('.sezione [data-testid="chiudi"]')).toHaveCount(0);
   await expect(page.locator('.ordine__piede > :first-child')).toHaveAttribute('data-testid', 'chiudi');
 
+  // cronologia: quando, in parole ("3 giorni fa"), con la data completa nel suggerimento
+  const treGiorniFa = new Date(Date.now() - 3 * 86400000);
+  const iso = new Date(treGiorniFa.getTime() - treGiorniFa.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
+  await page.route(/\/api\/rest\/missioniRespinte\/history/, (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([{ dataInserimento: iso, translateStatoFlusso: 'respinto-uo', uidInsert: 'anna.bianchi', motivoRespingi: 'Manca la ricevuta' }]) }),
+  );
   await page.getByTestId('cronologia').click();
-  await expect(page.getByTestId('finestra-cronologia')).toBeVisible();
+  const quando = page.getByTestId('finestra-cronologia').getByTestId('cronologia-quando');
+  await expect(quando).toHaveText('3 giorni fa');
+  await expect(quando).toHaveAttribute('datetime', iso);
+  await quando.focus();
+  await expect(page.locator('.tooltip[role="tooltip"]')).toContainText(`${String(treGiorniFa.getDate()).padStart(2, '0')}/${String(treGiorniFa.getMonth() + 1).padStart(2, '0')}/${treGiorniFa.getFullYear()}`);
+  await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
 
   await page.getByTestId('spese-terzi-ricevute').locator('input').check();

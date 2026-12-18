@@ -15,26 +15,31 @@ import { InfoAccountComponent } from '../../../shared/info-account/info-account.
 import { IntervalloDateOraComponent } from '../../../shared/intervallo-date-ora/intervallo-date-ora.component';
 import { RicercaSelectComponent } from '../../../shared/ricerca-select/ricerca-select.component';
 import { UtenteLavoroComponent } from '../../../shared/utente-lavoro/utente-lavoro.component';
-import { formatoData, uoSpeciale } from '../../annullamenti/annullamento-base';
+import { formatoData, validaPerUo } from '../../annullamenti/annullamento-base';
 import { CronologiaOrdineComponent } from './cronologia.component';
 import { ImpegnoInfoComponent } from './impegno-info.component';
 import { AnticipoMandato, AzioneOrdine, dataPerServer, Ordine, OrdineForm, ordineForm, OrdineMissioneService } from './ordine-missione.service';
-import { numeroDa } from '../../../shared/form/eventi';
+import { numeroDa } from '../../../shared/form/campi';
 import { SiglaOrdineService } from './sigla-ordine.service';
 import { CatenaContabile } from './catena-contabile';
-import { MandatoAnticipoOrdine } from './mandato-anticipo';
+import { MandatoAnticipoOrdine, opzioneBanca, opzioneModalitaPagamento } from './mandato-anticipo';
 import { IconaComponent } from '../../../shared/icona/icona.component';
 import { CaricamentoComponent } from '../../../shared/caricamento/caricamento.component';
 import { SpuntaComponent } from '../../../shared/spunta/spunta.component';
 import { CAMPI } from '../../../shared/campo';
+import { StatoSalvataggioComponent } from '../../../shared/stato-salvataggio/stato-salvataggio.component';
 import { ModificheService } from '../../../core/routing/modifiche-non-salvate';
 import { TracciaModificheDirective } from '../../../shared/form/traccia-modifiche.directive';
+import { formattaEuro } from '../../../core/formato/formato';
+import { IndiceSezioniComponent, mancantiPerSezione, VoceIndice, mancantiVoce } from '../../../shared/indice-sezioni/indice-sezioni.component';
+import { ScheletroComponent } from '../../../shared/scheletro/scheletro.component';
 import {
   campiObbligatoriMancanti,
   erroreDi,
   perTestid,
   RiepilogoErroriComponent,
 } from '../../../shared/riepilogo-errori/riepilogo-errori.component';
+import { CalloutComponent } from '../../../shared/callout/callout.component';
 
 /** Elenchi di scelta di ProxyService (valueTipiMissione, valueLuoghiDiPartenza, ...). */
 const TIPI_MISSIONE = [
@@ -89,9 +94,15 @@ type Mezzo = keyof typeof MEZZI;
  * Ordine di missione (rotta '#/ordine-missione/:idMissione?/:validazione?').
  * Ricerche SIGLA a cascata (CdS, UO, CdR, GAE, voce), flussi di invio e di validazione.
  */
+/** Sezione della pagina di ciascun campo obbligatorio (indice delle sezioni). */
+const SEZIONI_ORDINE: Record<string, readonly string[]> = {
+  'sezione-dati': ['nazione', 'destinazione', 'oggetto', 'partenza', 'partenza-altro', 'data-inizio', 'data-fine', 'obbligo-rientro'].map(perTestid),
+  'sezione-spese': ['cds-spesa', 'uo-spesa', 'cdr-spesa', 'gae', 'importo-presunto'].map(perTestid),
+};
+
 @Component({
   selector: 'app-ordine-missione',
-  imports: [IconaComponent, IntestazioneDocumentoComponent, FormField,
+  imports: [CalloutComponent, ScheletroComponent, IndiceSezioniComponent, StatoSalvataggioComponent, IconaComponent, IntestazioneDocumentoComponent, FormField,
     SpuntaComponent,
     ...CAMPI,
     CaricamentoComponent,
@@ -109,7 +120,7 @@ type Mezzo = keyof typeof MEZZI;
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ordine-missione.component.html',
-  styleUrls: ['../../../shared/elenco/sezione.scss', './ordine-missione.component.scss'],
+  styleUrl: './ordine-missione.component.scss',
 })
 export class OrdineMissioneComponent implements OnInit {
   private readonly servizio = inject(OrdineMissioneService);
@@ -170,7 +181,7 @@ export class OrdineMissioneComponent implements OnInit {
 
   // --- elenchi
   /** Ricerche SIGLA a cascata della parte contabile (comuni con il rimborso). */
-  private readonly contabile = new CatenaContabile({
+  protected readonly contabile = new CatenaContabile({
     sigla: this.sigla,
     proxy: this.proxy,
     modello: () => this.modello(),
@@ -178,17 +189,6 @@ export class OrdineMissioneComponent implements OnInit {
     campoCds: 'cdsSpesa',
     dopoUoUnica: (uo) => this.impostaGestioneResponsabileGruppo(uo),
   });
-  readonly workingRestGae = this.contabile.workingRestGae;
-  readonly elencoCds = this.contabile.elencoCds;
-  readonly elencoCdsCompetenza = this.contabile.elencoCdsCompetenza;
-  readonly nazioni = this.contabile.nazioni;
-  readonly elencoUo = this.contabile.elencoUo;
-  /** null finche' non viene caricato (il campo si mostra solo con l'elenco valorizzato). */
-  readonly elencoUoCompetenza = this.contabile.elencoUoCompetenza;
-  readonly elencoCdr = this.contabile.elencoCdr;
-  readonly elencoModuli = this.contabile.elencoModuli;
-  readonly elencoGae = this.contabile.elencoGae;
-  readonly elencoVoci = this.contabile.elencoVoci;
   readonly elencoResponsabiliGruppo = signal<Persona[]>([]);
   readonly elencoOrdiniMissione = signal<Ordine[] | null>(null);
 
@@ -220,18 +220,6 @@ export class OrdineMissioneComponent implements OnInit {
   readonly bancheMandato = this.mandato.banche;
 
   // --- opzioni per i campi di ricerca
-  protected readonly opzCds = computed(() => this.elencoCds().map((c) => ({ valore: c.cd_proprio_unita, testo: `${c.cd_proprio_unita} ${c.ds_unita_organizzativa}` })));
-  protected readonly opzCdsCompetenza = computed(() =>
-    this.elencoCdsCompetenza().map((c) => ({ valore: c.cd_proprio_unita, testo: `${c.cd_proprio_unita} ${c.ds_unita_organizzativa}` })),
-  );
-  protected readonly opzNazioni = computed(() => this.nazioni().map((n) => ({ valore: n.pg_nazione, testo: n.ds_nazione })));
-  protected readonly opzUo = computed(() => this.elencoUo().map((u) => ({ valore: u.cd_unita_organizzativa, testo: `${u.cd_unita_organizzativa} ${u.ds_unita_organizzativa}` })));
-  protected readonly opzUoCompetenza = computed(() =>
-    (this.elencoUoCompetenza() ?? []).map((u) => ({ valore: u.cd_unita_organizzativa, testo: `${u.cd_unita_organizzativa} ${u.ds_unita_organizzativa}` })),
-  );
-  protected readonly opzCdr = computed(() => this.elencoCdr().map((c) => ({ valore: c.cd_centro_responsabilita, testo: `${c.cd_centro_responsabilita} ${c.ds_cdr}` })));
-  protected readonly opzGae = computed(() => this.elencoGae().map((g) => ({ valore: g.cd_linea_attivita, testo: `${g.cd_linea_attivita} ${g.ds_linea_attivita}` })));
-  protected readonly opzVoci = computed(() => this.elencoVoci().map((v) => ({ valore: v.cd_elemento_voce, testo: `${v.cd_elemento_voce} ${v.ds_elemento_voce}` })));
   protected readonly opzResponsabili = computed(() => this.elencoResponsabiliGruppo().map((p) => ({ valore: p.uid, testo: `${p.cognome} ${p.nome}` })));
   protected readonly opzDuplicabili = computed(() =>
     (this.elencoOrdiniMissione() ?? []).map((o) => ({
@@ -239,10 +227,8 @@ export class OrdineMissioneComponent implements OnInit {
       testo: `${o.anno} / ${o.numero} - Dal ${giorno(o.dataInizioMissione as string)} Al ${giorno(o.dataFineMissione as string)} - ${o.destinazione} - ${o.oggetto}`,
     })),
   );
-  protected readonly opzModPag = computed(() => this.modalitaPagamentosMandato().map((m) => ({ valore: m.cd_modalita_pag, testo: m.ds_modalita_pag })));
-  protected readonly opzBanche = computed(() =>
-    this.bancheMandato().map((b) => ({ valore: b.pg_banca, testo: `${b.ds_abicab} ${b.numero_conto} ${b.codice_iban}` })),
-  );
+  protected readonly opzModPag = computed(() => this.modalitaPagamentosMandato().map(opzioneModalitaPagamento));
+  protected readonly opzBanche = computed(() => this.bancheMandato().map(opzioneBanca));
 
   // --- condizioni della vista
   protected readonly missioneEstera = computed(() => this.modello().tipoMissione === 'E');
@@ -271,7 +257,7 @@ export class OrdineMissioneComponent implements OnInit {
   });
   protected readonly bloccatoGae = computed(() => {
     const m = this.modello();
-    return (!!this.validazione() && !!m.gae) || this.elencoGae().length === 0 || !m.cdrSpesa || !m.uoSpesa || this.disabilitaOrdineMissione();
+    return (!!this.validazione() && !!m.gae) || this.contabile.elencoGae().length === 0 || !m.cdrSpesa || !m.uoSpesa || this.disabilitaOrdineMissione();
   });
   protected readonly mostraResponsabile = computed(() => this.showResponsabile() && this.modello().missioneGratuita !== 'S');
   protected readonly intestazione = computed(() => {
@@ -325,7 +311,7 @@ export class OrdineMissioneComponent implements OnInit {
   protected readonly allegatiModificabili = computed(() => !this.disabilitaOrdineMissione() && (!this.validazione() || this.validazione() === 'N'));
   /** Etichetta e icona del pulsante di conferma (invio alla firma o alla validazione). */
   protected readonly confermaVaAValidazione = computed(() => this.utenteAbilitatoValidareUo() === 'N' && this.valida());
-  protected readonly totaleSpese = computed(() => (Number(this.modello().totaleSpesePresComplessivo) || 0).toLocaleString('it-IT', { style: 'currency', currency: 'EUR' }));
+  protected readonly totaleSpese = computed(() => formattaEuro(this.modello().totaleSpesePresComplessivo));
   protected readonly gaeCup = computed(() => this.modello().gae);
 
   // --- mandato
@@ -419,7 +405,7 @@ export class OrdineMissioneComponent implements OnInit {
     m['uid'] = a.login;
     this.versioneModello++;
     this.modello.set(ordineForm(m));
-    this.run(this.dateService.today(), (oggi) => {
+    void this.dateService.today().then((oggi) => {
       if (!oggi) return;
       this.oggi = oggi;
       this.modello.update((x) => ({ ...x, dataInserimento: oggi, anno: oggi.getFullYear() }));
@@ -448,7 +434,7 @@ export class OrdineMissioneComponent implements OnInit {
         this.accountModel.set(account);
         this.session.storageSet('accountWork', account);
       } else {
-        this.run(this.proxy.getPerson(model.uid!), (persona) => {
+        void this.proxy.getPerson(model.uid!).then((persona) => {
           if (persona) {
             this.accountModel.set(persona);
             this.session.storageSet('accountWork', persona);
@@ -628,8 +614,7 @@ export class OrdineMissioneComponent implements OnInit {
   }
 
   reloadCdsCompetenza(cds: string): void {
-    this.aggiorna({ uoCompetenza: null });
-    this.contabile.caricaUoCompetenza(this.anno, cds, null);
+    this.contabile.cambiaCdsCompetenza(this.anno, cds);
   }
 
   private impostaGestioneResponsabileGruppo(uo: string): void {
@@ -646,7 +631,7 @@ export class OrdineMissioneComponent implements OnInit {
 
   private getRestForResponsabileGruppo(uo: string): void {
     this.disableResponsabileGruppo.set(true);
-    this.run(this.proxy.getPersonsForCds(this.modello().cdsSpesa, uo, false, true), (persone) => {
+    void this.proxy.getPersonsForCds(this.modello().cdsSpesa, uo, false, true).then((persone) => {
       if (persone) {
         this.elencoResponsabiliGruppo.set(persone);
         this.disableResponsabileGruppo.set(false);
@@ -655,9 +640,7 @@ export class OrdineMissioneComponent implements OnInit {
   }
 
   private gestioneUtenteAbilitatoValidare(uo: string | null | undefined): void {
-    const trovata = uoSpeciale(this.session.account(), uo ?? undefined);
-    const abilitato = !!trovata?.some((u) => u.ordine_da_validare === 'S');
-    this.utenteAbilitatoValidareUo.set(abilitato ? 'S' : 'N');
+    this.utenteAbilitatoValidareUo.set(validaPerUo(this.session.account(), uo) ? 'S' : 'N');
   }
 
   private getDatiUo(uo: string | null | undefined): void {
@@ -670,7 +653,7 @@ export class OrdineMissioneComponent implements OnInit {
       this.ui.message('Questa opzione selezionata indica che la missione è per conto della presidenza del ISS');
       const voce = this.modello().voce;
       if (voce) {
-        const trovata = this.elencoVoci().some((v) => v.cd_elemento_voce === voce && v.fl_missioni_presidenza === true);
+        const trovata = this.contabile.elencoVoci().some((v) => v.cd_elemento_voce === voce && v.fl_missioni_presidenza === true);
         if (!trovata) this.aggiorna({ voce: '' });
       }
     }
@@ -752,10 +735,33 @@ export class OrdineMissioneComponent implements OnInit {
   }
 
   /** Campi obbligatori che l'utente puo' valorizzare in questa pagina (controlloDatiObbligatoriDaGUI sul server). */
-  private campiObbligatori() {
+  /** Voci dell'indice delle sezioni, con i campi obbligatori vuoti di ciascuna (solo se l'ordine si puo' modificare). */
+  /**
+   * Documento firmato: approvato e definitivo, anche se dopo e' stato annullato (l'annullamento parte sempre da un
+   * documento definitivo). Confermato o inviato in firma non basta: l'indice e' tutto in verde solo da qui in poi.
+   */
+  protected readonly documentoCompleto = computed(() => ['DEF', 'ANN', 'ANA', 'ANC'].includes(this.modello().stato ?? ''));
+
+  protected readonly vociIndice = computed<VoceIndice[]>(() => {
+    // i campi si contano in ogni stato: la spunta verde c'e' appena quelli obbligatori della sezione sono compilati.
+    // Nel documento non modificabile un campo vuoto non si puo' piu' correggere: niente conteggio, resta il punto grigio
+    const n = mancantiPerSezione(this.campiObbligatori(true), SEZIONI_ORDINE);
+    const modificabile = !this.bloccato();
+    const voci: VoceIndice[] = [
+      { id: 'sezione-dati', titolo: 'missione.form.box-dati', mancanti: mancantiVoce(n['sezione-dati'], modificabile) },
+      { id: 'sezione-spese', titolo: 'missione.form.box-dati-fin', mancanti: mancantiVoce(n['sezione-spese'], modificabile) },
+    ];
+    if (this.mostraSezioneMandato()) voci.push({ id: 'sezione-mandato', titolo: 'ordine-missione.mandato.titolo-mandato-anticipo' });
+    if (this.showEsisteOrdineMissione()) voci.push({ id: 'sezione-aggiuntive', titolo: 'missione.form.box-add-auth' });
+    if (this.modello().id) voci.push({ id: 'sezione-allegati', titolo: 'indice-sezioni.allegati' });
+    return voci;
+  });
+
+  /** Campi obbligatori vuoti. Con `ancheBloccati` si guardano anche nel documento non modificabile (indice delle sezioni). */
+  private campiObbligatori(ancheBloccati = false) {
     const m = this.modello();
     const t = (chiave: string) => this.translate.instant(chiave) as string;
-    const modificabile = !this.bloccato();
+    const modificabile = ancheBloccati || !this.bloccato();
     return campiObbligatoriMancanti(
       [
         { campo: perTestid('nazione'), etichetta: t('missione.form.nazione'), valore: m.nazione, attivo: modificabile && this.missioneEstera() },
@@ -774,7 +780,7 @@ export class OrdineMissioneComponent implements OnInit {
           campo: perTestid('importo-presunto'),
           etichetta: t('ordine-missione.form.importo-presunto'),
           valore: m.importoPresunto,
-          attivo: m.missioneGratuita !== 'S' && !this.disabilitaOrdineMissione() && !this.nonInserito(),
+          attivo: m.missioneGratuita !== 'S' && (ancheBloccati || !this.disabilitaOrdineMissione()) && !this.nonInserito(),
         },
       ],
       this.translate,
@@ -891,6 +897,7 @@ export class OrdineMissioneComponent implements OnInit {
         next: (valore) => {
           this.session.setRootValue('salvataggio', false);
           this.salvato();
+          this.modifiche.segnaSalvataggio(`ordine-${valore.id}`);
           this.sostituisciModello(valore);
           this.aggiorna({ utilizzoAutoPropria: autoPropria, richiestaAnticipo: anticipo });
           this.disabilitaOrdineMissione.set(this.impostaDisabilitaOrdineMissione());
@@ -903,6 +910,7 @@ export class OrdineMissioneComponent implements OnInit {
         next: (valore) => {
           this.session.setRootValue('salvataggio', false);
           this.salvato();
+          this.modifiche.segnaSalvataggio(`ordine-${valore.id}`);
           this.sostituisciModello(valore);
           this.inizializzaFormPerModifica();
           this.ui.ok_message('Ordine Missione salvata in bozza con successo');
@@ -967,10 +975,4 @@ export class OrdineMissioneComponent implements OnInit {
   salvaMandato(): void {
     this.mandato.salva();
   }
-
-  /** Le callback delle promesse rientrano nella zona di Angular per aggiornare i signal. */
-  private run<T>(promise: PromiseLike<T>, done: (value: T) => void): void {
-    promise.then((value) => done(value));
-  }
-
 }

@@ -34,8 +34,15 @@ h4 {
 ::selection {
   background:var(--tema-primary-container, #e6f2ff);
 }
+// Il campo che riceve il fuoco con Tab non deve finire sotto la barra dei pulsanti fissa in fondo (WCAG 2.4.11):
+// nelle pagine che la hanno (ordine, rimborso, mezzi di trasporto) lo scorrimento lascia in basso il suo spazio.
+:root:has(.ordine__piede, .mezzo__piede) {
+  scroll-padding-bottom:96px;
+}
+// Nastro "Development" (solo profilo dev): decorativo, non deve coprire i pulsanti sotto (logo, pulsante del menu).
 .development {
   z-index:1040;
+  pointer-events:none;
 }
 .iss-banner {
   margin-top:24px;
@@ -184,22 +191,6 @@ input[type=radio]:focus-visible {
   outline:3px solid var(--tema-primary, #0066cc);
   outline-offset:2px;
 }
-// Telefono: il nastro "Development" (solo nel profilo dev) coprirebbe logo e titolo.
-@media (max-width:599px) {
-  .development {
-    display:none;
-  }
-}
-// Telefono: lo zoom e' consentito (WCAG 1.4.4); con il testo dei campi a 16px Safari su iPhone non ingrandisce
-// la pagina da solo quando si tocca un campo.
-@media (max-width:599px) {
-  body {
-    .form-control,
-    .form-select {
-      font-size:16px;
-    }
-  }
-}
 // Filtri a chip (FAQ, thread di Metrics): chip di Bootstrap Italia usati come pulsanti a due stati (aria-pressed).
 .chip-filtro.chip {
   height: auto;
@@ -297,6 +288,57 @@ input[type=radio]:focus-visible {
   // gli elenchi (tabella con molte colonne) si stampano in orizzontale
   main.vista:has(app-tabella-missioni) {
     page: elenco;
+  }
+}
+// Stampa delle pagine dei documenti (ordine e rimborso, riconosciute dall'indice delle sezioni): A4 verticale, i campi
+// come valori (senza fondo grigio, freccia delle select, testo segnaposto), le note intere, nessun pulsante tranne le
+// richieste aggiuntive (mostrano Si/No); titoli delle sezioni sempre insieme al loro contenuto.
+@page documento {
+  size: A4 portrait;
+  margin: 12mm;
+}
+@media print {
+  main.vista:has(.con-indice) {
+    page: documento;
+    .btn:not(.richiesta),
+    .ricerca__azzera,
+    app-cronologia-ordine,
+    input[type=file] {
+      display: none !important;
+    }
+    .form-control,
+    .form-select {
+      background-color: transparent !important;
+      background-image: none !important;
+      border-bottom-color: #b1b1b3 !important;
+      color: #1a1c20 !important;
+      opacity: 1 !important;
+    }
+    .form-control::placeholder {
+      color: transparent;
+    }
+    textarea.form-control {
+      field-sizing: content;
+      height: auto !important;
+      overflow: visible;
+      resize: none;
+    }
+    input::-webkit-calendar-picker-indicator {
+      display: none;
+    }
+    // gli allegati si caricano quando la sezione arriva sullo schermo: se non e' ancora successo, niente scheletro
+    app-scheletro {
+      display: none !important;
+    }
+    app-campo {
+      break-inside: avoid;
+    }
+    .sezione__titolo {
+      break-after: avoid;
+    }
+    .sezione {
+      box-shadow: none !important;
+    }
   }
 }
 // margine zero: il browser non stampa intestazione e piede (indirizzo della pagina, data, numero di pagina);

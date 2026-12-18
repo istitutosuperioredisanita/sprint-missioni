@@ -99,9 +99,6 @@
 .c-6 { grid-column: span 6; }
 .c-9 { grid-column: span 9; }
 .c-12 { grid-column: span 12; }
-@media (max-width: 760px) {
-  .c-3, .c-4, .c-6, .c-9 { grid-column: span 12; }
-}
 .modulo__spunte {
   display: flex;
   flex-wrap: wrap;
@@ -138,12 +135,4 @@
   display: flex;
   gap: 12px;
   align-items: center;
-}
-
-// Telefono: "Chiudi" a tutta larghezza, alto 44px (area di tocco consigliata).
-@media (max-width: 599px) {
-  .dettagli__piede > .btn {
-    flex: 1;
-    min-height: 44px;
-  }
 }

@@ -3,7 +3,9 @@ import {
   ActivatedRouteSnapshot,
   BaseRouteReuseStrategy,
   CanActivateFn,
+  Data,
   Route,
+  Router,
   UrlMatcher,
   UrlSegment,
 } from '@angular/router';
@@ -44,17 +46,19 @@ export function percorsoNgRoute(path: string): UrlMatcher {
   };
 }
 
-/** Parametri della pagina corrente: percorso e query. */
+/**
+ * Parametri della pagina corrente: percorso e query, letti dalla rotta che il router sta attivando o ha
+ * attivato. Non da un valore salvato nel controllo di accesso: con piu' cambi di indirizzo ravvicinati
+ * (o con le transizioni tra le pagine) quel valore poteva essere della pagina intermedia.
+ */
 @Injectable({ providedIn: 'root' })
 export class ParametriRottaService {
-  private parametri: Record<string, string | undefined> = {};
-
-  imposta(rotta: ActivatedRouteSnapshot): void {
-    this.parametri = { ...rotta.queryParams, ...rotta.params };
-  }
+  private readonly router = inject(Router);
 
   correnti(): Record<string, string | undefined> {
-    return this.parametri;
+    let rotta = this.router.routerState.snapshot.root;
+    while (rotta.firstChild) rotta = rotta.firstChild;
+    return { ...rotta.queryParams, ...rotta.params };
   }
 }
 
@@ -63,24 +67,24 @@ export class ParametriRottaService {
  * navigazione; se serve il login o mancano i ruoli l'utente viene spostato dagli eventi di AuthService.
  */
 export function verificaAccesso(authorizedRoles: string[]): CanActivateFn {
-  return (rotta) => {
-    inject(ParametriRottaService).imposta(rotta);
+  return () => {
     inject(AuthService).cambioRotta(authorizedRoles);
     return true;
   };
 }
 
-/** Pagina della rotta: il componente, oppure la funzione che carica il suo file (import dinamico). */
-export type PaginaRotta = Type<unknown> | (() => Promise<Type<unknown>>);
+/** Pagina della rotta: la funzione che carica il file del componente (import dinamico). */
+export type PaginaRotta = () => Promise<Type<unknown>>;
 
 /**
- * Rotta con percorso e ruoli ammessi (access.authorizedRoles). Uscendo dalla pagina, se ha modifiche non salvate
+ * Rotta con percorso, ruoli ammessi (access.authorizedRoles) ed eventuali dati per la pagina (ActivatedRoute.data). Uscendo dalla pagina, se ha modifiche non salvate
  * (ModificheService, segnate da appTracciaModifiche), si chiede conferma.
  */
-export function rotta(path: string, pagina: PaginaRotta, authorizedRoles: string[]): Route {
+export function rotta(path: string, pagina: PaginaRotta, authorizedRoles: string[], data?: Data): Route {
   return {
     matcher: percorsoNgRoute(path),
-    ...(eComponente(pagina) ? { component: pagina } : { loadComponent: pagina }),
+    loadComponent: pagina,
+    ...(data && { data }),
     canActivate: [verificaAccesso(authorizedRoles)],
     canDeactivate: [confermaUscita],
     runGuardsAndResolvers: 'paramsOrQueryParamsChange',
@@ -104,9 +108,4 @@ export class RicreaPaginaStrategy extends BaseRouteReuseStrategy {
 function uguali(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
   const ka = Object.keys(a);
   return ka.length === Object.keys(b).length && ka.every((k) => a[k] === b[k]);
-}
-
-/** Le classi dei componenti hanno il prototipo; le funzioni freccia che li caricano no. */
-function eComponente(pagina: PaginaRotta): pagina is Type<unknown> {
-  return typeof pagina === 'function' && 'prototype' in pagina && pagina.prototype !== undefined;
 }

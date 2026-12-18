@@ -1,0 +1,51 @@
+<section class="sezione sezione--allegati" [class.allegati--compatto]="compatto()" data-testid="allegati">
+  @if (!compatto()) {
+    <h3 class="sezione__titolo">{{ titolo() }}</h3>
+  }
+  <div class="sezione__corpo">
+    @if (elenco.error() && !elenco.hasValue()) {
+      <app-errore-caricamento [testo]="'allegati.errore' | translate" (riprova)="elenco.reload()" />
+    } @else if (elenco.isLoading() && !elenco.hasValue()) {
+      <app-scheletro data-testid="allegati-in-caricamento" />
+    } @else if (allegati().length) {
+      <ul class="allegati">
+        @for (a of allegati(); track a.id) {
+          <li animate.enter="entra" animate.leave="esce">
+            <app-icona nome="download" />
+            <a target="_blank" [href]="link(a)" [appTooltip]="'rimborso-missione-dettagli.form.dettaglio-spese.download-file' | translate">{{ a.nomeFile }}</a>
+            @if (eliminabili()) {
+              <button type="button" class="btn btn-icona allegati__elimina" (click)="elimina(a)" data-testid="elimina-allegato"
+                      [appTooltip]="'rimborso-missione-dettagli.form.dettaglio-spese.remove-file' | translate"
+                      [attr.aria-label]="'rimborso-missione-dettagli.form.dettaglio-spese.remove-file' | translate">
+                <app-icona nome="delete" />
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="allegati__vuoto">{{ compatto() ? 'Nessun Allegato Disponibile' : 'Nessun allegato.' }}</p>
+    }
+    @if (caricabili()) {
+      <div class="allegati__zona" [class.allegati__zona--attiva]="trascinamento()" data-testid="zona-allegati"
+           (dragenter)="entra($event)" (dragover)="entra($event)" (dragleave)="esce($event)" (drop)="rilascia($event)">
+        <input #file class="allegati__file" type="file" multiple data-testid="upload" (change)="scegli($event)" />
+        <button class="btn btn-outline-primary btn-xs" type="button" (click)="file.click()">
+          <app-icona nome="add" /> Aggiungi Allegato
+        </button>
+        <p class="allegati__suggerimento">{{ (trascinamento() ? 'allegati.rilascia' : 'allegati.trascina') | translate }}</p>
+      </div>
+      @if (inCaricamento().length) {
+        <ul class="allegati__invio" data-testid="allegati-in-invio" aria-live="polite">
+          @for (f of inCaricamento(); track f.chiave) {
+            <li animate.enter="entra" animate.leave="esce">
+              <span>{{ f.nome }}</span>
+              <span class="allegati__dimensione">{{ f.dimensione }}</span>
+              <app-barra-avanzamento [valore]="f.percentuale" [etichetta]="('allegati.invio' | translate) + ' ' + f.nome" />
+            </li>
+          }
+        </ul>
+      }
+    }
+  </div>
+</section>

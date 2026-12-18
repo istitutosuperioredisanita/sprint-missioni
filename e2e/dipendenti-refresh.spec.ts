@@ -1,6 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 
-import { loginAndOpen, mockBackend, suggerimenti } from './mock-backend';
+import { loginAndOpen, mockBackend, suggerimenti, TEST_ACCOUNT } from './mock-backend';
 
 /** Scelta del dipendente piu' veloce (cache e chiamate in parallelo) e pagina che resta aperta con F5. */
 
@@ -36,7 +36,12 @@ async function backendPersone(page: Page, ritardoTerzo = 300, ritardoRicerca = 3
         ? persone.filter((p) => q !== undefined && `${p.cognome} ${p.nome} ${p.uid}`.toLowerCase().includes(q.toLowerCase()))
       : url.pathname.endsWith('direttore')
         ? { uid: 'dir.uo', nome: 'Giulia', cognome: 'Direttore', matricola: '001', codice_fiscale: 'DRTGLI70E41H501V' }
-        : { elements: cf === 'STRPLA90D41H501W' ? [{ codice_fiscale: cf, ti_dipendente_altro: 'A', ds_tipo_rapporto: 'Collaborazione', ds_comune_fiscale: 'ROMA' }] : [] };
+        : cf === 'STRPLA90D41H501W'
+          ? { elements: [{ codice_fiscale: cf, ti_dipendente_altro: 'A', ds_tipo_rapporto: 'Collaborazione', ds_comune_fiscale: 'ROMA' }] }
+          : // l'utente collegato e' un terzo SIGLA, come con il server vero (rilettura dell'account dopo il login)
+            cf === TEST_ACCOUNT.codice_fiscale
+            ? { elements: [{ codice_fiscale: cf, ds_comune_fiscale: 'ROMA' }] }
+            : { elements: [] };
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
   });
   return richieste;
@@ -87,7 +92,19 @@ test('dipendenti della UO: stesso risultato di prima, direttore in parallelo e c
   expect(richieste.slice(n).filter((r) => r.path === 'terzoPerCompenso')).toHaveLength(0);
 });
 
-/** Fa diventare l'utente "speciale": abilitato a operare per la UO 000.001, e apre la pagina indicata. */
+/**
+ * Utente "speciale", abilitato a operare per la UO 000.001, come lo restituisce il server simulato gia' dal login.
+ * E' un dipendente completo (struttura, profilo, residenza): l'app rilegge l'account a ogni cambio di pagina e solo
+ * cosi' lo ricrea con le UO abilitate, senza riportarlo a utente normale mentre la pagina si apre.
+ */
+function utenteSpeciale(backend: Awaited<ReturnType<typeof mockBackend>>) {
+  backend.state.account = {
+    ...backend.state.account, struttura_appartenenza: '000.001', profilo: 'RICERCATORE', matricola: '12345',
+    comune_residenza: 'ROMA', codice_uo: '000001', uoForUsersSpecial: [{ codice_uo: '000001' }],
+  };
+}
+/** Apre la pagina indicata con le UO e la persona dell'utente speciale simulate. */
+
 async function apriComeUtenteSpeciale(page: Page, hash: string) {
   await page.evaluate((h) => {
     const injector = (window as any).missioni;
@@ -100,7 +117,7 @@ async function apriComeUtenteSpeciale(page: Page, hash: string) {
 }
 
 test('ricerca del dipendente: campo subito disponibile, cerca dalla prima lettera, una sola chiamata per l\'ultimo testo', async ({ page }) => {
-  await mockBackend(page);
+  utenteSpeciale(await mockBackend(page));
   const richieste = await backendPersone(page, 50);
   await loginAndOpen(page, '/');
   await apriComeUtenteSpeciale(page, '#/datiPatente');
@@ -143,29 +160,8 @@ test('ricerca del dipendente: campo subito disponibile, cerca dalla prima letter
   expect(richieste.some((r) => r.path === 'personForUo')).toBe(false);
 });
 
-test('F5 su una pagina: l\'utente resta collegato e sulla stessa pagina', async ({ page }) => {
-  await mockBackend(page);
-  await loginAndOpen(page, '/elenco-ordini-missione');
-  // il token e' solo nel cookie HttpOnly (JavaScript non lo vede); in localStorage c'e' solo la scadenza
-  expect(await page.evaluate(() => document.cookie)).not.toContain('test-token');
-  expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain('test-token');
-  expect((await page.context().cookies()).find((c) => c.name === 'missioni_token')).toMatchObject({ httpOnly: true, sameSite: 'Strict' });
-
-  await page.reload();
-  await expect(page.locator('app-elenco-ordini')).toHaveCount(1);
-  await page.waitForTimeout(500);
-  expect(await page.evaluate(() => location.hash)).toBe('#/elenco-ordini-missione');
-  expect(await page.evaluate(() => localStorage.getItem('accesso'))).toContain('expires_at');
-  await expect(page.locator('app-menu')).toContainText('Disconnetti');
-
-  // accesso scaduto: si torna al login
-  await page.evaluate(() => localStorage.setItem('accesso', JSON.stringify({ expires_at: Date.now() - 1000 })));
-  await page.reload();
-  await expect.poll(() => page.evaluate(() => location.hash)).toContain('#/login');
-});
-
 test('ordine di missione (Angular): il campo c\'e\' subito, la ricerca mostra l\'indicatore e i dati compaiono dopo la scelta', async ({ page }) => {
-  await mockBackend(page);
+  utenteSpeciale(await mockBackend(page));
   await backendPersone(page, 300, 1500);
   await loginAndOpen(page, '/');
   await apriComeUtenteSpeciale(page, '#/ordine-missione');
@@ -181,7 +177,7 @@ test('ordine di missione (Angular): il campo c\'e\' subito, la ricerca mostra l\
 });
 
 test('rimborso di missione (Angular): il campo c\'e\' subito, la ricerca mostra l\'indicatore e l\'ordine da rimborsare compare dopo la scelta', async ({ page }) => {
-  await mockBackend(page);
+  utenteSpeciale(await mockBackend(page));
   await backendPersone(page, 300, 1500);
   await loginAndOpen(page, '/');
   await apriComeUtenteSpeciale(page, '#/rimborso-missione');

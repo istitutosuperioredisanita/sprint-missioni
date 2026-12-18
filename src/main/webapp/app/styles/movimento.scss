@@ -1,0 +1,105 @@
+// Movimento dell'interfaccia (Angular 22): transizioni tra le pagine (View Transitions del router) e animazioni
+// di comparsa e scomparsa degli elementi (animate.enter / animate.leave, senza @angular/animations).
+// Chi ha chiesto al sistema di ridurre il movimento (prefers-reduced-motion) non vede nessuna animazione:
+// le regole stanno tutte dentro "no-preference", e il router salta la transizione (app.config.ts).
+
+// Durate condivise: brevi, per non rallentare chi lavora.
+:root {
+  --movimento-breve: 150ms;
+  --movimento-medio: 220ms;
+  --movimento-curva: cubic-bezier(0.2, 0, 0, 1);
+}
+
+// Menu, banner e piede restano fermi: cambia solo il contenuto della pagina.
+app-menu {
+  view-transition-name: menu;
+}
+.it-footer {
+  view-transition-name: piede;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  // Transizione tra le pagine: la pagina vecchia sfuma, la nuova entra salendo di poco.
+  ::view-transition-old(root) {
+    animation: var(--movimento-breve) ease-in both movimento-sfuma-via;
+  }
+  ::view-transition-new(root) {
+    animation: var(--movimento-medio) var(--movimento-curva) both movimento-entra-pagina;
+  }
+
+  // Elementi che compaiono (animate.enter) ...
+  .entra {
+    animation: var(--movimento-medio) var(--movimento-curva) both movimento-entra;
+  }
+  .entra-dissolvenza {
+    animation: var(--movimento-medio) ease-out both movimento-appare;
+  }
+  .entra-scala {
+    animation: var(--movimento-breve) var(--movimento-curva) both movimento-scala-entra;
+  }
+  // ... e che spariscono (animate.leave: Angular li toglie a fine animazione).
+  .esce {
+    animation: var(--movimento-breve) ease-in both movimento-esce;
+  }
+  .esce-scala {
+    animation: var(--movimento-breve) ease-in both movimento-scala-esce;
+  }
+
+  // Finestre di dialogo (CDK Dialog): sfondo che si scurisce e pannello che si avvicina.
+  .finestra-sfondo {
+    animation: var(--movimento-medio) ease-out both movimento-appare;
+  }
+  .finestra-pannello .cdk-dialog-container {
+    animation: var(--movimento-medio) var(--movimento-curva) both movimento-scala-entra;
+  }
+  // Pannello laterale: entra da destra.
+  .pannello-laterale .cdk-dialog-container {
+    animation: var(--movimento-medio) var(--movimento-curva) both movimento-da-destra;
+  }
+}
+
+@keyframes movimento-sfuma-via {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes movimento-entra-pagina {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes movimento-entra {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes movimento-appare {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes movimento-esce {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes movimento-da-destra {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes movimento-scala-entra {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@keyframes movimento-scala-esce {
+  to {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}

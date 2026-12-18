@@ -54,20 +54,8 @@ export function statistiche(metrics: Metriche): {
   selector: 'app-metrics',
   imports: [IconaComponent, BarraAvanzamentoComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrls: ['../../shared/elenco/sezione.scss', './amministrazione.scss'],
+  styleUrl: './amministrazione.scss',
   templateUrl: './metrics.component.html',
-  styles: `
-    .griglia { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-    .misura { margin-bottom: 14px; }
-    .misura__testa { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
-    .misura__valore { color: var(--tema-on-surface-variant, #5d7083); }
-    .riga-kv { display: flex; justify-content: space-between; padding: 4px 0; font-size: 13px;
-      border-bottom: 1px solid #d9dadb; }
-    .barra { min-width: 140px; }
-    .thread__chiudi { float: right; margin-top: -8px; }
-    .thread { padding: 8px 0; border-bottom: 1px solid #d9dadb; font-size: 13px; }
-    .thread__dettagli { color: var(--tema-on-surface-variant, #5d7083); font-size: 12px; }
-  `,
 })
 export class MetricsComponent implements OnInit {
   private readonly service = inject(AmministrazioneService);

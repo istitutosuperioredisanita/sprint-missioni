@@ -43,28 +43,6 @@ const ICONE: Record<TipoMessaggio, string> = {
       }
     </app-finestra>
   `,
-  styles: `
-    .messaggio__icona {
-      flex: none;
-      width: 26px;
-      height: 26px;
-    }
-    .messaggio__azioni {
-      display: flex;
-      gap: 8px;
-    }
-    /* colori di stato di Bootstrap Italia */
-    .messaggio--errore .messaggio__icona {
-      color: #cc334d;
-    }
-    .messaggio--ok .messaggio__icona {
-      color: #008055;
-    }
-    .messaggio--messaggio .messaggio__icona,
-    .messaggio--richiesta .messaggio__icona {
-      color: #0066cc;
-    }
-  `,
 })
 export class MessaggioDialogComponent {
   readonly dati = inject<DatiMessaggio>(DIALOG_DATA);

@@ -5,6 +5,10 @@ import { ProxyService, TerzoSigla } from '../../../core/proxy/proxy.service';
 import { UiService } from '../../../core/ui/ui.service';
 import { AnticipoMandato, OrdineMissioneService } from './ordine-missione.service';
 
+/** Voci delle select di modalita' di pagamento e conto (ordine con anticipo, rimborso). */
+export const opzioneModalitaPagamento = (m: ModalitaPagamento) => ({ valore: m.cd_modalita_pag, testo: m.ds_modalita_pag });
+export const opzioneBanca = (b: BancaTerzo) => ({ valore: b.pg_banca, testo: `${b.ds_abicab} ${b.numero_conto} ${b.codice_iban}` });
+
 export interface OpzioniMandatoAnticipo {
   servizio: OrdineMissioneService;
   proxy: ProxyService;

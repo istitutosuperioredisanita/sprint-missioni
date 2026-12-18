@@ -1,0 +1,263 @@
+.tabella__barra {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+}
+.tabella__conteggio {
+  color: #5d7083;
+  font-weight: 600;
+}
+.tabella__spazio {
+  flex: 1;
+}
+.tabella__scroll {
+  overflow-x: auto;
+  border: 1px solid #d9dadb;
+  border-radius: 4px;
+}
+.tabella__tabella {
+  margin-bottom: 0;
+  font-size: 1rem;
+}
+.tabella__intestazione th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  white-space: nowrap;
+}
+.tabella__ordina {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: inherit;
+  cursor: pointer;
+}
+.al-center .tabella__ordina {
+  justify-content: center;
+}
+.al-right .tabella__ordina {
+  justify-content: flex-end;
+}
+.tabella__ordina:hover span {
+  text-decoration: underline;
+}
+.tabella__verso {
+  width: 16px;
+  height: 16px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.tabella__ordina:hover .tabella__verso,
+.tabella__ordina:focus-visible .tabella__verso {
+  opacity: 0.5;
+}
+.tabella__verso--attivo,
+.tabella__ordina:hover .tabella__verso--attivo {
+  opacity: 1;
+  color: #0066cc;
+}
+.tabella__riga {
+  cursor: pointer;
+}
+.tabella__riga:hover > td,
+.tabella__riga:focus-visible > td {
+  --bs-table-bg: #f2f7fc;
+}
+.tabella__riga:focus-visible {
+  outline: 2px solid #0066cc;
+  outline-offset: -2px;
+}
+.tabella__cella {
+  vertical-align: middle;
+}
+.col-azioni {
+  width: 1%;
+  white-space: nowrap;
+}
+.tabella__menu {
+  position: static;
+  display: block;
+  min-width: 180px;
+  padding: 4px 0;
+  box-shadow: 0 4px 16px rgb(23 50 77 / 20%);
+}
+.tabella__menu .link-list {
+  margin: 0;
+}
+.tabella__menu .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 16px;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: #0066cc;
+  font-weight: 600;
+}
+.tabella__menu .dropdown-item:hover,
+.tabella__menu .dropdown-item:focus {
+  background: #f2f7fc;
+  outline: none;
+  text-decoration: underline;
+}
+.tabella__menu app-icona {
+  width: 20px;
+  height: 20px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tabella__menu {
+    animation: var(--movimento-breve, 150ms) cubic-bezier(0.2, 0, 0, 1) both menu-apri;
+    transform-origin: top right;
+  }
+}
+@keyframes menu-apri {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+/* riga del documento da cui si torna con "Chiudi": evidenziata, poi torna normale */
+.tabella__riga--recente > td {
+  box-shadow: inset 4px 0 0 #0066cc;
+}
+.tabella__riga--recente > td + td {
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tabella__riga--recente > td {
+    animation: 1.6s ease-out both riga-recente;
+  }
+}
+@keyframes riga-recente {
+  from {
+    --bs-table-bg: #cce0f5;
+    background-color: #cce0f5;
+  }
+}
+.al-left {
+  text-align: left;
+}
+.al-center {
+  text-align: center;
+}
+.al-right {
+  text-align: right;
+}
+.tabella__paginatore {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 24px;
+  padding: 12px 0 0;
+  font-size: 0.875rem;
+  color: #1a1c20;
+}
+.tabella__per-pagina {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tabella__per-pagina label {
+  position: static;
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+  font-weight: 400;
+  color: inherit;
+  transform: none;
+  white-space: nowrap;
+}
+.tabella__select {
+  width: auto;
+  min-width: 72px;
+  height: 36px;
+  padding: 0 32px 0 8px;
+  font-size: inherit;
+}
+.tabella__intervallo {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tabella__navigazione .pagination {
+  margin: 0;
+  flex-wrap: wrap;
+}
+.tabella__navigazione .page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  font-size: inherit;
+  cursor: pointer;
+}
+.tabella__navigazione app-icona {
+  width: 18px;
+  height: 18px;
+}
+@media print {
+  .tabella__barra,
+  .tabella__paginatore,
+  .col-azioni {
+    display: none;
+  }
+  /* in stampa la tabella intera: niente scorrimento, testo piu' piccolo che va a capo */
+  .tabella__scroll {
+    overflow: visible;
+    border: 0;
+  }
+  .tabella__tabella {
+    width: 100%;
+    font-size: 8.5pt;
+  }
+  .tabella__tabella thead {
+    display: table-header-group;
+  }
+  /* intestazioni, numeri, date e stato su una riga; i testi vanno a capo solo fra le parole */
+  .tabella__intestazione th {
+    position: static;
+    white-space: nowrap;
+  }
+  .tabella__tabella th,
+  .tabella__tabella td {
+    padding: 3px 4px;
+    word-break: normal;
+    overflow-wrap: break-word;
+    hyphens: none;
+  }
+  .tabella__cella:not(.tipo-testo) {
+    white-space: nowrap;
+  }
+  .tabella__riga {
+    break-inside: avoid;
+  }
+  .tabella__verso {
+    display: none;
+  }
+  /* Chrome non ripete i pulsanti nell'intestazione sui fogli successivi: in stampa il titolo e' testo */
+  .tabella__ordina {
+    display: none;
+  }
+  .tabella__intestazione .tabella__titolo-stampa {
+    display: inline;
+  }
+  /* testo generato: non si somma al nome della colonna nel testo della pagina */
+  .tabella__titolo-stampa::after {
+    content: attr(data-titolo);
+  }
+}
+.tabella__titolo-stampa {
+  display: none;
+}

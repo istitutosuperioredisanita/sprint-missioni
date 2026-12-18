@@ -59,16 +59,6 @@ function limite(valore: unknown): Date | undefined {
       (blur)="touched.set(true)"
     />
   `,
-  styles: `
-    :host {
-      display: block;
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-    input {
-      width: 100%;
-    }
-  `,
 })
 export class DataComponent implements FormValueControl<Date | null> {
   protected readonly contenitore = inject(CampoComponent, { optional: true });

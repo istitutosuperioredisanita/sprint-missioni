@@ -17,41 +17,8 @@ import { IconaComponent } from '../../../shared/icona/icona.component';
   selector: 'app-impegno-info',
   imports: [IconaComponent, FinestraComponent, TooltipDirective, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <button class="btn btn-icona" type="button" data-testid="info-impegno" [disabled]="!annoImpegno() || !numero()" (click)="verifica()"
-            [appTooltip]="'missione.form.info-disponibilita' | translate" [attr.aria-label]="'missione.form.info-disponibilita' | translate">
-      <app-icona nome="info" />
-    </button>
-    <ng-template #finestra>
-      <app-finestra #f [titolo]="'missione.form.info-disponibilita' | translate">
-        <div data-testid="finestra-impegno">
-          <p>
-            <strong>{{ 'modal-dettagli-impegno.anno' | translate }}</strong>: {{ annoImpegno() }}
-            &nbsp; <strong>{{ 'modal-dettagli-impegno.numero' | translate }}</strong>: {{ numero() }}
-          </p>
-          <p><strong>{{ 'modal-dettagli-impegno.descrizione' | translate }}</strong>: {{ descrizione() }}</p>
-          @if (gae()) {
-            <p><strong>{{ 'modal-dettagli-impegno.gae' | translate }}</strong>: {{ gae() }}</p>
-          }
-          <p><strong>{{ 'modal-dettagli-impegno.disponibilita' | translate }}</strong>: {{ disponibilita() }}</p>
-          @if (statoImpegno()) {
-            <p>
-              <strong>{{ 'modal-dettagli-impegno.stato' | translate }}</strong>:
-              <span class="stato">{{ statoImpegno()!.toLowerCase() }}</span>
-            </p>
-          }
-        </div>
-        <div finestra-azioni>
-          <button class="btn btn-outline-primary btn-xs" type="button" (click)="f.chiudi()">{{ 'global.button.close' | translate }}</button>
-        </div>
-      </app-finestra>
-    </ng-template>
-  `,
-  styles: `
-    .stato {
-      text-transform: capitalize;
-    }
-  `,
+  templateUrl: './impegno-info.component.html',
+  styleUrl: './riquadri-ordine.scss',
 })
 export class ImpegnoInfoComponent {
   private readonly sigla = inject(SiglaOrdineService);

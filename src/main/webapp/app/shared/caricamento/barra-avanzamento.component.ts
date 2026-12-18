@@ -4,6 +4,7 @@ import {
   computed,
   input,
 } from "@angular/core";
+import { TranslatePipe } from "@ngx-translate/core";
 
 /**
  * Barra di avanzamento di Bootstrap Italia (`.progress`).
@@ -13,6 +14,7 @@ import {
  */
 @Component({
   selector: "app-barra-avanzamento",
+  imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: "barra-avanzamento",
@@ -26,7 +28,7 @@ import {
       aria-valuemin="0"
       aria-valuemax="100"
       [attr.aria-valuenow]="determinata() ? percentuale() : null"
-      [attr.aria-label]="etichetta()"
+      [attr.aria-label]="etichetta() ?? ('global.caricamento' | translate)"
     >
       <div
         class="progress-bar"
@@ -34,20 +36,11 @@ import {
       ></div>
     </div>
   `,
-  styles: `
-    :host {
-      display: block;
-      width: 100%;
-    }
-    .progress {
-      height: 4px;
-    }
-  `,
 })
 export class BarraAvanzamentoComponent {
   /** Percentuale 0-100; null o assente = barra indeterminata. */
   readonly valore = input<number | null | undefined>(null);
-  /** Testo per i lettori di schermo. */
+  /** Testo per i lettori di schermo (senza: "Caricamento in corso"). */
   readonly etichetta = input<string | null>(null);
 
   protected readonly determinata = computed(

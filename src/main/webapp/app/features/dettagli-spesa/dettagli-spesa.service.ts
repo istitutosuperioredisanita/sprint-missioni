@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 import { TipoSpesa } from '../../core/modelli/modelli';
+import { formattaEuro } from '../../core/formato/formato';
 
 /** Missione (ordine o rimborso) letta con getById: servono id, testata, stato e dati per i tipi di spesa. */
 export interface MissioneDettagli {
@@ -139,9 +140,9 @@ export function dataTestata(v: string | undefined): string {
   return aServer(new Date(v)) ?? '';
 }
 
-/** Importo in euro (formato italiano). */
+/** Importo in euro (formato italiano, formattaEuro). */
 export function euro(v: number | null | undefined): string {
-  return (Number(v) || 0).toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+  return formattaEuro(v);
 }
 
 /** Somma degli importi in euro, come getTotaleDettagliSpesa (piu' la riga in inserimento se ha un importo). */

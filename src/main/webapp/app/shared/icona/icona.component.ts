@@ -40,6 +40,7 @@ export const ICONE_BOOTSTRAP_ITALIA: Readonly<Record<string, string>> = {
   credit_card: 'it-card',
   dashboard: 'it-chart-line',
   delete: 'it-delete',
+  description: 'it-file',
   directions_car: 'mi-auto',
   download: 'it-download',
   edit: 'it-pencil',
@@ -67,8 +68,10 @@ export const ICONE_BOOTSTRAP_ITALIA: Readonly<Record<string, string>> = {
   menu: 'it-burger',
   menu_book: 'it-note',
   monitor_heart: 'it-chart-line',
+  more_horiz: 'it-more-items',
   more_vert: 'it-more-actions',
   notifications: 'it-horn',
+  open_in_new: 'it-external-link',
   payments: 'it-card',
   person: 'it-user',
   print: 'it-print',
@@ -125,23 +128,6 @@ export function iconaBootstrapItalia(nome: string | null | undefined): string {
   template: `
     @if (href(); as h) {
       <svg class="icon" [class]="classiSvg()" focusable="false"><use [attr.href]="h"></use></svg>
-    }
-  `,
-  styles: `
-    :host {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      vertical-align: -0.2em;
-      flex-shrink: 0;
-      width: 1.25em;
-      height: 1.25em;
-      line-height: 1;
-    }
-    svg.icon {
-      width: 100%;
-      height: 100%;
-      fill: currentColor;
     }
   `,
 })

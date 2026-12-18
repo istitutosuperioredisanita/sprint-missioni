@@ -20,12 +20,7 @@ import { coloreForza, forzaPassword } from './account.service';
       </div>
     }
   `,
-  styles: `
-    .forza { display: flex; align-items: center; gap: 8px; margin: -4px 0 12px; }
-    .forza small { color: var(--tema-on-surface-variant, #5d7083); }
-    ul { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
-    li { width: 28px; height: 6px; border-radius: 3px; }
-  `,
+  styleUrl: './password-strength.component.scss',
 })
 export class PasswordStrengthComponent {
   readonly password = input<string | null | undefined>('');

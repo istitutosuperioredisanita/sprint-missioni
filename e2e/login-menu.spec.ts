@@ -18,7 +18,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://apps.cnr.it/**', (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
 });
 
-test('login: credenziali rifiutate mostrano l\'errore, poi l\'accesso riesce', async ({ page }) => {
+test('login: pulsante abilitato con utente e password, credenziali rifiutate mostrano l\'errore, poi l\'accesso riesce', async ({ page }) => {
   const errors = collectErrors(page);
   await mockBackend(page);
   let rifiuta = true;
@@ -29,9 +29,15 @@ test('login: credenziali rifiutate mostrano l\'errore, poi l\'accesso riesce', a
   await expect.poll(() => page.evaluate(() => location.hash)).toContain('#/login');
   const login = page.locator('app-login');
   await expect(login.getByTestId('errore-login')).toHaveCount(0);
+  await expect(login.locator('.login__titolo')).toBeVisible();
 
+  // il pulsante si abilita solo con utente e password
+  const accedi = login.locator('button[type="submit"]');
+  await expect(accedi).toBeDisabled();
   await login.locator('#username').fill('mario.rossi');
+  await expect(accedi).toBeDisabled();
   await login.locator('#password').fill('sbagliata');
+  await expect(accedi).toBeEnabled();
   await login.locator('button[type="submit"]').click();
   await expect(login.getByTestId('errore-login')).toBeVisible();
   // titolo in grassetto dal template, testi tradotti senza HTML
@@ -58,25 +64,6 @@ test('login con Keycloak: la form non si mostra e nel menu non c\'e\' Disconnett
   await expect(page.locator('app-login .login')).toHaveCount(0);
   await expect(page.locator('#username')).toHaveCount(0);
   await expect(page.locator('app-menu').getByTestId('menu-esci')).toHaveCount(0);
-});
-
-test('Disconnetti: esce, cancella il token e torna al login', async ({ page }) => {
-  const errors = collectErrors(page);
-  await mockBackend(page);
-  await loginAndOpen(page, '/');
-  const menu = page.locator('app-menu');
-  await expect(menu.getByTestId('menu-esci')).toContainText('Disconnetti');
-  const logout = page.waitForRequest((r) => r.url().endsWith('/api/logout'));
-  await menu.getByTestId('menu-esci').click();
-  await logout;
-  await expect.poll(() => page.evaluate(() => location.hash)).toContain('#/login');
-  expect(await page.evaluate(() => localStorage.getItem('token'))).toBeNull();
-  // senza sessione restano solo le voci pubbliche
-  await expect(menu.getByTestId('menu-gestione')).toHaveCount(0);
-  await expect(menu.getByTestId('menu-esci')).toHaveCount(0);
-  await expect(menu.getByTestId('menu-lingua')).toBeVisible();
-  await expect(page.locator('#username')).toBeVisible();
-  expect(errors).toEqual([]);
 });
 
 test('menu: voci da utente e lingua corrente evidenziata', async ({ page }) => {
@@ -106,8 +93,8 @@ test('menu: voci da utente e lingua corrente evidenziata', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('menu su telefono: le voci si aprono e si chiudono con il pulsante a tre righe', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 800 });
+test('menu in una finestra stretta (sotto 992px): le voci si aprono e si chiudono con il pulsante a tre righe', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 800 });
   await mockBackend(page);
   await loginAndOpen(page, '/');
   const menu = page.locator('app-menu');
@@ -136,9 +123,8 @@ test('menu su telefono: le voci si aprono e si chiudono con il pulsante a tre ri
   await apri.click();
   await menu.getByRole('button', { name: 'Chiudi il menu' }).click();
   await expect(menu.locator('#navbar-collapse')).toBeHidden();
-  // la fascia slim resta nello schermo: Lingua e Disconnetti sempre raggiungibili
+  // la fascia slim resta visibile: Lingua e Disconnetti sempre raggiungibili
   await expect(menu.getByTestId('menu-lingua')).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
 test('menu: ordini da rendere definitivi solo per chi e\' abilitato (account.abilitatoRendereDefinitivo)', async ({ page }) => {

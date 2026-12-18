@@ -3,28 +3,22 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  inject,
   signal,
 } from "@angular/core";
 import { FormField, FormRoot, form } from "@angular/forms/signals";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import { Observable } from "rxjs";
-import {
-  aspettoStatoDocumento,
-  statoRespinto,
-} from "../../shared/stato-documento/stato-documento";
 
-import { ColonnaExcel } from "../../core/excel/excel-export.service";
 import {
   ColonnaMissione,
   TabellaMissioniComponent,
 } from "../../shared/elenco/tabella-missioni.component";
 import { InfoAccountComponent } from "../../shared/info-account/info-account.component";
 import { UtenteLavoroComponent } from "../../shared/utente-lavoro/utente-lavoro.component";
-import { DescrizioneFiltro, ElencoBase } from "./elenco-base";
+import { DescrizioneFiltro } from "./elenco-base";
+import { ElencoMissioniBase, TestiElencoMissioni } from "./elenco-missioni";
 import {
   dataFiltro,
-  ElenchiService,
   FILTRO_STATI,
   FiltroStato,
   RimborsoMissione,
@@ -33,6 +27,8 @@ import { IconaComponent } from "../../shared/icona/icona.component";
 import { FiltriAttiviComponent } from "./filtri-attivi.component";
 import { SpuntaComponent } from '../../shared/spunta/spunta.component';
 import { CAMPI } from '../../shared/campo';
+import { StatoVuotoComponent } from '../../shared/stato-vuoto/stato-vuoto.component';
+import { ScheletroComponent } from '../../shared/scheletro/scheletro.component';
 
 interface FiltriRimborsi {
   anno: number | null;
@@ -73,7 +69,7 @@ function filtriRimborsiIniziali(): FiltriRimborsi {
  */
 @Component({
   selector: "app-elenco-rimborsi",
-  imports: [
+  imports: [ScheletroComponent, StatoVuotoComponent, 
     IconaComponent,
     FormField,
     FormRoot,
@@ -88,23 +84,24 @@ function filtriRimborsiIniziali(): FiltriRimborsi {
   providers: [DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: "./elenco-rimborsi.component.html",
-  styleUrls: ["../../shared/elenco/sezione.scss", "./elenchi.scss"],
+  styleUrl: "./elenchi.scss",
 })
-export class ElencoRimborsiComponent extends ElencoBase<
+export class ElencoRimborsiComponent extends ElencoMissioniBase<
   RimborsoMissione,
   FiltriRimborsi
 > {
-  private readonly service = inject(ElenchiService);
-  private readonly translate = inject(TranslateService);
 
-  /** Stato della riga; per un documento respinto lo stato del respingimento (es. "Respinto da Uo Spesa"). */
-  private descrizioneStato(d: RimborsoMissione): string | undefined {
-    const respinto = statoRespinto(d);
-    return respinto
-      ? (this.translate.instant(respinto) as string)
-      : d.decodeStato;
-  }
-  private readonly datePipe = inject(DatePipe);
+  protected readonly testi: TestiElencoMissioni = {
+    prefisso: "rimborso-missione",
+    tipo: "rimborso",
+    erroreStampa: "del Rimborso di Missione",
+    file: "ElencoRimborsiMissione",
+    foglio: "Rimborsi Missione",
+    titolo: "Elenco Rimborsi di Missione",
+    singolare: "rimborso",
+    plurale: "rimborsi",
+    erroreExcel: "dei Rimborsi di Missione",
+  };
 
   readonly filtroStati = FILTRO_STATI;
 
@@ -145,67 +142,8 @@ export class ElencoRimborsiComponent extends ElencoBase<
   readonly mostraUtente = computed(() => !this.account());
 
   readonly colonne = computed<ColonnaMissione<RimborsoMissione>[]>(() => [
-    {
-      id: "anno",
-      header: "missione.form.anno",
-      value: (r) => r.anno,
-      align: "center",
-    },
-    {
-      id: "numero",
-      header: "missione.form.numero",
-      value: (r) => r.numero,
-      align: "right",
-    },
-    {
-      id: "dataInserimento",
-      header: "missione.form.data",
-      value: (r) => r.dataInserimento,
-      tipo: "data",
-      align: "center",
-    },
-    ...(this.mostraUtente()
-      ? [
-          {
-            id: "uid",
-            header: "main.userid",
-            value: (r: RimborsoMissione) => r.uid,
-          },
-          {
-            id: "uoRich",
-            header: "missione.form.uo",
-            value: (r: RimborsoMissione) => r.uoRich,
-          },
-        ]
-      : []),
-    {
-      id: "stato",
-      header: "missione.form.stato",
-      value: (r) => this.descrizioneStato(r),
-      tipo: "stato",
-      stato: (r) => aspettoStatoDocumento(r),
-      align: "center",
-    },
-    {
-      id: "destinazione",
-      header: "missione.form.destinazione",
-      value: (r) => r.destinazione,
-    },
-    { id: "oggetto", header: "missione.form.oggetto", value: (r) => r.oggetto },
-    {
-      id: "dataInizio",
-      header: "rimborso-missione.form.data-inizio",
-      value: (r) => r.dataInizioMissione,
-      tipo: "dataOra",
-      align: "center",
-    },
-    {
-      id: "dataFine",
-      header: "rimborso-missione.form.data-fine",
-      value: (r) => r.dataFineMissione,
-      tipo: "dataOra",
-      align: "center",
-    },
+    ...this.colonneIniziali(),
+    ...this.colonneDate(),
   ]);
 
   /** Con gli annullati il filtro "Stati" torna su "Tutti". */
@@ -250,95 +188,13 @@ export class ElencoRimborsiComponent extends ElencoBase<
     this.apri(r, `/rimborso-missione/${r.id}`);
   }
 
-  stampa(r: RimborsoMissione): void {
-    this.service.stampa("rimborso", r.id).subscribe({
-      error: () =>
-        this.ui.error(
-          "Errore durante il processo di stampa del Rimborso di Missione",
-        ),
-    });
-  }
 
   esportaExcel(): void {
-    const rimborsi = this.risultati();
-    if (!rimborsi?.length) return;
-    const t = (k: string) => this.translate.instant(k) as string;
-    const toDate = (v: unknown) => this.excelService.toDate(v);
-    const conUtente = this.mostraUtente();
-    const persone = this.scelta()?.persone ?? [];
-    this.session.setRootValue("salvataggio", true);
-    Promise.resolve(
-      this.excelService.nominativi(
-        conUtente ? rimborsi.map((r) => r.uid ?? "") : [],
-        persone,
-      ),
-    )
-      .then((nominativi) => {
-        const colonne: ColonnaExcel<RimborsoMissione>[] = [
-          { header: t("missione.form.anno"), value: (r) => r.anno },
-          { header: t("missione.form.numero"), value: (r) => r.numero },
-        ];
-        if (conUtente) {
-          colonne.push({
-            header: "Cognome Nome",
-            value: (r) => nominativi[r.uid ?? ""] || r.uid,
-            maxWidth: 35,
-          });
-          colonne.push({
-            header: t("missione.form.uo"),
-            value: (r) => r.uoRich,
-            align: "center",
-          });
-        }
-        colonne.push(
-          {
-            header: t("missione.form.stato"),
-            value: (r) => this.descrizioneStato(r),
-            align: "center",
-            tono: (r) => aspettoStatoDocumento(r).tono,
-          },
-          {
-            header: t("missione.form.destinazione"),
-            value: (r) => r.destinazione,
-            maxWidth: 35,
-          },
-          {
-            header: t("missione.form.oggetto"),
-            value: (r) => r.oggetto,
-            maxWidth: 60,
-          },
-          {
-            header: t("rimborso-missione.form.data-inizio"),
-            value: (r) => toDate(r.dataInizioMissione),
-          },
-          {
-            header: t("rimborso-missione.form.data-fine"),
-            value: (r) => toDate(r.dataFineMissione),
-          },
-          {
-            header: t("elenco-rimborsi-missione.filter.anno-ordine"),
-            value: (r) => r.ordineMissione?.anno ?? null,
-            align: "center",
-          },
-          {
-            header: "Numero Ordine",
-            value: (r) => r.ordineMissione?.numero ?? null,
-            align: "center",
-          },
-        );
-        const oggi = new Date();
-        return this.excelService.export(
-          "ElencoRimborsiMissione_" + this.datePipe.transform(oggi, "yyyyMMdd"),
-          "Rimborsi Missione",
-          colonne,
-          rimborsi,
-          {
-            title: "Elenco Rimborsi di Missione",
-            subtitle: `Estratto il ${this.datePipe.transform(oggi, "dd/MM/yyyy HH:mm")} - ${rimborsi.length} ${rimborsi.length === 1 ? "rimborso" : "rimborsi"}`,
-          },
-        );
-      })
-      .catch((err) => this.erroreExcel(err, "dei Rimborsi di Missione"))
-      .finally(() => this.session.setRootValue("salvataggio", false));
+    this.esportaRisultati((t, data) => [
+      { header: t("rimborso-missione.form.data-inizio"), value: (r) => data(r.dataInizioMissione) },
+      { header: t("rimborso-missione.form.data-fine"), value: (r) => data(r.dataFineMissione) },
+      { header: t("elenco-rimborsi-missione.filter.anno-ordine"), value: (r) => r.ordineMissione?.anno ?? null, align: "center" },
+      { header: "Numero Ordine", value: (r) => r.ordineMissione?.numero ?? null, align: "center" },
+    ]);
   }
 }

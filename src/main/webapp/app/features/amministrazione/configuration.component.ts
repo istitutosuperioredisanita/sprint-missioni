@@ -16,51 +16,8 @@ import { CAMPI } from '../../shared/campo';
   selector: 'app-configuration',
   imports: [IconaComponent, FormField, ...CAMPI, BarraAvanzamentoComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrls: ['../../shared/elenco/sezione.scss', './amministrazione.scss'],
-  template: `
-    <section>
-      <div class="amm__testa">
-        <h2 class="amm__titolo">{{ 'configuration.title' | translate }}</h2>
-        <app-campo class="amm__filtro" [etichetta]="'configuration.filter' | translate">
-          <app-icona campoPrima class="icona" nome="search" />
-          <input appCampo [formField]="modulo.filter" data-testid="filtro" />
-        </app-campo>
-      </div>
-      @if (loading()) {
-        <app-barra-avanzamento />
-      }
-      <section class="sezione">
-        <div class="amm__tabella-box">
-          <table class="table amm__tabella" data-testid="tabella">
-            <thead>
-              <tr>
-                <th class="ordinabile" (click)="reverse.set(!reverse())">
-                  {{ 'configuration.table.prefix' | translate }} {{ reverse() ? '▲' : '▼' }}
-                </th>
-                <th>{{ 'configuration.table.properties' | translate }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (entry of righe(); track entry.prefix) {
-                <tr>
-                  <td><strong>{{ entry.prefix }}</strong></td>
-                  <td>
-                    @for (p of proprieta(entry); track p.chiave) {
-                      <div><span class="amm__chiave">{{ p.chiave }}</span> <span class="amm__valore">{{ p.valore }}</span></div>
-                    }
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </section>
-  `,
-  styles: `
-    .amm__chiave { color: var(--tema-on-surface-variant, #5d7083); }
-    .amm__valore { font-family: monospace; word-break: break-all; }
-  `,
+  styleUrl: './amministrazione.scss',
+  templateUrl: './configuration.component.html',
 })
 export class ConfigurationComponent implements OnInit {
   private readonly service = inject(AmministrazioneService);

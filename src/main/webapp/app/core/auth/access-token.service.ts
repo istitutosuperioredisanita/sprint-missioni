@@ -1,7 +1,7 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
-import { RICHIESTA_AUTH } from './auth-module.interceptor';
+import { RICHIESTA_AUTH } from './interceptors';
 
 /** Dato salvato in localStorage per l'accesso con utente e password: solo la scadenza, mai il token. */
 interface AccessoSalvato {

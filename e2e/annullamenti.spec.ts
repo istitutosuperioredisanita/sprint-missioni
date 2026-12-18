@@ -205,6 +205,9 @@ test('configurazione: le operazioni chiamano il backend e mostrano l\'esito', as
   await expect(config.getByTestId('esito')).toContainText('Aggiornamento Effettuato!');
   expect(calls).toContain('GET /api/rest/config/refreshCache');
 
+  // "Messaggio da Mettere in Home" una volta sola: il titolo della sezione fa da etichetta del campo
+  await expect(config.getByText('Messaggio da Mettere in Home')).toHaveCount(1);
+  await expect(config.getByRole('textbox', { name: 'Messaggio da Mettere in Home' })).toBeVisible();
   await config.getByTestId('messaggio').fill('Manutenzione sabato mattina');
   await config.getByTestId('invia-messaggio').click();
   // indirizzo senza barra finale (con Spring Boot 3 'config/message/' risponde 404), esito e messaggio in home
@@ -252,7 +255,7 @@ test('annullamento ordine confermato: per chi non valida la UO motivo e "consent
   await expect(pagina.getByTestId('consenti-rimborso').locator('input')).toBeDisabled();
 });
 
-test('annullamenti: motivo e allegati modificati chiedono conferma uscendo, dopo il salvataggio no', async ({ page }) => {
+test('annullamenti: motivo e allegati modificati chiedono conferma con "Chiudi", dopo il salvataggio no', async ({ page }) => {
   await mockBackend(page, {
     annullamenti: {
       'ordine-78': { id: 78, anno: 2026, numero: 6, uid: TEST_ACCOUNT.login, stato: 'INS', decodeStato: 'Inserito', motivoAnnullamento: 'Trasferta sospesa', ordineMissione: TEST_ORDINI[0] },
@@ -271,16 +274,17 @@ test('annullamenti: motivo e allegati modificati chiedono conferma uscendo, dopo
 
   // motivo modificato: "Resta sulla pagina" tiene il testo scritto
   await ordine.getByTestId('motivo').fill('Trasferta rinviata');
-  await page.evaluate(() => (location.hash = '#/faq'));
+  await ordine.getByTestId('chiudi').click();
   await expect(modal(page)).toContainText('modifiche');
   await modal(page).getByRole('button', { name: 'Resta sulla pagina' }).click();
+  await expect.poll(() => hash(page)).toBe('#/annullamento-ordine-missione/78');
   await expect(ordine.getByTestId('motivo')).toHaveValue('Trasferta rinviata');
 
   // dopo il salvataggio si esce senza domande
   await ordine.getByTestId('salva').click();
   await chiudiNotifica(page, 'Annullamento Ordine di Missione modificato in bozza con successo');
-  await page.evaluate(() => (location.hash = '#/faq'));
-  await expect.poll(() => hash(page)).toBe('#/faq');
+  await ordine.getByTestId('chiudi').click();
+  await expect.poll(() => hash(page)).not.toContain('annullamento-ordine');
   await expect(page.locator('cdk-dialog-container')).toHaveCount(0);
 
   // allegato caricato: anche questo chiede conferma uscendo
@@ -293,7 +297,7 @@ test('annullamenti: motivo e allegati modificati chiedono conferma uscendo, dopo
   await expect.poll(() => hash(page)).not.toContain('annullamento-rimborso');
 });
 
-test('"Resta sulla pagina" dopo "Chiudi" o indietro del browser non perde la pagina precedente nella cronologia', async ({ page }) => {
+test('"Resta sulla pagina" dopo "Chiudi" non perde la pagina precedente; indietro del browser e menu escono senza domande', async ({ page }) => {
   await mockBackend(page, {
     annullamenti: { 'ordine-78': { id: 78, anno: 2026, numero: 6, uid: TEST_ACCOUNT.login, stato: 'INS', decodeStato: 'Inserito', motivoAnnullamento: 'Trasferta sospesa', ordineMissione: TEST_ORDINI[0] } },
   });
@@ -304,29 +308,34 @@ test('"Resta sulla pagina" dopo "Chiudi" o indietro del browser non perde la pag
   await page.evaluate(() => (location.hash = '#/annullamento-ordine-missione/78'));
   const pagina = page.locator('app-annullamento-ordine');
   await pagina.getByTestId('motivo').fill('Trasferta rinviata');
+  // dopo "Resta sulla pagina" l'app rimette la cronologia com'era e torna sulla voce di questa pagina (history.forward,
+  // asincrono): prima di un nuovo "indietro" si aspetta di essere di nuovo su quella voce
+  const voce = await page.evaluate(() => (history.state as Record<string, number>).posizioneMissioni);
+  const sullaVoceDellaPagina = () =>
+    page.waitForFunction((v) => (history.state as Record<string, number> | null)?.posizioneMissioni === v, voce);
 
   // "Chiudi", "Resta sulla pagina", di nuovo "Chiudi" ed "Esci senza salvare": si torna all'elenco, non due pagine indietro
   await pagina.getByTestId('chiudi').click();
   await modal(page).getByRole('button', { name: 'Resta sulla pagina' }).click();
   await expect.poll(() => hash(page)).toBe('#/annullamento-ordine-missione/78');
   await expect(pagina.getByTestId('motivo')).toHaveValue('Trasferta rinviata');
+  await sullaVoceDellaPagina();
   await pagina.getByTestId('chiudi').click();
   await modal(page).getByRole('button', { name: 'Esci senza salvare' }).click();
   await expect.poll(() => hash(page)).toBe('#/elenco-ordini-missione');
 
-  // lo stesso con il tasto indietro del browser
+  // il tasto indietro del browser e gli altri cambi di pagina non chiedono nulla, anche con modifiche
   await page.goForward();
   await expect(pagina.getByTestId('motivo')).toHaveValue('Trasferta sospesa');
   await pagina.getByTestId('motivo').fill('Trasferta rinviata');
   await page.goBack();
-  await modal(page).getByRole('button', { name: 'Resta sulla pagina' }).click();
-  await expect.poll(() => hash(page)).toBe('#/annullamento-ordine-missione/78');
-  await expect(pagina.getByTestId('motivo')).toHaveValue('Trasferta rinviata');
-  await page.goBack();
-  await modal(page).getByRole('button', { name: 'Esci senza salvare' }).click();
   await expect.poll(() => hash(page)).toBe('#/elenco-ordini-missione');
-  await page.goBack();
+  await expect(page.locator('cdk-dialog-container')).toHaveCount(0);
+  await page.goForward();
+  await pagina.getByTestId('motivo').fill('Trasferta rinviata');
+  await page.evaluate(() => (location.hash = '#/faq'));
   await expect.poll(() => hash(page)).toBe('#/faq');
+  await expect(page.locator('cdk-dialog-container')).toHaveCount(0);
 });
 
 test('motivo dell\'annullamento: il titolo della sezione fa da etichetta, senza una seconda scritta', async ({ page }) => {

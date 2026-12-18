@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 
+import { chiudiVersoHome, richiediChiusura } from '../routing/modifiche-non-salvate';
 import { SessioneAppService } from '../sessione/sessione-app.service';
 
 /** Dopo "Chiudi" i filtri si ripristinano solo se l'elenco si riapre entro questo tempo. */
@@ -21,8 +22,32 @@ const documentoDi = (percorso: string) => '/' + percorso.replace(/^[#/]+/, '').s
  * precedente (documento aperto da un indirizzo diretto) si va alla home.
  */
 export function tornaIndietro(): void {
-  if (history.length > 1) history.back();
-  else location.hash = '#/';
+  if (!precedenteNellApp()) {
+    chiudiVersoHome();
+    return;
+  }
+  richiediChiusura();
+  history.back();
+}
+
+/** Voci della cronologia del sito (Navigation API, dove il browser la offre). */
+interface VoceCronologia {
+  index: number;
+  url: string | null;
+}
+
+/**
+ * C'e' una voce precedente dell'applicazione a cui tornare. Con la Navigation API si guarda la voce prima di questa
+ * fra quelle dello stesso sito: non c'e' per un documento aperto da un indirizzo diretto ("indietro" uscirebbe
+ * dall'applicazione senza chiedere conferma delle modifiche), ed e' inutile se e' il login (che riporterebbe qui).
+ * Senza la Navigation API si guarda solo la lunghezza della cronologia.
+ */
+function precedenteNellApp(): boolean {
+  const nav = (window as { navigation?: { currentEntry?: VoceCronologia | null; entries?: () => VoceCronologia[] } }).navigation;
+  const voce = nav?.currentEntry;
+  if (!voce || !nav.entries) return history.length > 1;
+  const precedente = voce.index > 0 ? nav.entries()[voce.index - 1] : undefined;
+  return !!precedente?.url && !/#\/login(?:[/?]|$)/.test(precedente.url);
 }
 
 /** Cambia l'indirizzo senza aggiungere una voce alla cronologia (es. dopo il primo salvataggio di un documento). */
@@ -62,6 +87,7 @@ export class StatoElencoService {
     const qui = documentoDi(location.hash);
     if (origine && origine.documento === qui && this.session.storageGet(origine.chiave)) {
       this.richiediRipristino(origine.chiave);
+      richiediChiusura();
       location.replace('#' + origine.rotta);
       return;
     }

@@ -1,0 +1,41 @@
+<button class="btn btn-link btn-xs" type="button" data-testid="cronologia" (click)="apri()">
+  <app-icona nome="schedule" /> {{ 'missione.form.history-respingi' | translate }}
+</button>
+<ng-template #finestra>
+  <app-finestra #f [titolo]="'missione.form.history-respingi' | translate">
+    <div data-testid="finestra-cronologia">
+      @if (storie(); as elenco) {
+        <table class="table cronologia">
+          <thead>
+            <tr>
+              <th>{{ 'missione.form.data' | translate }}</th>
+              <th>{{ 'missione.form.fase-respingi' | translate }}</th>
+              <th>{{ 'main.userid' | translate }}</th>
+              <th>{{ 'main.comment' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of elenco; track $index) {
+              <tr>
+                <!-- quando, in parole ("2 giorni fa"); la data completa nel suggerimento e per i lettori di schermo -->
+                <td>
+                  <time class="cronologia__quando" tabindex="0" [attr.datetime]="s.dataInserimento"
+                        [appTooltip]="s.dataInserimento | dataIt: 'dd/MM/yyyy HH:mm:ss'"
+                        data-testid="cronologia-quando">{{ s.dataInserimento | tempoRelativo: lingua() }}</time>
+                </td>
+                <td><span>{{ 'missione.form.' + s.translateStatoFlusso | translate }}</span></td>
+                <td>{{ s.uidInsert }}</td>
+                <td>{{ s.motivoRespingi }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="vuoto">{{ 'missione.form.no-history-respingi' | translate }}</p>
+      }
+    </div>
+    <div finestra-azioni>
+      <button class="btn btn-outline-primary btn-xs" type="button" (click)="f.chiudi()">{{ 'global.button.close' | translate }}</button>
+    </div>
+  </app-finestra>
+</ng-template>

@@ -11,64 +11,7 @@ import { AccountUtente } from '../../core/modelli/modelli';
   selector: 'app-info-account',
   imports: [DataItPipe, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <section class="sezione sezione--anagrafica">
-      <h3 class="sezione__titolo">{{ 'missione.form.box-info' | translate }}</h3>
-      <div class="info">
-        <dl>
-          <dt>{{ 'accountBanner.form.utente' | translate }}</dt>
-          <dd>{{ dati().nominativo }}</dd>
-          <dt>{{ 'accountBanner.form.luogo-data-nascita' | translate }}</dt>
-          <dd>{{ dati().luogoNascita }} - {{ dati().dataNascita | dataIt: 'dd/MM/yyyy' }}</dd>
-          <dt>{{ 'accountBanner.form.comune-residenza' | translate }}</dt>
-          <dd>{{ dati().residenza }}</dd>
-        </dl>
-        <dl>
-          <dt>{{ 'accountBanner.form.codice-fiscale' | translate }}</dt>
-          <dd>{{ dati().codiceFiscale }}</dd>
-          <dt>{{ 'accountBanner.form.datore-lavoro' | translate }}</dt>
-          <dd>{{ dati().struttura }}</dd>
-          <dt>{{ 'accountBanner.form.qualifica-livello' | translate }}</dt>
-          <dd>{{ dati().qualifica }} / {{ dati().livello }}</dd>
-        </dl>
-      </div>
-    </section>
-  `,
-  styleUrl: '../elenco/sezione.scss',
-  styles: `
-    .info {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 0 24px;
-      padding: 12px 16px;
-    }
-    dl {
-      display: grid;
-      grid-template-columns: max-content 1fr;
-      gap: 4px 16px;
-      margin: 0;
-    }
-    dt {
-      color: var(--tema-on-surface-variant, #5d7083);
-      font-weight: 500;
-    }
-    dd {
-      margin: 0;
-    }
-    /* Telefono: un'unica colonna, con le etichette dei due gruppi allineate. */
-    @media (max-width: 599px) {
-      .info {
-        grid-template-columns: max-content 1fr;
-        gap: 4px 16px;
-      }
-      dl {
-        display: contents;
-      }
-      dd {
-        overflow-wrap: anywhere;
-      }
-    }
-  `,
+  templateUrl: './info-account.component.html',
 })
 export class InfoAccountComponent {
   readonly account = input.required<AccountUtente>();

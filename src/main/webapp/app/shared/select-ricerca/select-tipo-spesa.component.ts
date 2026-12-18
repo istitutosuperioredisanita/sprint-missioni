@@ -46,14 +46,6 @@ export function filtraTipiSpesa(tipi: TipoSpesa[], ricerca: string, scelto?: str
       </app-suggerimenti>
     </app-campo>
   `,
-  styles: `
-    :host {
-      display: block;
-    }
-    .tipo-spesa__icona {
-      color: #5d7083;
-    }
-  `,
 })
 export class SelectTipoSpesaComponent {
   readonly tipi = input.required<TipoSpesa[]>();

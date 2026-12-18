@@ -240,6 +240,8 @@ export async function mockBackend(page: Page, overrides: Partial<MockState> = {}
       state.mezzi[tipo] = null;
       return route.fulfill({ status: 200, body: '' });
     }
+    // allegati dell'ordine e del rimborso (pagina del documento e anteprima negli elenchi)
+    if (/\/api\/rest\/(ordine|rimborso)Missione\/viewAttachments\/\d+$/.test(path)) return json(route, state.allegatiOrdine);
     const anticipo = /\/api\/rest\/ordineMissione\/anticipo\/(create|modify|viewAttachments\/\d+|\d+)$/.exec(path);
     if (anticipo) {
       if (anticipo[1] === 'create') return json(route, (state.anticipo = { ...(route.request().postDataJSON() as object), id: 77 }));

@@ -57,16 +57,6 @@ test('manuali: l\'amministratore carica ed elimina', async ({ page }) => {
   expect(calls).toContain('DELETE /api/rest/manual');
 });
 
-test('note di rilascio: markdown reso in HTML', async ({ page }) => {
-  const errors = collectErrors(page);
-  await mockBackend(page);
-  await loginAndOpen(page, '/release');
-  const release = page.locator('app-release-notes');
-  await expect(release.getByRole('heading', { name: 'VERSIONE 5.0.6 del 01/12/2026' })).toBeVisible();
-  await expect(release.locator('strong', { hasText: 'Manuali' })).toBeVisible();
-  expect(errors).toEqual([]);
-});
-
 test('dati patente: validazione, salvataggio con date senza fuso ed eliminazione', async ({ page }) => {
   const errors = collectErrors(page);
   const { state } = await mockBackend(page);

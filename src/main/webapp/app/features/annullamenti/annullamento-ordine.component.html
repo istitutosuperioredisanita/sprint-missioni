@@ -27,7 +27,7 @@
               </select>
             </app-campo>
           } @else {
-            <p class="annullamento__vuoto" data-testid="nessun-ordine">Non ci sono ordini di missione annullabili per il dipendente.</p>
+            <app-stato-vuoto data-testid="nessun-ordine" icona="info" titolo="Non ci sono ordini di missione annullabili per il dipendente." />
           }
         }
       </div>
@@ -64,7 +64,7 @@
         </button>
       }
       @if (puoSalvare()) {
-        <button class="btn btn-outline-primary btn-xs" type="button" (click)="salva()" data-testid="salva">
+        <button class="btn btn-outline-primary btn-xs" type="button" (click)="salva()" data-testid="salva" data-scorciatoia="salva" aria-keyshortcuts="Control+S">
           <app-icona nome="list_alt" /> {{ 'annullamento-ordine-missione.button.savedraft' | translate }}
         </button>
       }

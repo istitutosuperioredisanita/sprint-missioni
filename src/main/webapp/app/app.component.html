@@ -1,0 +1,77 @@
+<!-- skiplink di Bootstrap Italia: un pulsante, perche' con gli indirizzi #/percorso un link #contenuto cambierebbe pagina -->
+<div class="skiplinks">
+  <button type="button" class="salta-contenuto" (click)="vaiAlContenuto()">{{ 'global.salta-contenuto' | translate }}</button>
+</div>
+<div class="development" aria-hidden="true"></div>
+<app-menu [autenticato]="autenticato()" [autorizzato]="autorizzato()" [admin]="admin()" [definitivo]="definitivo()" [locale]="locale()" />
+
+<!-- banner dell'applicazione: in home e sopra il login -->
+@if (banner()) {
+  <div class="container iss-banner">
+    <div class="iss-banner__cornice">
+      <!-- NgOptimizedImage: dimensioni dichiarate (niente salto della pagina) e priorita' alta (e' l'immagine piu' grande) -->
+      <img ngSrc="../images/missioniISS.png" width="1781" height="598" priority class="img-responsive"
+           alt="Missioni ISS - Piattaforma per la gestione delle trasferte" />
+    </div>
+  </div>
+}
+
+<!-- corpo della pagina: occupa lo spazio libero, cosi' il piede resta in fondo anche con poco contenuto -->
+<div class="container pagina__corpo">
+  <app-briciole />
+  <main class="well vista" id="contenuto" tabindex="-1">
+    <router-outlet />
+  </main>
+</div>
+
+<!-- piede di Bootstrap Italia: marchio, collegamenti utili e note legali -->
+<footer class="it-footer footer">
+  <div class="it-footer-main">
+    <div class="container">
+      <section class="piede__marchio">
+        <div class="it-brand-wrapper">
+          <a href="#/">
+            <img class="piede__logo" ngSrc="images/logoISS.png" alt="" width="56" height="56" />
+            <div class="it-brand-text">
+              <div class="it-brand-title">{{ 'global.title' | translate }}</div>
+              <div class="it-brand-tagline">Istituto Superiore di Sanità</div>
+            </div>
+          </a>
+        </div>
+      </section>
+      @if (autenticato() && autorizzato()) {
+      <section class="piede__colonne" data-testid="piede-collegamenti">
+          <div class="piede__colonna">
+            <h2 class="piede__titolo">{{ 'global.piede.missioni' | translate }}</h2>
+            <div class="link-list-wrapper">
+              <ul class="footer-list link-list">
+                <li><a class="list-item" href="#/ordine-missione">{{ 'global.menu.account.ordine-missione' | translate }}</a></li>
+                <li><a class="list-item" href="#/rimborso-missione">{{ 'global.menu.account.rimborso-missione' | translate }}</a></li>
+                <li><a class="list-item" href="#/elenco-ordini-missione">{{ 'global.menu.account.elenco-ordini-missione' | translate }}</a></li>
+                <li><a class="list-item" href="#/elenco-rimborsi-missione">{{ 'global.menu.account.elenco-rimborsi-missione' | translate }}</a></li>
+              </ul>
+            </div>
+          </div>
+        <div class="piede__colonna">
+          <h2 class="piede__titolo">{{ 'global.piede.supporto' | translate }}</h2>
+          <div class="link-list-wrapper">
+            <ul class="footer-list link-list">
+              <li><a class="list-item" href="#/manual">{{ 'global.menu.manual' | translate }}</a></li>
+              <li><a class="list-item" href="#/faq">{{ 'global.menu.faq' | translate }}</a></li>
+              <li><a class="list-item" href="#/release">{{ 'global.piede.note-rilascio' | translate }}</a></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      }
+    </div>
+  </div>
+  <div class="it-footer-small-prints">
+    <div class="container">
+      <p class="it-footer-small-prints-list">copyright ©2023 Istituto Superiore di Sanità</p>
+    </div>
+  </div>
+</footer>
+<app-torna-su />
+<app-bar-working [salvataggio]="salvataggio()" [nascosta]="pulsanteInCorso.attivo()" />
+<app-notifica />

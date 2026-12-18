@@ -3,7 +3,12 @@ import { ChangeDetectionStrategy, Component, inject, input, signal, TemplateRef,
 import { Dialog } from '@angular/cdk/dialog';
 
 import { FinestraComponent } from '../../../core/ui/finestra.component';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
+
+import { TempoRelativoPipe } from '../../../core/date/date';
+import { TooltipDirective } from '../../../shared/tooltip/tooltip.directive';
 
 import { OrdineMissioneService, StoriaOrdine } from './ordine-missione.service';
 import { IconaComponent } from '../../../shared/icona/icona.component';
@@ -14,69 +19,19 @@ import { IconaComponent } from '../../../shared/icona/icona.component';
  */
 @Component({
   selector: 'app-cronologia-ordine',
-  imports: [IconaComponent, FinestraComponent, DataItPipe, TranslatePipe],
+  imports: [IconaComponent, FinestraComponent, DataItPipe, TempoRelativoPipe, TooltipDirective, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <button class="btn btn-link btn-xs" type="button" data-testid="cronologia" (click)="apri()">
-      <app-icona nome="schedule" /> {{ 'missione.form.history-respingi' | translate }}
-    </button>
-    <ng-template #finestra>
-      <app-finestra #f [titolo]="'missione.form.history-respingi' | translate">
-        <div data-testid="finestra-cronologia">
-          @if (storie(); as elenco) {
-            <table class="table cronologia">
-              <thead>
-                <tr>
-                  <th>{{ 'missione.form.data' | translate }}</th>
-                  <th>{{ 'missione.form.fase-respingi' | translate }}</th>
-                  <th>{{ 'main.userid' | translate }}</th>
-                  <th>{{ 'main.comment' | translate }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (s of elenco; track $index) {
-                  <tr>
-                    <td>{{ s.dataInserimento | dataIt: 'dd/MM/yyyy HH:mm:ss' }}</td>
-                    <td><span>{{ 'missione.form.' + s.translateStatoFlusso | translate }}</span></td>
-                    <td>{{ s.uidInsert }}</td>
-                    <td>{{ s.motivoRespingi }}</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          } @else {
-            <p class="vuoto">{{ 'missione.form.no-history-respingi' | translate }}</p>
-          }
-        </div>
-        <div finestra-azioni>
-          <button class="btn btn-outline-primary btn-xs" type="button" (click)="f.chiudi()">{{ 'global.button.close' | translate }}</button>
-        </div>
-      </app-finestra>
-    </ng-template>
-  `,
-  styles: `
-    .cronologia {
-      margin-bottom: 0;
-      font-size: 1rem;
-    }
-    .cronologia th,
-    .cronologia td {
-      padding: 6px 10px;
-      text-align: center;
-      border-bottom: 1px solid var(--tema-outline-variant, #d9dadb);
-    }
-    .cronologia th {
-      font-weight: 600;
-      background: #f3f7fc;
-    }
-    .vuoto {
-      text-align: center;
-    }
-  `,
+  templateUrl: './cronologia.component.html',
+  styleUrl: './riquadri-ordine.scss',
 })
 export class CronologiaOrdineComponent {
   private readonly servizio = inject(OrdineMissioneService);
   private readonly dialog = inject(Dialog);
+  private readonly translate = inject(TranslateService);
+  /** Lingua dell'interfaccia, per le date relative. */
+  protected readonly lingua = toSignal(this.translate.onLangChange.pipe(map((e) => e.lang)), {
+    initialValue: this.translate.getCurrentLang() ?? 'it',
+  });
 
   readonly idMissione = input<number | undefined>();
   /** 'OR' ordine di missione, 'RI' rimborso. */

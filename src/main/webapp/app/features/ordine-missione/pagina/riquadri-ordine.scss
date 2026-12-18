@@ -1,0 +1,31 @@
+// Riquadri dell'ordine: cronologia del flusso (app-cronologia-ordine) e impegno (app-impegno-info).
+
+// ---- app-cronologia-ordine ----
+.cronologia {
+  margin-bottom: 0;
+  font-size: 1rem;
+}
+.cronologia th,
+.cronologia td {
+  padding: 6px 10px;
+  text-align: center;
+  border-bottom: 1px solid var(--tema-outline-variant, #d9dadb);
+}
+.cronologia th {
+  font-weight: 600;
+  background: #f3f7fc;
+}
+.vuoto {
+  text-align: center;
+}
+.cronologia__quando {
+  white-space: nowrap;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+// ---- app-impegno-info ----
+.stato {
+  text-transform: capitalize;
+}

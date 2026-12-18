@@ -1,0 +1,50 @@
+<section>
+  <div class="amm__testa">
+    <h2 class="amm__titolo">{{ 'health.title' | translate }}</h2>
+    <button class="btn btn-primary btn-xs" type="button" (click)="refresh()" [disabled]="updatingHealth()" data-testid="aggiorna">
+      <app-icona class="icona" nome="refresh" />{{ 'health.refresh.button' | translate }}
+    </button>
+  </div>
+  @if (updatingHealth()) {
+    <app-barra-avanzamento />
+  }
+  <section class="sezione">
+    <div class="amm__tabella-box">
+      <table class="table amm__tabella" data-testid="tabella">
+        <thead>
+          <tr>
+            <th>{{ 'health.table.service' | translate }}</th>
+            <th>{{ 'health.table.status' | translate }}</th>
+            <th>{{ 'health.stacktrace' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of servizi(); track s.nome) {
+            <tr>
+              <td><span>{{ 'health.indicator.' + s.nome | translate }}</span></td>
+              <td>
+                <span class="amm__stato" [class.amm__stato--ok]="s.stato.status === 'UP'" [class.amm__stato--ko]="s.stato.status !== 'UP'">
+                  <span>{{ 'health.status.' + s.stato.status | translate }}</span>
+                </span>
+              </td>
+              <td>
+                @if (s.stato.error) {
+                  <button class="btn btn-icona" type="button" (click)="apriErrore(s.nome)" [attr.aria-label]="'health.stacktrace' | translate">
+                    <app-icona [nome]="aperto() === s.nome ? 'visibility_off' : 'visibility'" />
+                  </button>
+                  @if (aperto() === s.nome) {
+                    <pre class="amm__pre">{{ s.stato.error }}</pre>
+                  }
+                }
+              </td>
+            </tr>
+          } @empty {
+            @if (!updatingHealth()) {
+              <tr><td colspan="3" class="amm__nota">-</td></tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>

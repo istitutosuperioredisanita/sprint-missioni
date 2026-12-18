@@ -34,22 +34,7 @@ interface Anticipo {
   imports: [IconaComponent, FormField, ...CAMPI, TracciaModificheDirective, TooltipDirective, TranslatePipe, AllegatiOrdineComponent, InfoAccountComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './richiesta-anticipo.component.html',
-  styleUrls: ['../../../shared/elenco/sezione.scss', '../mezzi/mezzo-ordine.scss'],
-  styles: `
-    .anticipo__campi {
-      display: grid;
-      grid-template-columns: minmax(200px, 320px) 1fr;
-      gap: 12px 16px;
-    }
-    .anticipo__note {
-      grid-column: 1 / -1;
-    }
-    @media (max-width: 700px) {
-      .anticipo__campi {
-        grid-template-columns: 1fr;
-      }
-    }
-  `,
+  styleUrl: '../mezzi/mezzo-ordine.scss',
 })
 export class RichiestaAnticipoComponent implements OnInit {
   private readonly http = inject(HttpClient);

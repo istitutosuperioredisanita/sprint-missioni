@@ -10,7 +10,7 @@ import { SessionStorageService } from '../sessione/session-storage.service';
 import { StatoAppService } from '../sessione/stato-app.service';
 import { UiService } from '../ui/ui.service';
 import { AccessTokenService, RispostaOAuth } from './access-token.service';
-import { IGNORA_AUTH_MODULE, RICHIESTA_AUTH } from './auth-module.interceptor';
+import { IGNORA_AUTH_MODULE, RICHIESTA_AUTH } from './interceptors';
 import { EventiAuthService } from './eventi-auth.service';
 import { caricaMenuSsoCnr } from './menu-sso-cnr';
 
@@ -164,6 +164,12 @@ export class AuthService {
   valid(authorizedRoles: string[]): void {
     // accesso con utente e password: il token e' nel cookie HttpOnly, qui si sa solo se c'e' e quando scade
     const conPassword = this.accessToken.attivo();
+    // con l'utente gia' collegato la rilettura dell'account e' in background: non accende l'indicatore globale
+    // "Operazione in corso", che altrimenti chiuderebbe in anticipo quello dell'operazione avviata dall'utente
+    const primoPiano = !this.session.login;
+    const segnala = (inCorso: boolean) => {
+      if (primoPiano) this.stato.set('salvataggio', inCorso);
+    };
 
     this.http.get('protected/authentication_check.gif', { responseType: 'blob', context: contesto(true) }).subscribe({
       next: () => {
@@ -172,7 +178,7 @@ export class AuthService {
             this.eventi.broadcast('event:auth-loginRequired');
             return;
           }
-          this.stato.set('salvataggio', true);
+          segnala(true);
           this.stato.set('isUserNotKeycloak', false);
           this.stato.set('isUserKeycloak', false);
           this.profileInfo().then((profile) => {
@@ -182,11 +188,11 @@ export class AuthService {
               this.stato.set('isUserNotKeycloak', true);
             }
             this.currentAccount().then((data) => {
-              this.stato.set('salvataggio', false);
+              segnala(false);
               if (!data['struttura_appartenenza'] && data.uid != COSTANTI.UTENTE_SPECIALE && !data['profilo']) {
-                this.stato.set('salvataggio', true);
+                segnala(true);
                 this.currentAccount().then((data) => {
-                  this.stato.set('salvataggio', false);
+                  segnala(false);
                   const nome = data['firstName'] ? data['firstName'] : data['nome'];
                   const cognome = data['lastName'] ? data['lastName'] : data['cognome'];
                   this.session.create(data.uid, null, nome, cognome, data['email'], data['roles'], null, null, null, data['codice_fiscale']);
@@ -364,9 +370,7 @@ export class AuthService {
     if (!isFromKeycloak) return;
     caricaMenuSsoCnr().then(
       (sso) => {
-        // sotto 992px (breakpoint lg di Bootstrap Italia) la barra di navigazione e' nel pannello laterale chiuso:
-        // i pulsanti vanno nella fascia slim, sempre visibile
-        const targetElement = screen.width < 992 ? '.sso-cnr-menu' : '#navbar-collapse > ul';
+        const targetElement = '#navbar-collapse > ul';
         const account = this.storage.get<{ login: string; firstName: string; lastName: string }>('account')!;
         sso.createAppsMenuAndButton(targetElement, { placement: 'right' });
         sso.createUserMenuAndButton(targetElement, {

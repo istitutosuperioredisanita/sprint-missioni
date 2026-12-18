@@ -2,33 +2,30 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  inject,
   linkedSignal,
   signal,
 } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
+import { httpResource } from "@angular/common/http";
 import { TranslatePipe } from "@ngx-translate/core";
-import { catchError, map, of } from "rxjs";
 
-import { Faq, FaqService } from "./faq.service";
+import { normalizza, Segmento, segmenti } from "../../core/formato/formato";
+
+export { normalizza, segmenti, type Segmento };
 import { IconaComponent } from "../../shared/icona/icona.component";
-import { CaricamentoComponent } from '../../shared/caricamento/caricamento.component';
+import { ErroreCaricamentoComponent } from '../../shared/errore-caricamento/errore-caricamento.component';
+import { ScheletroComponent } from '../../shared/scheletro/scheletro.component';
 import { CAMPI } from '../../shared/campo';
 
-type FaqState =
-  | { status: "loading" }
-  | { status: "error" }
-  | { status: "ready"; faq: Faq[] };
+/** Voce delle FAQ come la restituisce il backend (api/rest/config/faq, letta con httpResource in FaqComponent). */
+export interface Faq {
+  tipo?: string;
+  anomalia?: string;
+  risposta?: string;
+}
 
 export interface FaqGroup {
   tipo: string;
   items: Faq[];
-}
-
-/** Pezzo di testo da mostrare, evidenziato se corrisponde alla ricerca. */
-export interface Segmento {
-  testo: string;
-  trovato: boolean;
 }
 
 /**
@@ -42,7 +39,8 @@ export interface Segmento {
   imports: [
     IconaComponent,
     ...CAMPI,
-    CaricamentoComponent,
+    ErroreCaricamentoComponent,
+    ScheletroComponent,
     TranslatePipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,27 +48,17 @@ export interface Segmento {
   styleUrl: "./faq.component.scss",
 })
 export class FaqComponent {
-  private readonly faqService = inject(FaqService);
-
-  private readonly state = toSignal(
-    this.faqService.getFaq().pipe(
-      map((faq): FaqState => ({ status: "ready", faq: faq ?? [] })),
-      catchError(() => of<FaqState>({ status: "error" })),
-    ),
-    { initialValue: { status: "loading" } as FaqState },
-  );
+  /** FAQ dal backend con httpResource: caricamento, errore e "Riprova" (reload) senza codice di gestione. */
+  protected readonly faq = httpResource<Faq[]>(() => "api/rest/config/faq", { defaultValue: [] });
 
   /** Testo cercato e categoria scelta (null = tutte). */
   readonly ricerca = signal("");
   readonly categoria = signal<string | null>(null);
 
-  readonly loading = computed(() => this.state().status === "loading");
-  readonly failed = computed(() => this.state().status === "error");
+  readonly loading = computed(() => this.faq.isLoading());
+  readonly failed = computed(() => !!this.faq.error());
 
-  private readonly tutte = computed(() => {
-    const state = this.state();
-    return state.status === "ready" ? state.faq : [];
-  });
+  private readonly tutte = computed(() => (this.faq.hasValue() ? (this.faq.value() ?? []) : []));
 
   /** Categorie con il numero di domande, nell'ordine in cui compaiono. */
   readonly categorie = computed(() =>
@@ -170,9 +158,6 @@ export function separaRiferimento(risposta: string): RispostaFaq {
 }
 
 /** Minuscolo e senza accenti, per confrontare "perche" con "Perché". */
-export function normalizza(testo: string): string {
-  return testo.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-}
 
 function paroleDi(ricerca: string): string[] {
   return normalizza(ricerca).split(/\s+/).filter(Boolean);
@@ -196,34 +181,3 @@ export function raggruppa(faq: Faq[]): FaqGroup[] {
   return [...groups.entries()].map(([tipo, items]) => ({ tipo, items }));
 }
 
-/**
- * Divide il testo nei pezzi che corrispondono alle parole cercate e in quelli che non corrispondono.
- * Il confronto ignora maiuscole e accenti; i pezzi restano quelli del testo originale (niente HTML).
- */
-export function segmenti(testo: string, parole: string[]): Segmento[] {
-  if (!testo || parole.length === 0) return [{ testo, trovato: false }];
-  // la normalizzazione toglie solo i segni diacritici: si lavora carattere per carattere
-  const caratteri = [...testo];
-  const normalizzati = caratteri.map((c) => normalizza(c));
-  const piatto = normalizzati.join("");
-  // da posizione nel testo normalizzato a indice del carattere originale
-  const origine: number[] = [];
-  normalizzati.forEach((n, i) => {
-    origine.push(...new Array<number>(n.length).fill(i));
-  });
-  const segnati = new Array<boolean>(caratteri.length).fill(false);
-  for (const parola of parole) {
-    let da = piatto.indexOf(parola);
-    while (da >= 0) {
-      for (let k = da; k < da + parola.length; k++) segnati[origine[k]] = true;
-      da = piatto.indexOf(parola, da + parola.length);
-    }
-  }
-  const risultato: Segmento[] = [];
-  caratteri.forEach((c, i) => {
-    const ultimo = risultato[risultato.length - 1];
-    if (ultimo && ultimo.trovato === segnati[i]) ultimo.testo += c;
-    else risultato.push({ testo: c, trovato: segnati[i] });
-  });
-  return risultato;
-}

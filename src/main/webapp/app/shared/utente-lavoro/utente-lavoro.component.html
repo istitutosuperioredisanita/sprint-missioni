@@ -1,0 +1,45 @@
+@if (uos().length) {
+  <div class="utente-lavoro">
+    <app-campo [etichetta]="'missione.form.uo-userid-missione' | translate">
+      <select appCampo [appScelta]="uo()" (sceltaChange)="selectUo($event)" data-testid="uo">
+        @for (u of uos(); track u.cd_unita_organizzativa) {
+          <option [appOpzione]="u.cd_unita_organizzativa">{{ u.cd_unita_organizzativa }} {{ u.ds_unita_organizzativa }}</option>
+        }
+      </select>
+    </app-campo>
+
+    @if (uo()) {
+      <div class="utente-lavoro__persona">
+        <app-campo [etichetta]="'missione.form.userid-missione' | translate">
+          <input appCampo type="text" data-testid="persona" [value]="testoPersona()" #campoPersona (input)="onTesto(campoPersona.value)" [appSuggerimentiPer]="elenco" />
+          @if (personaFacoltativa() && persona()) {
+            <button class="btn btn-icona" campoDopo type="button" (click)="clearPersona()" [attr.aria-label]="'global.button.remove' | translate">
+              <app-icona nome="close" />
+            </button>
+          }
+          @if (!persona() && !cercando()) {
+            <span campoAiuto data-testid="suggerimento-persona">{{ 'missione.form.cerca-dipendente-suggerimento' | translate }}</span>
+          }
+          <!-- avvisi sulla ricerca sotto il campo (letti con il campo), non voci dell'elenco -->
+          @if (suggerimenti().length >= MAX_RISULTATI) {
+            <span campoAiuto class="utente-lavoro__altri" data-testid="altri-dipendenti">{{ 'missione.form.cerca-dipendente-altri' | translate }}</span>
+          }
+          @if (nessunRisultato()) {
+            <span campoAiuto class="utente-lavoro__altri" data-testid="nessun-dipendente" aria-live="polite">{{ 'missione.form.cerca-dipendente-nessuno' | translate }}</span>
+          }
+          <app-suggerimenti #elenco [etichetta]="'missione.form.userid-missione' | translate" (scelto)="selectPersona($event)">
+            @for (p of suggerimenti(); track p.uid) {
+              <li [appSuggerimento]="p">{{ descrizione(p) }}</li>
+            }
+          </app-suggerimenti>
+        </app-campo>
+        @if (cercando()) {
+          <div class="utente-lavoro__caricamento" data-testid="caricamento-persone">
+            <span>{{ 'missione.form.cerca-dipendente-in-corso' | translate }}</span>
+            <app-barra-avanzamento />
+          </div>
+        }
+      </div>
+    }
+  </div>
+}

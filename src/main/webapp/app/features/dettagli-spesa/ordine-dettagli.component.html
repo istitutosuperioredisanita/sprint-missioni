@@ -12,7 +12,7 @@
         <ul class="dettagli__elenco">
           @for (d of dettagli(); track d.id ?? $index) {
             @if (editore(d); as e) {
-              <li class="riga riga--modifica" data-testid="riga-modifica">
+              <li class="riga riga--modifica" data-testid="riga-modifica" animate.enter="entra-dissolvenza">
                 <div class="riga__corpo modulo">
                   <app-select-tipo-spesa class="c-12" etichetta="ordine-missione-dettagli.form.dettaglio-spese.tipologia-spesa"
                                          [tipi]="tipiSpesa()" [valore]="e.bozza().cdTiSpesa" (cambio)="onChangeTipoSpesa(d, $event)" />
@@ -37,7 +37,7 @@
                 </div>
               </li>
             } @else {
-              <li class="riga" data-testid="riga">
+              <li class="riga" data-testid="riga" animate.enter="entra-dissolvenza">
                 <div class="riga__corpo">
                   <div class="riga__testa">
                     <span class="riga__tipo">{{ 'ordine-missione-dettagli.form.dettaglio-spese.tipologia-spesa' | translate }}: {{ d.cdTiSpesa }}</span>

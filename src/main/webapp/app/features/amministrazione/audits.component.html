@@ -1,0 +1,50 @@
+<section>
+  <div class="amm__testa">
+    <h2 class="amm__titolo">{{ 'audits.title' | translate }}</h2>
+  </div>
+  <section class="sezione sezione--ricerca">
+    <h3 class="sezione__titolo">{{ 'audits.filter.title' | translate }}</h3>
+    <div class="sezione__corpo amm__strumenti">
+      <app-campo [etichetta]="'audits.filter.from' | translate">
+        <input appCampo type="date" [formField]="periodo.da" (change)="onChangeDate()" data-testid="da" />
+      </app-campo>
+      <app-campo [etichetta]="'audits.filter.to' | translate">
+        <input appCampo type="date" [formField]="periodo.a" (change)="onChangeDate()" data-testid="a" />
+      </app-campo>
+    </div>
+  </section>
+  @if (loading()) {
+    <app-barra-avanzamento />
+  }
+  <section class="sezione">
+    <div class="amm__tabella-box">
+      <table class="table amm__tabella" data-testid="tabella">
+        <thead>
+          <tr>
+            <th class="ordinabile" (click)="ordinaPer('timestamp')">{{ 'audits.table.header.date' | translate }} {{ freccia('timestamp') }}</th>
+            <th class="ordinabile" (click)="ordinaPer('principal')">{{ 'audits.table.header.principal' | translate }} {{ freccia('principal') }}</th>
+            <th class="ordinabile" (click)="ordinaPer('type')">{{ 'audits.table.header.status' | translate }} {{ freccia('type') }}</th>
+            <th class="ordinabile" (click)="ordinaPer('data.message')">{{ 'audits.table.header.data' | translate }} {{ freccia('data.message') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (audit of righe(); track $index) {
+            <tr>
+              <td class="num">{{ data(audit.timestamp) }}</td>
+              <td><small>{{ audit.principal }}</small></td>
+              <td>{{ audit.type }}</td>
+              <td>
+                @if (audit.data?.message) {
+                  <span>{{ audit.data?.message }}</span>
+                }
+                @if (audit.data?.remoteAddress) {
+                  <span>{{ 'audits.table.data.remoteAddress' | translate }} {{ audit.data?.remoteAddress }}</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>

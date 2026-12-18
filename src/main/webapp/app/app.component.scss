@@ -1,0 +1,50 @@
+/* pagina a colonna alta almeno quanto la finestra: il corpo si allunga e il piede resta in fondo */
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.pagina__corpo {
+  flex: 1 0 auto;
+}
+.it-footer {
+  flex: none;
+}
+.it-footer-main .container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem 4rem;
+  justify-content: space-between;
+}
+.piede__colonne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem 4rem;
+}
+.piede__colonna {
+  min-width: 14rem;
+}
+.piede__titolo {
+  margin: 0 0 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgb(255 255 255 / 50%);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.footer-list .list-item {
+  padding: 0.25rem 0;
+  color: #fff;
+  text-decoration: none;
+}
+.footer-list .list-item:hover {
+  text-decoration: underline;
+}
+@media print {
+  app-briciole {
+    display: none;
+  }
+}

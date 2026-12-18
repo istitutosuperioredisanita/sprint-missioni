@@ -6,9 +6,20 @@
         "filtri-avanzati": "Filtri avanzati",
         "filtri-attivi": "Filtri attivi",
         "rimuovi-filtro": "Rimuovi il filtro {{filtro}}",
-        "si": "Sì"
+        "vuoto-titolo": "Nessun risultato",
+        "vuoto-filtri": "Prova a togliere qualche filtro o a cambiare anno.",
+        "vuoto-senza-filtri": "Non ci sono ancora documenti da mostrare.",
+        "vuoto-rimuovi-filtri": "Togli i filtri e cerca di nuovo",
+        "nuovo-ordine": "Nuovo ordine di missione",
+        "nuovo-rimborso": "Nuovo rimborso di missione",
+        "apri": "Apri",
+        "anteprima": "Anteprima",
+        "azioni-riga": "Azioni per il documento {{numero}}",
+        "tipo-ordine": "Ordine di missione",
+        "tipo-rimborso": "Rimborso di missione"
     },
     "release": {
+        "title": "Note di rilascio",
         "errore": "Impossibile caricare le note di rilascio."
     },
     "global": {
@@ -28,7 +39,6 @@
         "home-message": "Messaggio da Mettere in Home",
         "working": "Operazione in corso",
         "caricamento": "Caricamento in corso",
-        "browsehappy": "Stai usando un browser obsoleto. Aggiornalo per migliorare l'esperienza.",
         "menu": {
             "home": "Home",
             "manual": "Manuali",
@@ -43,8 +53,6 @@
                 "settings": "Impostazioni",
                 "config": "Aggiorna Configurazione",
                 "password": "Password",
-                "sessions": "Sessioni",
-                "tracker": "Attività utenti",
                 "metrics": "Metriche",
                 "health": "Stato del sistema",
                 "configuration": "Configurazione",
@@ -66,8 +74,7 @@
             "principale": "Menu principale",
             "apri": "Apri il menu",
             "chiudi": "Chiudi il menu",
-            "language": "Lingua",
-            "helpdesk": "HelpDesk"
+            "language": "Lingua"
         },
         "form": {
             "cerca": "Cerca",
@@ -91,32 +98,23 @@
             "search": "Ricerca",
             "edit": "Modifica",
             "remove": "Elimina",
-            "confirm": "Conferma",
             "saveEdit": "Salva Modifiche",
             "save": "Salva",
             "undo": "Annulla Modifiche",
-            "simpleUndo": "Annulla",
-            "validate": "Valida",
             "close": "Chiudi",
             "print": "Stampa",
             "download": "Scarica",
-            "export-excel": "Esporta Excel",
-            "indietro": "Indietro",
-            "inizio": "Inizio",
-            "avanti": "Avanti",
-            "fine": "Fine"
+            "export-excel": "Esporta Excel"
         },
         "messages": {
             "info": {
-                "authenticated": "Hai già un account?",
-                "register": "Non hai ancora un account? Registrati"
+                "authenticated": "Hai già un account?"
             },
             "error": {
-                "dontmatch" : "La password e la sua conferma non coincidono!"
+                "dontmatch": "La password e la sua conferma non coincidono!"
             },
             "success_refresh": "Aggiornamento Effettuato!",
             "success": "Salvataggio Effettuato!",
-            "delSuccess": "Cancellazione Effettuata!",
             "validate": {
                 "newpassword": {
                     "required": "La password è obbligatoria.",
@@ -136,16 +134,26 @@
                     "maxlength": "L'e-mail non può superare i 50 caratteri"
                 }
             }
-        }
+        },
+        "riprova": "Riprova",
+        "errore-caricamento": "Non è stato possibile caricare i dati.",
+        "briciole": "Percorso di navigazione",
+        "torna-su": "Torna all'inizio della pagina",
+        "piede": {
+            "missioni": "Missioni",
+            "supporto": "Supporto",
+            "note-rilascio": "Note di rilascio"
+        },
+        "avviso": "Avviso",
+        "respinto": "Documento respinto"
     },
     "modal-dettagli-impegno": {
         "anno": "Anno",
         "numero": "Numero",
-        "descrizione":"Descrizione",
-        "disponibilita":"Disponibilità",
-        "gae":"Codice GAE",
-        "stato":"Stato impegno",
-        "avviso-provvisorio":"L'impegno è ancora provvisorio: per il rimborso della missione deve essere reso definitivo in SIGLA."
+        "descrizione": "Descrizione",
+        "disponibilita": "Disponibilità",
+        "gae": "Codice GAE",
+        "stato": "Stato impegno"
     },
     "main": {
         "release": "Aggiornamento versione {{data}}. Clicca per le News di versione",
@@ -179,69 +187,24 @@
         "subtitle_resp_gruppo": "Ordini di Missione da Approvare dal Responsabile del gruppo",
         "comment": "Motivazione",
         "userid": "Utente",
-        "message": "{{message}}",
         "logged": {
             "message": "Sei registrato come utente \"{{username}}\"."
-        },
-        "question": "If you have any question on JHipster:",
-        "link": {
-            "homepage": "JHipster homepage",
-            "stackoverflow": "JHipster on Stack Overflow",
-            "bugtracker": "JHipster bug tracker",
-            "contact": "contact @java_hipster on Twitter"
-        },
-        "like": "If you like JHipster, don't forget to give us a star on",
-        "github": "Github"
+        }
     },
     "autoPropria": {
         "title": "Auto di {{lastname}} {{firstname}} ",
         "form": {
             "marca": "Marca",
-            "marca.placeholder": "Marca dell'auto",
             "modello": "Modello",
-            "modello.placeholder": "Modello dell'auto",
             "targa": "Targa",
-            "targa.placeholder": "Targa",
-            "cartaCircolazione": "Carta di Circolazione",
-            "cartaCircolazione.placeholder": "Numero Carta di Circolazione",
             "polizzaAssicurativa": "Polizza Assicurativa",
-            "polizzaAssicurativa.placeholder": "Numero Polizza Assicurativa",
-            "button": "Salva",
             "addAuto": "Aggiungi Auto"
         },
         "messages": {
             "patenteMancante": "Dati patente mancanti: per inserire un'auto propria è prima necessario inserire i dati della patente.",
-            "error": {
-                "fail": "Errore Le informazioni dell'auto propria non sono state salvate.",
-                "targaExists": "La targa indicata già esiste.",
-                "cartaCircolazioneExists": "La Carta di Circolazione indicata già esiste."
-            },
             "validate": {
-                "marca": {
-                    "required": "La marca dell'auto è obbligatoria.",
-                    "minlength": "La marca dell'auto deve essere lunga almeno 1 carattere",
-                    "maxlength": "La marca dell'auto può essere lunga al massimo 50 caratteri"
-                },
-                "modello": {
-                    "required": "Il modello dell'auto è obbligatorio.",
-                    "minlength": "Il modello dell'auto deve essere lungo almeno 1 carattere",
-                    "maxlength": "Il modello dell'auto può essere lungo al massimo 100 caratteri"
-                },
                 "targa": {
-                    "required": "La targa è obbligatoria.",
-                    "minlength": "La targa deve essere lunga almeno 5 caratteri",
-                    "maxlength": "La targa può essere lunga al massimo 20 caratteri",
                     "pattern": "Targa non valida. Formato richiesto: 2 lettere, 3 cifre, 2 lettere (es. AB123CD), senza le lettere I, O, Q, U."
-                },
-                "cartaCircolazione": {
-                    "required": "Il numero della Carta di Circolazione è obbligatorio.",
-                    "minlength": "Il numero della Carta di Circolazione deve essere lungo almeno 1 carattere",
-                    "maxlength": "Il numero della Carta di Circolazione può essere lungo al massimo 50 caratteri"
-                },
-                "polizzaAssicurativa": {
-                    "required": "Il numero della Polizza Assicurativa è obbligatorio.",
-                    "minlength": "Il numero della Polizza Assicurativa deve essere lungo almeno 1 carattere",
-                    "maxlength": "Il numero della Polizza Assicurativa può essere lungo al massimo 50 caratteri"
                 }
             }
         },
@@ -249,15 +212,15 @@
     },
     "ordine-missione-auto-propria": {
         "title": "Utilizzo auto propria per ordine di missione numero {{numeroOrdineMissione}} del {{dataOrdineMissione}}",
-        "NB-title" : "NB: ",
-        "NB-text" : "non è consentito l’uso del mezzo proprio per il personale non dipendente e per il raggiungimento della località di missione estera.",
+        "NB-title": "NB: ",
+        "NB-text": "non è consentito l’uso del mezzo proprio per il personale non dipendente e per il raggiungimento della località di missione estera.",
         "form": {
             "dati-patente": "Dati Patente",
             "auto-propria": "Dati Auto Propria",
             "percorso-da": "Percorso Da",
             "percorso-a": "Percorso A",
             "motivi-ispettivi": "Per lo svolgimento di funzioni istituzionali relative a compiti ispettivi, di verifica e controllo",
-            "motivi-sedi-disagiate" : "Nei casi di accertata convenienza economica per l’ISS, anche per lo svolgimento di funzioni diverse da quelle istituzionali relative a compiti ispettivi, di verifica e controllo, in caso di oggettive situazioni di disagio o di difficoltà all’uso dei mezzi di trasporto ordinari",
+            "motivi-sedi-disagiate": "Nei casi di accertata convenienza economica per l’ISS, anche per lo svolgimento di funzioni diverse da quelle istituzionali relative a compiti ispettivi, di verifica e controllo, in caso di oggettive situazioni di disagio o di difficoltà all’uso dei mezzi di trasporto ordinari",
             "motivi-urgenza": "L’attività sia caratterizzata da emergenza, urgenza, indifferibilità, tra cui i casi di mancanza assoluta di mezzi di trasporto",
             "motivi-trasporto": "Per Attività che richiede necessariamente il trasporto di materiale, o attrezzature ingombranti, pesanti, o fragili in dotazione",
             "altri-motivi": "NOTE",
@@ -283,11 +246,9 @@
     },
     "ordine-missione-taxi": {
         "title": "Richiesta taxi per ordine di missione numero {{numeroOrdineMissione}} del {{dataOrdineMissione}}",
-        "NB-title" : "NB: ",
-        "NB-text" : "ai fini del rimborso le ricevute rilasciate dai taxi devono indicare obbligatoriamente l’importo, il nominativo del beneficiario, il percorso effettuato, la data e l’orario.",
+        "NB-title": "NB: ",
+        "NB-text": "ai fini del rimborso le ricevute rilasciate dai taxi devono indicare obbligatoriamente l’importo, il nominativo del beneficiario, il percorso effettuato, la data e l’orario.",
         "form": {
-            "dati-patente": "Dati Patente",
-            "taxi": "Dati Taxi",
             "percorso-da": "Percorso Da",
             "percorso-a": "Percorso A",
             "mancanza-assoluta-mezzi-pubblici": "Inadeguatezza dei mezzi ordinari di linea per raggiungere il luogo della missione nei tempi necessari",
@@ -303,13 +264,11 @@
             "print": "Stampa Richiesta Taxi"
         }
     },
-
     "ordine-missione-auto-noleggio": {
         "title": "Richiesta noleggio auto/car sharing per ordine di missione numero {{numeroOrdineMissione}} del {{dataOrdineMissione}}",
-        "NB-title" : "NB: ",
-        "NB-text" : "non è consentito l’uso del mezzo a noleggio per il personale non dipendente e per il raggiungimento della località di missione estera.",
+        "NB-title": "NB: ",
+        "NB-text": "non è consentito l’uso del mezzo a noleggio per il personale non dipendente e per il raggiungimento della località di missione estera.",
         "form": {
-            "taxi": "Dati Auto A Noleggio",
             "percorso-da": "Percorso Da",
             "percorso-a": "Percorso A",
             "motivo-esigenze-di-servizio": "Per motivate esigenze di servizio, attestate da apposita autodichiarazione del soggetto incaricato",
@@ -323,48 +282,31 @@
             "print": "Stampa Richiesta Auto A Noleggio"
         }
     },
-
     "datiPatente": {
         "title": "Dati Patente di {{lastname}} {{firstname}} ",
         "form": {
             "numero": "Numero",
-            "numero.placeholder": "Numero Patente",
             "dataRilascio": "Data Rilascio",
-            "dataRilascio.placeholder": "Data rilascio",
             "dataScadenza": "Data scadenza",
-            "dataScadenza.placeholder": "Data scadenza patente",
             "ente": "Ente di rilascio",
-            "ente.placeholder": "Ente rilascio patente",
             "button": "Salva"
         },
         "messages": {
-            "error": {
-                "fail": "Errore Le informazioni della patente non sono state salvate.",
-                "numeroExists": "Il numero patente già esiste."
-            },
-            "success": "Salvataggio Effettuato!",
             "validate": {
                 "numero": {
                     "required": "Il numero patente è obbligatorio",
-                    "minlength": "Il numero patente deve essere lungo almeno 1 carattere",
                     "maxlength": "Il numero patente può essere lungo al massimo 50 caratteri",
                     "pattern": "Il numero patente non è in un formato valido. Formati ammessi: 2 lettere, 7 cifre, 1 lettera (es. MI1234567A) oppure U, 1 cifra, 7 caratteri alfanumerici, 1 lettera (es. U1A234567B).",
                     "formatHint": "Formato: 2 lettere, 7 cifre, 1 lettera (es. MI1234567A)"
                 },
                 "dataRilascio": {
-                    "required": "La data di rilascio patente è obbligatoria.",
-                    "minlength": "La data di rilascio deve avere un formato gg/mm/yy",
-                    "maxlength": "La data di rilascio deve avere un formato gg/mm/yy"
+                    "required": "La data di rilascio patente è obbligatoria."
                 },
                 "dataScadenza": {
-                    "required": "La data di scadenza patente è obbligatoria.",
-                    "minlength": "La data di scadenza deve avere un formato gg/mm/yy",
-                    "maxlength": "a data di scadenza deve avere un formato gg/mm/yy"
+                    "required": "La data di scadenza patente è obbligatoria."
                 },
                 "ente": {
-                    "required": "L'ente di rilascio è obbligatorio.",
-                    "minlength": "L'ente di rilascio deve essere lungo almeno 1 carattere",
-                    "maxlength": "L'ente di rilascio può essere lungo al massimo 100 caratteri"
+                    "required": "L'ente di rilascio è obbligatorio."
                 }
             }
         }
@@ -372,18 +314,11 @@
     "accountBanner": {
         "form": {
             "utente": "Utente",
-            "nominativo": "Cognome e Nome",
-            "nome": "Nome",
-            "luogo-nascita": "Luogo di Nascita",
-            "data-nascita": "Data di Nascita",
             "luogo-data-nascita": "Luogo-Data di Nascita",
             "codice-fiscale": "Codice Fiscale",
             "comune-residenza": "Comune di Residenza",
-            "indirizzo-residenza": "Indirizzo di Residenza",
             "datore-lavoro": "Datore di Lavoro",
-            "datore-lavoro.placeholder": "Datore di Lavoro",
-            "qualifica-livello": "Qualifica/Livello",
-            "qualifica-livello.placeholder": "Qualifica/Livello"
+            "qualifica-livello": "Qualifica/Livello"
         }
     },
     "ordine-missione": {
@@ -391,27 +326,19 @@
         "form": {
             "priorita": "Priorità*",
             "obbligo-rientro": "Obbligo di Rientro Giornaliero*",
-            "rientro": "Rientro*",
             "partenza": "Partenza Da*",
             "partenza-da-altro": "Luogo di Partenza*",
             "distanza": "Km. di distanza dalla sede",
-            "distanza.placeholder": "Distanza dalla Sede di Servizio: Km.",
             "data-inizio-obbligatoria": "Data Inizio Missione*",
             "data-inizio": "Data Inizio",
-            "data-inizio.placeholder": "Data di Inizio della Missione",
             "data-fine": "Data Fine",
             "data-fine-obbligatoria": "Data Fine Missione*",
-            "data-fine.placeholder": "Data di Fine della Missione",
             "note-utilizzo-taxi-noleggio": "NOTE",
             "note-utilizzo-taxi-noleggio.placeholder": "Dettagliare il caso di motivata eccezionalità.",
             "note-segreteria": "Note per il direttore",
             "note-segreteria.placeholder": "Inserire eventuali note che il direttore può visualizzare in fase di autorizzazione",
             "importo-presunto": "Importo Presunto €*",
-            "uso-auto-propria": "Utilizzo Auto Propria",
-            "utilizzo-auto-noleggio": "Utilizzo Auto Noleggio",
             "utilizzo-taxi": "Utilizzo Taxi",
-            "utilizzo-auto-servizio": "Utilizzo Auto Servizio",
-            "persona-seguito": "Personale al Seguito",
             "fondi": "Fondi*",
             "missione-gratuita": "Spese non a carico Ente",
             "responsabile-gruppo": "Responsabile del Gruppo*",
@@ -432,48 +359,12 @@
             "sendToManagerShort": "Invia al Responsabile",
             "anticipo-si": "Richiesta Anticipo: Sì",
             "anticipo-no": "Richiesta Anticipo: No",
-            "savedraft" : "Salva in Bozza",
-            "invia" : "Invia",
-            "sendToValidate" : "Invia per la Validazione",
+            "savedraft": "Salva in Bozza",
             "dettagli-presunti": "Dettagli Spese Presunte",
             "mandato-salva": "Salva Mandato"
         },
         "mandato": {
             "titolo-mandato-anticipo": "Dati Mandato Anticipo"
-        },
-        "messages": {
-            "error": {
-                "fail": "Errore Le informazioni dell'ordine di missione non sono state salvate.",
-                "cartaCircolazioneExists": "La Carta di Circolazione indicata già esiste."
-            },
-            "successConfirm": "Ordine di Missione Confermato con successo!",
-            "validate": {
-                "marca": {
-                    "required": "La marca dell'auto è obbligatoria.",
-                    "minlength": "La marca dell'auto deve essere lunga almeno 1 carattere",
-                    "maxlength": "La marca dell'auto può essere lunga al massimo 50 caratteri"
-                },
-                "modello": {
-                    "required": "Il modello dell'auto è obbligatorio.",
-                    "minlength": "Il modello dell'auto deve essere lungo almeno 1 carattere",
-                    "maxlength": "Il modello dell'auto può essere lungo al massimo 100 caratteri"
-                },
-                "targa": {
-                    "required": "La targa è obbligatoria.",
-                    "minlength": "La targa deve essere lunga almeno 5 caratteri",
-                    "maxlength": "La targa può essere lunga al massimo 20 caratteri"
-                },
-                "cartaCircolazione": {
-                    "required": "Il numero della Carta di Circolazione è obbligatorio.",
-                    "minlength": "Il numero della Carta di Circolazione deve essere lungo almeno 1 carattere",
-                    "maxlength": "Il numero della Carta di Circolazione può essere lungo al massimo 50 caratteri"
-                },
-                "polizzaAssicurativa": {
-                    "required": "Il numero della Polizza Assicurativa è obbligatorio.",
-                    "minlength": "Il numero della Polizza Assicurativa deve essere lungo almeno 1 carattere",
-                    "maxlength": "Il numero della Polizza Assicurativa può essere lungo al massimo 50 caratteri"
-                }
-            }
         }
     },
     "ordine-missione-dettagli": {
@@ -481,11 +372,10 @@
         "form": {
             "box-dettaglio-spese": "Dettaglio Spese Presunte",
             "dettaglio-spese": {
-                "totale-dettagli" : "Totale Spese Presunte",
-                "tipologia-spesa" : "Tipologia di Spesa*",
-                "ds-spesa" : "Descrizione Spesa*",
-                "importo": "Importo €*",
-                "importoSenzaSimbolo": "Importo"
+                "totale-dettagli": "Totale Spese Presunte",
+                "tipologia-spesa": "Tipologia di Spesa*",
+                "ds-spesa": "Descrizione Spesa*",
+                "importo": "Importo €*"
             },
             "add-dettaglio-spesa": "Aggiungi Dettaglio Spese Presunte"
         }
@@ -585,8 +475,7 @@
         "button": {
             "sendToValidate": "Invia per la Validazione",
             "sendToSign": "Invia in Firma",
-            "returnToSender": "Respingi al Mittente",
-            "returnToSenderShort": "Respingi"
+            "returnToSender": "Respingi al Mittente"
         }
     },
     "elenco-ordini-missione": {
@@ -605,14 +494,11 @@
             "richiesta-anticipo": "Richiesta Anticipo",
             "anticipo-effettuato": "Anticipo Effettuato",
             "ordini-missione": "Ordini di Missione",
-            "stati": "Stati",
-            "stati-placeholder": "Seleziona Stato"
+            "stati": "Stati"
         },
         "form": {
             "richiesta-anticipo": "Richiesta Anticipo",
-            "anticipo-effettuato": "Anticipo Effettuato",
-            "modulo": "Progetto",
-            "modulo.placeholder": "Progetto"
+            "anticipo-effettuato": "Anticipo Effettuato"
         }
     },
     "ordini-missione-da-rendere-definitivi": {
@@ -621,45 +507,29 @@
     "annullamento-ordine-missione": {
         "title": "Annullamento ordine di missione approvato",
         "form": {
-            "numero": "Progressivo di Annullamento",
-            "motivo-annullamento.placeholder": "Indicare il Motivo di Annullamento dell'ordine di missione approvato",
             "motivo-annullamento": "Motivo di Annullamento*",
             "consenti-rimborso": "Consentire la richiesta di rimborso delle spese di missione già sostenute"
         },
         "button": {
-            "savedraft": "Salva in Bozza",
-            "print": "Stampa Annullamento",
-            "confirm": "Conferma l'Annullamento dell'Ordine di Missione"
+            "savedraft": "Salva in Bozza"
         }
     },
     "annullamento-rimborso-missione": {
         "title": "Annullamento rimborso missione approvato",
-        "form": {
-            "numero": "Progressivo di Annullamento",
-            "motivo-annullamento.placeholder": "Indicare il Motivo di Annullamento dell'ordine di missione approvato",
-            "motivo-annullamento": "Motivo di Annullamento"
-        },
         "button": {
             "savedraft": "Salva in Bozza",
-            "print": "Stampa Annullamento",
             "confirm": "Conferma l'Annullamento del Rimborso Missione"
         }
     },
     "rimborso-missione": {
         "title": "Rimborso missione",
         "form": {
-            "ordine-missione.placeholder": "Selezionare l'Ordine di Missione",
             "data-inizio-obbligatoria": "Data Inizio*",
             "data-inizio": "Data Inizio",
-            "data-inizio.placeholder": "Data di Inizio della Missione",
             "data-fine-obbligatoria": "Data Fine*",
             "data-fine": "Data Fine",
-            "data-fine.placeholder": "Data di Fine della Missione",
             "data-inizio-frontiera": "Imbarco Partenza*",
-            "data-inizio-frontiera.placeholder": "Data di imbarco in partenza",
             "data-fine-frontiera": "Sbarco Ritorno*",
-            "data-fine-frontiera.placeholder": "Data di sbarco del ritorno",
-            "inquadramento": "Inquadramento",
             "modalita-pagamento": "Modalità di Pagamento*",
             "dati-modalita-pagamento": "Dati Modalità di Pagamento*",
             "anticipo-ricevuto": "Anticipo Ricevuto",
@@ -668,27 +538,21 @@
             "valida-mandato": "Verifica Mandato",
             "importo-mandato": "Importo Mandato €",
             "altre-spese": "Altre spese anticipate dall'agenzia di Viaggi",
-            "altre-spese.placeholder": "Indicare ad esempio Albergo, Biglietti Aerei / Ferroviari, ecc.",
             "altre-spese-importo": "Altre Spese Importo €",
             "rimborso-spese-terzi": "Rimborso o concorso spese da terzi",
             "rimborso-spese-terzi-importo": "Spese Terzi Importo €",
             "stato-invio-sigla": "Stato Sigla",
             "id-sigla": "Id. SIGLA",
             "stato-pagamento-sigla": "Stato Pagamento Missione: ",
-            "ordini-con-rimborsi-diversi": "Ordini già rimborsati",
-            "uso-auto-propria": "Richiesta Auto Propria su Ordine di Missione",
-            "rimborso-importo-0": "Importo 0",
-            "subtitle-esistono-altri-rimborsi": "Altri rimborsi dell'ordine di missione"
+            "rimborso-importo-0": "Importo 0"
         },
         "button": {
-            "addImpegno": "Aggiungi impegno",
             "print": "Stampa Rimborso",
             "download": "Scarica ZIP Documenti",
             "sendToFinal": "Rendi Definitivo il Rimborso Missione",
             "confirm": "Invia il Rimborso Missione",
             "dettagli": "Dettagli Spesa",
-            "savedraft" : "Salva in Bozza",
-            "invia" : "Invia"
+            "savedraft": "Salva in Bozza"
         }
     },
     "rimborso-missione-dettagli": {
@@ -697,19 +561,16 @@
             "box-dettaglio-spese": "Dettaglio Spese",
             "dettaglio-spese": {
                 "data": "Data*",
-                "totale-dettagli" : "Totale Dettagli Spesa",
-                "totale-dettagli-non-anticipati" : "Totale Dettagli Spesa Non Anticipati",
-                "tipologia-spesa" : "Tipologia di Spesa*",
-                "ds-spesa" : "Descrizione Spesa*",
-                "tipologia-pasto" : "Tipo Pasto*",
+                "totale-dettagli": "Totale Dettagli Spesa",
+                "totale-dettagli-non-anticipati": "Totale Dettagli Spesa Non Anticipati",
+                "tipologia-spesa": "Tipologia di Spesa*",
+                "ds-spesa": "Descrizione Spesa*",
+                "tipologia-pasto": "Tipo Pasto*",
                 "importo": "Importo €*",
-                "importoSenzaSimbolo": "Importo",
                 "spesa-anticipata": "Spesa Anticipata dall'ente",
                 "download-file": "Scarica file",
                 "remove-file": "Elimina File",
                 "km": "Km percorsi*",
-                "impegno": "Impegno",
-                "mancanza-giustificativo": "Motivo Mancanza Giustificativo",
                 "localita-spostamento": "Località Spostamento*",
                 "spesa-tracciata": "Spesa Tracciata"
             },
@@ -723,8 +584,6 @@
             "title": "Criteri di Ricerca",
             "da-numero": "Da Numero",
             "a-numero": "A Numero",
-            "da-data": "Da Data Inserimento",
-            "a-data": "A Data Inserimento",
             "anno": "Anno",
             "da-numero-ordine": "Da Numero Ordine",
             "a-numero-ordine": "A Numero Ordine",
@@ -735,7 +594,6 @@
         "title": "FAQ",
         "form": {
             "categoria": "Categoria",
-            "anomalia": "Anomalia",
             "risposta": "Risposta"
         },
         "errore": "Impossibile caricare le FAQ. Riprova più tardi.",
@@ -768,24 +626,6 @@
         "nessuno": "Nessun manuale presente.",
         "errore": "Impossibile caricare l'elenco dei manuali."
     },
-    "helpdesk": {
-        "title": "HelpDesk",
-        "form": {
-            "avviso": "Prima di inviare una segnalazione di helpdesk controllare se l'anomalia è censita tra le FAQ, utilizzando l'apposita voce di menu. Compilare tutti i dati per inviare una segnalazione helpdesk. Non è necessario allegare files.",
-            "oggetto": "Oggetto",
-            "messaggio": "Messaggio",
-            "nota": "Annotazione",
-            "categoria": "Categoria",
-            "invia": "Invia"
-        }
-    },
-    "activate": {
-        "title": "Attivazione",
-        "messages": {
-            "success": "L'utente è stato attivato. Effettua l'accesso.",
-            "error": "Non è stato possibile attivare l'utente. Usa il modulo di registrazione per iscriverti."
-        }
-    },
     "register": {
         "title": "Registrazione",
         "form": {
@@ -795,7 +635,6 @@
             "validate": {
                 "login": {
                     "required": "L'utente è obbligatorio.",
-                    "minlength": "L'utente deve avere almeno 1 carattere",
                     "maxlength": "L'utente non può superare i 50 caratteri",
                     "pattern": "Il login può contenere solo lettere minuscole e numeri."
                 },
@@ -821,7 +660,6 @@
             "userid.placeholder": "Utente",
             "password": "Password",
             "password.placeholder": "Password",
-            "rememberme": "Ricorda su questo Computer",
             "button": "Accedi"
         },
         "messages": {
@@ -849,12 +687,10 @@
             "validate": {
                 "firstname": {
                     "required": "Il nome è obbligatorio.",
-                    "minlength": "Il nome deve avere almeno 1 carattere",
                     "maxlength": "Il nome non può superare i 50 caratteri"
                 },
                 "lastname": {
                     "required": "Il cognome è obbligatorio.",
-                    "minlength": "Il cognome deve avere almeno 1 carattere",
                     "maxlength": "Il cognome non può superare i 50 caratteri"
                 }
             }
@@ -868,29 +704,6 @@
         "messages": {
             "error": "Si è verificato un errore! Impossibile cambiare la password.",
             "success": "Password cambiata!"
-        }
-    },
-    "sessions": {
-        "title": "Sessioni attive di [{{username}}]",
-        "table": {
-            "ipaddress": "Indirizzo IP",
-            "useragent": "User agent",
-            "date": "Data",
-            "button": "Invalida"
-        },
-        "messages": {
-            "success": "Sessione invalidata!",
-            "error": "Si è verificato un errore! Impossibile invalidare la sessione."
-        }
-    },
-    "tracker": {
-        "title": "Attività degli utenti in tempo reale",
-        "table": {
-            "userlogin": "Utente",
-            "ipaddress": "Indirizzo IP",
-            "userAgent": "User agent",
-            "page": "Pagina corrente",
-            "time": "Ora"
         }
     },
     "metrics": {
@@ -920,7 +733,6 @@
                     "waitedtime": "Tempo di attesa",
                     "waitedcount": "Numero di attese",
                     "lockname": "Nome del lock",
-                    "stacktrace": "Stack trace",
                     "show": "Mostra",
                     "hide": "Nascondi"
                 }
@@ -939,8 +751,7 @@
                 "table": {
                     "code": "Codice",
                     "count": "Numero",
-                    "mean": "Media",
-                    "average": "Media"
+                    "mean": "Media"
                 },
                 "code": {
                     "ok": "Ok",
@@ -969,8 +780,7 @@
             "objects": "Oggetti",
             "hits": "Successi",
             "misses": "Fallimenti",
-            "evictioncount": "Numero di rimozioni",
-            "mean": "Tempo medio di lettura (ms)"
+            "evictioncount": "Numero di rimozioni"
         },
         "datasource": {
             "title": "Statistiche del DataSource (tempi in millisecondi)",
@@ -1036,13 +846,7 @@
         "filter": {
             "title": "Filtra per data",
             "from": "dal",
-            "to": "al",
-            "button": {
-                "weeks": "Settimane",
-                "today": "oggi",
-                "clear": "azzera",
-                "close": "chiudi"
-            }
+            "to": "al"
         },
         "table": {
             "header": {
@@ -1055,7 +859,6 @@
                 "remoteAddress": "Indirizzo remoto:"
             }
         }
-
     },
     "errors": {
         "title": "Pagina di errore!",
@@ -1076,9 +879,27 @@
         "titolo-piu": "Prima di salvare correggi questi {{numero}} campi:",
         "obbligatorio": "{{campo}}: campo obbligatorio"
     },
+    "indice-sezioni": {
+        "titolo": "In questa pagina",
+        "allegati": "Allegati",
+        "allegati-annullamento": "Allegati dell'annullamento",
+        "completa": "campi obbligatori completi",
+        "manca-uno": "manca 1 campo obbligatorio",
+        "mancano": "mancano {{numero}} campi obbligatori"
+    },
+    "stato-salvataggio": {
+        "modificato": "Modifiche non salvate",
+        "salvato": "Salvato alle {{ora}}"
+    },
     "modifiche-non-salvate": {
         "messaggio": "Hai fatto delle modifiche in questa pagina. Se esci senza salvare, i dati non salvati andranno persi. Vuoi uscire comunque?",
         "esci": "Esci senza salvare",
         "resta": "Resta sulla pagina"
+    },
+    "allegati": {
+        "errore": "Non è stato possibile caricare gli allegati.",
+        "trascina": "oppure trascina qui i file (massimo 500 KB ciascuno)",
+        "rilascia": "Rilascia i file per caricarli",
+        "invio": "Invio di"
     }
 }

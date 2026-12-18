@@ -50,14 +50,14 @@ export class LoginComponent implements OnInit {
     const smetti = this.session.watch<boolean>('authenticationError', (valore) => this.errore.set(!!valore));
     this.destroyRef.onDestroy(smetti);
 
-    this.run(this.auth.profileInfo(), (profilo) => {
+    void this.auth.profileInfo().then((profilo) => {
       if (profilo.keycloakEnabled) {
         this.session.setRootValue('isUserKeycloak', true);
       } else {
         this.session.setRootValue('isUserNotKeycloak', true);
         this.locale.set(true);
       }
-      this.run(this.auth.currentAccount(), (account) => {
+      void this.auth.currentAccount().then((account) => {
         this.session.setRootValue('salvataggio', false);
         if (account && account.uid) {
           this.auth.login({ user: account });
@@ -72,10 +72,5 @@ export class LoginComponent implements OnInit {
     }
     const { username, password } = this.credenziali();
     this.auth.login({ username, password });
-  }
-
-  /** Le callback delle promesse rientrano nella zona di Angular. */
-  private run<T>(promise: PromiseLike<T>, done: (value: T) => void): void {
-    promise.then((value) => done(value));
   }
 }

@@ -14,6 +14,7 @@ import { StatoAnnullamentoComponent } from './stato-annullamento.component';
 import { IconaComponent } from '../../shared/icona/icona.component';
 import { CAMPI } from '../../shared/campo';
 import { TracciaModificheDirective } from '../../shared/form/traccia-modifiche.directive';
+import { StatoVuotoComponent } from '../../shared/stato-vuoto/stato-vuoto.component';
 
 /** Dimensione massima degli allegati in byte (500 KB). */
 const MAX_ALLEGATO = 500000;
@@ -24,7 +25,7 @@ const MAX_ALLEGATO = 500000;
  */
 @Component({
   selector: 'app-annullamento-rimborso',
-  imports: [IconaComponent, FormField,
+  imports: [StatoVuotoComponent, IconaComponent, FormField,
     DataItPipe,
     ...CAMPI, TracciaModificheDirective,
     TranslatePipe,
@@ -35,7 +36,7 @@ const MAX_ALLEGATO = 500000;
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './annullamento-rimborso.component.html',
-  styleUrls: ['../../shared/elenco/sezione.scss', './annullamenti.scss'],
+  styleUrl: './annullamenti.scss',
 })
 export class AnnullamentoRimborsoComponent extends AnnullamentoBase<AnnullamentoRimborso, RimborsoDaAnnullare> {
   protected readonly tipo = 'rimborso' as const;

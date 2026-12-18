@@ -40,9 +40,19 @@ html {
   --tema-headline-small: 400 24px / 32px 'Titillium Web', Geneva, Tahoma, sans-serif;
 }
 
-// Pannelli sovrapposti sopra il pannello laterale del menu di Bootstrap Italia su telefono (z-index 1055).
+// Pannelli sovrapposti sopra il pannello laterale del menu di Bootstrap Italia (finestra stretta, z-index 1055).
 .cdk-overlay-container {
   z-index: 1060;
+}
+
+// Pannello laterale (anteprima del documento negli elenchi): a destra, alto quanto la finestra.
+.pannello-laterale {
+  max-width: 100vw;
+  .cdk-dialog-container {
+    display: block;
+    height: 100%;
+    outline: none;
+  }
 }
 
 // Finestre (app-finestra dentro il dialog di CDK): sfondo scuro e pannello della modale di Bootstrap Italia.

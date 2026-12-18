@@ -54,7 +54,7 @@ export function applicaTipoSpesaOrdine(d: DettaglioSpesa, tipi: TipoSpesa[], cd:
   selector: 'app-ordine-dettagli',
   imports: [IconaComponent, SelectTipoSpesaComponent, FormField, ...CAMPI, TracciaModificheDirective, TooltipDirective, TranslatePipe, InfoAccountComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrls: ['../../shared/elenco/sezione.scss', './dettagli-spesa.scss'],
+  styleUrl: './dettagli-spesa.scss',
   templateUrl: './ordine-dettagli.component.html',
 })
 export class OrdineDettagliComponent implements OnInit {

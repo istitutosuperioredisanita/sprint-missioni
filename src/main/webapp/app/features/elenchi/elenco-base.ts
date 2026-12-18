@@ -1,4 +1,5 @@
-import { computed, Directive, inject, signal, WritableSignal } from '@angular/core';
+import { AnnunciService } from '../../core/ui/annunci.service';
+import { afterNextRender, computed, Directive, inject, Injector, signal, WritableSignal } from '@angular/core';
 import { FieldTree } from '@angular/forms/signals';
 import { TranslateService } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
@@ -17,6 +18,9 @@ interface StatoElenco {
   scelta: SceltaUtenteLavoro | null;
   ricercaEffettuata: boolean;
   pagina: number;
+  /** Posizione di scorrimento e documento aperto: tornando, la pagina si riposiziona e la riga si evidenzia. */
+  scorrimento?: number;
+  idAperto?: number;
 }
 
 /** Filtro usato nell'ultima ricerca, mostrato come chip sopra i risultati. */
@@ -62,6 +66,8 @@ export abstract class ElencoBase<T extends { id: number }, F extends object> {
   protected readonly excelService = inject(ExcelExportService);
   protected readonly translateService = inject(TranslateService);
   private readonly statoElenco = inject(StatoElencoService);
+  private readonly annunci = inject(AnnunciService);
+  private readonly injector = inject(Injector);
 
   /** Valori dei filtri (il modello del form) e loro form (signal forms). */
   abstract readonly filtri: WritableSignal<F>;
@@ -80,7 +86,13 @@ export abstract class ElencoBase<T extends { id: number }, F extends object> {
   readonly special = signal<boolean | null>(null);
   readonly risultati = signal<T[] | null>(null);
   readonly nessunRisultato = signal(false);
+  /** Ricerca in corso: al posto dei risultati compare lo scheletro della tabella. */
+  readonly inRicerca = signal(false);
   readonly paginaIniziale = signal(1);
+  /** Documento da cui si torna con "Chiudi": la sua riga si evidenzia per un attimo. */
+  readonly rigaRecente = signal<number | null>(null);
+  /** Posizione di scorrimento da ripristinare appena i risultati sono disegnati. */
+  private scorrimentoDaRipristinare: number | null = null;
   /** Scelta di UO/dipendente da ripristinare (passata ad app-utente-lavoro). */
   readonly sceltaDaRipristinare: SceltaUtenteLavoro | null;
 
@@ -151,23 +163,42 @@ export abstract class ElencoBase<T extends { id: number }, F extends object> {
     this.pagina = pagina;
     this.risultati.set(null);
     this.nessunRisultato.set(false);
+    this.inRicerca.set(true);
     this.session.setRootValue('salvataggio', true);
     this.filtriRicerca.set({ ...this.filtri() });
     this.prepara();
     this.cerca().subscribe({
       next: (list) => {
         this.session.setRootValue('salvataggio', false);
+        this.inRicerca.set(false);
         this.risultati.set(list);
         this.nessunRisultato.set(list.length === 0);
+        this.annunciaRisultati(list.length);
+        this.riposiziona();
         // ExcelJS si scarica in anticipo, quando il browser e' libero: l'export parte subito
         if (list.length > 0 && this.conExcel) this.excelService.precarica();
       },
       error: (err) => {
         this.session.setRootValue('salvataggio', false);
+        this.inRicerca.set(false);
         this.risultati.set(null);
         if (!isApplicationError(err)) this.ui.error('Errore durante la ricerca. Riprovare.');
       },
     });
+  }
+
+  /** Tornando dal documento: la pagina torna dov'era quando i risultati sono nella pagina. */
+  private riposiziona(): void {
+    const y = this.scorrimentoDaRipristinare;
+    if (y === null) return;
+    this.scorrimentoDaRipristinare = null;
+    afterNextRender({ write: () => window.scrollTo({ top: y, behavior: 'instant' }) }, { injector: this.injector });
+  }
+
+  /** Esito della ricerca ai lettori di schermo: "12 risultati" o "Nessun risultato". */
+  private annunciaRisultati(n: number): void {
+    const t = (k: string) => this.translateService.instant(k) as string;
+    this.annunci.annuncia(n === 0 ? t('elenchi.vuoto-titolo') : `${n} ${t(n === 1 ? 'elenchi.risultato' : 'elenchi.risultati')}`);
   }
 
   /** Prima di ogni ricerca (es. colonne che dipendono dai filtri usati). */
@@ -217,6 +248,12 @@ export abstract class ElencoBase<T extends { id: number }, F extends object> {
     this.ricerca();
   }
 
+  /** Dallo stato vuoto dell'elenco: toglie tutti i filtri e cerca di nuovo. */
+  cercaSenzaFiltri(): void {
+    this.azzera();
+    this.ricerca();
+  }
+
   /** "Azzera": i filtri tornano ai valori di partenza (stati "Tutti", spunte tolte, campi vuoti). */
   azzera(): void {
     this.filtri.set(this.filtriIniziali());
@@ -230,6 +267,8 @@ export abstract class ElencoBase<T extends { id: number }, F extends object> {
       scelta: this.scelta(),
       ricercaEffettuata: this.risultati() !== null,
       pagina: this.pagina,
+      scorrimento: Math.round(window.scrollY),
+      idAperto: row.id,
     } satisfies StatoElenco, this.rottaElenco(), percorso);
     location.hash = `#${percorso}`;
   }
@@ -257,6 +296,10 @@ export abstract class ElencoBase<T extends { id: number }, F extends object> {
     }
     this.filtri.update((v) => ({ ...v, ...filtri }));
     if (this.avanzatiValorizzati() > 0) this.filtriAvanzatiAperti.set(true);
-    if (stato.ricercaEffettuata) this.ricerca(stato.pagina || 1);
+    if (stato.ricercaEffettuata) {
+      this.scorrimentoDaRipristinare = stato.scorrimento ?? null;
+      this.rigaRecente.set(stato.idAperto ?? null);
+      this.ricerca(stato.pagina || 1);
+    }
   }
 }

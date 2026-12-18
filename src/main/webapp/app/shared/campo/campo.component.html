@@ -1,0 +1,21 @@
+@if (etichetta()) {
+  <label class="active campo__etichetta" [attr.for]="idControllo()" [id]="idEtichetta">{{ etichetta() }}</label>
+}
+<div class="campo__riga">
+  <ng-content select="[campoPrima]" />
+  <ng-content />
+  <ng-content select="[campoDopo]" />
+</div>
+<div class="campo__aiuto" [id]="idAiuto" [class.campo__nascosto]="inErrore()">
+  <ng-content select="[campoAiuto]" />
+</div>
+<!-- gli errori entrano nella pagina solo quando vanno mostrati (come mat-error): lettori di schermo e test non
+     trovano messaggi nascosti -->
+<div class="campo__errori" [id]="idErrori" aria-live="polite">
+  @if (mostraErrori()) {
+    <ng-content select="[campoErrore]" />
+  }
+  @if (errore()) {
+    <span>{{ errore() }}</span>
+  }
+</div>

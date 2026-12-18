@@ -1,16 +1,16 @@
 import { DataItPipe } from '../../core/date/date-utils.service';
-import { HttpClient, HttpEventType } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { HttpClient, HttpEventType, httpResource } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TooltipDirective } from '../../shared/tooltip/tooltip.directive';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Observable } from 'rxjs';
 
 import { isApplicationError } from '../../core/http/app-error.interceptor';
 import { SessioneAppService } from '../../core/sessione/sessione-app.service';
 import { UiService } from '../../core/ui/ui.service';
 import { IconaComponent } from '../../shared/icona/icona.component';
 import { BarraAvanzamentoComponent } from '../../shared/caricamento/barra-avanzamento.component';
-import { CaricamentoComponent } from '../../shared/caricamento/caricamento.component';
+import { ErroreCaricamentoComponent } from '../../shared/errore-caricamento/errore-caricamento.component';
+import { ScheletroComponent } from '../../shared/scheletro/scheletro.component';
 
 /** Manuale caricato su documentale (CMISFileAttachmentComplete). */
 export interface Manuale {
@@ -28,26 +28,23 @@ const MAX_SIZE = 10 * 1024 * 1024;
  */
 @Component({
   selector: 'app-manual',
-  imports: [IconaComponent, DataItPipe, BarraAvanzamentoComponent, CaricamentoComponent, TooltipDirective, TranslatePipe],
+  imports: [IconaComponent, DataItPipe, BarraAvanzamentoComponent, ErroreCaricamentoComponent, ScheletroComponent, TooltipDirective, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './manual.component.html',
   styleUrl: './manual.component.scss',
 })
-export class ManualComponent implements OnInit {
+export class ManualComponent {
   private readonly http = inject(HttpClient);
   private readonly ui = inject(UiService);
   private readonly session = inject(SessioneAppService);
 
   readonly admin = this.session.isAdmin();
   readonly columns = this.admin ? ['nomeFile', 'version', 'date', 'azioni'] : ['nomeFile', 'version', 'date'];
-  readonly manuali = signal<Manuale[] | null>(null);
-  readonly failed = signal(false);
+  /** Elenco dei manuali con httpResource; caricamento ed eliminazione lo aggiornano con la risposta del server. */
+  protected readonly elenco = httpResource<Manuale[]>(() => 'api/rest/manual');
+  readonly manuali = computed(() => (this.elenco.hasValue() ? (this.elenco.value() ?? []) : null));
   /** Avanzamento del caricamento in percentuale, null se nessun caricamento in corso. */
   readonly upload = signal<number | null>(null);
-
-  ngOnInit(): void {
-    this.load(this.http.get<Manuale[]>('api/rest/manual'));
-  }
 
   /** Il download avviene con un link: il browser manda da solo il cookie del login, nessun token nella URL. */
   downloadUrl(m: Manuale): string {
@@ -72,7 +69,7 @@ export class ManualComponent implements OnInit {
           this.upload.set(Math.round((100 * event.loaded) / event.total));
         } else if (event.type === HttpEventType.Response) {
           this.upload.set(null);
-          if (Array.isArray(event.body)) this.manuali.set(event.body);
+          if (Array.isArray(event.body)) this.elenco.set(event.body);
         }
       },
       error: (err) => {
@@ -84,19 +81,7 @@ export class ManualComponent implements OnInit {
 
   confirmDelete(m: Manuale): void {
     this.ui.confirmCRUD(`Confermi l'eliminazione del manuale ${m.nomeFile}?`, () =>
-      this.load(this.http.delete<Manuale[]>('api/rest/manual', { params: { id: m.id } })),
+      this.http.delete<Manuale[]>('api/rest/manual', { params: { id: m.id } }).subscribe({ next: (l) => this.elenco.set(l ?? []), error: () => undefined }),
     );
-  }
-
-  private load(request: Observable<Manuale[]>): void {
-    request.subscribe({
-      next: (list) => {
-        this.failed.set(false);
-        this.manuali.set(list ?? []);
-      },
-      error: () => {
-        if (this.manuali() === null) this.failed.set(true);
-      },
-    });
   }
 }

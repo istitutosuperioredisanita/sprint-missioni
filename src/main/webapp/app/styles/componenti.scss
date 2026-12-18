@@ -1,0 +1,862 @@
+// Stili dei componenti condivisi (cartelle shared/ e core/ui), globali: un foglio solo invece di uno per
+// componente, e sezione.scss non piu' copiato in ogni pagina che lo usava. Ogni blocco vale solo dentro il suo
+// componente. Il selettore di ogni blocco, :is(app-nome, [data-componente]), pesa come l'attributo che Angular
+// aggiunge agli stili di componente ([_nghost-...]/[_ngcontent-...]): la specificita' resta quella di prima e le
+// regole vincono su Bootstrap Italia negli stessi casi.
+
+// ---- shared/elenco/sezione.scss ----
+// Sezione delle maschere: card di Bootstrap Italia (bianca, angoli 4px, bordo #D9DADB) con il titolo su fondo bianco,
+// icona blu e una striscia sottile a sinistra del colore di sezione, per riconoscere le parti della pagina.
+.sezione {
+  background: #fff;
+  border: 1px solid #d9dadb;
+  border-radius: 4px;
+  margin-bottom: 16px;
+}
+.sezione__titolo {
+  margin: 0;
+  padding: 12px 16px 12px 20px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  color: #1a1c20;
+  border-bottom: 1px solid #d9dadb;
+  border-radius: 4px 4px 0 0;
+  background: #fff;
+  box-shadow: inset 4px 0 0 var(--sezione, #b2bdc7);
+}
+.sezione__corpo {
+  padding: 16px;
+}
+
+// Icona di Bootstrap Italia davanti al titolo, per tipo di sezione (variabile --sezione-icona, in
+// styles/_icone-sezioni.scss). Pseudo-elemento: i lettori di schermo non la leggono.
+.sezione__titolo::before {
+  content: '';
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
+  vertical-align: -4px;
+  background-color: #0066cc;
+  -webkit-mask: var(--sezione-icona) center / contain no-repeat;
+  mask: var(--sezione-icona) center / contain no-repeat;
+}
+
+// ---- shared/icona/icona.component.scss ----
+:is(app-icona, [data-componente]) {
+  & {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: -0.2em;
+    flex-shrink: 0;
+    width: 1.25em;
+    height: 1.25em;
+    line-height: 1;
+  }
+  svg.icon {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+  }
+}
+
+// ---- shared/caricamento/caricamento.scss ----
+:is(app-caricamento, app-barra-avanzamento, [data-componente]) {
+  // Indicatori di caricamento: rotella (app-caricamento) e barra di avanzamento (app-barra-avanzamento).
+
+  // ---- app-caricamento ----
+  &:is(app-caricamento) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .caricamento--xs {
+    width: 18px;
+    height: 18px;
+    border-width: 3px;
+  }
+
+  // ---- app-barra-avanzamento ----
+  &:is(app-barra-avanzamento) {
+    display: block;
+    width: 100%;
+  }
+  .progress {
+    height: 4px;
+  }
+}
+
+// ---- shared/bar-working/bar-working.component.scss ----
+:is(app-bar-working, [data-componente]) {
+  .bar-working {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    z-index: 2000;
+    width: min(420px, calc(100vw - 32px));
+    padding: 12px 16px 14px;
+    border-radius: 8px;
+    background: var(--tema-surface-container-high, #e6e6e6);
+    color: var(--tema-on-surface, #1a1c20);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    display: grid;
+    gap: 8px;
+  }
+  .bar-working__label {
+    font: var(--tema-body-medium, 14px/20px Titillium Web, sans-serif);
+  }
+}
+
+// ---- shared/errore-caricamento/errore-caricamento.component.scss ----
+:is(app-errore-caricamento, [data-componente]) {
+  .errore {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin: 0;
+  }
+  .errore__testo {
+    margin: 0;
+  }
+}
+
+// ---- shared/campo/campo.scss ----
+:is(app-campo, app-data, [data-componente]) {
+  // Campi dei moduli: contenitore con etichetta (app-campo) e data (app-data).
+
+  // ---- app-campo ----
+  &:is(app-campo) {
+    display: block;
+    position: relative;
+    margin-bottom: 16px;
+  }
+  &:is(app-campo) .campo__etichetta {
+    position: static;
+    display: block;
+    margin: 0 0 4px;
+    padding: 0;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    color: #1a1c20;
+    transform: none;
+    white-space: normal;
+    background: none;
+    width: auto;
+  }
+  .campo__riga {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+  }
+  .campo__nascosto {
+    display: none;
+  }
+  .campo__aiuto,
+  .campo__errori {
+    margin-top: 4px;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+  .campo__aiuto:empty,
+  .campo__errori:empty {
+    display: none;
+  }
+  .campo__aiuto {
+    color: #5d7083;
+  }
+  .campo__errori {
+    color: #cc334d;
+    font-weight: 600;
+  }
+
+  // ---- app-data ----
+  &:is(app-data) {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  input {
+    width: 100%;
+  }
+}
+
+// ---- shared/spunta/spunta.component.scss ----
+:is(app-spunta, [data-componente]) {
+  & {
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .form-check {
+    margin: 0;
+    padding: 6px 0;
+  }
+  /* l'input nativo (trasparente) sta sopra la casella disegnata da Bootstrap Italia, cosi' riceve direttamente clic e tocchi */
+  .form-check [type='checkbox'] {
+    left: 0;
+    top: 4px;
+    width: 28px;
+    height: 28px;
+    z-index: 2;
+    cursor: pointer;
+  }
+  .form-check [type='checkbox'] + label {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 24px;
+    color: var(--bs-body-color, #1a1c20);
+  }
+  /* l'anello di fuoco di Bootstrap Italia solo da tastiera, come negli altri controlli (_compatibilita.scss) */
+  .form-check [type='checkbox']:focus:not(:focus-visible) + label {
+    border-color: inherit !important;
+    box-shadow: none !important;
+    outline: none !important;
+  }
+  .form-check [type='checkbox']:disabled + label {
+    cursor: default;
+  }
+  /*
+   * Caselle ben riconoscibili: bordo grigio-blu scuro (#5D7083, contrasto 5:1) quando non scelte, blu pieno con la
+   * spunta bianca quando scelte. Anche bloccate (sola lettura) quella scelta resta piena, in grigio scuro, e le altre
+   * hanno bordo e testo attenuati: si vede subito qual e' la voce scelta.
+   */
+  .form-check [type='checkbox']:not(:checked) + label::after {
+    border-color: #5d7083;
+    background-color: #fff;
+  }
+  .form-check [type='checkbox']:checked + label::after {
+    border-color: #0066cc;
+    background-color: #0066cc;
+  }
+  .form-check [type='checkbox']:checked + label::before {
+    opacity: 1;
+  }
+  .form-check [type='checkbox']:disabled:checked + label::after {
+    border-color: #5d7083;
+    background-color: #5d7083;
+  }
+  .form-check [type='checkbox']:disabled:not(:checked) + label::after {
+    border-color: #c5c7c9;
+    background-color: #f5f5f5;
+  }
+  .form-check [type='checkbox']:disabled:not(:checked) + label {
+    color: #5d7083;
+    font-weight: 400;
+  }
+}
+
+// ---- shared/intervallo-date-ora/intervallo-date-ora.component.scss ----
+:is(app-intervallo-date-ora, [data-componente]) {
+  & {
+    display: block;
+  }
+  .intervallo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 12px 16px;
+  }
+  .intervallo__estremo {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .intervallo__data {
+    flex: 1 1 auto;
+  }
+  .intervallo__ora {
+    flex: 0 0 100px;
+  }
+  .intervallo__testo-ora {
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+}
+
+// ---- shared/ricerca-select/ricerca-select.component.scss ----
+:is(app-ricerca-select, [data-componente]) {
+  & {
+    display: block;
+  }
+  .ricerca {
+    width: 100%;
+  }
+  .ricerca__azzera {
+    color: #5d7083;
+  }
+  .ricerca__azzera app-icona {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+  .ricerca__trovato {
+    padding: 0;
+    background: none;
+    color: inherit;
+    font-weight: 700;
+  }
+  .ricerca__nessuno {
+    font-style: italic;
+  }
+  .ricerca__altri {
+    font-style: italic;
+    font-size: 12px;
+  }
+}
+
+// ---- shared/select-ricerca/select-tipo-spesa.component.scss ----
+:is(app-select-tipo-spesa, [data-componente]) {
+  & {
+    display: block;
+  }
+  .tipo-spesa__icona {
+    color: #5d7083;
+  }
+}
+
+// ---- shared/tooltip/tooltip.directive.scss ----
+:is(app-tooltip-riquadro, [data-componente]) {
+  & {
+    position: relative;
+    display: block;
+    pointer-events: none;
+  }
+  .tooltip-arrow {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
+// ---- shared/stato-documento/stato-chip.component.scss ----
+:is(app-stato-chip, [data-componente]) {
+  & {
+    display: inline-flex;
+    vertical-align: middle;
+    max-width: 100%;
+    --stato-sfondo: #e6e9f2;
+    --stato-testo: #1a1c20;
+    --stato-icona: #5d7083;
+  }
+  .chip {
+    /* sola lettura: niente hover, altezza e margini di un'etichetta */
+    height: auto;
+    min-height: 28px;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    padding: 2px 12px 2px 8px;
+    gap: 6px;
+    justify-content: flex-start;
+    border-radius: 14px;
+    border-color: transparent;
+    background: var(--stato-sfondo);
+    cursor: default;
+  }
+  .chip:not(:last-child) {
+    margin-right: 0;
+  }
+  .chip:hover:not(.chip-disabled) {
+    background: var(--stato-sfondo);
+    border-color: transparent;
+  }
+  .chip .chip-label,
+  .chip:hover:not(.chip-disabled) .chip-label {
+    height: auto;
+    transform: none;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    color: var(--stato-testo);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  app-icona {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--stato-icona);
+  }
+  &:is(.stato-chip--confermato) {
+    --stato-sfondo: #e6f2ff;
+    --stato-testo: #003366;
+    --stato-icona: #0066cc;
+  }
+  &:is(.stato-chip--attesa) {
+    --stato-sfondo: #fff1cc;
+    --stato-testo: #4a3500;
+    --stato-icona: #6b4d00;
+  }
+  &:is(.stato-chip--ok) {
+    --stato-sfondo: #d9f2e6;
+    --stato-testo: #004d33;
+    --stato-icona: #008055;
+  }
+  &:is(.stato-chip--errore) {
+    --stato-sfondo: #ffe5e9;
+    --stato-testo: #6b0014;
+    --stato-icona: #cc334d;
+  }
+}
+
+// ---- shared/stato-salvataggio/stato-salvataggio.component.scss ----
+:is(app-stato-salvataggio, [data-componente]) {
+  & {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+  }
+  .stato__voce {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--tema-on-surface-variant, #5d7083);
+  }
+  .stato__voce app-icona {
+    width: 18px;
+    height: 18px;
+  }
+  .stato__voce--modificato app-icona {
+    color: #8a5300;
+  }
+  .stato__voce--salvato app-icona {
+    color: #008055;
+  }
+}
+
+// ---- shared/stato-vuoto/stato-vuoto.component.scss ----
+:is(app-stato-vuoto, [data-componente]) {
+  & {
+    display: block;
+    margin-top: 8px;
+  }
+  .vuoto {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 32px 16px;
+    text-align: center;
+    border: 1px dashed var(--tema-outline-variant, #d9dadb);
+    border-radius: 8px;
+    background: var(--tema-surface-container-low, #f3f7fc);
+  }
+  .vuoto__icona {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 8px;
+    border-radius: 50%;
+    background: var(--tema-surface-container-lowest, #fff);
+    color: var(--tema-primary, #0066cc);
+  }
+  .vuoto__icona app-icona {
+    width: 28px;
+    height: 28px;
+  }
+  .vuoto__titolo {
+    margin: 0;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 700;
+    color: var(--tema-on-surface, #1a1c20);
+  }
+  .vuoto__testo {
+    max-width: 56ch;
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--tema-on-surface-variant, #5d7083);
+  }
+  .vuoto__azioni {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .vuoto__azioni:empty {
+    display: none;
+  }
+}
+
+// ---- shared/riepilogo-errori/riepilogo-errori.component.scss ----
+:is(app-riepilogo-errori, [data-componente]) {
+  & {
+    display: block;
+  }
+  .riepilogo {
+    margin-bottom: 16px;
+    scroll-margin-top: 96px;
+  }
+  .riepilogo:focus {
+    outline: 2px solid #ff9900;
+    outline-offset: 2px;
+  }
+  .riepilogo__titolo {
+    margin: 0 0 8px;
+    font-weight: 700;
+  }
+  .riepilogo__elenco {
+    margin: 0;
+    padding-left: 20px;
+  }
+  .riepilogo__link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .riepilogo__link:hover,
+  .riepilogo__link:focus-visible {
+    text-decoration-thickness: 2px;
+  }
+}
+
+// ---- shared/riepilogo-missione/riepilogo-missione.component.scss ----
+:is(app-riepilogo-missione, [data-componente]) {
+  .riepilogo {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px 24px;
+    margin: 0;
+  }
+  .riepilogo__voce {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .riepilogo__voce--larga {
+    grid-column: 1 / -1;
+  }
+  dt {
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.4px;
+    color: var(--tema-on-surface-variant, #5d7083);
+    font-weight: 500;
+  }
+  dd {
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+}
+
+// ---- shared/info-account/info-account.component.scss ----
+:is(app-info-account, [data-componente]) {
+  .info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 0 24px;
+    padding: 12px 16px;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px 16px;
+    margin: 0;
+  }
+  dt {
+    color: var(--tema-on-surface-variant, #5d7083);
+    font-weight: 500;
+  }
+  dd {
+    margin: 0;
+  }
+}
+
+// ---- shared/utente-lavoro/utente-lavoro.component.scss ----
+:is(app-utente-lavoro, [data-componente]) {
+  .utente-lavoro {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .utente-lavoro__persona {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .utente-lavoro__caricamento {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    color: #5d7083;
+  }
+  .utente-lavoro__altri {
+    font-style: italic;
+    font-size: 12px;
+  }
+}
+
+// ---- shared/elenco/anteprima-documento.component.scss ----
+:is(app-anteprima-documento, [data-componente]) {
+  & {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #fff;
+    box-shadow: -4px 0 24px rgb(23 50 77 / 25%);
+  }
+  .anteprima__testa {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 20px 24px 12px;
+    border-bottom: 1px solid #d9dadb;
+  }
+  .anteprima__tipo {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #5d7083;
+  }
+  .anteprima__titolo {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+  .anteprima__corpo {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .anteprima__dati {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 16px;
+    margin: 0;
+  }
+  .anteprima__voce {
+    min-width: 0;
+  }
+  .anteprima__voce dt {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #5d7083;
+  }
+  .anteprima__voce dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .anteprima__piede {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 24px;
+    border-top: 1px solid #d9dadb;
+  }
+}
+
+// ---- shared/callout/callout.component.scss ----
+:is(app-callout, [data-componente]) {
+  & {
+    display: block;
+    max-width: none;
+  }
+  .callout-inner {
+    margin: 0.5rem 0 1.25rem;
+    padding: 1rem 1.5rem;
+    border-radius: 4px;
+  }
+  .callout-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .callout-title app-icona {
+    font-size: 1.5rem;
+  }
+  .callout-corpo {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .callout-corpo :is(p) {
+    margin: 0;
+  }
+}
+
+// ---- shared/briciole/briciole.component.scss ----
+:is(app-briciole, [data-componente]) {
+  .briciole {
+    padding: 0.75rem 0 0;
+  }
+  .breadcrumb {
+    margin: 0;
+    padding: 0;
+    font-size: 0.875rem;
+  }
+}
+
+// ---- shared/torna-su/torna-su.component.scss ----
+:is(app-torna-su, [data-componente]) {
+  .back-to-top {
+    border: 0;
+    z-index: 1030;
+  }
+  /* sopra la barra dei pulsanti fissa in fondo alle pagine dei documenti */
+  body:has(.ordine__piede, .mezzo__piede) & .back-to-top {
+    bottom: 5rem;
+  }
+  @media print {
+    .back-to-top {
+      display: none;
+    }
+  }
+}
+
+// ---- core/ui/finestra.component.scss ----
+:is(app-finestra, [data-componente]) {
+  & {
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    pointer-events: auto;
+  }
+  .modal-content {
+    max-height: calc(100vh - 32px);
+  }
+  .finestra__titolo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding-right: 8px;
+    font-size: 1.5rem;
+    line-height: 2rem;
+    font-weight: 600;
+    color: #1a1c20;
+  }
+  .modal-header {
+    align-items: flex-start;
+  }
+  .finestra__chiudi {
+    flex: none;
+    margin: -4px -8px 0 auto;
+  }
+  .modal-body {
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+  }
+  .finestra__azioni {
+    gap: 8px;
+    justify-content: flex-end;
+  }
+  .finestra__azioni:not(:has(> *)) {
+    display: none;
+  }
+}
+
+// ---- core/ui/messaggio-dialog.component.scss ----
+:is(app-messaggio-dialog, [data-componente]) {
+  .messaggio__icona {
+    flex: none;
+    width: 26px;
+    height: 26px;
+  }
+  .messaggio__azioni {
+    display: flex;
+    gap: 8px;
+  }
+  /* colori di stato di Bootstrap Italia */
+  .messaggio--errore .messaggio__icona {
+    color: #cc334d;
+  }
+  .messaggio--ok .messaggio__icona {
+    color: #008055;
+  }
+  .messaggio--messaggio .messaggio__icona,
+  .messaggio--richiesta .messaggio__icona {
+    color: #0066cc;
+  }
+}
+
+// ---- core/ui/notifica.component.scss ----
+:is(app-notifica, [data-componente]) {
+  .notifica {
+    display: block;
+    z-index: 1100;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(560px, calc(100vw - 32px));
+  }
+  /* icona affiancata al titolo (in Bootstrap Italia e' posizionata solo dentro un h5) */
+  .notifica__titolo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #1a1c20;
+  }
+  .notifica__icona {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    color: #008055;
+  }
+  .notifica__testo {
+    margin: 4px 0 0 32px;
+    color: #1a1c20;
+  }
+  .notifica__chiudi app-icona {
+    width: 24px;
+    height: 24px;
+    color: #5d7083;
+  }
+  .notifica__chiudi:hover app-icona {
+    color: #0066cc;
+  }
+  /* entra dal basso e se ne va sfumando (animate.enter / animate.leave); il centramento resta nel transform */
+  @media (prefers-reduced-motion: no-preference) {
+    .notifica--entra {
+      animation: var(--movimento-medio, 220ms) cubic-bezier(0.2, 0, 0, 1) both notifica-entra;
+    }
+    .notifica--esce {
+      animation: var(--movimento-breve, 150ms) ease-in both notifica-esce;
+    }
+  }
+}
+
+@keyframes notifica-entra {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px);
+  }
+}
+
+@keyframes notifica-esce {
+  to {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}

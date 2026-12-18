@@ -37,47 +37,6 @@ import { IconaComponent } from '../../shared/icona/icona.component';
       </div>
     </div>
   `,
-  styles: `
-    :host {
-      display: block;
-      width: 100%;
-      max-width: none;
-      margin: 0;
-      pointer-events: auto;
-    }
-    .modal-content {
-      max-height: calc(100vh - 32px);
-    }
-    .finestra__titolo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin: 0;
-      padding-right: 8px;
-      font-size: 1.5rem;
-      line-height: 2rem;
-      font-weight: 600;
-      color: #1a1c20;
-    }
-    .modal-header {
-      align-items: flex-start;
-    }
-    .finestra__chiudi {
-      flex: none;
-      margin: -4px -8px 0 auto;
-    }
-    .modal-body {
-      overflow-y: auto;
-      overflow-wrap: anywhere;
-    }
-    .finestra__azioni {
-      gap: 8px;
-      justify-content: flex-end;
-    }
-    .finestra__azioni:not(:has(> *)) {
-      display: none;
-    }
-  `,
 })
 export class FinestraComponent {
   private readonly ref = inject(DialogRef, { optional: true });

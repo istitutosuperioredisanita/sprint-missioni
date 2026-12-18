@@ -17,6 +17,7 @@
     "versione": "node scripts/versione.mjs",
     "versione:allinea": "node scripts/versione.mjs --allinea",
     "tipi:e2e": "tsc -p e2e/tsconfig.json",
+    "verifica": "npm run lint && npm test && npm run tipi:e2e && npm run build && npm run e2e",
     "schermate": "playwright test --config playwright.schermate.config.ts --trace off"
   },
   "dependencies": {

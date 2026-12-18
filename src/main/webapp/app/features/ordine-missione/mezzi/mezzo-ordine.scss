@@ -144,30 +144,19 @@
   align-items: center;
   gap: 8px;
   margin-top: 8px;
-  // desktop: la barra dei pulsanti resta visibile in fondo alla finestra
+  // la barra dei pulsanti resta visibile in fondo alla finestra
   @include barra.fissa-in-basso;
 }
 .mezzo__spazio {
   flex: 1;
 }
 
-// Telefono: pulsanti finali su due colonne, a tutta larghezza e alti 44px (area di tocco consigliata);
-// "Chiudi" occupa da solo la prima riga.
-@media (max-width: 599px) {
-  .mezzo__piede {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .mezzo__piede > .btn {
-    width: 100%;
-    min-height: 44px;
-    white-space: normal;
-  }
-  .mezzo__piede > .btn:first-child {
-    grid-column: 1 / -1;
-  }
-  .mezzo__spazio {
-    display: none;
-  }
+// ---- Richiesta di anticipo (app-richiesta-anticipo) ----
+.anticipo__campi {
+  display: grid;
+  grid-template-columns: minmax(200px, 320px) 1fr;
+  gap: 12px 16px;
+}
+.anticipo__note {
+  grid-column: 1 / -1;
 }

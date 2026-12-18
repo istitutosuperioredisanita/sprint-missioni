@@ -1,7 +1,9 @@
 <!--
   Intestazione di Bootstrap Italia (https://italia.github.io/bootstrap-italia/docs/menu-di-navigazione/header/):
   fascia slim (ente, lingua, menu SSO del CNR, esci), fascia centrale (logo e titolo) e barra di navigazione.
-  Su schermi sotto 992px la barra diventa il pannello laterale di Bootstrap Italia, aperto dal pulsante a tre righe.
+  L'applicazione e' pensata solo per il computer (niente gestione di telefono e tablet). Bootstrap Italia trasforma
+  comunque la barra nel pannello laterale quando la finestra e' piu' stretta di 992px: il pulsante a tre righe resta
+  per non perdere il menu in una finestra ridotta.
   I menu a tendina sono le dropdown di Bootstrap Italia (.dropdown-menu con .link-list); tastiera, fuoco e ruoli ARIA
   sono del CDK Menu di Angular (cdkMenuTriggerFor, cdkMenu, cdkMenuItem), che non ha stili propri. Lo script di Bootstrap Italia non serve: apertura e chiusura sono nel componente.
 -->
@@ -13,8 +15,6 @@
           <div class="it-header-slim-wrapper-content">
             <a class="navbar-brand d-none d-md-block" href="https://www.iss.it" target="_blank" rel="noopener">Istituto Superiore di Sanità</a>
             <div class="it-header-slim-right-zone">
-              <!-- su schermi piccoli il menu SSO del CNR aggiunge qui i suoi pulsanti (AuthService) -->
-              <div class="sso-cnr-menu menu__sso"></div>
               <button type="button" class="menu__slim-pulsante" data-testid="menu-lingua"
                       [cdkMenuTriggerFor]="lingueMenu" [cdkMenuPosition]="posizioneDestra">
                 <span>{{ 'global.menu.language' | translate }}</span>
@@ -41,7 +41,7 @@
             <div class="it-header-center-content-wrapper">
               <div class="it-brand-wrapper">
                 <a href="#/">
-                  <img class="menu__logo" src="images/logoISS.png" alt="" width="64" height="64" />
+                  <img class="menu__logo" ngSrc="images/logoISS.png" alt="" width="64" height="64" loading="eager" />
                   <div class="it-brand-text">
                     <div class="it-brand-title">{{ 'global.title' | translate }}</div>
                     <div class="it-brand-tagline d-none d-md-block">{{ 'global.sottotitolo' | translate }}</div>
@@ -65,7 +65,7 @@
                 <app-icona nome="it-burger" />
               </button>
               <div class="navbar-collapsable" [class.expanded]="aperto()" [style.display]="aperto() ? 'block' : null">
-                <!-- sfondo del pannello su telefono: un clic chiude il menu (da tastiera: Esc o il pulsante di chiusura) -->
+                <!-- sfondo del pannello laterale (finestra stretta): un clic chiude il menu (da tastiera: Esc o il pulsante di chiusura) -->
                 <button type="button" class="overlay" tabindex="-1" aria-hidden="true" [style.display]="aperto() ? 'block' : null"
                         (click)="chiudi()"></button>
                 <div class="close-div">

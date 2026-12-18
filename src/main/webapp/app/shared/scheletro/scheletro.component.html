@@ -1,0 +1,44 @@
+<span class="visually-hidden">{{ 'global.caricamento' | translate }}</span>
+@switch (tipo()) {
+  @case ('tabella') {
+    <div class="sch sch--tabella" aria-hidden="true">
+      <div class="sch__riga sch__riga--testa">
+        @for (c of colonne; track $index) { <span class="sch__blocco" [style.width.%]="c"></span> }
+      </div>
+      @for (r of elenco(); track $index) {
+        <div class="sch__riga">
+          @for (c of colonne; track $index) { <span class="sch__blocco" [style.width.%]="c - (r % 3) * 4"></span> }
+        </div>
+      }
+    </div>
+  }
+  @case ('sezioni') {
+    @for (s of elenco(); track $index) {
+      <div class="sch sch--sezione" aria-hidden="true">
+        <span class="sch__blocco sch__titolo"></span>
+        <div class="sch__campi">
+          @for (c of [1, 2, 3, 4, 5, 6]; track c) {
+            <div class="sch__campo"><span class="sch__blocco sch__etichetta"></span><span class="sch__blocco sch__valore"></span></div>
+          }
+        </div>
+      </div>
+    }
+  }
+  @case ('riquadri') {
+    <div class="sch--riquadri" aria-hidden="true">
+      @for (s of elenco(); track $index) {
+        <div class="sch sch--riquadro">
+          <span class="sch__blocco sch__titolo"></span>
+          <span class="sch__blocco sch__linea"></span>
+          <span class="sch__blocco sch__linea sch__linea--corta"></span>
+        </div>
+      }
+    </div>
+  }
+  @default {
+    <div class="sch sch--sezione" aria-hidden="true">
+      <span class="sch__blocco sch__titolo"></span>
+      <span class="sch__blocco sch__linea sch__linea--corta"></span>
+    </div>
+  }
+}

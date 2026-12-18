@@ -1,0 +1,21 @@
+<section class="sezione sezione--anagrafica">
+  <h3 class="sezione__titolo">{{ 'missione.form.box-info' | translate }}</h3>
+  <div class="info">
+    <dl>
+      <dt>{{ 'accountBanner.form.utente' | translate }}</dt>
+      <dd>{{ dati().nominativo }}</dd>
+      <dt>{{ 'accountBanner.form.luogo-data-nascita' | translate }}</dt>
+      <dd>{{ dati().luogoNascita }} - {{ dati().dataNascita | dataIt: 'dd/MM/yyyy' }}</dd>
+      <dt>{{ 'accountBanner.form.comune-residenza' | translate }}</dt>
+      <dd>{{ dati().residenza }}</dd>
+    </dl>
+    <dl>
+      <dt>{{ 'accountBanner.form.codice-fiscale' | translate }}</dt>
+      <dd>{{ dati().codiceFiscale }}</dd>
+      <dt>{{ 'accountBanner.form.datore-lavoro' | translate }}</dt>
+      <dd>{{ dati().struttura }}</dd>
+      <dt>{{ 'accountBanner.form.qualifica-livello' | translate }}</dt>
+      <dd>{{ dati().qualifica }} / {{ dati().livello }}</dd>
+    </dl>
+  </div>
+</section>

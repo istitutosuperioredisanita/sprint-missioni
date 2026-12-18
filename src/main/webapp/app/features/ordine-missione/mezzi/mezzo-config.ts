@@ -3,8 +3,6 @@ import { TipoMezzo } from './mezzi.service';
 export interface SpuntaMezzo {
   campo: string;
   label: string;
-  /** Auto propria: urgenza e trasporto si modificano anche prima di "Modifica". */
-  sempreModificabile?: boolean;
 }
 
 export interface ConfigMezzo {
@@ -70,8 +68,8 @@ export const CONFIG_MEZZI: Record<TipoMezzo, ConfigMezzo> = {
     spunte: [
       { campo: 'utilizzoMotiviIspettivi', label: 'ordine-missione-auto-propria.form.motivi-ispettivi' },
       { campo: 'utilizzoMotiviSediDisagiate', label: 'ordine-missione-auto-propria.form.motivi-sedi-disagiate' },
-      { campo: 'utilizzoMotiviUrgenza', label: 'ordine-missione-auto-propria.form.motivi-urgenza', sempreModificabile: true },
-      { campo: 'utilizzoMotiviTrasporto', label: 'ordine-missione-auto-propria.form.motivi-trasporto', sempreModificabile: true },
+      { campo: 'utilizzoMotiviUrgenza', label: 'ordine-missione-auto-propria.form.motivi-urgenza' },
+      { campo: 'utilizzoMotiviTrasporto', label: 'ordine-missione-auto-propria.form.motivi-trasporto' },
     ],
     campoNote: 'utilizzoAltriMotivi',
     etichettaNote: 'ordine-missione-auto-propria.form.altri-motivi',

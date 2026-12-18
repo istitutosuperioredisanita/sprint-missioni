@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { MandatoAnticipo, Missione, RimborsoDaAnnullare } from '../../features/annullamenti/annullamenti.service';
+import { formattaEuro } from '../../core/formato/formato';
 
 /** Una riga etichetta/valore; le righe senza valore non vengono mostrate. */
 interface Voce {
@@ -22,113 +23,7 @@ const TRATTAMENTI: Record<string, string> = { R: 'Rimborso Documentato', T: 'Tra
   selector: 'app-riepilogo-missione',
   imports: [TranslatePipe, DataItPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: '../elenco/sezione.scss',
-  styles: `
-    .riepilogo {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 10px 24px;
-      margin: 0;
-    }
-    .riepilogo__voce {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-    .riepilogo__voce--larga {
-      grid-column: 1 / -1;
-    }
-    dt {
-      font-size: 12px;
-      line-height: 16px;
-      letter-spacing: 0.4px;
-      color: var(--tema-on-surface-variant, #5d7083);
-      font-weight: 500;
-    }
-    dd {
-      margin: 0;
-      font-size: 14px;
-      line-height: 20px;
-      white-space: pre-line;
-      overflow-wrap: anywhere;
-    }
-  `,
-  template: `
-    @if (missione(); as m) {
-      <section class="sezione">
-        <h3 class="sezione__titolo">{{ 'missione.form.box-dati' | translate }}</h3>
-        <div class="sezione__corpo">
-          <dl class="riepilogo" data-testid="riepilogo-dati">
-            @for (v of datiMissione(); track v.label) {
-              <div class="riepilogo__voce" [class.riepilogo__voce--larga]="v.label === 'missione.form.oggetto' || v.label === 'missione.form.note'">
-                <dt><span>{{ etichetta(v.label | translate) }}</span></dt>
-                <dd>
-                  @switch (v.tipo) {
-                    @case ('data') { {{ v.value | dataIt: 'dd/MM/yyyy' }} }
-                    @case ('dataOra') { {{ v.value | dataIt: 'dd/MM/yyyy HH:mm' }} }
-                    @default { {{ v.value }} }
-                  }
-                </dd>
-              </div>
-            }
-          </dl>
-        </div>
-      </section>
-
-      @if (datiFinanziari().length) {
-        <section class="sezione sezione--finanziaria">
-          <h3 class="sezione__titolo">{{ 'missione.form.box-dati-fin' | translate }}</h3>
-          <div class="sezione__corpo">
-            <dl class="riepilogo" data-testid="riepilogo-finanziari">
-              @for (v of datiFinanziari(); track v.label) {
-                <div class="riepilogo__voce">
-                  <dt><span>{{ etichetta(v.label | translate) }}</span></dt>
-                  <dd>{{ v.value }}</dd>
-                </div>
-              }
-            </dl>
-          </div>
-        </section>
-      }
-
-      @if (datiMandato().length) {
-        <section class="sezione sezione--mandato">
-          <h3 class="sezione__titolo">{{ 'ordine-missione.mandato.titolo-mandato-anticipo' | translate }}</h3>
-          <div class="sezione__corpo">
-            <dl class="riepilogo" data-testid="riepilogo-mandato">
-              @for (v of datiMandato(); track v.label) {
-                <div class="riepilogo__voce">
-                  <dt><span>{{ etichetta(v.label | translate) }}</span></dt>
-                  <dd>
-                    @switch (v.tipo) {
-                      @case ('si-no') { {{ v.value === 'S' ? 'Sì' : 'No' }} }
-                      @default { {{ v.value }} }
-                    }
-                  </dd>
-                </div>
-              }
-            </dl>
-          </div>
-        </section>
-      }
-
-      @if (mezzi().length) {
-        <section class="sezione">
-          <h3 class="sezione__titolo">{{ 'missione.form.box-add-auth' | translate }}</h3>
-          <div class="sezione__corpo">
-            <dl class="riepilogo" data-testid="riepilogo-mezzi">
-              @for (v of mezzi(); track v.label) {
-                <div class="riepilogo__voce" [class.riepilogo__voce--larga]="v.tipo !== 'si-no'">
-                  <dt><span>{{ etichetta(v.label | translate) }}</span></dt>
-                  <dd>{{ v.tipo === 'si-no' ? (v.value === 'S' ? 'Sì' : 'No') : v.value }}</dd>
-                </div>
-              }
-            </dl>
-          </div>
-        </section>
-      }
-    }
-  `,
+  templateUrl: './riepilogo-missione.component.html',
 })
 export class RiepilogoMissioneComponent {
   /** Ordine o rimborso collegato all'annullamento. */
@@ -210,7 +105,7 @@ function pieni(voci: Voce[]): Voce[] {
 }
 
 function euro(v: number | null | undefined): string | null {
-  return v === null || v === undefined ? null : v.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+  return formattaEuro(v, true);
 }
 
 function siNo(v: string | undefined): string | null {

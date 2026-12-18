@@ -74,7 +74,11 @@ $table-variants: ();
 @import 'bootstrap-italia/src/scss/components/tables';
 $table-variants: $_table-variants-tutte;
 @import 'bootstrap-italia/src/scss/components/pagination';
-// breadcrumb e badge non si importano: briciole di pane e badge non si usano.
+// Briciole di pane (sotto l'intestazione), badge (contatori), callout (avvisi e note), pulsante "torna su".
+@import 'bootstrap-italia/src/scss/components/breadcrumb';
+@import 'bootstrap-italia/src/scss/components/badge';
+@import 'bootstrap-italia/src/scss/components/callout';
+@import 'bootstrap-italia/src/scss/components/back-to-top';
 // Griglia: solo .row e .col-12 (intestazione); la griglia completa (col-*, offset, order, g-* per ogni punto di
 // rottura) pesa circa 15 KB.
 .row {

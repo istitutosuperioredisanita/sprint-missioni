@@ -9,16 +9,16 @@
   </header>
 
   @if (loading()) {
-    <div class="faq__state"><app-caricamento /></div>
+    <app-scheletro tipo="sezioni" [righe]="2" data-testid="faq-in-caricamento" />
   } @else if (failed()) {
-    <p class="faq__state faq__state--error">{{ 'faq.errore' | translate }}</p>
+    <app-errore-caricamento [testo]="'faq.errore' | translate" (riprova)="faq.reload()" />
   } @else if (totale() === 0) {
     <p class="faq__state">{{ 'faq.nessuna' | translate }}</p>
   } @else {
     <div class="faq__strumenti">
       <app-campo class="faq__ricerca" [etichetta]="'faq.cerca' | translate">
         <app-icona campoPrima nome="search" />
-        <input appCampo type="search" data-testid="faq-cerca" #campoRicerca [value]="ricerca()" (input)="ricerca.set(campoRicerca.value)"
+        <input appCampo type="search" data-testid="faq-cerca" data-scorciatoia="cerca" aria-keyshortcuts="/" #campoRicerca [value]="ricerca()" (input)="ricerca.set(campoRicerca.value)"
                [placeholder]="'faq.cerca-esempio' | translate" autocomplete="off" />
         @if (ricerca()) {
           <button class="btn btn-icona" campoDopo type="button" (click)="ricerca.set('')" [attr.aria-label]="'faq.cancella-ricerca' | translate">

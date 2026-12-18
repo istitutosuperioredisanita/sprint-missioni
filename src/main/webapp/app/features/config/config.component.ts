@@ -36,70 +36,8 @@ export const OPERAZIONI: Operazione[] = [
   selector: 'app-config',
   imports: [IconaComponent, FormField, ...CAMPI, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: '../../shared/elenco/sezione.scss',
-  styles: `
-    .config__titolo {
-      font-size: 24px;
-      line-height: 32px;
-      font-weight: 700;
-      color: #1a1c20;
-      margin: 4px 0 16px;
-    }
-    .config__esito {
-      padding: 12px 16px;
-      margin-bottom: 16px;
-      border-radius: 8px;
-      background: var(--tema-tertiary-container, #e6f5ee);
-      color: var(--tema-on-tertiary-container, #00573a);
-    }
-    .config__operazioni {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-      gap: 12px;
-    }
-    .config__operazioni button {
-      justify-content: flex-start;
-      height: auto;
-      min-height: 40px;
-      padding: 8px 16px;
-      text-align: left;
-      white-space: normal;
-    }
-    .config__messaggio {
-      width: 100%;
-    }
-  `,
-  template: `
-    <section>
-      <h2 class="config__titolo">{{ 'config.title' | translate }}</h2>
-      @if (esito()) {
-        <p class="config__esito" role="status" data-testid="esito">{{ 'global.messages.success_refresh' | translate }}</p>
-      }
-
-      <section class="sezione">
-        <h3 class="sezione__titolo">Operazioni</h3>
-        <div class="sezione__corpo config__operazioni">
-          @for (op of operazioni; track op.id) {
-            <button class="btn btn-outline-primary btn-xs" type="button" [disabled]="inCorso() === op.id" (click)="esegui(op)" [attr.data-testid]="op.id">
-              <app-icona [nome]="op.icona" />&nbsp;<span>{{ op.label | translate }}</span>
-            </button>
-          }
-        </div>
-      </section>
-
-      <section class="sezione">
-        <h3 class="sezione__titolo">{{ 'global.home-message' | translate }}</h3>
-        <div class="sezione__corpo">
-          <app-campo class="config__messaggio" [etichetta]="'global.home-message' | translate">
-            <textarea appCampo rows="3" [formField]="modulo.messaggio" data-testid="messaggio"></textarea>
-          </app-campo>
-          <button class="btn btn-primary btn-xs" type="button" (click)="inviaMessaggio()" data-testid="invia-messaggio">
-            <app-icona nome="send" />&nbsp;{{ 'config.sendMessage.button' | translate }}
-          </button>
-        </div>
-      </section>
-    </section>
-  `,
+  styleUrl: './config.component.scss',
+  templateUrl: './config.component.html',
 })
 export class ConfigComponent {
   private readonly http = inject(HttpClient);

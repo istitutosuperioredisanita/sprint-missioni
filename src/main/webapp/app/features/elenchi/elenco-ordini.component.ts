@@ -2,29 +2,23 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  inject,
   signal,
 } from "@angular/core";
 import { FormField, FormRoot, form } from "@angular/forms/signals";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import { DatePipe } from "@angular/common";
 import { Observable } from "rxjs";
-import {
-  aspettoStatoDocumento,
-  statoRespinto,
-} from "../../shared/stato-documento/stato-documento";
 
-import { ColonnaExcel } from "../../core/excel/excel-export.service";
 import {
   ColonnaMissione,
   TabellaMissioniComponent,
 } from "../../shared/elenco/tabella-missioni.component";
 import { InfoAccountComponent } from "../../shared/info-account/info-account.component";
 import { UtenteLavoroComponent } from "../../shared/utente-lavoro/utente-lavoro.component";
-import { DescrizioneFiltro, ElencoBase } from "./elenco-base";
+import { DescrizioneFiltro } from "./elenco-base";
+import { ElencoMissioniBase, TestiElencoMissioni } from "./elenco-missioni";
 import {
   dataFiltro,
-  ElenchiService,
   FILTRO_STATI,
   FiltroStato,
   OrdineMissione,
@@ -34,6 +28,8 @@ import { IconaComponent } from "../../shared/icona/icona.component";
 import { FiltriAttiviComponent } from "./filtri-attivi.component";
 import { SpuntaComponent } from '../../shared/spunta/spunta.component';
 import { CAMPI } from '../../shared/campo';
+import { StatoVuotoComponent } from '../../shared/stato-vuoto/stato-vuoto.component';
+import { ScheletroComponent } from '../../shared/scheletro/scheletro.component';
 
 interface FiltriOrdini {
   anno: number | null;
@@ -76,7 +72,7 @@ function filtriOrdiniIniziali(): FiltriOrdini {
  */
 @Component({
   selector: "app-elenco-ordini",
-  imports: [
+  imports: [ScheletroComponent, StatoVuotoComponent, 
     IconaComponent,
     FormField,
     FormRoot,
@@ -91,23 +87,24 @@ function filtriOrdiniIniziali(): FiltriOrdini {
   providers: [DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: "./elenco-ordini.component.html",
-  styleUrls: ["../../shared/elenco/sezione.scss", "./elenchi.scss"],
+  styleUrl: "./elenchi.scss",
 })
-export class ElencoOrdiniComponent extends ElencoBase<
+export class ElencoOrdiniComponent extends ElencoMissioniBase<
   OrdineMissione,
   FiltriOrdini
 > {
-  private readonly service = inject(ElenchiService);
-  private readonly translate = inject(TranslateService);
 
-  /** Stato della riga; per un documento respinto lo stato del respingimento (es. "Respinto da Uo Spesa"). */
-  private descrizioneStato(d: OrdineMissione): string | undefined {
-    const respinto = statoRespinto(d);
-    return respinto
-      ? (this.translate.instant(respinto) as string)
-      : d.decodeStato;
-  }
-  private readonly datePipe = inject(DatePipe);
+  protected readonly testi: TestiElencoMissioni = {
+    prefisso: "ordine-missione",
+    tipo: "ordine",
+    erroreStampa: "dell' Ordine di Missione",
+    file: "ElencoOrdiniMissione",
+    foglio: "Ordini Missione",
+    titolo: "Elenco Ordini di Missione",
+    singolare: "ordine",
+    plurale: "ordini",
+    erroreExcel: "degli Ordini di Missione",
+  };
 
   readonly filtroStati = FILTRO_STATI;
   readonly statiOrdine = STATO_RIMBORSO_ORDINE;
@@ -151,53 +148,7 @@ export class ElencoOrdiniComponent extends ElencoBase<
   );
 
   readonly colonne = computed<ColonnaMissione<OrdineMissione>[]>(() => [
-    {
-      id: "anno",
-      header: "missione.form.anno",
-      value: (o) => o.anno,
-      align: "center",
-    },
-    {
-      id: "numero",
-      header: "missione.form.numero",
-      value: (o) => o.numero,
-      align: "right",
-    },
-    {
-      id: "dataInserimento",
-      header: "missione.form.data",
-      value: (o) => o.dataInserimento,
-      tipo: "data",
-      align: "center",
-    },
-    ...(this.mostraUtente()
-      ? [
-          {
-            id: "uid",
-            header: "main.userid",
-            value: (o: OrdineMissione) => o.uid,
-          },
-          {
-            id: "uoRich",
-            header: "missione.form.uo",
-            value: (o: OrdineMissione) => o.uoRich,
-          },
-        ]
-      : []),
-    {
-      id: "stato",
-      header: "missione.form.stato",
-      value: (o) => this.descrizioneStato(o),
-      tipo: "stato",
-      stato: (o) => aspettoStatoDocumento(o),
-      align: "center",
-    },
-    {
-      id: "destinazione",
-      header: "missione.form.destinazione",
-      value: (o) => o.destinazione,
-    },
-    { id: "oggetto", header: "missione.form.oggetto", value: (o) => o.oggetto },
+    ...this.colonneIniziali(),
     {
       id: "richiestaAnticipo",
       header: "elenco-ordini-missione.form.richiesta-anticipo",
@@ -214,20 +165,7 @@ export class ElencoOrdiniComponent extends ElencoBase<
           },
         ]
       : []),
-    {
-      id: "dataInizio",
-      header: "ordine-missione.form.data-inizio",
-      value: (o) => o.dataInizioMissione,
-      tipo: "dataOra",
-      align: "center",
-    },
-    {
-      id: "dataFine",
-      header: "ordine-missione.form.data-fine",
-      value: (o) => o.dataFineMissione,
-      tipo: "dataOra",
-      align: "center",
-    },
+    ...this.colonneDate(),
   ]);
 
   // i due filtri di stato si escludono a vicenda (onChangeStatoOrdineMissione / onChangeFiltroStati)
@@ -317,99 +255,16 @@ export class ElencoOrdiniComponent extends ElencoBase<
     this.apri(o, `/ordine-missione/${o.id}`);
   }
 
-  stampa(o: OrdineMissione): void {
-    this.service.stampa("ordine", o.id).subscribe({
-      error: () =>
-        this.ui.error(
-          "Errore durante il processo di stampa dell' Ordine di Missione",
-        ),
-    });
-  }
 
   esportaExcel(): void {
-    const ordini = this.risultati();
-    if (!ordini?.length) return;
-    const t = (k: string) => this.translate.instant(k) as string;
-    const toDate = (v: unknown) => this.excelService.toDate(v);
-    const conUtente = this.mostraUtente();
-    const persone = this.scelta()?.persone ?? [];
-    this.session.setRootValue("salvataggio", true);
-    Promise.resolve(
-      this.excelService.nominativi(
-        conUtente ? ordini.map((o) => o.uid ?? "") : [],
-        persone,
-      ),
-    )
-      .then((nominativi) => {
-        const colonne: ColonnaExcel<OrdineMissione>[] = [
-          { header: t("missione.form.anno"), value: (o) => o.anno },
-          { header: t("missione.form.numero"), value: (o) => o.numero },
-        ];
-        if (conUtente) {
-          colonne.push({
-            header: "Cognome Nome",
-            value: (o) => nominativi[o.uid ?? ""] || o.uid,
-            maxWidth: 35,
-          });
-          colonne.push({
-            header: t("missione.form.uo"),
-            value: (o) => o.uoRich,
-            align: "center",
-          });
-        }
-        colonne.push(
-          {
-            header: t("missione.form.stato"),
-            value: (o) => this.descrizioneStato(o),
-            align: "center",
-            tono: (o) => aspettoStatoDocumento(o).tono,
-          },
-          {
-            header: t("missione.form.destinazione"),
-            value: (o) => o.destinazione,
-            maxWidth: 35,
-          },
-          {
-            header: t("missione.form.oggetto"),
-            value: (o) => o.oggetto,
-            maxWidth: 60,
-          },
-          {
-            header: t("elenco-ordini-missione.form.richiesta-anticipo"),
-            value: (o) => o.richiestaAnticipo,
-            align: "center",
-          },
-        );
-        if (this.colonnaAnticipo()) {
-          colonne.push({
-            header: t("elenco-ordini-missione.form.anticipo-effettuato"),
-            value: (o) => o.anticipoEffettuato,
-            align: "center",
-          });
-        }
-        colonne.push(
-          {
-            header: t("ordine-missione.form.data-inizio"),
-            value: (o) => toDate(o.dataInizioMissione),
-          },
-          {
-            header: t("ordine-missione.form.data-fine"),
-            value: (o) => toDate(o.dataFineMissione),
-          },
-        );
-        const oggi = new Date();
-        return this.excelService.export(
-          "ElencoOrdiniMissione_" + this.datePipe.transform(oggi, "yyyyMMdd"),
-          "Ordini Missione",
-          colonne,
-          ordini,
-          {
-            title: "Elenco Ordini di Missione",
-            subtitle: `Estratto il ${this.datePipe.transform(oggi, "dd/MM/yyyy HH:mm")} - ${ordini.length} ${ordini.length === 1 ? "ordine" : "ordini"}`,
-          },
-        );
-      })
-      .catch((err) => this.erroreExcel(err, "degli Ordini di Missione"))
-      .finally(() => this.session.setRootValue("salvataggio", false));
+    const anticipo = this.colonnaAnticipo();
+    this.esportaRisultati((t, data) => [
+      { header: t("elenco-ordini-missione.form.richiesta-anticipo"), value: (o) => o.richiestaAnticipo, align: "center" },
+      ...(anticipo
+        ? [{ header: t("elenco-ordini-missione.form.anticipo-effettuato"), value: (o: OrdineMissione) => o.anticipoEffettuato, align: "center" as const }]
+        : []),
+      { header: t("ordine-missione.form.data-inizio"), value: (o) => data(o.dataInizioMissione) },
+      { header: t("ordine-missione.form.data-fine"), value: (o) => data(o.dataFineMissione) },
+    ]);
   }
 }

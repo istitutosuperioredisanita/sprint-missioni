@@ -23,7 +23,7 @@
   @if (modello().id; as id) {
     <app-allegati-ordine [idOggetto]="id" [idOrdine]="idOrdineMissione()!" urlElenco="api/rest/ordineMissione/anticipo/viewAttachments/"
                          urlCaricamento="api/rest/public/ordineMissione/anticipo/uploadAllegati?idAnticipo="
-                         [eliminabili]="modificabile()" [caricabili]="modificabile()" />
+                         [eliminabili]="modificabile()" [caricabili]="modificabile()" [segnaModifiche]="false" />
   }
 
   <div class="mezzo__piede">
@@ -42,7 +42,7 @@
       </button>
     }
     @if (modificabile()) {
-      <button class="btn btn-primary btn-xs" type="button" [disabled]="!valido()" (click)="save()" data-testid="salva">
+      <button class="btn btn-primary btn-xs" type="button" [disabled]="!valido()" (click)="save()" data-testid="salva" data-scorciatoia="salva" aria-keyshortcuts="Control+S">
         <app-icona nome="check" /> {{ 'global.button.save' | translate }}
       </button>
     }

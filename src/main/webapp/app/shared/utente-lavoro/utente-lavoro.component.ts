@@ -40,77 +40,7 @@ export interface SceltaUtenteLavoro {
   selector: 'app-utente-lavoro',
   imports: [IconaComponent, ...CAMPI, BarraAvanzamentoComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (uos().length) {
-      <div class="utente-lavoro">
-        <app-campo [etichetta]="'missione.form.uo-userid-missione' | translate">
-          <select appCampo [appScelta]="uo()" (sceltaChange)="selectUo($event)" data-testid="uo">
-            @for (u of uos(); track u.cd_unita_organizzativa) {
-              <option [appOpzione]="u.cd_unita_organizzativa">{{ u.cd_unita_organizzativa }} {{ u.ds_unita_organizzativa }}</option>
-            }
-          </select>
-        </app-campo>
-
-        @if (uo()) {
-          <div class="utente-lavoro__persona">
-            <app-campo [etichetta]="'missione.form.userid-missione' | translate">
-              <input appCampo type="text" data-testid="persona" [value]="testoPersona()" #campoPersona (input)="onTesto(campoPersona.value)" [appSuggerimentiPer]="elenco" />
-              @if (personaFacoltativa() && persona()) {
-                <button class="btn btn-icona" campoDopo type="button" (click)="clearPersona()" [attr.aria-label]="'global.button.remove' | translate">
-                  <app-icona nome="close" />
-                </button>
-              }
-              @if (!persona() && !cercando()) {
-                <span campoAiuto data-testid="suggerimento-persona">{{ 'missione.form.cerca-dipendente-suggerimento' | translate }}</span>
-              }
-              <!-- avvisi sulla ricerca sotto il campo (letti con il campo), non voci dell'elenco -->
-              @if (suggerimenti().length >= MAX_RISULTATI) {
-                <span campoAiuto class="utente-lavoro__altri" data-testid="altri-dipendenti">{{ 'missione.form.cerca-dipendente-altri' | translate }}</span>
-              }
-              @if (nessunRisultato()) {
-                <span campoAiuto class="utente-lavoro__altri" data-testid="nessun-dipendente" aria-live="polite">{{ 'missione.form.cerca-dipendente-nessuno' | translate }}</span>
-              }
-              <app-suggerimenti #elenco [etichetta]="'missione.form.userid-missione' | translate" (scelto)="selectPersona($event)">
-                @for (p of suggerimenti(); track p.uid) {
-                  <li [appSuggerimento]="p">{{ descrizione(p) }}</li>
-                }
-              </app-suggerimenti>
-            </app-campo>
-            @if (cercando()) {
-              <div class="utente-lavoro__caricamento" data-testid="caricamento-persone">
-                <span>{{ 'missione.form.cerca-dipendente-in-corso' | translate }}</span>
-                <app-barra-avanzamento />
-              </div>
-            }
-          </div>
-        }
-      </div>
-    }
-  `,
-  styles: `
-    .utente-lavoro {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .utente-lavoro__persona {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .utente-lavoro__caricamento {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 13px;
-      color: #5d7083;
-    }
-    .utente-lavoro__altri {
-      font-style: italic;
-      font-size: 12px;
-    }
-  `,
+  templateUrl: './utente-lavoro.component.html',
 })
 export class UtenteLavoroComponent implements OnInit {
   private readonly session = inject(SessioneAppService);
@@ -170,10 +100,10 @@ export class UtenteLavoroComponent implements OnInit {
       this.emitScelta();
       return;
     }
-    this.run(this.dateService.today(), (today) => {
+    void this.dateService.today().then((today) => {
       if (!today) return;
       const uoRich = this.proxy.buildUoRichiedenteSiglaFromUoSiper(account);
-      this.run(this.proxy.getUos(today.getFullYear(), null, uoRich), (result) => {
+      void this.proxy.getUos(today.getFullYear(), null, uoRich).then((result) => {
         const elements = result?.data?.elements;
         if (!elements) {
           this.special.emit(false);
@@ -224,16 +154,16 @@ export class UtenteLavoroComponent implements OnInit {
     const numero = this.numeroRicerca;
     this.cercando.set(true);
     this.timerRicerca = setTimeout(() => {
-      this.run(
-        this.proxy.cercaPersone(uo, testo).catch(() => [] as Persona[]),
-        (trovate) => {
+      void this.proxy
+        .cercaPersone(uo, testo)
+        .catch(() => [] as Persona[])
+        .then((trovate) => {
           if (numero !== this.numeroRicerca) return; // nel frattempo si e' scritto altro
           this.suggerimenti.set(trovate);
           this.nessunRisultato.set(trovate.length === 0);
           this.cercando.set(false);
           this.ricordaPersone(trovate);
-        },
-      );
+        });
     }, ATTESA_RICERCA_MS);
   }
 
@@ -260,7 +190,7 @@ export class UtenteLavoroComponent implements OnInit {
     this.persona.set(persona);
     this.ricerca.set({ filtro: persona });
     this.ricordaPersone([persona]);
-    this.run(this.proxy.getPerson(persona.uid), (account) => {
+    void this.proxy.getPerson(persona.uid).then((account) => {
       if (!account) return;
       this.account = account;
       this.utente.emit(account);
@@ -290,10 +220,5 @@ export class UtenteLavoroComponent implements OnInit {
 
   private emitScelta(): void {
     this.scelta.emit({ uo: this.uo(), persone: this.persone(), persona: this.persona(), account: this.account });
-  }
-
-  /** Le callback delle promesse rientrano nella zona di Angular per aggiornare i signal. */
-  private run<T>(promise: PromiseLike<T>, done: (value: T) => void): void {
-    promise.then((value) => done(value));
   }
 }
