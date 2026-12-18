@@ -55,6 +55,47 @@ test('ordine approvato: chip "Definitivo" e "Approvato", percorso completato', a
   await expect(intestazione.getByTestId('chip-flusso')).toHaveText(/Approvato/);
   await expect(intestazione.locator('.percorso__passo--fatto')).toHaveCount(3);
   await expect(intestazione.locator('[aria-current="step"]')).toHaveText(/Approvato/);
+  // documento definitivo: ogni sezione dell'indice ha la spunta verde, nessun punto grigio
+  const indice = page.getByTestId('indice-sezioni');
+  const voci = await indice.getByRole('button').count();
+  expect(voci).toBeGreaterThan(2);
+  await expect(indice.locator('.indice__ok')).toHaveCount(voci);
+  await expect(indice.locator('.indice__punto')).toHaveCount(0);
+});
+
+test('indice delle sezioni: verde solo con il documento firmato (definitivo, anche se poi annullato)', async ({ page }) => {
+  const indice = page.getByTestId('indice-sezioni');
+  const allegati = indice.getByTestId('indice-sezione-allegati');
+  const apri = async (ordine: Record<string, unknown>) => {
+    await page.evaluate(() => (location.hash = '#/'));
+    await backendOrdine(page, ordine);
+    await page.evaluate(() => (location.hash = '#/ordine-missione/2'));
+  };
+  await backendOrdine(page, ORDINE_INS);
+  await loginAndOpen(page, '/ordine-missione/2');
+  // bozza, confermato, in firma: non firmato, le sezioni senza campi obbligatori restano grigie; quelle con i campi
+  // obbligatori compilati hanno la spunta verde in ogni stato
+  const completa = (id: string) => indice.getByTestId(`indice-sezione-${id}`).locator('.indice__ok');
+  await expect(allegati.locator('.indice__punto')).toHaveCount(1);
+  await expect(completa('dati')).toHaveCount(1);
+  await expect(completa('spese')).toHaveCount(1);
+  await apri({ ...ORDINE_INS, stato: 'CON', decodeStato: 'Confermato', statoFlusso: 'INS' });
+  await expect(allegati.locator('.indice__punto')).toHaveCount(1);
+  await expect(completa('dati')).toHaveCount(1);
+  await expect(completa('spese')).toHaveCount(1);
+  await apri({ ...ORDINE_INS, stato: 'INR', decodeStato: 'Inserito', statoFlusso: 'INV' });
+  await expect(allegati.locator('.indice__punto')).toHaveCount(1);
+  await expect(completa('dati')).toHaveCount(1);
+  await expect(completa('spese')).toHaveCount(1);
+  // definitivo e approvato: tutto verde
+  await apri({ ...ORDINE_INS, stato: 'DEF', decodeStato: 'Definitivo', statoFlusso: 'APP' });
+  await expect(allegati.locator('.indice__ok')).toHaveCount(1);
+  await expect(indice.locator('.indice__punto')).toHaveCount(0);
+  await expect(indice.getByTestId('indice-sezione-dati')).toContainText('campi obbligatori completi');
+  // annullato dopo la firma: resta verde
+  await apri({ ...ORDINE_INS, stato: 'ANA', decodeStato: "Annullato dopo l'approvazione", statoFlusso: 'ANA' });
+  await expect(allegati.locator('.indice__ok')).toHaveCount(1);
+  await expect(indice.locator('.indice__punto')).toHaveCount(0);
 });
 
 test('ordine respinto in firma: chip rosso e passo corrente segnalato; annullato senza percorso', async ({ page }) => {
