@@ -83,7 +83,7 @@ jobs:
 
       - name: Rapporto della coverage
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: coverage
           path: coverage/
@@ -92,7 +92,7 @@ jobs:
 
       - name: Risultati dei test e2e falliti
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: test-results
           path: test-results/
