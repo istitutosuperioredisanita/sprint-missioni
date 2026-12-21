@@ -73,5 +73,11 @@
   </div>
 </footer>
 <app-torna-su />
+<!-- assistente (senza AI): solo per l'utente collegato e abilitato, caricato dopo la pagina -->
+@if (autenticato() && autorizzato()) {
+  @defer (on idle) {
+    <app-assistente />
+  }
+}
 <app-bar-working [salvataggio]="salvataggio()" [nascosta]="pulsanteInCorso.attivo()" />
 <app-notifica />

@@ -14,14 +14,15 @@ import { MenuComponent } from './shared/menu/menu.component';
 import { PulsanteInCorsoService } from './core/ui/pulsante-in-corso.service';
 import { BricioleComponent } from './shared/briciole/briciole.component';
 import { TornaSuComponent } from './shared/torna-su/torna-su.component';
+import { AssistenteComponent } from './features/assistente/assistente.component';
 
 /**
  * Struttura della pagina (Bootstrap Italia): skiplink, intestazione con il menu, banner in home e sul login,
- * briciole di pane, pagina corrente, piede con i collegamenti, pulsante "torna su" e barra "Operazione in corso".
+ * briciole di pane, pagina corrente, piede con i collegamenti, pulsante "torna su", assistente e barra "Operazione in corso".
  */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, NgOptimizedImage, MenuComponent, BarWorkingComponent, NotificaComponent, BricioleComponent, TornaSuComponent, TranslatePipe],
+  imports: [RouterOutlet, NgOptimizedImage, MenuComponent, BarWorkingComponent, NotificaComponent, BricioleComponent, TornaSuComponent, AssistenteComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',

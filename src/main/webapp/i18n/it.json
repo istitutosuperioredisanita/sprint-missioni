@@ -901,5 +901,150 @@
         "trascina": "oppure trascina qui i file (massimo 500 KB ciascuno)",
         "rilascia": "Rilascia i file per caricarli",
         "invio": "Invio di"
+    },
+    "assistente": {
+        "apri": "Assistente",
+        "titolo": "Assistente",
+        "chiudi": "Chiudi l'assistente",
+        "nuova": "Nuova conversazione",
+        "benvenuto": "Ciao! Ti mostro a che punto sono i tuoi ordini e rimborsi, preparo un nuovo ordine e rispondo alle domande più frequenti. Scegli una domanda qui sotto o scrivi la tua: se non sono sicuro di aver capito, ti chiedo di precisare.",
+        "esempi": {
+            "stato-ordini": "A che punto sono i miei ordini?",
+            "stato-rimborsi": "A che punto sono i miei rimborsi?",
+            "nuovo-ordine": "Prepara un nuovo ordine di missione",
+            "anticipo": "Come richiedo un anticipo?",
+            "taxi": "Come richiedo l'uso del taxi?",
+            "auto-propria": "Cosa serve per usare l'auto propria?",
+            "noleggio": "Come richiedo un'auto a noleggio o il car sharing?",
+            "quando-rimborso": "Quando posso inserire il rimborso della missione?",
+            "giustificativi": "Come inserisco i giustificativi di spesa?",
+            "rimborso-firma": "Perché il rimborso non si può inviare alla firma?",
+            "annulla-ordine": "Come annullo un ordine di missione approvato?",
+            "chi-firma": "Chi firma l'ordine di missione?",
+            "stati": "Cosa significano gli stati dell'ordine di missione?"
+        },
+        "tu": "Tu",
+        "domanda": "Scrivi una domanda",
+        "invia": "Invia la domanda",
+        "in-attesa": "L'assistente sta scrivendo",
+        "nota": "Assistente senza intelligenza artificiale: le risposte vengono dalle FAQ e dai tuoi documenti, nessun dato esce dall'applicazione.",
+        "azione": {
+            "proposta": "Apri il nuovo ordine compilato"
+        },
+        "pagine": {
+            "home": "Vai alla home",
+            "nuovo-ordine": "Nuovo ordine di missione",
+            "elenco-ordini": "Elenco ordini di missione",
+            "ordine": "Apri l'ordine {{numero}}",
+            "nuovo-rimborso": "Nuovo rimborso di missione",
+            "elenco-rimborsi": "Elenco rimborsi di missione",
+            "rimborso": "Apri il rimborso {{numero}}",
+            "annullamento-ordine": "Annullamento ordine",
+            "annullamento-rimborso": "Annullamento rimborso",
+            "auto-propria": "Auto propria",
+            "dati-patente": "Dati patente",
+            "faq": "FAQ",
+            "manuali": "Manuali"
+        },
+        "proposta": {
+            "titolo": "Ordine compilato dall'assistente",
+            "testo": "Destinazione, oggetto, tipo e date della missione vengono dalla conversazione con l'assistente. Controllali, completa gli altri campi e salva."
+        },
+        "errore": {
+            "generico": "Non sono riuscito a rispondere. Riprova."
+        },
+        "locale": {
+            "aiuto": "Posso aiutarti con:\n\n- **i tuoi documenti**: \"a che punto sono i miei ordini?\", \"i miei rimborsi\";\n- **un nuovo ordine**: \"prepara un ordine per Milano dal 10/03 al 12/03\" (se manca qualcosa te lo chiedo);\n- **le domande sulle regole**: scrivi la domanda o l'argomento, per esempio \"rimborso del taxi\" o \"anticipo\";\n- **le pagine**: nuovo rimborso, annullamenti, auto propria, dati patente, manuali.\n\nOppure scegli qui sotto.",
+            "elenco-ordini": "Hai **{{totale}}** ordini di missione nel {{anno}}. Gli ultimi:",
+            "elenco-rimborsi": "Hai **{{totale}}** rimborsi di missione nel {{anno}}. Gli ultimi:",
+            "nessun-ordini": "Non ho trovato ordini di missione quest'anno né l'anno scorso.",
+            "nessun-rimborsi": "Non ho trovato rimborsi di missione quest'anno né l'anno scorso.",
+            "pagina": {
+                "nuovo-rimborso": "Per chiedere il rimborso apri il nuovo rimborso e scegli l'ordine di missione da rimborsare.",
+                "annullamento-ordine": "Per annullare un ordine apri la pagina degli annullamenti e scegli l'ordine.",
+                "annullamento-rimborso": "Per annullare un rimborso apri la pagina degli annullamenti dei rimborsi e scegli il rimborso.",
+                "auto-propria": "Le tue auto si gestiscono nella pagina Auto propria (serve prima la patente nei Dati patente).",
+                "dati-patente": "I dati della patente si inseriscono nella pagina Dati patente.",
+                "manuali": "I manuali dell'applicazione si scaricano dalla pagina Manuali.",
+                "nuovo-ordine": "Il nuovo ordine si inserisce dalla pagina Nuovo ordine di missione. Se vuoi, scrivimi destinazione e date e lo preparo io."
+            },
+            "non-capito": "Non sono sicuro di aver capito e non voglio darti una risposta sbagliata. Di cosa hai bisogno? Scegli qui sotto oppure riformula con altre parole, per esempio \"rimborso del taxi\" o \"come richiedo un anticipo\".",
+            "non-capito-argomento": "Non ho trovato una risposta precisa su **{{argomento}}**. Cosa ti serve?",
+            "domande-argomento": "Domande frequenti: {{argomento}}",
+            "argomenti": {
+                "ordine": "ordine di missione",
+                "autorizzazioni": "autorizzazioni aggiuntive",
+                "anticipo": "anticipo",
+                "rimborso": "rimborso",
+                "validazione": "validazione e dati contabili",
+                "annullamento": "annullamento",
+                "firme": "firme e stati"
+            },
+            "argomento": "Ecco le domande frequenti su **{{argomento}}**. Scegli quella che ti interessa:",
+            "argomento-vuoto": "Non ci sono domande frequenti su questo argomento. Puoi consultare la pagina delle FAQ.",
+            "scegli": {
+                "documenti": "Vuoi vedere i tuoi ordini o i tuoi rimborsi?",
+                "annullamento": "Vuoi annullare un ordine di missione o un rimborso?",
+                "nuovo": "Vuoi preparare un nuovo ordine di missione o chiedere un nuovo rimborso?",
+                "argomento": "Cosa ti serve su **{{argomento}}**?"
+            },
+            "scelte": {
+                "annulla-ordine": "Voglio annullare un ordine",
+                "annulla-rimborso": "Voglio annullare un rimborso",
+                "nuovo-rimborso": "Voglio chiedere un nuovo rimborso",
+                "italia": "Missione in Italia",
+                "estero": "Missione all'estero"
+            },
+            "faq-trovata": "Dalle FAQ:",
+            "faq-scegli": "Ho trovato più risposte possibili. Quale di queste domande è la tua?",
+            "ordine": {
+                "destinazione": "Preparo un nuovo ordine di missione. Qual è la destinazione? Scrivi la città, per esempio \"Milano\".",
+                "date": "In quali date è la missione a **{{destinazione}}**? Per esempio \"dal 10/03 al 12/03\" o \"dal 10 al 12 marzo\".",
+                "mese": "Dal {{inizio}} al {{fine}} di quale mese?",
+                "date-scelta": "Dal {{inizio}} al {{fine}}",
+                "date-invertite": "La data di fine ({{fine}}) viene prima di quella di inizio ({{inizio}}). In quali date è la missione?",
+                "date-passate": "Le date dal {{inizio}} al {{fine}} sono già passate. In quali date è la missione?",
+                "tipo": "La missione a **{{destinazione}}** è in Italia o all'estero?",
+                "pronto": "Ecco il nuovo ordine: missione in Italia a **{{destinazione}}** dal **{{inizio}}** al **{{fine}}**. Aprilo, controlla i dati, completa gli altri campi e salva.",
+                "pronto-estero": "Ecco il nuovo ordine: missione all'estero a **{{destinazione}}** dal **{{inizio}}** al **{{fine}}**. Aprilo, controlla i dati, completa gli altri campi e salva.",
+                "oggetto": "Oggetto: {{oggetto}}.",
+                "correggi": "Se qualcosa non va scrivimi la correzione, per esempio \"dal 12/03 al 14/03\" o \"destinazione Torino\".",
+                "rinuncia": "Va bene, lascio perdere il nuovo ordine."
+            },
+            "prego": "Prego! Se ti serve altro, chiedi pure.",
+            "forse": "Allora forse è una di queste?",
+            "stati": {
+                "inseriti": "non ancora inviati",
+                "confermati": "confermati",
+                "firma": "in firma",
+                "respinti": "respinti",
+                "definitivi": "definitivi",
+                "annullati": "annullati"
+            },
+            "per-destinazione": "per {{destinazione}}",
+            "tipi": {
+                "ordini": "ordini di missione",
+                "rimborsi": "rimborsi di missione"
+            },
+            "filtro": "Filtro: {{filtro}}.",
+            "nessun-filtro": "Non ho trovato {{tipo}} nel {{anno}} con questo filtro: {{filtro}}.",
+            "documento-non-trovato": "Non ho trovato tra i tuoi {{tipo}} il numero {{numero}}.",
+            "documento-ordini": "Ecco l'ordine di missione **{{numero}}**.",
+            "documento-rimborsi": "Ecco il rimborso di missione **{{numero}}**.",
+            "ultimo-ordini": "Il tuo ultimo ordine di missione:",
+            "ultimo-rimborsi": "Il tuo ultimo rimborso di missione:",
+            "seguito": {
+                "rimborsi": "E i miei rimborsi?",
+                "ordini": "E i miei ordini?",
+                "firma": "Solo quelli in firma"
+            }
+        },
+        "gruppi": {
+            "documenti": "I tuoi documenti",
+            "ordine": "Ordine e autorizzazioni",
+            "rimborso": "Rimborso",
+            "altro": "Annullamenti, firme e stati"
+        },
+        "suggerimenti": "Domande suggerite"
     }
 }

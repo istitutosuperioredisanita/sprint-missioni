@@ -39,6 +39,10 @@ h4 {
 :root:has(.ordine__piede, .mezzo__piede) {
   scroll-padding-bottom:96px;
 }
+// ... e anche sotto il pulsante dell'assistente, che sta sopra la barra
+:root:has(.ordine__piede, .mezzo__piede):has(.assistente__pulsante) {
+  scroll-padding-bottom:152px;
+}
 // Nastro "Development" (solo profilo dev): decorativo, non deve coprire i pulsanti sotto (logo, pulsante del menu).
 .development {
   z-index:1040;

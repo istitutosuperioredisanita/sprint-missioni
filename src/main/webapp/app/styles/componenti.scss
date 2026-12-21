@@ -722,6 +722,13 @@
   body:has(.ordine__piede, .mezzo__piede) & .back-to-top {
     bottom: 5rem;
   }
+  /* sopra il pulsante dell'assistente */
+  body:has(.assistente__pulsante) & .back-to-top {
+    bottom: 96px;
+  }
+  body:has(.assistente__pulsante):has(.ordine__piede, .mezzo__piede) & .back-to-top {
+    bottom: calc(5rem + 64px);
+  }
   @media print {
     .back-to-top {
       display: none;

@@ -13,6 +13,7 @@ const radice = join(__dirname, '..', 'src/main/webapp');
 /** File che possono usare [innerHTML], con il motivo. */
 const INNER_HTML_AMMESSO: Record<string, string> = {
   'app/features/release-notes/release-notes.component.ts': 'markdown del changelog convertito in HTML',
+  'app/features/assistente/assistente.component.html': 'risposte dell\'assistente in markdown convertite in HTML',
   'app/features/home/home.component.html': 'messaggio della home impostato dagli amministratori',
   'app/core/ui/messaggio-dialog.component.ts': 'messaggi di errore che possono arrivare dal server',
   'app/core/ui/notifica.component.ts': 'messaggi di esito che possono arrivare dal server',
@@ -48,7 +49,7 @@ function piatto(file: string): Record<string, string> {
 /** Testi uguali in it.json e en.json che vanno bene cosi': nomi propri, sigle e termini tecnici. */
 const UGUALI_AMMESSI = new RegExp(
   '^(global\\.(title|menu\\.(home|faq|helpdesk|account\\.(password|apidocs))|form\\.email)|main\\.|footer$|faq\\.title|helpdesk\\.title|login\\.form\\.password|' +
-    'missione\\.form\\.(gae|cdr)|ordine-missione-.*NB-title|tracker\\.table\\.userAgent|metrics\\..*\\.(id|ok|min|max|p\\d+)$|health\\.indicator\\.(db|mongo))',
+    'missione\\.form\\.(gae|cdr)|assistente\\.pagine\\.faq$|ordine-missione-.*NB-title|tracker\\.table\\.userAgent|metrics\\..*\\.(id|ok|min|max|p\\d+)$|health\\.indicator\\.(db|mongo))',
 );
 
 function sorgenti(dir: string): string[] {

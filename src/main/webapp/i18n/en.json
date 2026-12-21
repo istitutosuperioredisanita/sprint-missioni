@@ -902,5 +902,150 @@
         "trascina": "or drag the files here (500 KB each at most)",
         "rilascia": "Drop the files to upload them",
         "invio": "Uploading"
+    },
+    "assistente": {
+        "apri": "Assistant",
+        "titolo": "Assistant",
+        "chiudi": "Close the assistant",
+        "nuova": "New conversation",
+        "benvenuto": "Hi! I can show the status of your orders and reimbursements, prepare a new order and answer the most frequent questions. Pick a question below or write your own: if I'm not sure I understood, I'll ask you to clarify.",
+        "esempi": {
+            "stato-ordini": "What is the status of my orders?",
+            "stato-rimborsi": "What is the status of my reimbursements?",
+            "nuovo-ordine": "Prepare a new mission order",
+            "anticipo": "How do I request an advance?",
+            "taxi": "How do I request the use of a taxi?",
+            "auto-propria": "What do I need to use my own car?",
+            "noleggio": "How do I request a rental car or car sharing?",
+            "quando-rimborso": "When can I enter the mission reimbursement?",
+            "giustificativi": "How do I add the expense receipts?",
+            "rimborso-firma": "Why can't the reimbursement be sent for signature?",
+            "annulla-ordine": "How do I cancel an approved mission order?",
+            "chi-firma": "Who signs the mission order?",
+            "stati": "What do the mission order statuses mean?"
+        },
+        "tu": "You",
+        "domanda": "Type a question",
+        "invia": "Send the question",
+        "in-attesa": "The assistant is typing",
+        "nota": "Assistant without artificial intelligence: answers come from the FAQ and your documents, no data leaves the application.",
+        "azione": {
+            "proposta": "Open the prefilled new order"
+        },
+        "pagine": {
+            "home": "Go to the home page",
+            "nuovo-ordine": "New mission order",
+            "elenco-ordini": "Mission orders list",
+            "ordine": "Open the order {{numero}}",
+            "nuovo-rimborso": "New mission reimbursement",
+            "elenco-rimborsi": "Mission reimbursements list",
+            "rimborso": "Open the reimbursement {{numero}}",
+            "annullamento-ordine": "Order cancellation",
+            "annullamento-rimborso": "Reimbursement cancellation",
+            "auto-propria": "Own car",
+            "dati-patente": "Driving licence",
+            "faq": "FAQ",
+            "manuali": "Manuals"
+        },
+        "proposta": {
+            "titolo": "Order prefilled by the assistant",
+            "testo": "Destination, purpose, type and dates of the mission come from the conversation with the assistant. Check them, fill in the other fields and save."
+        },
+        "errore": {
+            "generico": "I could not answer. Try again."
+        },
+        "locale": {
+            "aiuto": "I can help with:\n\n- **your documents**: \"what is the status of my orders?\", \"my reimbursements\";\n- **a new order**: \"prepare an order to Milan from 10/03 to 12/03\" (I'll ask for anything missing);\n- **questions about the rules**: write the question or the topic, for example \"taxi reimbursement\" or \"advance\";\n- **pages**: new reimbursement, cancellations, own car, driving licence, manuals.\n\nOr choose below.",
+            "elenco-ordini": "You have **{{totale}}** mission orders in {{anno}}. The latest:",
+            "elenco-rimborsi": "You have **{{totale}}** mission reimbursements in {{anno}}. The latest:",
+            "nessun-ordini": "I found no mission orders this year or last year.",
+            "nessun-rimborsi": "I found no mission reimbursements this year or last year.",
+            "pagina": {
+                "nuovo-rimborso": "To ask for a reimbursement open the new reimbursement and choose the mission order to reimburse.",
+                "annullamento-ordine": "To cancel an order open the cancellations page and choose the order.",
+                "annullamento-rimborso": "To cancel a reimbursement open the reimbursement cancellations page and choose it.",
+                "auto-propria": "Your cars are managed in the Own car page (the driving licence must be entered first).",
+                "dati-patente": "Driving licence data are entered in the Driving licence page.",
+                "manuali": "The application manuals can be downloaded from the Manuals page.",
+                "nuovo-ordine": "A new order is entered from the New mission order page. If you like, write me destination and dates and I'll prepare it."
+            },
+            "non-capito": "I'm not sure I understood and I don't want to give you a wrong answer. What do you need? Choose below or rephrase, for example \"taxi reimbursement\" or \"how do I request an advance\".",
+            "non-capito-argomento": "I couldn't find a precise answer about **{{argomento}}**. What do you need?",
+            "domande-argomento": "FAQ: {{argomento}}",
+            "argomenti": {
+                "ordine": "mission order",
+                "autorizzazioni": "additional authorizations",
+                "anticipo": "advance",
+                "rimborso": "reimbursement",
+                "validazione": "validation and accounting data",
+                "annullamento": "cancellation",
+                "firme": "signatures and statuses"
+            },
+            "argomento": "Here are the frequent questions about **{{argomento}}**. Choose the one you need:",
+            "argomento-vuoto": "There are no frequent questions on this topic. You can look at the FAQ page.",
+            "scegli": {
+                "documenti": "Do you want to see your orders or your reimbursements?",
+                "annullamento": "Do you want to cancel a mission order or a reimbursement?",
+                "nuovo": "Do you want to prepare a new mission order or request a new reimbursement?",
+                "argomento": "What do you need about **{{argomento}}**?"
+            },
+            "scelte": {
+                "annulla-ordine": "I want to cancel an order",
+                "annulla-rimborso": "I want to cancel a reimbursement",
+                "nuovo-rimborso": "I want to request a new reimbursement",
+                "italia": "Mission in Italy",
+                "estero": "Mission abroad"
+            },
+            "faq-trovata": "From the FAQ:",
+            "faq-scegli": "I found more than one possible answer. Which of these questions is yours?",
+            "ordine": {
+                "destinazione": "I'm preparing a new mission order. What is the destination? Write the city, for example \"Milan\".",
+                "date": "On which dates is the mission to **{{destinazione}}**? For example \"from 10/03 to 12/03\" or \"from 10 to 12 march\".",
+                "mese": "From {{inizio}} to {{fine}} of which month?",
+                "date-scelta": "From {{inizio}} to {{fine}}",
+                "date-invertite": "The end date ({{fine}}) comes before the start date ({{inizio}}). On which dates is the mission?",
+                "date-passate": "The dates from {{inizio}} to {{fine}} are already past. On which dates is the mission?",
+                "tipo": "Is the mission to **{{destinazione}}** in Italy or abroad?",
+                "pronto": "Here is the new order: mission in Italy to **{{destinazione}}** from **{{inizio}}** to **{{fine}}**. Open it, check the data, fill in the other fields and save.",
+                "pronto-estero": "Here is the new order: mission abroad to **{{destinazione}}** from **{{inizio}}** to **{{fine}}**. Open it, check the data, fill in the other fields and save.",
+                "oggetto": "Purpose: {{oggetto}}.",
+                "correggi": "If something is wrong write me the correction, for example \"from 12/03 to 14/03\" or \"destination Turin\".",
+                "rinuncia": "All right, I'll drop the new order."
+            },
+            "prego": "You're welcome! If you need anything else, just ask.",
+            "forse": "Then maybe it's one of these?",
+            "stati": {
+                "inseriti": "not yet sent",
+                "confermati": "confirmed",
+                "firma": "being signed",
+                "respinti": "rejected",
+                "definitivi": "final",
+                "annullati": "cancelled"
+            },
+            "per-destinazione": "to {{destinazione}}",
+            "tipi": {
+                "ordini": "mission orders",
+                "rimborsi": "mission reimbursements"
+            },
+            "filtro": "Filter: {{filtro}}.",
+            "nessun-filtro": "I found no {{tipo}} in {{anno}} with this filter: {{filtro}}.",
+            "documento-non-trovato": "I couldn't find number {{numero}} among your {{tipo}}.",
+            "documento-ordini": "Here is mission order **{{numero}}**.",
+            "documento-rimborsi": "Here is mission reimbursement **{{numero}}**.",
+            "ultimo-ordini": "Your latest mission order:",
+            "ultimo-rimborsi": "Your latest mission reimbursement:",
+            "seguito": {
+                "rimborsi": "And my reimbursements?",
+                "ordini": "And my orders?",
+                "firma": "Only those being signed"
+            }
+        },
+        "gruppi": {
+            "documenti": "Your documents",
+            "ordine": "Order and authorizations",
+            "rimborso": "Reimbursement",
+            "altro": "Cancellations, signatures and statuses"
+        },
+        "suggerimenti": "Suggested questions"
     }
 }

@@ -1,0 +1,106 @@
+@if (assistente.pronto()) {
+  @if (!aperto()) {
+    <!-- pulsante tondo con la sola icona: la scritta compare passandoci sopra o con il fuoco -->
+    <button #pulsante type="button" class="btn btn-primary assistente__pulsante shadow" data-testid="assistente-apri"
+            aria-controls="assistente-pannello" [attr.aria-expanded]="false" (click)="apri()">
+      <app-icona nome="chat" classi="icon-white" />
+      <span class="assistente__etichetta">{{ 'assistente.apri' | translate }}</span>
+    </button>
+  } @else {
+    <section id="assistente-pannello" class="assistente card shadow" role="dialog" aria-modal="false"
+             aria-labelledby="assistente-titolo" data-testid="assistente" animate.enter="entra-scala"
+             (keydown.escape)="chiudi()">
+      <div class="assistente__testa">
+        <app-icona nome="chat" classi="icon-white" />
+        <h2 id="assistente-titolo" class="assistente__titolo">{{ 'assistente.titolo' | translate }}</h2>
+        @if (assistente.messaggi().length) {
+          <button type="button" class="btn btn-icon assistente__comando" data-testid="assistente-nuova"
+                  [attr.aria-label]="'assistente.nuova' | translate" [title]="'assistente.nuova' | translate"
+                  [disabled]="assistente.inAttesa()" (click)="assistente.nuovaConversazione()">
+            <app-icona nome="refresh" classi="icon-white icon-sm" />
+          </button>
+        }
+        <button type="button" class="btn btn-icon assistente__comando" data-testid="assistente-chiudi"
+                [attr.aria-label]="'assistente.chiudi' | translate" [title]="'assistente.chiudi' | translate" (click)="chiudi()">
+          <app-icona nome="close" classi="icon-white icon-sm" />
+        </button>
+      </div>
+
+      <div #elenco class="assistente__messaggi" aria-live="polite" aria-relevant="additions" data-testid="assistente-messaggi">
+        @if (!assistente.messaggi().length) {
+          <div class="assistente__benvenuto">
+            <p>{{ 'assistente.benvenuto' | translate }}</p>
+            @for (g of esempi; track g.gruppo) {
+              <h3 class="assistente__gruppo" [id]="'assistente-gruppo-' + g.gruppo">{{ 'assistente.gruppi.' + g.gruppo | translate }}</h3>
+              <ul class="assistente__suggerimenti" [attr.aria-labelledby]="'assistente-gruppo-' + g.gruppo">
+                @for (chiave of g.domande; track chiave) {
+                  @let domanda = 'assistente.esempi.' + chiave | translate;
+                  <li><button type="button" class="assistente__suggerimento" data-testid="assistente-suggerimento"
+                              (click)="esempio(domanda)">{{ domanda }}</button></li>
+                }
+              </ul>
+            }
+          </div>
+        }
+        @for (m of assistente.messaggi(); track $index) {
+          @if (m.ruolo === 'utente') {
+            <div class="assistente__messaggio assistente__messaggio--utente" data-testid="assistente-domanda">
+              <span class="visually-hidden">{{ 'assistente.tu' | translate }}:</span>
+              <p>{{ m.testo }}</p>
+            </div>
+          } @else if (m.errore) {
+            <div class="assistente__messaggio assistente__messaggio--errore" role="alert" data-testid="assistente-errore">
+              <app-icona nome="error" classi="icon-danger icon-sm" />
+              <p>{{ m.errore | translate }}</p>
+            </div>
+          } @else {
+            <div class="assistente__messaggio" data-testid="assistente-risposta">
+              <span class="visually-hidden">{{ 'assistente.titolo' | translate }}:</span>
+              <div class="assistente__testo" [innerHTML]="html(m.testo)"></div>
+              @if (m.azioni?.length) {
+                <div class="assistente__azioni">
+                  @for (a of m.azioni; track $index) {
+                    <button type="button" class="btn btn-sm" data-testid="assistente-azione"
+                            [class.btn-primary]="a.tipo === 'proposta-ordine'" [class.btn-outline-primary]="a.tipo !== 'proposta-ordine'"
+                            (click)="esegui(a)">
+                      <app-icona [nome]="a.tipo === 'proposta-ordine' ? 'edit_note' : 'arrow_forward'"
+                                 [classi]="a.tipo === 'proposta-ordine' ? 'icon-white icon-sm' : 'icon-primary icon-sm'" />
+                      {{ (a.tipo === 'proposta-ordine' ? 'assistente.azione.proposta' : 'assistente.pagine.' + a.pagina) | translate: { numero: a.numero ?? '' } }}
+                    </button>
+                  }
+                </div>
+              }
+              <!-- domande o scelte proposte: solo sull'ultima risposta, si inviano con un clic -->
+              @if ($last && m.suggerimenti?.length) {
+                <ul class="assistente__suggerimenti" [attr.aria-label]="'assistente.suggerimenti' | translate">
+                  @for (s of m.suggerimenti; track $index) {
+                    <li><button type="button" class="assistente__suggerimento" data-testid="assistente-suggerimento"
+                                [disabled]="assistente.inAttesa()" (click)="esempio(s)">{{ s }}</button></li>
+                  }
+                </ul>
+              }
+            </div>
+          }
+        }
+        @if (assistente.inAttesa()) {
+          <div class="assistente__attesa" role="status" data-testid="assistente-attesa">
+            <span class="assistente__puntini" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span class="visually-hidden">{{ 'assistente.in-attesa' | translate }}</span>
+          </div>
+        }
+      </div>
+
+      <form class="assistente__invio" (submit)="invia($event)">
+        <label for="assistente-domanda" class="visually-hidden">{{ 'assistente.domanda' | translate }}</label>
+        <textarea #campo id="assistente-domanda" rows="2" [attr.maxlength]="maxCaratteri" data-testid="assistente-campo"
+                  [placeholder]="'assistente.domanda' | translate" [value]="testo()"
+                  (input)="testo.set(campo.value)" (keydown)="tasto($event)"></textarea>
+        <button type="submit" class="btn btn-primary btn-icon assistente__invia" data-testid="assistente-invia"
+                [attr.aria-label]="'assistente.invia' | translate" [disabled]="!testo().trim() || assistente.inAttesa()">
+          <app-icona nome="send" classi="icon-white" />
+        </button>
+      </form>
+      <p class="assistente__nota">{{ 'assistente.nota' | translate }}</p>
+    </section>
+  }
+}

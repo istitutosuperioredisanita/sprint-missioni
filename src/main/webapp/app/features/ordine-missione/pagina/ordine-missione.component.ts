@@ -40,6 +40,7 @@ import {
   RiepilogoErroriComponent,
 } from '../../../shared/riepilogo-errori/riepilogo-errori.component';
 import { CalloutComponent } from '../../../shared/callout/callout.component';
+import { AssistenteService, PropostaOrdine } from '../../assistente/assistente.service';
 
 /** Elenchi di scelta di ProxyService (valueTipiMissione, valueLuoghiDiPartenza, ...). */
 const TIPI_MISSIONE = [
@@ -131,6 +132,7 @@ export class OrdineMissioneComponent implements OnInit {
   private readonly dateService = inject(DateService);
   private readonly statoElenco = inject(StatoElencoService);
   private readonly translate = inject(TranslateService);
+  private readonly assistente = inject(AssistenteService);
 
   protected readonly tipiMissione = TIPI_MISSIONE;
   protected readonly luoghiDiPartenza = LUOGHI_DI_PARTENZA;
@@ -165,6 +167,8 @@ export class OrdineMissioneComponent implements OnInit {
   readonly disabilitaOrdineMissione = signal(false);
   readonly isResponsabileGruppoMissione = signal(false);
   readonly showObbligoRientro = signal(false);
+  /** Nuovo ordine compilato con la proposta dell'assistente: avviso da controllare prima di salvare. */
+  readonly propostaAssistente = signal(false);
   readonly utenteAbilitatoValidareUo = signal<'S' | 'N'>('N');
   /** Gli ordini della UO vanno validati (datiUO.ordine_da_validare). */
   readonly valida = signal(false);
@@ -403,6 +407,9 @@ export class OrdineMissioneComponent implements OnInit {
       location.hash = '#/';
     }
     m['uid'] = a.login;
+    const proposta = this.assistente.prendiProposta(a.login);
+    if (proposta) Object.assign(m, campiProposta(proposta));
+    this.propostaAssistente.set(!!proposta);
     this.versioneModello++;
     this.modello.set(ordineForm(m));
     void this.dateService.today().then((oggi) => {
@@ -975,4 +982,23 @@ export class OrdineMissioneComponent implements OnInit {
   salvaMandato(): void {
     this.mandato.salva();
   }
+}
+
+/** Campi del nuovo ordine dalla proposta dell'assistente (date "AAAA-MM-GGTHH:MM" nell'ora locale). */
+export function campiProposta(p: PropostaOrdine): Partial<Ordine> {
+  const data = (v?: string): Date | null => {
+    const r = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v ?? '');
+    return r ? new Date(+r[1], +r[2] - 1, +r[3], +r[4], +r[5]) : null;
+  };
+  const campi: Partial<Ordine> = {};
+  if (p['tipoMissione'] === 'I' || p['tipoMissione'] === 'E') campi.tipoMissione = p['tipoMissione'];
+  if (campi.tipoMissione === 'E') campi['trattamento'] = 'R';
+  if (p['destinazione']) campi.destinazione = p['destinazione'];
+  if (p['oggetto']) campi.oggetto = p['oggetto'];
+  if (p['note']) campi.note = p['note'];
+  const inizio = data(p['dataInizioMissione']);
+  const fine = data(p['dataFineMissione']);
+  if (inizio) campi.dataInizioMissione = inizio;
+  if (fine) campi.dataFineMissione = fine;
+  return campi;
 }

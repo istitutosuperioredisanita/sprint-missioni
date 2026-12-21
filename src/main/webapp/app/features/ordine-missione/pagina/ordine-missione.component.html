@@ -12,6 +12,12 @@
     </app-callout>
   }
 
+  @if (propostaAssistente() && !modello().id) {
+    <app-callout tipo="note" [titolo]="'assistente.proposta.titolo' | translate" data-testid="proposta-assistente">
+      <span>{{ 'assistente.proposta.testo' | translate }}</span>
+    </app-callout>
+  }
+
   @if (idMissione() && !accountModel()) {
     <!-- documento in apertura: forma delle sezioni al posto della pagina vuota -->
     <app-scheletro tipo="sezioni" [righe]="2" data-testid="documento-in-caricamento" />

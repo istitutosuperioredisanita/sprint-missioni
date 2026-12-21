@@ -17,8 +17,8 @@
   positivi. Vedi [Interfaccia](#interfaccia).
 - Interfaccia in **italiano e inglese** (menu "Lingua"); elenchi, export Excel e scelta del dipendente più veloci;
   pagina FAQ con ricerca e categorie.
-- 172 test end-to-end Playwright con backend simulato (`e2e/`, compreso il controllo di accessibilità axe-core) e
-  191 test unitari Vitest (`app/**/*.spec.ts`, un file per cartella); lint con ESLint + angular-eslint senza errori.
+- 174 test end-to-end Playwright con backend simulato (`e2e/`, compreso il controllo di accessibilità axe-core) e
+  205 test unitari Vitest (`app/**/*.spec.ts`, un file per cartella); lint con ESLint + angular-eslint senza errori.
 - **Stato: completa e pronta per il merge in `master`**, dopo le prove con il backend vero elencate in
   [Prima del merge](#prima-del-merge-prove-con-il-backend-vero).
 
@@ -726,10 +726,44 @@ Tutte le pagine usano i signal forms: nel progetto non ci sono più `ngModel`, `
 - Annullamenti: il riepilogo mostra i codici dei dati finanziari senza descrizione SIGLA; tolti pulsanti e allegati che
   chiamavano funzioni inesistenti.
 
+## Assistente (senza intelligenza artificiale, gratuito)
+
+Il pulsante dell'assistente (un cerchio con l'icona in basso a destra; la scritta "Assistente" compare passandoci sopra o con il fuoco) compare per ogni utente collegato. Il pannello si apre al clic e si chiude con la X, con Esc, cliccando fuori o aprendo una pagina da una risposta; la conversazione resta (ultimi 30 messaggi, nella sessione del browser). Risponde **nel browser, senza intelligenza
+artificiale e senza costi** (`features/assistente/assistente-locale.ts`): nessuna chiave, nessun servizio esterno e
+nessuna modifica al backend.
+
+- nella conversazione vuota propone 13 domande frequenti in 4 gruppi (documenti, ordine e autorizzazioni, rimborso,
+  annullamenti/firme/stati); ogni risposta puo' proporre altre domande o scelte come pulsanti (solo sull'ultima);
+- capisce la richiesta dai concetti della frase: sinonimi (es. "scontrini" = giustificativi, "macchina" = auto,
+  "missione"/"trasferta" = ordine), italiano e inglese, piccoli errori di battitura corretti sulle parole delle FAQ;
+- FAQ (`api/rest/config/faq`, lette una volta): risponde con una FAQ solo se e' chiaramente la piu' vicina; se piu'
+  FAQ si equivalgono chiede "quale di queste domande e' la tua?"; se la domanda parla di qualcosa che nessuna FAQ
+  tratta o non e' chiara, non risponde a caso ma propone gli argomenti ("Domande frequenti: rimborso", ...);
+- richieste a meta' ("voglio annullare", "i miei documenti", "rimborso") diventano una scelta con pulsanti;
+- riassume gli ultimi ordini o rimborsi dell'utente con gli elenchi gia' usati dall'applicazione (anno corrente,
+  se vuoto l'anno prima), con i pulsanti per aprirli; capisce i filtri: stato ("in firma", "respinti",
+  "definitivi", "annullati"...), destinazione ("ordini per Milano"), anno ("nel 2025", "l'anno scorso"),
+  numero ("ordine 2026/5", con il suo stato), "il mio ultimo rimborso", "quanti ordini ho fatto nel 2025?"
+  (con un filtro senza anno cerca nell'anno corrente e in quello prima);
+- ricorda la conversazione (contesto nella sessione del browser): "apri il secondo", "aprilo", "il primo" (tra le
+  domande proposte), "e i rimborsi?", "solo quelli in firma", "e nel 2025?", "e per il taxi?" (riprende la domanda
+  di prima con il nuovo argomento), "no, non e' questa" (propone le altre FAQ vicine), "grazie";
+- FAQ pesate per rarita' delle parole (IDF): le parole comuni contano meno, a parita' vince la FAQ dello stesso tipo
+  di domanda (come/quando/chi/perche'/dove);
+- nuovo ordine guidato: da "prepara un nuovo ordine", "ordine per Milano dal 10/03 al 12/03" o "devo andare a Roma"
+  chiede cio' che manca (destinazione, date, mese se si scrive solo "dal 10 al 12", Italia o estero se la citta'
+  non e' nota: capoluoghi e citta' italiane principali, Paesi e citta' estere sono riconosciuti), capisce i giorni
+  della settimana ("da lunedi' a mercoledi'", "settimana prossima"), oggi/domani, la durata ("per 3 giorni") e gli
+  orari ("dalle 9 alle 18", "rientro alle 20"; altrimenti 08:00-19:00), rifiuta date
+  passate o invertite, accetta correzioni ("destinazione Torino") e alla fine apre il nuovo ordine precompilato.
+  Lo stato della preparazione resta nella sessione del browser con la conversazione.
+
+Test: `features/assistente/assistente.spec.ts`, `e2e/assistente.spec.ts`.
+
 ## Test
 `npm run build && PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run e2e -- --trace off`, oppure `npm run verifica`
 per lint, test unitari, tipi degli e2e, build ed e2e in un solo comando.
-25 file in `e2e/` (172 test, circa 2 minuti; i test girano con `reducedMotion: 'reduce'`, tranne `movimento.spec.ts`): avvio, login/menu/lingua (compreso il menu SSO del CNR con Keycloak, simulato),
+26 file in `e2e/` (174 test, circa 2 minuti; i test girano con `reducedMotion: 'reduce'`, tranne `movimento.spec.ts`): avvio, login/menu/lingua (compreso il menu SSO del CNR con Keycloak, simulato),
 rotte e sessione, home, elenchi, ordine, mezzi, rimborso, dettagli spese, annullamenti, anagrafiche, amministrazione,
 account (impostazioni, password, registrazione), servizi comuni, dipendenti, accessibilità (axe-core e tastiera), librerie (ExcelJS a richiesta con
 verifica del file xlsx, marked, swagger-ui 5 con token e avviso senza `/v3/api-docs`, plugin Bootstrap), prestazioni, inglese e FAQ

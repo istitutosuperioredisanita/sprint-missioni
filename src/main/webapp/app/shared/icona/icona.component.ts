@@ -29,6 +29,7 @@ export const ICONE_BOOTSTRAP_ITALIA: Readonly<Record<string, string>> = {
   campaign: 'it-horn',
   cancel: 'it-close-circle',
   car_rental: 'it-car',
+  chat: 'it-comment',
   check: 'it-check',
   check_circle: 'it-check-circle',
   checklist: 'it-list',

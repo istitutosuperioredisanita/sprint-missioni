@@ -301,7 +301,7 @@ test('rimborso: modifica con ricalcolo dei km, allegati ed eliminazione', async 
   await expect(albergo.getByTestId('allegati')).toContainText('fattura-hotel.pdf');
   await albergo.getByTestId('upload').setInputFiles({ name: 'scontrino.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') });
   await expect(albergo.getByTestId('allegati')).toContainText('scontrino.pdf');
-  expect(calls.state.urls.some((u) => u.pathname.endsWith('/dettaglio/uploadAllegati') && u.searchParams.get('idDettaglioRimborso') === '42')).toBe(true);
+  await expect.poll(() => calls.state.urls.some((u) => u.pathname.endsWith('/dettaglio/uploadAllegati') && u.searchParams.get('idDettaglioRimborso') === '42')).toBe(true);
   await albergo.getByTestId('elimina-allegato').first().click();
   await confermaModale(page, "Confermi l'eliminazione del file fattura-hotel.pdf?");
   await chiudiNotifica(page, 'Operazione Effettuata');
