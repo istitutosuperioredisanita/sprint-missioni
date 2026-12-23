@@ -26,6 +26,7 @@ public class AutorizzazioneAnnulloMissioneDefault extends AbstractHappySign impl
         StartSignatureFlowDto startInfo = new StartSignatureFlowDto();
         startInfo.setTemplateName(templateName);
         startInfo.addSigner(annullamentoOrdineMissione.getUid());
+        setRepScientificoToSign(startInfo, annullamentoOrdineMissione.getOrdineMissione());
 
         setDocumenti(startInfo, modulo, allegati);
 
