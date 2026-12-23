@@ -421,8 +421,11 @@ missioniApp.controller('RimborsoMissioneDettagliController', function ($scope, $
     $scope.insertDettaglioSpesa = function (newDettaglioSpesa) {
         newDettaglioSpesa.rimborsoMissione = $scope.rimborsoMissione;
             $rootScope.salvataggio = true;
-            newDettaglioSpesa.dataSpesa = DateUtils.convertLocalDateToServer(newDettaglioSpesa.dataSpesa);
-            $http.post('api/rest/rimborsoMissione/dettagli/create', newDettaglioSpesa).success(function(data){
+            // la data si converte su una copia: il modello e' collegato al calendario e deve restare una data
+            var dettaglioDaInviare = angular.extend({}, newDettaglioSpesa, {
+                dataSpesa: DateUtils.convertLocalDateToServer(newDettaglioSpesa.dataSpesa)
+            });
+            $http.post('api/rest/rimborsoMissione/dettagli/create', dettaglioDaInviare).success(function(data){
                     $rootScope.salvataggio = false;
                     if (!$scope.dettagliSpese){
                         $scope.dettagliSpese = [];
@@ -457,9 +460,11 @@ missioniApp.controller('RimborsoMissioneDettagliController', function ($scope, $
 
     $scope.modifyDettaglioSpesa = function(dettaglioSpesa) {
         $rootScope.salvataggio = true;
-        dettaglioSpesa.dataSpesa = DateUtils.convertLocalDateToServer(dettaglioSpesa.dataSpesa);
+        var dettaglioDaInviare = angular.extend({}, dettaglioSpesa, {
+            dataSpesa: DateUtils.convertLocalDateToServer(dettaglioSpesa.dataSpesa)
+        });
 
-        $http.put('api/rest/rimborsoMissione/dettagli/modify', dettaglioSpesa)
+        $http.put('api/rest/rimborsoMissione/dettagli/modify', dettaglioDaInviare)
             .success(function(data) {
                 $rootScope.salvataggio = false;
                 dettaglioSpesa.dataSpesa = DateUtils.convertLocalDateFromServer(data.dataSpesa);
